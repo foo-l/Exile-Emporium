@@ -1421,6 +1421,10 @@ function applyAugmentSockets(item: ParsedItem) {
     ).length;
   }
 
+  applySavedAugments(item);
+}
+
+export function applySavedAugments(item: ParsedItem) {
   if (
     item.augmentSockets &&
     (item.augmentSockets.empty === item.augmentSockets.normal ||

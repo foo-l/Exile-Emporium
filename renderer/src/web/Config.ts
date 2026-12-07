@@ -135,6 +135,18 @@ export interface Config {
   restoreClipboard: boolean;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
+  screenOcrLanguage:
+    | "auto"
+    | "en"
+    | "ru"
+    | "cmn-Hant"
+    | "ko"
+    | "ja"
+    | "de"
+    | "es"
+    | "pt"
+    | "fr"
+    | "it";
   commands: Array<{
     text: string;
     hotkey: string | null;
@@ -160,7 +172,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 37,
+  configVersion: 38,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -169,6 +181,7 @@ export const defaultConfig = (): Config => ({
   restoreClipboard: false,
   itemCopyMode: "advanced",
   screenOcrEnabled: false,
+  screenOcrLanguage: "auto",
   showAttachNotification: true,
   commands: [
     {
@@ -707,6 +720,10 @@ function upgradeConfig(_config: Config): Config {
     config.screenOcrEnabled = false;
     config.configVersion = 37;
   }
+  if (config.configVersion < 38) {
+    config.screenOcrLanguage = "auto";
+    config.configVersion = 38;
+  }
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -859,6 +876,10 @@ function getConfigForHost(): HostConfig {
     logKeys: config.logKeys,
     windowTitle: config.windowTitle,
     language: config.language,
+    screenOcrLanguage:
+      config.screenOcrLanguage === "auto"
+        ? config.language
+        : config.screenOcrLanguage,
     readClientLog: config.readClientLog,
     libraryAlpha: config.enableAlphas && config.alphas.includes("library"),
     libraryOutputPath: library.libraryOutputPath,

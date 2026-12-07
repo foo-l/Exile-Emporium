@@ -5,6 +5,7 @@ export interface HostConfig {
   restoreClipboard: boolean;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
+  screenOcrLanguage: string;
   clientLog: string | null;
   gameConfig: string | null;
   stashScroll: boolean;

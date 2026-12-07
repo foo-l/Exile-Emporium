@@ -59,21 +59,32 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #4 | Platform input/window/item-text interfaces | Merged into fork `master` |
 | #5 | Manual item-text entry path | Merged into fork `master` |
 | #6 | Fork build/release/check workflow maintenance | Merged into fork `master` |
+| #7 | Opt-in screen OCR fallback, in-flow review, and OS/GFN environment guidance | Merged into fork `master` (`6aa263952391f1e41f2ac016500edbf4f2d5cf34`) |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
-## Active checkpoint: PR 7
+## Completed checkpoint: PR 7
 
 - **Title:** Add opt-in screen OCR fallback
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/7
 - **Branch:** `work/gfn-screen-ocr`
-- **PR head:** follow the current `work/gfn-screen-ocr` branch tip; check the linked PR for the exact SHA.
+- **Merged:** 2026-12-07; merge commit `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
 - **Intended scope:** off-by-default OCR setting, same-hotkey fallback after clipboard failure, in-flow OCR review, bundled baseline OCR assets, cross-platform PNG capture, platform/GFN hinting, tests/docs.
 - **Must remain excluded:** Italian/additional language model rollout, non-GFN providers, rebranding/README/site overhaul, upstream issue/PR porting.
-- **Local validation after host-source detection:** renderer tests 553 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed; local pre-commit hooks and `git diff --check` passed.
-- **GitHub checks:** The first commit's Tests passed; Lint & Format failed because the format hooks modified files. Later pushed commit `12baa108` passed both required checks. A further local change connects detection to actual host window titles and is not yet pushed; rerun CI after pushing. Do not merge until checks pass for the final commit.
+- **Local validation:** renderer tests 553 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed; local pre-commit hooks and `git diff --check` passed.
+- **GitHub checks:** Final commit passed Lint & Format and Tests. The first commit's Lint & Format failed because hooks modified files; fixes were pushed and CI rerun successfully before merge.
 - **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured title and host-visible window titles; clipboard failure is the dependable signal to offer OCR.
 - **Follow-up contents:** notification that OCR is available after clipboard failure; reusable host environment detector for OS and best-effort GFN from configured and host-visible window titles; platform-specific permission guidance; detector tests; and project-status documents. macOS source enumeration is skipped until Screen Recording is already granted; Linux source enumeration is skipped until OCR is opted in.
+
+## Active checkpoint: PR 8
+
+- **Title:** Multilingual OCR and Italian
+- **Branch:** `work/ocr-languages`, created from fork `master` after PR #7 merge.
+- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/8
+- **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Do not add full Italian parser/trade localization or other cloud providers here.
+- **Status:** open; initial required checks were queued at the last inspection. Implementation and local validation are complete; independent review found no blocking defects. The review identified that model initialization needed CI coverage, so `.github/workflows/test.yml` now loads all ten models after the main build. Recheck the PR for final check results before merging.
+- **Local validation:** `pre-commit run --all-files` passed; main typecheck, lint, production build, and ten-model worker initialization passed; renderer tests passed (555 passed, 2 skipped), typecheck, lint, and production build passed. `npm run package -- --dir --mac` succeeded for arm64, and the packaged app contains all ten models, the language manifest, and third-party notices (35 MB OCR resources). macOS code signing was skipped because no signing identity is configured; this is a packaging check, not a signed distribution test.
+- **Runtime limitation:** model initialization proves the bundled language data loads. It does not measure recognition accuracy on actual game tooltips. Italian recognition does not add Italian parser/trade-data support.
 
 ## Ordered remaining work
 
@@ -86,16 +97,20 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Avoid source enumeration on Linux until OCR is opted in and on macOS until Screen Recording permission is already granted.
 - [x] Verify OCR fallback uses the standard price-check flow and OCR output can be corrected before parsing.
 - [x] Run renderer tests/typecheck/lint/build, main lint/build, local pre-commit hooks, and `git diff --check`.
-- [ ] Inspect the final PR diff and current GitHub checks; resolve failures and merge only after all required checks pass.
-- [ ] Merge PR #7 only after every required check is green. Record merge SHA and update this file.
+- [x] Inspect the final PR diff and current GitHub checks; resolve failures.
+- [x] Merge PR #7 after every required check was green and record its merge SHA.
 
 ### PR 8 — Multilingual OCR including Italian
 
-- [ ] Select and pin compatible Tesseract data for existing app locales plus Italian; verify licenses and checksums.
-- [ ] Bundle language models in all release targets without manual user setup.
-- [ ] Add a shared OCR-language setting or a predictable automatic mapping; retain an English fallback when a model is unavailable.
-- [ ] Test multilingual recognition fixtures. Clearly separate OCR models from app/parser locale support.
-- [ ] Update docs and roadmap, open fork PR, inspect checks, merge only when green.
+- [x] Verify language model sources, compatible Tesseract version, licenses, and checksums.
+
+- [x] Select and pin compatible Tesseract data for existing app locales plus Italian; verify licenses and checksums.
+- [x] Bundle language models in builds without manual user setup; verify macOS package resource inclusion.
+- [x] Add a shared OCR-language setting with same-as-app default; retain app-language OCR for Heist gems.
+- [x] Initialize every model against the bundled Tesseract WASM core. Clearly separate OCR models from app/parser locale support.
+- [x] Update the OCR guide and roadmap; model inventory, Italian scope, licensing/source revision, and current runtime-validation limits are documented.
+- [x] Finish independent review, inspect the final diff, and open the fork PR.
+- [ ] Inspect every required check and merge only when green.
 
 ### PR 9 — GeForce NOW architecture experiments only
 
@@ -141,4 +156,4 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - No live GFN test has been performed yet; do not describe GFN OCR as supported until it has.
 - macOS screen recording consent and Linux compositor capture behavior cannot be validated by CI alone.
 - The project UI currently has no full Italian parser/trade-data localization; adding Italian OCR alone does not solve that separate requirement.
-- Current OCR phase uses the existing baseline English/Russian data. Additional OCR languages belong to PR 8.
+- PR 7 bundled English/Russian baseline OCR data. PR 8 adds models for all current app locales plus Italian.

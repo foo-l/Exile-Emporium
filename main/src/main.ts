@@ -130,6 +130,7 @@ let tray: AppTray;
               cfg.language,
               cfg.itemCopyMode,
               cfg.screenOcrEnabled,
+              cfg.screenOcrLanguage,
             );
             shortcuts.updateDelay(cfg.initialDelay);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);

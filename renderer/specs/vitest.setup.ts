@@ -130,6 +130,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     restoreClipboard: false,
     itemCopyMode: "advanced",
     screenOcrEnabled: false,
+    screenOcrLanguage: "auto",
     commands: [],
     clientLog: null,
     gameConfig: null,

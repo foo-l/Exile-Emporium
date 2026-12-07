@@ -2,33 +2,32 @@
 title: OCR Guide
 ---
 
-This guide covers the existing Heist gem OCR and experimental item text capture.
+Exiled Exchange 2 includes OCR for Heist gem recognition and an experimental item-text fallback. OCR runtime files and language models are bundled during the normal build; users do not need to install OCR software or download language data.
 
-OCR runtime files and English and Russian language data are included in app builds. The app prepares these files during the build; users do not need to download or install OCR files.
-
-### Heist gem OCR
+## Heist gem OCR
 
 1. Open the widget by clicking near the Settings button.
    ![](https://i.imgur.com/Y0RJune.png)
 
-   I prefer to place it at the bottom.
+   The widget can be placed at the bottom of the screen.
    ![](https://i.imgur.com/bkNDKYg.png)
 
 2. Edit the widget and assign a hotkey.
    ![](https://i.imgur.com/GeOMcal.png)
 
-### Rules to follow before pressing the hotkey
+Before pressing the hotkey, keep both icons fully visible and ensure the text is not covered by the health bar or other elements.
 
-1. Both icons should be fully visible.
-   ![](https://i.imgur.com/Mu6B6it.png)
+![](https://i.imgur.com/Mu6B6it.png)
+![](https://i.imgur.com/cM2i3Rk.png)
 
-2. The text should not be occluded by health bar or other elements.
-   ![](https://i.imgur.com/cM2i3Rk.png)
+## Experimental item-text fallback
 
-Happy hunting!
+Enable **Experimental screen OCR fallback** in General settings to opt in. It is off by default. The existing price-check hotkey first tries the normal clipboard path. If that fails and OCR is enabled, EE2 captures the configured game window and reads the visible item tooltip. There is no separate capture action.
 
-### Experimental item text fallback
+Before parsing, the price-check window lets you review and correct the recognized text and provide the item class and rarity. OCR uses the app language by default. You can choose a separate OCR language in General settings. The bundled models cover the current app languages and Italian: English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Portuguese, French, and Italian. Model data comes from a pinned [`tessdata_fast` revision](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd) and is checksum-verified during build; model names and checksums are recorded in `main/ocr-languages.json`.
 
-Enable **Experimental screen OCR fallback** in General settings to opt in. It is off by default. When item copying fails, the normal price-check hotkey captures the configured game window and recognizes the visible tooltip. No separate capture action is needed. The price-check window asks you to review the recognized text and provide its item class and rarity before parsing.
+Italian support here means text recognition only. It does not add Italian translations for the app, item parser, trade site, or item data.
 
-OCR runtime and the currently supported baseline language data are bundled with the app. macOS may require Screen Recording permission; Linux capture depends on the desktop capture backend. Fullscreen behavior and GeForce NOW capture quality still need live validation. OCR does not read the remote game's clipboard.
+Screen capture can require OS permission. EE2 only enumerates host window titles where available and under the relevant permission rules; detecting GeForce NOW does not request screen access. If clipboard item text is unavailable, the normal flow explains how to opt into OCR. OCR does not read remote-game clipboard contents. GeForce NOW capture quality, fullscreen behavior, OCR accuracy, and latency have not been validated in a live streaming session, so GFN support remains experimental and unverified.
+
+OCR may misread item names, values, or modifiers. Always review the captured text before using the price-check result.

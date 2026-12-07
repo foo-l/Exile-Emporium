@@ -34,6 +34,8 @@ export class Shortcuts {
   private logKeys = false;
   private itemCopyMode: ItemCopyMode = "advanced";
   private screenOcrEnabled = false;
+  private appOcrLanguage = "en";
+  private screenOcrLanguage = "en";
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
   private gameInput: GameInputPort;
@@ -125,7 +127,10 @@ export class Shortcuts {
   ) {
     try {
       const screenshot = await this.poeWindow.captureScreenshot();
-      const result = await this.ocrWorker.findHeistGems(screenshot);
+      const result = await this.ocrWorker.findHeistGems(
+        screenshot,
+        this.appOcrLanguage,
+      );
       this.server.sendEventTo("last-active", {
         name: "MAIN->CLIENT::ocr-text",
         payload: {
@@ -162,15 +167,18 @@ export class Shortcuts {
     language: string,
     itemCopyMode: ItemCopyMode,
     screenOcrEnabled: boolean,
+    screenOcrLanguage: string,
   ) {
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
     this.itemCopyMode = itemCopyMode;
     this.screenOcrEnabled = screenOcrEnabled;
+    this.appOcrLanguage = language === "ru" ? "ru" : "en";
+    this.screenOcrLanguage = screenOcrLanguage;
     this.clipboard.updateOptions(restoreClipboard, logKeys);
-    // This phase bundles English and Russian OCR data. Other app languages
-    // use English OCR until their language models are added in the next phase.
-    this.ocrWorker.updateOptions(language === "ru" ? "ru" : "en");
+    // Heist gem recognition remains tied to the app language. Item OCR may use
+    // its independent language override, including Italian.
+    this.ocrWorker.updateOptions(this.appOcrLanguage);
 
     const copyItemShortcut = mergeTwoHotkeys(
       "Ctrl + C",
@@ -384,7 +392,10 @@ export class Shortcuts {
   ) {
     try {
       const screenshot = await this.poeWindow.captureScreenshot();
-      const paragraphs = await this.ocrWorker.recognizeText(screenshot);
+      const paragraphs = await this.ocrWorker.recognizeText(
+        screenshot,
+        this.screenOcrLanguage,
+      );
       if (!paragraphs.length) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
         return;

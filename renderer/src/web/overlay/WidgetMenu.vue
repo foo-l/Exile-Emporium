@@ -54,21 +54,35 @@
           t(":always_show")
         }}</ui-toggle>
       </div>
-      <div v-else class="px-1 pb-1">
+      <div v-else class="px-1 pb-1 flex flex-col gap-1">
         <textarea
-          class="px-2 py-1.5 bg-gray-700 rounded resize-none block"
-          rows="1"
+          ref="manualItemTextElement"
+          v-model="manualItemText"
+          class="px-2 py-1.5 bg-gray-700 rounded resize-y block w-72"
+          rows="3"
           spellcheck="false"
           :placeholder="t(':price_check')"
-          @input="handleItemPaste"
+          @keydown.ctrl.enter.prevent="handleItemPaste"
+          @keydown.meta.enter.prevent="handleItemPaste"
         ></textarea>
+        <div class="flex justify-end">
+          <button
+            class="bg-gray-800 rounded px-2 py-1 text-gray-100 disabled:text-gray-500"
+            :disabled="!manualItemText.trim()"
+            :aria-label="t(':price_check')"
+            :title="t(':price_check')"
+            @click="handleItemPaste"
+          >
+            <i class="fas fa-search mr-1" />{{ t(":price_check") }}
+          </button>
+        </div>
       </div>
     </div>
   </widget>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, inject } from "vue";
+import { defineComponent, PropType, computed, inject, ref } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import {
@@ -81,6 +95,7 @@ import { registry } from "./widget-registry";
 import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
+import { createManualItemTextPayload } from "./manual-item-text";
 
 export default defineComponent({
   widget: {
@@ -112,6 +127,8 @@ export default defineComponent({
   },
   setup(props) {
     const wm = inject<WidgetManager>("wm")!;
+    const manualItemText = ref("");
+    const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
 
     const widgets = computed(() => {
       return wm.widgets.value
@@ -155,23 +172,25 @@ export default defineComponent({
           wm.hide(widget.wmId);
         }
       },
-      handleItemPaste(e: Event) {
-        const target = e.target as HTMLInputElement;
+      handleItemPaste() {
+        const target = manualItemTextElement.value;
+        if (!target) return;
+
         const inputRect = target.getBoundingClientRect();
+        const payload = createManualItemTextPayload(manualItemText.value, {
+          x: window.screenX + inputRect.x + inputRect.width / 2,
+          y: window.screenY + inputRect.y + inputRect.height / 2,
+        });
+        if (!payload) return;
+
         Host.selfDispatch({
           name: "MAIN->CLIENT::item-text",
-          payload: {
-            clipboard: target.value,
-            position: {
-              x: window.screenX + inputRect.x + inputRect.width / 2,
-              y: window.screenY + inputRect.y + inputRect.height / 2,
-            },
-            focusOverlay: true,
-            target: "price-check",
-          },
+          payload,
         });
-        target.value = "";
+        manualItemText.value = "";
       },
+      manualItemText,
+      manualItemTextElement,
     };
   },
 });

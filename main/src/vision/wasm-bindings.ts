@@ -1,9 +1,11 @@
 import fs from "fs/promises";
 import type { ImageData } from "./utils";
+import { resolveOcrModelSet } from "../../../ipc/OcrLanguage";
 
 let tessModule: any;
 export let tessApi: any;
 export let cv: any;
+let activeLanguageSet = "";
 
 export async function init(binDir: string) {
   const tessInstantiate = (
@@ -19,15 +21,40 @@ export async function init(binDir: string) {
 export async function changeLanguage(lang: string, binDir: string) {
   const config = JSON.parse(
     await fs.readFile(binDir + "/OCR_LANGUAGES.json", "utf8"),
-  ) as { languages: Record<string, { model: string }> };
-  const model = config.languages[lang]?.model;
-  if (!model) throw new Error(`Unsupported OCR language: ${lang}`);
-  const langData = await fs.readFile(binDir + `/${model}.traineddata`);
-  tessModule.FS.writeFile(`${model}.traineddata`, langData);
-  if (tessApi.Init(null, model, tessModule.OEM_DEFAULT)) {
-    throw new Error("Could not initialize tesseract.");
+  );
+  const models = resolveOcrModelSet(lang, config);
+  const languageSet = models.join("+");
+  if (languageSet === activeLanguageSet) {
+    return tessApi.GetInitLanguagesAsString();
   }
-  tessModule.FS.unlink(`${model}.traineddata`);
+
+  const languageData = await Promise.all(
+    models.map(async (model) => ({
+      model,
+      data: await fs.readFile(binDir + `/${model}.traineddata`),
+    })),
+  );
+  const writtenModels: string[] = [];
+  try {
+    for (const { model, data } of languageData) {
+      tessModule.FS.writeFile(`${model}.traineddata`, data);
+      writtenModels.push(model);
+    }
+
+    if (activeLanguageSet) tessApi.End();
+    activeLanguageSet = "";
+    if (tessApi.Init(null, languageSet, tessModule.OEM_DEFAULT)) {
+      throw new Error(
+        `Could not initialize Tesseract languages: ${languageSet}`,
+      );
+    }
+    activeLanguageSet = languageSet;
+    return tessApi.GetInitLanguagesAsString();
+  } finally {
+    for (const model of writtenModels) {
+      tessModule.FS.unlink(`${model}.traineddata`);
+    }
+  }
 }
 
 export function ocrSetImage(

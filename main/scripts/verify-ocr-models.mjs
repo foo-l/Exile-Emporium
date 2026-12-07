@@ -18,9 +18,17 @@ const api = Comlink.wrap(nodeEndpoint(worker));
 
 try {
   await api.init(assetDir);
-  for (const language of Object.keys(languageConfig.languages)) {
-    await api.changeLanguage(language, assetDir);
-    process.stdout.write(`Loaded OCR model: ${language}\n`);
+  for (const [language, { model }] of Object.entries(
+    languageConfig.languages,
+  )) {
+    const activeModels = await api.changeLanguage(language, assetDir);
+    const expectedModels = model === "eng" ? "eng" : `${model}+eng`;
+    if (activeModels !== expectedModels) {
+      throw new Error(
+        `Expected ${language} to initialize ${expectedModels}, got ${activeModels}`,
+      );
+    }
+    process.stdout.write(`${language}: initialized ${activeModels}\n`);
   }
 } finally {
   api[Comlink.releaseProxy]();

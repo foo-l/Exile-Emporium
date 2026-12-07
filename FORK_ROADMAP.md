@@ -43,16 +43,16 @@
    - [x] Add all-ten-model worker initialization to the fork's pull-request test workflow.
    - [x] Finish independent review, inspect the final diff, open the fork PR, wait for green CI, and merge. PR #8 merged as `fd89561ebc206e4a50817f87bd9169c133bb4447`.
 8. **GFN feasibility (fork PR #9) — merged:** source review and documented limits in `docs/gfn-feasibility.md`; clipboard read-back is not supported by public documentation. Live GFN validation remains outstanding.
-9. **Automatic game/GFN window targeting (fork PR #10; active):** select a visible PoE 1, PoE 2, or GFN host window where safely available, preserve the manual title override, and keep the normal OCR/item-check journey. Live GFN capture, overlay, hotkey, and OCR validation remains a user test requirement; do not claim compatibility until it passes.
+9. **Automatic game/GFN window targeting (fork PR #10; merged as `23c6a32951b06d10a267a41ea71ae413d90fc139`):** select a visible PoE 1, PoE 2, or GFN host window where safely available, preserve the manual title override, and keep the normal OCR/item-check journey. Live GFN capture, overlay, hotkey, and OCR validation remains a user test requirement; do not claim compatibility until it passes.
    - [x] Add shared PoE 1/PoE 2/GFN title resolution and select the target before overlay attach and screenshot capture.
    - [x] Preserve an explicit window-title override and migrate legacy default titles to automatic selection.
    - [x] Avoid macOS source enumeration unless Screen Recording permission is already granted; distinguish permission-required and unavailable scans from “no game found.”
    - [x] Add resolver tests for PoE 1/2, GFN-only, manual override, ambiguity, no match, and gated/unavailable enumeration.
    - [x] Update the GFN guide with the implemented behavior and a concise live-session checklist.
-   - [ ] Finish independent code review and inspect the complete diff.
-   - [ ] Open the fork PR after rechecking open PRs; inspect all required CI checks and merge only if green.
+   - [x] Finish independent code review and inspect the complete diff; no duplicate open PR existed.
+   - [x] Open fork PR #10; Lint & Format and Tests passed on the reviewed head, then merge it to fork `master`.
    - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-10. **OCR language pairing (next fork PR #11):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Verify and test the active language pair for each locale.
+10. **OCR language pairing (fork PR #11; active):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Verify and test the active language pair for each locale.
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 

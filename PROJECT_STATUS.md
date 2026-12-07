@@ -60,6 +60,7 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #5 | Manual item-text entry path | Merged into fork `master` |
 | #6 | Fork build/release/check workflow maintenance | Merged into fork `master` |
 | #7 | Opt-in screen OCR fallback, in-flow review, and OS/GFN environment guidance | Merged into fork `master` (`6aa263952391f1e41f2ac016500edbf4f2d5cf34`) |
+| #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
@@ -82,8 +83,9 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - **Branch:** `work/ocr-languages`, created from fork `master` after PR #7 merge.
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/8
 - **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Do not add full Italian parser/trade localization or other cloud providers here.
-- **Status:** open; initial required checks were queued at the last inspection. Implementation and local validation are complete; independent review found no blocking defects. The review identified that model initialization needed CI coverage, so `.github/workflows/test.yml` now loads all ten models after the main build. Recheck the PR for final check results before merging.
+- **Status:** merged 2026-12-07 as `fd89561ebc206e4a50817f87bd9169c133bb4447`.
 - **Local validation:** `pre-commit run --all-files` passed; main typecheck, lint, production build, and ten-model worker initialization passed; renderer tests passed (555 passed, 2 skipped), typecheck, lint, and production build passed. `npm run package -- --dir --mac` succeeded for arm64, and the packaged app contains all ten models, the language manifest, and third-party notices (35 MB OCR resources). macOS code signing was skipped because no signing identity is configured; this is a packaging check, not a signed distribution test.
+- **GitHub checks:** Lint & Format passed in 2m02s; Tests passed in 2m28s on final PR head `e85b5154bcacf3e87e5dc1dbd23912900475c191`. Tests included initializing all ten language models in the Tesseract WASM worker.
 - **Runtime limitation:** model initialization proves the bundled language data loads. It does not measure recognition accuracy on actual game tooltips. Italian recognition does not add Italian parser/trade-data support.
 
 ## Ordered remaining work
@@ -110,9 +112,9 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Initialize every model against the bundled Tesseract WASM core. Clearly separate OCR models from app/parser locale support.
 - [x] Update the OCR guide and roadmap; model inventory, Italian scope, licensing/source revision, and current runtime-validation limits are documented.
 - [x] Finish independent review, inspect the final diff, and open the fork PR.
-- [ ] Inspect every required check and merge only when green.
+- [x] Inspect every required check and merge only when green; record merge SHA and CI result.
 
-### PR 9 — GeForce NOW architecture experiments only
+### Next phase — GeForce NOW architecture experiments only
 
 - [ ] Research GFN clipboard direction, local app/browser capture visibility, OS permissions, fullscreen behavior, and supported integration surfaces.
 - [ ] Prototype and measure alternatives: configured-window capture/OCR, clipboard read-back observation, and any supported local/remote bridge or adapter seam.

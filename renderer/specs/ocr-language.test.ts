@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rawLanguageConfig from "../../main/ocr-languages.json";
+import { resolveOcrModelSet } from "../../ipc/OcrLanguage";
 
 const languageConfig = rawLanguageConfig as {
   languages: Record<string, { model: string; label: string }>;
@@ -30,5 +31,21 @@ describe("OCR language manifest", () => {
       model: "ita",
       label: "Italian",
     });
+  });
+
+  it("loads only the selected model and English, except for English alone", () => {
+    for (const [language, { model }] of Object.entries(
+      languageConfig.languages,
+    )) {
+      expect(resolveOcrModelSet(language, languageConfig)).toEqual(
+        model === "eng" ? ["eng"] : [model, "eng"],
+      );
+    }
+  });
+
+  it("rejects an OCR locale without a bundled model", () => {
+    expect(() => resolveOcrModelSet("xx", languageConfig)).toThrow(
+      "Unsupported OCR language: xx",
+    );
   });
 });

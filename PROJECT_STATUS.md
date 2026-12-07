@@ -68,7 +68,8 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 | #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`) |
 | #10 | Automatic PoE 1/2 and GFN host window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`) |
-| #11 | Load the resolved OCR language plus English | Open; head `4479e5a119893d54ab5e3a9eee6433b98e9f0772`; GitHub reports zero check runs and zero Actions runs for this head. Do not treat checks as pending or merge without resolving the missing-run condition. |
+| #11 | Load the resolved OCR language plus English | Open; refreshed onto `master`; local main/renderer checks and sequential 10-locale pair verification passed |
+| #13–#45 | Dependency and security automation (`#21`) plus Dependabot updates (`#13`–`#20`, `#22`–`#32`, `#34`–`#45` merged; `#12` and `#33` closed) | Merged into fork `master` |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
@@ -98,11 +99,11 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ## Priority update: repository security automation
 
-The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. GitHub currently reports 180 open Dependabot alerts (3 critical, 85 high, 75 medium, 17 low; alert totals can change). Local npm audit also reports 38 advisory records for `main` and 30 for `renderer`, including 3 critical records across the two manifests. These are advisory counts, not necessarily unique vulnerable packages. The docs site has its own lockfile and is being added to coverage.
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180 to 7 (3 high `tar` in `/main`, 2 medium `minimatch` in `/renderer`, and 2 medium `@vitest/mocker` in `/renderer`). Counts change as alerts update.
 
-The in-progress `chore/security-automation` branch adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Run `actionlint` and all repository pre-commit hooks locally before opening its fork-only PR. Do not enable auto-merge. Keep dependency updates in separate PRs and test production and development changes deeply before approving or merging.
+Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
 
-PR #11 is open but GitHub currently reports no Actions run and no checks on its head SHA, even after its reopen event. The cause has not been established. A completed check was not “waiting”; the workflow must be triggered or the event/configuration issue diagnosed before PR #11 can be considered validated.
+PR #11 has been synced with current `master` (including the Electron 45, electron-builder/electron-updater, and Dependabot merges) and re-verified locally before checking CI and merging.
 
 ## Ordered remaining work
 
@@ -145,21 +146,22 @@ PR #11 is open but GitHub currently reports no Actions run and no checks on its 
 - [x] Finish review, inspect the final diff, and merge fork PR #10 after checks passed.
 - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
 
-### Next OCR phase — resolved language plus English (fork PR #11)
+### Active OCR phase — resolved language plus English (fork PR #11)
 
 - [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
-- [ ] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
-- [ ] Extend the verifier to assert active languages for all ten locale choices, sequentially, so it never loads all models at once.
-- [ ] Document that language resolution comes from app locale or OCR override, not image-language detection.
+- [x] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
+- [x] Extend the verifier to assert active languages for all ten locale choices sequentially, so it never loads all models at once.
+- [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
 - [x] Open a separate fork PR after the GFN implementation phase.
-- [ ] Diagnose why GitHub created no check runs or Actions workflow run for PR #11 head `4479e5a119893d54ab5e3a9eee6433b98e9f0772`; rerun/trigger checks and inspect the resulting runs before merge.
+- [x] Resolve the docs conflict against current master and validate locally (`pre-commit`, `main` typecheck/lint/build/`verify:ocr-models` all 10 locales, `renderer` lint/build/567 tests passed).
+- [ ] Inspect fresh PR #11 GitHub checks on the refreshed head before merging.
 
 ### Fork setup and docs
 
 - [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
 - [ ] Verify Pages configuration/build and fork issue templates.
-- [ ] Open and validate the in-progress security-automation PR: Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; CodeQL, dependency review, zizmor, and Scorecard workflows. Vulnerability alerts/security updates are already enabled.
-- [ ] Diagnose zero Actions runs on PR #11 before considering it merge-ready.
+- [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
+- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed); 7 remaining open alerts (`tar`, `minimatch`, `@vitest/mocker`) are tracked for follow-up.
 - [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
 - [ ] Set up and validate repo agent instructions and checks on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.

@@ -19,9 +19,17 @@ async function enqueue<T>(operation: () => Promise<T> | T): Promise<T> {
 }
 
 async function ensureLanguage(lang: string, binDir: string) {
-  if (lang === currentLanguage) return;
-  await Bindings.changeLanguage(lang, binDir);
-  currentLanguage = lang;
+  if (lang === currentLanguage)
+    return Bindings.tessApi.GetInitLanguagesAsString();
+  currentLanguage = "";
+  try {
+    const activeLanguages = await Bindings.changeLanguage(lang, binDir);
+    currentLanguage = lang;
+    return activeLanguages;
+  } catch (error) {
+    currentLanguage = "";
+    throw error;
+  }
 }
 
 const WorkerBody = {
@@ -29,9 +37,9 @@ const WorkerBody = {
     await Bindings.init(binDir);
     _heistGems = await HeistGemFinder.create(binDir);
   },
-  async changeLanguage(lang: string, binDir: string) {
-    await enqueue(async () => {
-      await ensureLanguage(lang, binDir);
+  async changeLanguage(lang: string, binDir: string): Promise<string> {
+    return await enqueue(async () => {
+      return await ensureLanguage(lang, binDir);
     });
   },
   async findHeistGems(png: Uint8Array, lang: string, binDir: string) {

@@ -24,15 +24,15 @@
 
 ## Current execution order (updated 2026-12-07)
 
-1. Finish fork security automation as a focused PR. Dependabot vulnerability alerts and automated security fixes are enabled; secret scanning and push protection were already enabled. The local branch adds weekly updates for `/main`, `/renderer`, `/docs`, and GitHub Actions, plus Dependency Review, CodeQL, zizmor, and Scorecard workflows. Validate the workflow files and repository hooks, then open a fork-only PR and inspect its checks.
-2. Resolve the missing CI on fork PR #11 before considering it merge-ready. Its head is `4479e5a119893d54ab5e3a9eee6433b98e9f0772`; the GitHub API currently returns zero check runs and no Actions workflow run for that PR, even though its base is `master`, Actions are enabled, and a reopen event was recorded. Do not describe this as checks “pending”. Diagnose or manually trigger an actual run and inspect results.
-3. Run security/dependency updates in small, testable batches, starting with critical/high production-impact fixes and lockfile-only transitive updates. No auto-merge. Deep-test every dependency PR before approval/merge; isolate major framework/toolchain upgrades.
-4. Continue remaining fork documentation/release/agent setup, upstream open-PR audit, then upstream open-issue audit, and final release validation as listed below.
+1. **Completed:** Security automation PR #21 and Dependabot PRs #13–#45 (`#12` and `#33` closed) merged into `master`; open Dependabot alerts reduced from 180 to 7 (`tar` in `/main`, `minimatch` and `@vitest/mocker` in `/renderer`).
+2. **Active:** Finish OCR language-pair PR #11 (`work/ocr-language-pair`), synced with `master`, inspect all fresh CI checks, and merge.
+3. **Next:** Complete fork documentation, Pages, issue templates, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID` / `SECURITY.md`), branch protection, and Awakened PoE Trade lineage / rebranding evaluation.
+4. **Following:** Upstream open-PR audit, upstream open-issue audit, `TECHNICAL_ASSESSMENT.md`, and cross-platform release validation.
 
 ### Security and dependency update policy
 
-- GitHub currently reports 180 open Dependabot alerts at the last inventory (3 critical, 85 high, 75 medium, 17 low). Local audits reported 38 advisory records in `main` and 30 in `renderer`; alert/advisory counts can include repeated packages or instances.
-- Keep patch/minor updates grouped by dependency type and keep majors separate. Use focused security PRs when a broad group would make regressions hard to localize.
+- GitHub currently reports 7 open Dependabot alerts (3 high `tar` in `main/package-lock.json`, 2 medium `minimatch` in `renderer/package-lock.json`, and 2 medium `@vitest/mocker` in `renderer/package-lock.json`). Counts change as alerts update and can include repeated instances.
+- Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
 - For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
 - Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
 - Do not enable auto-merge. Configure branch protection only after observing stable check names and successful required workflows.
@@ -66,11 +66,10 @@
    - [x] Update the GFN guide with the implemented behavior and a concise live-session checklist.
    - [x] Finish review, open the fork PR, inspect CI, and merge only after checks passed.
    - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-10. **OCR language pairing (next fork PR #11):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Verify and test the active language pair for each locale.
+10. **OCR language pairing (fork PR #11):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Implementation, sequential ten-locale verification, documentation, and local checks are complete.
    - [x] Open fork PR #11 (`work/ocr-language-pair`).
-   - [ ] Diagnose GitHub creating zero check runs and zero Actions runs for head `4479e5a119893d54ab5e3a9eee6433b98e9f0772`; do not merge until a real run completes and results are reviewed.
-
-Security automation currently takes precedence over PR #11 because the dependency stack has a large backlog of alerts. PR #11 remains open and separate; no changes from it are included in the security-automation branch.
+   - [x] Sync the branch with current `master` and pass local checks.
+   - [ ] Confirm fresh GitHub checks on the refreshed head before merging.
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 

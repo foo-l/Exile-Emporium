@@ -1,8 +1,9 @@
 "use strict";
 
-import { app, systemPreferences } from "electron";
+import { app, dialog, shell, systemPreferences } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
+import { waitUntil } from "../../ipc/waitUntil";
 import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
 import { GameWindow } from "./windowing/GameWindow";
@@ -32,26 +33,38 @@ let tray: AppTray;
     async function ensureAccessibilityPermission(): Promise<boolean> {
       if (systemPreferences.isTrustedAccessibilityClient(false)) return true;
 
-      // Trigger the system prompt
-      systemPreferences.isTrustedAccessibilityClient(true);
+      while (!systemPreferences.isTrustedAccessibilityClient(false)) {
+        const { response } = await dialog.showMessageBox({
+          type: "warning",
+          title: "Accessibility permission required",
+          message: "Exiled Exchange 2 needs Accessibility permission to run.",
+          detail:
+            "In System Settings, open Privacy & Security > Accessibility and enable Exiled Exchange 2. You may need to unlock the settings and add the app with the + button. Granting access lets EE2 detect game hotkeys and copy item descriptions.",
+          buttons: ["Open Accessibility Settings", "Quit"],
+          defaultId: 0,
+          cancelId: 1,
+        });
 
-      const maxWaitTime = 15000; // 15 seconds
-      const startTime = Date.now();
+        if (response !== 0) return false;
 
-      return await new Promise((resolve) => {
-        const interval = setInterval(() => {
-          if (systemPreferences.isTrustedAccessibilityClient(false)) {
-            clearInterval(interval);
-            resolve(true);
-          }
+        systemPreferences.isTrustedAccessibilityClient(true);
+        try {
+          await shell.openExternal(
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+          );
+        } catch {
+          // The dialog includes the manual path if this deep link is unavailable.
+        }
 
-          // Stop waiting if time runs out
-          if (Date.now() - startTime > maxWaitTime) {
-            clearInterval(interval);
-            resolve(false);
-          }
-        }, 1000);
-      });
+        const granted = await waitUntil(
+          () => systemPreferences.isTrustedAccessibilityClient(false),
+          60_000,
+          1_000,
+        );
+        if (granted) return true;
+      }
+
+      return true;
     }
     const hasPermission = await ensureAccessibilityPermission();
     if (!hasPermission) {

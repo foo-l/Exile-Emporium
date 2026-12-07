@@ -33,7 +33,7 @@
     "@wokwi/bmp-ts": "^3.0.0",
     "comlink": "^4.3.1",
     "electron": "^45.6.1",
-    "electron-builder": "^26.8.1",
+    "electron-builder": "^26.18.0",
     "electron-devtools-installer": "^4.0.0",
     "electron-updater": "^6.8.3",
     "esbuild": "^0.28.0",

@@ -68,12 +68,8 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 | #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`) |
 | #10 | Automatic PoE 1/2 and GFN host window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`) |
-| #11 | Load the resolved OCR language plus English | Open; implementation and local validation complete. Branch refresh conflicts in roadmap/status docs after newer fork PRs; resolve and inspect fresh checks. |
-| #13 | Update renderer postcss-selector-parser | Merged into fork `master` as `e0c8d25336950387f6a2506f75fb3dcace075f9c` |
-| #14 | Update renderer cross-spawn to 7.1.2 | Merged into fork `master` as `2cf92144d72f7ca2b39b24e8381a2bdc601a7c87`; renderer critical advisory cleared |
-| #15 | Update renderer source-map-js | Merged into fork `master` as `93ee03f82c72f861a3021beb6102cd60fffcd419` |
-| #16 | Update renderer brace-expansion | Merged into fork `master` as `249d0cb4e218fb52b2280e4b89b834fc75b9cdc2` |
-| #21 | Dependency and security automation | Merged into fork `master` as `06b16f5f3c910fd21cbe0672da399a4662a55904`; PR checks passed |
+| #11 | Load the resolved OCR language plus English | Open; refreshed onto `master`; local main/renderer checks and sequential 10-locale pair verification passed |
+| #13–#45 | Dependency and security automation (`#21`) plus Dependabot updates (`#13`–`#20`, `#22`–`#32`, `#34`–`#45` merged; `#12` and `#33` closed) | Merged into fork `master` |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
@@ -103,11 +99,11 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ## Priority update: repository security automation
 
-The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. GitHub currently reports 161 open Dependabot alerts (2 critical, 75 high, 69 medium, 15 low). The remaining criticals are `cross-spawn` in the main app and docs lockfiles. Counts change as alerts update.
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180 to 7 (3 high `tar` in `/main`, 2 medium `minimatch` in `/renderer`, and 2 medium `@vitest/mocker` in `/renderer`). Counts change as alerts update.
 
-Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Its Lint & Format, Tests, Dependency Review, CodeQL, and zizmor checks passed. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
+Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
 
-GitHub initially showed no checks on PR #11 or the first Dependabot PRs. Dependabot workflows appeared after a delay; PR #11 checks passed on head `d3a9c2c` after a base update. Newer master merges made that branch conflict in the documentation, so it must be refreshed and checked again. Do not infer success from stale-head runs or describe an absent run as pending.
+PR #11 has been synced with current `master` (including the Electron 45, electron-builder/electron-updater, and Dependabot merges) and re-verified locally before checking CI and merging.
 
 ## Ordered remaining work
 
@@ -157,14 +153,15 @@ GitHub initially showed no checks on PR #11 or the first Dependabot PRs. Dependa
 - [x] Extend the verifier to assert active languages for all ten locale choices sequentially, so it never loads all models at once.
 - [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
 - [x] Open a separate fork PR after the GFN implementation phase.
-- [ ] Resolve the docs conflict against current master and inspect fresh PR checks before merging.
+- [x] Resolve the docs conflict against current master and validate locally (`pre-commit`, `main` typecheck/lint/build/`verify:ocr-models` all 10 locales, `renderer` lint/build/567 tests passed).
+- [ ] Inspect fresh PR #11 GitHub checks on the refreshed head before merging.
 
 ### Fork setup and docs
 
 - [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
 - [ ] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
-- [ ] Resolve every current Dependabot PR, including major upgrades; verify checks and run deeper package/platform validation before merging or close with a documented reason.
+- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed); 7 remaining open alerts (`tar`, `minimatch`, `@vitest/mocker`) are tracked for follow-up.
 - [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
 - [ ] Set up and validate repo agent instructions and checks on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.

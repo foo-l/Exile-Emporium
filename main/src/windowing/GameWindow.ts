@@ -3,6 +3,7 @@ import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
 import type { GameWindowPort } from "../platform/GameServices";
+import { detectHostEnvironment } from "../../../ipc/HostEnvironment";
 
 export class GameWindow extends EventEmitter implements GameWindowPort {
   private _isActive = false;
@@ -75,5 +76,9 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     }
 
     return source.thumbnail.toPNG();
+  }
+
+  async detectHostEnvironment() {
+    return detectHostEnvironment(process.platform, [this.windowTitle]);
   }
 }

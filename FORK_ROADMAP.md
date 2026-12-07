@@ -19,15 +19,31 @@
 
 ## Active phases
 
-6. **Experimental transparent OCR fallback (PR 7):** provide a user setting to enable or disable OCR (off by default). When enabled, use the existing item-check/price-check hotkey and invoke local window capture plus OCR only after clipboard item-text acquisition fails. Do not add a separate capture button or a different user journey. Keep this first PR to the shared capture/fallback path, the existing OCR runtime and baseline supported languages, user-facing status/errors, and the tests/docs necessary for that vertical slice.
-7. **Multilingual OCR and Italian (PR 8):** bundle pinned language data for the languages that the OCR configuration supports, including Italian, and expose any OCR-specific language choice in the shared settings UI. Treat OCR recognition language support separately from full Italian trade-site, parser, and item-data localization; claim the latter only after it is implemented and tested.
-8. **GeForce NOW alternatives and architecture experiments (PR 9):** focus only on GFN. Compare feasible ways to preserve the existing item-check journey despite GFN's clipboard direction and remote-session boundaries: local host window capture plus OCR, clipboard read-back experiments, a provider-neutral capture/input seam, and any supported local/remote integration points. Measure feasibility, permissions, fullscreen behavior, OCR accuracy, latency, and setup friction. Do not add support for other cloud providers in this phase.
+6. **Experimental transparent OCR fallback (PR 7) — in progress:** OCR is off by default and user-disableable. The existing price-check hotkey tries clipboard first; if that fails and OCR is enabled, capture and OCR the game window, then review the draft in the same price-check window. There is no separate capture action.
+   - [x] Add an opt-in setting, default off.
+   - [x] Bundle the existing OCR runtime and baseline English/Russian data; remove manual OCR asset installation.
+   - [x] Add a review step for OCR text, rarity, and item class inside the normal price-check window.
+   - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured window title) and expose it through IPC for platform-specific permission hints.
+   - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
+   - [x] Add tests for host/provider detection and OCR normalization. Re-run all local test/type/lint/build checks after the current format/detector changes.
+   - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
+   - [ ] Push these updates, confirm all fork CI checks pass, and merge PR #7 only after reviewing the final diff and checks.
+7. **Multilingual OCR and Italian (PR 8):** bundle pinned language data for the languages OCR supports, including Italian, and expose any OCR-specific language choice in the shared settings UI. Keep OCR recognition support distinct from Italian trade-site, parser, and item-data localization; claim the latter only after implementation and tests.
+8. **GeForce NOW architecture experiments (PR 9):** investigate alternatives only for GFN, not additional providers. Compare clipboard read-back experiments, host-side capture/OCR, and supported local/remote integration seams. Measure permission needs, fullscreen behavior, OCR accuracy, latency, and setup friction. Keep the existing item-check journey and identify what can be verified without a live GFN session.
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 
 ## Follow-up repository work
 
-9. **Fork documentation and identity:** keep release links, setup instructions, badges, issue templates, pages, and product attribution accurate for this fork. Assess whether a distinct product name is useful before changing the app or repository identity.
-10. **Upstream pull request review:** inspect each open pull request in `Kvan7/Exiled-Exchange-2`, check for overlap and current relevance, then port sensible fixes to this fork. Update implementations and tests as needed; merge only after fork checks pass.
-11. **Upstream issue review:** after the pull request audit, inspect open upstream issues, reproduce or validate reports where practical, and implement confirmed fixes or useful features in this fork in small, reviewed pull requests.
-12. **Release validation:** verify Windows, macOS, and Linux builds, tag-triggered publishing, update metadata, and packaged OCR assets without creating an upstream release.
+9. **Fork documentation and identity:** correct README, release/site links, issue templates, Pages setup, repo agent guidance, and product attribution for this fork; assess rebranding before changing app/repository identity.
+10. **Upstream pull request review:** inspect every open upstream PR, avoid duplicates, validate its problem and implementation, then adapt sensible fixes to the fork in small PRs.
+11. **Upstream issue review:** after upstream PRs, inspect each open issue, reproduce or validate reports, and resolve confirmed bugs/useful requests on the fork.
+12. **Release validation:** verify Windows/macOS/Linux builds, tag-triggered publishing, update metadata, and bundled OCR assets without creating an upstream release.
+
+## Execution rules
+
+- Finish and merge the active phase before starting the next branch; each phase starts from the previous merged fork `master`.
+- Keep each PR to its named phase. Recheck the fork's open PR list before creating one.
+- Required checks must be green before an autonomous merge. Do not merge a PR with a known lint, build, or test failure.
+- Keep the original upstream repository read-only. All branches, PRs, merges, Pages, settings, and releases belong to `foo-l/Exiled-Exchange-2`.
+- GFN detection is best effort, based on the configured host-window title; clipboard failure remains the reliable signal to offer OCR. Do not claim GFN support until live validation.

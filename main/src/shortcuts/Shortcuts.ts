@@ -314,8 +314,31 @@ export class Shortcuts {
                 }
               })
               .catch(() => {
-                if (action.target === "price-check" && this.screenOcrEnabled) {
-                  void this.captureAndSendItemText(pressPosition, action.target, Boolean(action.focusOverlay));
+                if (action.target !== "price-check") return;
+                if (this.screenOcrEnabled) {
+                  void this.captureAndSendItemText(
+                    pressPosition,
+                    action.target,
+                    Boolean(action.focusOverlay),
+                  );
+                } else {
+                  void this.poeWindow
+                    .detectHostEnvironment()
+                    .then((hostEnvironment) => {
+                      this.sendOcrSuggestion(
+                        action.target,
+                        pressPosition,
+                        Boolean(action.focusOverlay),
+                        hostEnvironment,
+                      );
+                    })
+                    .catch(() => {
+                      this.sendOcrSuggestion(
+                        action.target,
+                        pressPosition,
+                        Boolean(action.focusOverlay),
+                      );
+                    });
                 }
               });
 
@@ -379,7 +402,9 @@ export class Shortcuts {
         this.overlay.assertOverlayActive();
       }
     } catch (error) {
-      this.logger.write(`warn [Shortcuts] Experimental screen OCR fallback failed: ${String(error)}`);
+      this.logger.write(
+        `warn [Shortcuts] Experimental screen OCR fallback failed: ${String(error)}`,
+      );
       this.sendOcrFailure(target, position, focusOverlay, "capture-failed");
     }
   }
@@ -392,7 +417,33 @@ export class Shortcuts {
   ) {
     this.server.sendEventTo("last-active", {
       name: "MAIN->CLIENT::item-text",
-      payload: { target, clipboard: "", ocrDraft: true, ocrError, position, focusOverlay },
+      payload: {
+        target,
+        clipboard: "",
+        ocrDraft: true,
+        ocrError,
+        position,
+        focusOverlay,
+      },
+    });
+  }
+
+  private sendOcrSuggestion(
+    target: string,
+    position: { x: number; y: number },
+    focusOverlay: boolean,
+    hostEnvironment?: import("../../../ipc/HostEnvironment").HostEnvironment,
+  ) {
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::item-text",
+      payload: {
+        target,
+        clipboard: "",
+        ocrSuggestion: true,
+        hostEnvironment,
+        position,
+        focusOverlay,
+      },
     });
   }
 

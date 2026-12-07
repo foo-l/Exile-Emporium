@@ -1,3 +1,5 @@
+import type { HostEnvironment } from "./HostEnvironment";
+
 export interface HostConfig {
   shortcuts: ShortcutAction[];
   restoreClipboard: boolean;
@@ -192,6 +194,8 @@ type IpcItemText = Event<
     item?: unknown;
     ocrDraft?: boolean;
     ocrError?: "capture-failed" | "no-text";
+    ocrSuggestion?: boolean;
+    hostEnvironment?: HostEnvironment;
     position: { x: number; y: number };
     focusOverlay: boolean;
   }

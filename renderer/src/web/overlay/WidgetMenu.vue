@@ -127,9 +127,9 @@ export default defineComponent({
   },
   setup(props) {
     const wm = inject<WidgetManager>("wm")!;
+    const { t } = useI18nNs("widget_menu");
     const manualItemText = ref("");
     const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
-
     const widgets = computed(() => {
       return wm.widgets.value
         .filter(
@@ -151,8 +151,6 @@ export default defineComponent({
           };
         });
     });
-
-    const { t } = useI18nNs("widget_menu");
 
     return {
       t,
@@ -176,8 +174,13 @@ export default defineComponent({
         const target = manualItemTextElement.value;
         if (!target) return;
 
+        const clipboard = manualItemText.value;
+        if (!clipboard) {
+          return;
+        }
+
         const inputRect = target.getBoundingClientRect();
-        const payload = createManualItemTextPayload(manualItemText.value, {
+        const payload = createManualItemTextPayload(clipboard, {
           x: window.screenX + inputRect.x + inputRect.width / 2,
           y: window.screenY + inputRect.y + inputRect.height / 2,
         });

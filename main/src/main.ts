@@ -129,6 +129,7 @@ let tray: AppTray;
               cfg.restoreClipboard,
               cfg.language,
               cfg.itemCopyMode,
+              cfg.screenOcrEnabled,
             );
             shortcuts.updateDelay(cfg.initialDelay);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);

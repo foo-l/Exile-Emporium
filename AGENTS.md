@@ -1,0 +1,27 @@
+# Agent instructions
+
+Before changing this repository, read [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and [`FORK_ROADMAP.md`](FORK_ROADMAP.md). `PROJECT_STATUS.md` is the canonical record of product requirements, merged work, open work, and the current checkpoint. Update it when a PR is opened, checks change, a PR is merged, or the active phase changes.
+
+## Repository and collaboration rules
+
+- This is the user's fork: `foo-l/Exiled-Exchange-2`. Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
+- Check the fork's open PRs before opening a PR; avoid duplicate fixes and overlapping work.
+- Work one roadmap phase at a time. Finish and merge the active phase before starting the next branch, based on the latest fork `master`.
+- The user authorized autonomous merges. Before merging, inspect the final diff and every required check; merge only if all required checks pass.
+- Keep PRs small, coherent, and limited to their named phase. Do not mix rebranding, repository setup, multilingual OCR, or upstream audits into the active OCR fallback PR.
+- Never claim platform or GeForce NOW compatibility without evidence from the relevant runtime. State what was tested and what remains unverified.
+
+## Product requirements
+
+- Windows, macOS, and Linux must have the same features and user journeys. Platform-specific guidance may differ only where OS permissions or capture behavior require it.
+- Users should need only basic platform actions. Automate setup and bundle required runtime/data where licensing and release size allow.
+- OCR is experimental, off by default, user-disableable, and invoked through the existing item hotkey only when normal clipboard acquisition fails and OCR is enabled. Never add a separate capture-text action or silently enable OCR.
+- When the normal clipboard path fails, inform the user that experimental OCR is available. Detect the host OS and detect GeForce NOW on a best-effort basis through reusable shared code; use this for accurate guidance. GFN detection must not itself trigger screen-capture permission prompts.
+- Multilingual OCR must include Italian. Keep OCR recognition-language support distinct from Italian parser, trade-site, and item-data localization.
+- Current cloud investigation scope is GeForce NOW only. Explore alternative GFN architectures; do not add support for other cloud providers unless the user changes scope.
+- Preserve upstream attribution. Keep repository docs accurate for this fork and avoid AI-generated filler or session transcripts.
+
+## Verification
+
+- Run relevant tests, type checks, lint, and builds for changes. Do not report a check as passing unless its output was observed.
+- For every PR, record local validation, live-platform validation limits, GitHub check results, and merge status in `PROJECT_STATUS.md`.

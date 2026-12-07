@@ -11,6 +11,9 @@ files:
     filter: ["main.js", "vision.js"]
   - from: "../renderer/dist"
     to: "."
+extraResources:
+  - from: "build/cv-ocr"
+    to: "cv-ocr"
 extraMetadata:
   main: "main.js"
 nsis:

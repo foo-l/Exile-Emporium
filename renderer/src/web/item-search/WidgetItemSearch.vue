@@ -9,6 +9,9 @@
       class="widget-default-style flex flex-col p-1 gap-1"
       style="min-width: 24rem"
     >
+      <div v-if="ocrError" class="text-red-300 text-xs px-1">
+        {{ ocrError }}
+      </div>
       <transition-group
         v-if="starred.length"
         tag="div"
@@ -293,9 +296,16 @@ const searchValue = shallowRef("");
 const { items: starred, addItem, clearItems } = useSelectedItems();
 
 const typeFilter = shallowRef<"gem" | "unique" | "base_item">("base_item");
+const ocrError = shallowRef("");
 
 Host.onEvent("MAIN->CLIENT::ocr-text", (e) => {
   if (e.target !== "heist-gems") return;
+  ocrError.value = e.error
+    ? t(
+        `:${e.error === "capture-failed" ? "ocr_capture_failed" : "ocr_no_text"}`,
+      )
+    : "";
+  if (e.error) return;
 
   for (const para of e.paragraphs) {
     const res = fuzzyFindHeistGem(para);

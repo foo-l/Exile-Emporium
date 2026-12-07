@@ -2,7 +2,7 @@
  * Integration tests for the parser
  */
 
-import { parseClipboard } from "@/parser";
+import { createClipboardFromOcr, ItemRarity, parseClipboard } from "@/parser";
 import { CharmQuality, NormalItem, RareItem, SpectreIncSpirit } from "./items";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
@@ -13,6 +13,28 @@ describe("Parse Item Properties", () => {
   beforeEach(async () => {
     setupTests();
     await init("en");
+  });
+
+  it("normalizes OCR text into a parseable item clipboard", () => {
+    const ocrText = RareItem.rawText
+      .replace(/^Item Class: Bows\nRarity: Rare\n/, "")
+      .replace("\n--------\n", "\n");
+    const clipboard = createClipboardFromOcr(ocrText, "Bows", ItemRarity.Rare);
+
+    expect(clipboard).toBeDefined();
+    if (!clipboard) return;
+    const parsed = parseClipboard(clipboard);
+    expect(parsed.isOk()).toBe(true);
+    expect(parsed._unsafeUnwrap().rarity).toBe(ItemRarity.Rare);
+  });
+
+  it("requires item class and at least the name and base from OCR", () => {
+    expect(
+      createClipboardFromOcr("Name\nBase", "", ItemRarity.Rare),
+    ).toBeUndefined();
+    expect(
+      createClipboardFromOcr("Name", "Bows", ItemRarity.Rare),
+    ).toBeUndefined();
   });
 
   it("parses bow dps", () => {

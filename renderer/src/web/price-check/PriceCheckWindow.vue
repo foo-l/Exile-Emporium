@@ -60,7 +60,59 @@
           :position="checkPosition"
           style="z-index: -1"
         />
-        <template v-if="item?.isErr()">
+        <div v-if="ocrSuggestion" class="p-3">
+          {{
+            t(
+              hostEnvironment?.cloudProvider === "geforce-now"
+                ? "app.ocr_enable_gfn"
+                : `app.ocr_enable_hint_${hostEnvironment?.platform ?? "other"}`,
+            )
+          }}
+        </div>
+        <div v-else-if="ocrDraft !== null" class="p-3 flex flex-col gap-2">
+          <div>{{ t("app.ocr_review_hint") }}</div>
+          <div v-if="ocrError" class="text-red-300">
+            {{ t(`app.ocr_${ocrError}`) }}
+          </div>
+          <template v-else>
+            <label
+              >{{ t("app.ocr_item_class") }}
+              <input
+                v-model="ocrItemClass"
+                class="w-full rounded bg-gray-900 p-1"
+              />
+            </label>
+            <label
+              >{{ t("app.ocr_rarity") }}
+              <select
+                v-model="ocrItemRarity"
+                class="w-full rounded bg-gray-900 p-1"
+              >
+                <option :value="ItemRarity.Normal">
+                  {{ t("app.normal") }}
+                </option>
+                <option :value="ItemRarity.Magic">{{ t("app.magic") }}</option>
+                <option :value="ItemRarity.Rare">{{ t("app.rare") }}</option>
+                <option :value="ItemRarity.Unique">
+                  {{ t("app.unique") }}
+                </option>
+              </select>
+            </label>
+            <textarea
+              v-model="ocrDraft"
+              rows="8"
+              class="w-full rounded bg-gray-900 p-2"
+            />
+            <button
+              class="btn self-end"
+              :disabled="!ocrItemClass.trim()"
+              @click="handleOcrDraft"
+            >
+              {{ t("app.price_check") }}
+            </button>
+          </template>
+        </div>
+        <template v-else-if="item?.isErr()">
           <ui-error-box class="m-4">
             <template #name>{{ t(item.error.name) }}</template>
             <template #actions
@@ -149,7 +201,14 @@ import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { AppConfig } from "@/web/Config";
-import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
+import type { HostEnvironment } from "@ipc/HostEnvironment";
+import {
+  createClipboardFromOcr,
+  ItemCategory,
+  ItemRarity,
+  parseClipboard,
+  ParsedItem,
+} from "@/parser";
 import RelatedItems from "./related-items/RelatedItems.vue";
 import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
@@ -255,6 +314,12 @@ export default defineComponent({
     });
 
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
+    const ocrDraft = ref<string | null>(null);
+    const ocrItemClass = ref("");
+    const ocrItemRarity = ref(ItemRarity.Rare);
+    const ocrError = ref<string | null>(null);
+    const ocrSuggestion = ref(false);
+    const hostEnvironment = ref<HostEnvironment | null>(null);
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
 
@@ -292,6 +357,23 @@ export default defineComponent({
       wm.show(props.config.wmId);
       checkPosition.value = e.position;
       advancedCheck.value = e.focusOverlay;
+      if (e.ocrDraft) {
+        ocrSuggestion.value = false;
+        ocrDraft.value = e.clipboard;
+        ocrError.value = e.ocrError ?? null;
+        ocrItemClass.value = "";
+        ocrItemRarity.value = ItemRarity.Rare;
+        return;
+      }
+      ocrSuggestion.value = Boolean(e.ocrSuggestion);
+      hostEnvironment.value = e.hostEnvironment ?? null;
+      if (e.ocrSuggestion) {
+        item.value = null;
+        return;
+      }
+      ocrSuggestion.value = false;
+      ocrDraft.value = null;
+      ocrError.value = null;
       performance.mark("price-check-start-handling-item");
       item.value = handleItemPaste({
         clipboard: e.clipboard,
@@ -304,7 +386,7 @@ export default defineComponent({
       performance.mark("price-check-event-end");
     });
 
-    function handleItemPaste(e: { clipboard: string; item: ParsedItem }) {
+    function handleItemPaste(e: { clipboard: string; item?: ParsedItem }) {
       const newItem = (e.item ? ok(e.item) : parseClipboard(e.clipboard))
         .andThen((item) =>
           (item.category === ItemCategory.HeistContract &&
@@ -333,6 +415,19 @@ export default defineComponent({
         });
       performance.mark("price-check-parse-end");
       return newItem;
+    }
+
+    function handleOcrDraft() {
+      if (ocrDraft.value === null) return;
+      const clipboard = createClipboardFromOcr(
+        ocrDraft.value,
+        ocrItemClass.value,
+        ocrItemRarity.value,
+      );
+      if (!clipboard) return;
+      ocrDraft.value = null;
+      item.value = handleItemPaste({ clipboard });
+      if (item.value.isOk()) queuePricesFetch();
     }
 
     function handleIdentification(identified: ParsedItem) {
@@ -442,6 +537,14 @@ export default defineComponent({
       item,
       advancedCheck,
       handleIdentification,
+      handleOcrDraft,
+      ocrDraft,
+      ocrItemClass,
+      ocrItemRarity,
+      ocrError,
+      ocrSuggestion,
+      hostEnvironment,
+      ItemRarity,
       overlayKey,
       isLeagueSelected,
       openLeagueSelection,

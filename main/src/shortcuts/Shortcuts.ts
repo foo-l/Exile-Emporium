@@ -33,6 +33,7 @@ export class Shortcuts {
   private stashScroll = false;
   private logKeys = false;
   private itemCopyMode: ItemCopyMode = "advanced";
+  private screenOcrEnabled = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
   private gameInput: GameInputPort;
@@ -118,6 +119,37 @@ export class Shortcuts {
     });
   }
 
+  private async captureAndRecognizeHeistGems(
+    target: string,
+    pressTime: number,
+  ) {
+    try {
+      const screenshot = await this.poeWindow.captureScreenshot();
+      const result = await this.ocrWorker.findHeistGems(screenshot);
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::ocr-text",
+        payload: {
+          target,
+          pressTime,
+          ocrTime: result.elapsed,
+          paragraphs: result.recognized.map((paragraph) => paragraph.text),
+          error: result.recognized.length ? undefined : "no-text",
+        },
+      });
+    } catch {
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::ocr-text",
+        payload: {
+          target,
+          pressTime,
+          ocrTime: Date.now() - pressTime,
+          paragraphs: [],
+          error: "capture-failed",
+        },
+      });
+    }
+  }
+
   updateDelay(delay: number) {
     this.clipboard.updateDelay(delay);
   }
@@ -129,12 +161,16 @@ export class Shortcuts {
     restoreClipboard: boolean,
     language: string,
     itemCopyMode: ItemCopyMode,
+    screenOcrEnabled: boolean,
   ) {
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
     this.itemCopyMode = itemCopyMode;
+    this.screenOcrEnabled = screenOcrEnabled;
     this.clipboard.updateOptions(restoreClipboard, logKeys);
-    this.ocrWorker.updateOptions(language);
+    // This phase bundles English and Russian OCR data. Other app languages
+    // use English OCR until their language models are added in the next phase.
+    this.ocrWorker.updateOptions(language === "ru" ? "ru" : "en");
 
     const copyItemShortcut = mergeTwoHotkeys(
       "Ctrl + C",
@@ -277,7 +313,36 @@ export class Shortcuts {
                   this.overlay.assertOverlayActive();
                 }
               })
-              .catch(() => {});
+              .catch(() => {
+                if (action.target !== "price-check") return;
+                if (this.screenOcrEnabled) {
+                  void this.captureAndSendItemText(
+                    pressPosition,
+                    action.target,
+                    Boolean(action.focusOverlay),
+                  );
+                } else {
+                  void this.poeWindow
+                    .detectHostEnvironment(
+                      this.screenOcrEnabled || process.platform !== "linux",
+                    )
+                    .then((hostEnvironment) => {
+                      this.sendOcrSuggestion(
+                        action.target,
+                        pressPosition,
+                        Boolean(action.focusOverlay),
+                        hostEnvironment,
+                      );
+                    })
+                    .catch(() => {
+                      this.sendOcrSuggestion(
+                        action.target,
+                        pressPosition,
+                        Boolean(action.focusOverlay),
+                      );
+                    });
+                }
+              });
 
             pressKeysToCopyItemText(
               entry.keepModKeys
@@ -293,29 +358,9 @@ export class Shortcuts {
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"
           ) {
-            if (process.platform !== "win32") return;
-
             const { action } = entry;
             const pressTime = Date.now();
-            const imageData = this.poeWindow.screenshot();
-            this.ocrWorker
-              .findHeistGems({
-                width: this.poeWindow.bounds.width,
-                height: this.poeWindow.bounds.height,
-                data: imageData,
-              })
-              .then((result) => {
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::ocr-text",
-                  payload: {
-                    target: action.target,
-                    pressTime,
-                    ocrTime: result.elapsed,
-                    paragraphs: result.recognized.map((p) => p.text),
-                  },
-                });
-              })
-              .catch(() => {});
+            void this.captureAndRecognizeHeistGems(action.target, pressTime);
           }
         },
       );
@@ -330,6 +375,78 @@ export class Shortcuts {
         globalShortcut.unregister(shortcutToElectron(entry.shortcut));
       }
     }
+  }
+
+  private async captureAndSendItemText(
+    position: { x: number; y: number },
+    target: string,
+    focusOverlay: boolean,
+  ) {
+    try {
+      const screenshot = await this.poeWindow.captureScreenshot();
+      const paragraphs = await this.ocrWorker.recognizeText(screenshot);
+      if (!paragraphs.length) {
+        this.sendOcrFailure(target, position, focusOverlay, "no-text");
+        return;
+      }
+      this.areaTracker.removeListeners();
+      this.server.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::item-text",
+        payload: {
+          target,
+          clipboard: paragraphs.join("\n"),
+          ocrDraft: true,
+          position,
+          focusOverlay,
+        },
+      });
+      if (focusOverlay && this.overlay.wasUsedRecently) {
+        this.overlay.assertOverlayActive();
+      }
+    } catch (error) {
+      this.logger.write(
+        `warn [Shortcuts] Experimental screen OCR fallback failed: ${String(error)}`,
+      );
+      this.sendOcrFailure(target, position, focusOverlay, "capture-failed");
+    }
+  }
+
+  private sendOcrFailure(
+    target: string,
+    position: { x: number; y: number },
+    focusOverlay: boolean,
+    ocrError: "capture-failed" | "no-text",
+  ) {
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::item-text",
+      payload: {
+        target,
+        clipboard: "",
+        ocrDraft: true,
+        ocrError,
+        position,
+        focusOverlay,
+      },
+    });
+  }
+
+  private sendOcrSuggestion(
+    target: string,
+    position: { x: number; y: number },
+    focusOverlay: boolean,
+    hostEnvironment?: import("../../../ipc/HostEnvironment").HostEnvironment,
+  ) {
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::item-text",
+      payload: {
+        target,
+        clipboard: "",
+        ocrSuggestion: true,
+        hostEnvironment,
+        position,
+        focusOverlay,
+      },
+    });
   }
 
   private unregister() {

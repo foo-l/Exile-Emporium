@@ -1,13 +1,13 @@
 import { Worker } from "worker_threads";
+import fs from "fs";
 import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import type { WorkerAPI } from "./link-worker";
-import type { ImageData } from "./utils";
 import { app } from "electron";
 import path from "path";
 
 export class OcrWorker {
-  private binDir = path.join(app.getPath("userData"), "apt-data/cv-ocr");
+  private binDir = getOcrAssetsDir();
   private api: Comlink.Remote<WorkerAPI>;
   private lang = "";
 
@@ -35,10 +35,43 @@ export class OcrWorker {
     }
   }
 
-  async findHeistGems(image: ImageData) {
+  async findHeistGems(png: Uint8Array) {
+    const transferable = Uint8Array.from(png);
     const result = await this.api.findHeistGems(
-      Comlink.transfer(image, [image.data.buffer]),
+      Comlink.transfer(transferable, [transferable.buffer]),
     );
     return result;
   }
+
+  async recognizeText(png: Uint8Array) {
+    const transferable = Uint8Array.from(png);
+    return this.api.recognizeText(
+      Comlink.transfer(transferable, [transferable.buffer]),
+    );
+  }
+}
+
+function getOcrAssetsDir() {
+  const userOverride = path.join(app.getPath("userData"), "apt-data/cv-ocr");
+  const requiredAssets = [
+    "tesseract-core-simd.js",
+    "tesseract-core-simd.wasm",
+    "opencv.js",
+    "opencv_js.wasm",
+    "eng.traineddata",
+    "rus.traineddata",
+    "heist-lock.bmp",
+  ];
+  if (
+    requiredAssets.every((asset) =>
+      fs.existsSync(path.join(userOverride, asset)),
+    )
+  ) {
+    return userOverride;
+  }
+
+  const bundledPath = app.isPackaged
+    ? path.join(process.resourcesPath, "cv-ocr")
+    : path.join(app.getAppPath(), "build/cv-ocr");
+  return bundledPath;
 }

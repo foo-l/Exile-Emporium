@@ -1,4 +1,4 @@
-import { screen, globalShortcut } from "electron";
+import { clipboard, screen, globalShortcut } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import {
   isModKey,
@@ -72,7 +72,7 @@ export class Shortcuts {
     ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">>,
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
-    this.clipboard = new HostClipboard(logger);
+    this.clipboard = new HostClipboard(logger, clipboard);
     this.gameInput = ports.input ?? uIOhook;
     this.itemTextSource = ports.itemTextSource ?? this.clipboard;
 

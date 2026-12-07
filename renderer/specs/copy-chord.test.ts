@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest";
 
 describe("item copy modifiers", () => {
   it("includes the game's show-mods key in advanced mode", () => {
-    expect(getItemCopyModifiers("advanced", "Alt")).toEqual([
-      "Ctrl",
-      "Alt",
-    ]);
+    expect(getItemCopyModifiers("advanced", "Alt")).toEqual(["Ctrl", "Alt"]);
   });
 
   it("uses Ctrl+C in plain compatibility mode", () => {

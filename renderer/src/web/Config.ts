@@ -2,6 +2,7 @@ import { reactive as deepReactive, shallowRef, toRaw } from "vue";
 import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
 import { HostConfig, ItemCopyMode, ShortcutAction } from "@ipc/types";
+import { getItemCopyMode } from "@ipc/itemCopyMode";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
@@ -688,8 +689,16 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 36) {
-    config.itemCopyMode = "advanced";
+    config.itemCopyMode = getItemCopyMode(
+      config.configVersion,
+      config.itemCopyMode,
+    );
     config.configVersion = 36;
+  } else {
+    config.itemCopyMode = getItemCopyMode(
+      config.configVersion,
+      config.itemCopyMode,
+    );
   }
   /* eslint-enable */
 

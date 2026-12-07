@@ -67,7 +67,13 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #7 | Opt-in screen OCR fallback, in-flow review, and OS/GFN environment guidance | Merged into fork `master` (`6aa263952391f1e41f2ac016500edbf4f2d5cf34`) |
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 | #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`) |
-| #10 | Automatic PoE 1/2 and GFN host-window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`); live GFN behavior remains unverified |
+| #10 | Automatic PoE 1/2 and GFN host window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`) |
+| #11 | Load the resolved OCR language plus English | Open; implementation and local validation complete. Branch refresh conflicts in roadmap/status docs after newer fork PRs; resolve and inspect fresh checks. |
+| #13 | Update renderer postcss-selector-parser | Merged into fork `master` as `e0c8d25336950387f6a2506f75fb3dcace075f9c` |
+| #14 | Update renderer cross-spawn to 7.1.2 | Merged into fork `master` as `2cf92144d72f7ca2b39b24e8381a2bdc601a7c87`; renderer critical advisory cleared |
+| #15 | Update renderer source-map-js | Merged into fork `master` as `93ee03f82c72f861a3021beb6102cd60fffcd419` |
+| #16 | Update renderer brace-expansion | Merged into fork `master` as `249d0cb4e218fb52b2280e4b89b834fc75b9cdc2` |
+| #21 | Dependency and security automation | Merged into fork `master` as `06b16f5f3c910fd21cbe0672da399a4662a55904`; PR checks passed |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
@@ -94,6 +100,14 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - **Local validation:** `pre-commit run --all-files` passed; main typecheck, lint, production build, and ten-model worker initialization passed; renderer tests passed (555 passed, 2 skipped), typecheck, lint, and production build passed. `npm run package -- --dir --mac` succeeded for arm64, and the packaged app contains all ten models, the language manifest, and third-party notices (35 MB OCR resources). macOS code signing was skipped because no signing identity is configured; this is a packaging check, not a signed distribution test.
 - **GitHub checks:** Lint & Format passed in 2m02s; Tests passed in 2m28s on final PR head `e85b5154bcacf3e87e5dc1dbd23912900475c191`. Tests included initializing all ten language models in the Tesseract WASM worker.
 - **Runtime limitation:** model initialization proves the bundled language data loads. It does not measure recognition accuracy on actual game tooltips. Italian recognition does not add Italian parser/trade-data support.
+
+## Priority update: repository security automation
+
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. GitHub currently reports 161 open Dependabot alerts (2 critical, 75 high, 69 medium, 15 low). The remaining criticals are `cross-spawn` in the main app and docs lockfiles. Counts change as alerts update.
+
+Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Its Lint & Format, Tests, Dependency Review, CodeQL, and zizmor checks passed. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
+
+GitHub initially showed no checks on PR #11 or the first Dependabot PRs. Dependabot workflows appeared after a delay; PR #11 checks passed on head `d3a9c2c` after a base update. Newer master merges made that branch conflict in the documentation, so it must be refreshed and checked again. Do not infer success from stale-head runs or describe an absent run as pending.
 
 ## Ordered remaining work
 
@@ -124,7 +138,7 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 ### Completed phase — automatic game and GFN window targeting (fork PR #10)
 
 - **PR #9 feasibility merge:** `0e9c2ecc906681dfc133353a197eb3a908f5c726`; Lint & Format and Tests passed on its reviewed head.
-- **PR #10 merge:** `23c6a32951b06d10a267a41ea71ae413d90fc139`; Lint & Format and Tests passed on reviewed head `4f183c72785bcc8ead5dd89b8535e905fef35a20`.
+- **Status:** merged into fork `master` as `23c6a32951b06d10a267a41ea71ae413d90fc139`.
 - [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
 - [x] Map the code gap: environment detection did not choose the capture source or overlay target; both depended on configured title.
 - [x] Keep this phase limited to GeForce NOW plus game-window detection; no additional cloud providers are proposed.
@@ -133,23 +147,25 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Add tests for PoE 1/PoE 2/GFN title resolution and ambiguous/missing/unavailable source behavior.
 - [x] Update the GFN guide with a manual live-session checklist. No live session is available in this environment, so capture, overlay, hotkey, OCR accuracy, latency, and setup friction remain unverified.
 - [x] Merge the focused GFN feasibility PR with runtime limitations explicit.
-- [x] Finish independent review and inspect the final diff; no duplicate open PR existed.
-- [x] Merge fork PR #10 after both required checks passed. Live GFN testing remains outstanding, so runtime compatibility is unverified.
+- [x] Finish review, inspect the final diff, and merge fork PR #10 after checks passed.
+- [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
 
-### Active phase — resolved language plus English (fork PR #11)
+### Active OCR phase — resolved language plus English (fork PR #11)
 
 - [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
 - [x] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
 - [x] Extend the verifier to assert active languages for all ten locale choices sequentially, so it never loads all models at once.
 - [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
-- [x] Independent review found no remaining material issues; local pre-commit, type/lint/build checks, renderer tests, and sequential runtime model verification pass.
-- [ ] Inspect the final diff, open a separate fork PR, and inspect all required checks.
+- [x] Open a separate fork PR after the GFN implementation phase.
+- [ ] Resolve the docs conflict against current master and inspect fresh PR checks before merging.
 
 ### Fork setup and docs
 
 - [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
 - [ ] Verify Pages configuration/build and fork issue templates.
-- [ ] Configure and validate Dependabot updates/security alerts, code scanning, dependency review, workflow security checks, and branch protection on the fork.
+- [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
+- [ ] Resolve every current Dependabot PR, including major upgrades; verify checks and run deeper package/platform validation before merging or close with a documented reason.
+- [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
 - [ ] Set up and validate repo agent instructions and checks on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.
 - [ ] Review Awakened PoE Trade as the source lineage, compare inherited architecture and UX, and record attribution/rebranding implications.

@@ -20,6 +20,10 @@ Maintain and improve the user's fork, [`foo-l/Exiled-Exchange-2`](https://github
 10. Check CI/build/tag/release behavior. Copy useful GitHub checks and repository setup to the fork. Do not touch upstream settings/releases.
 11. The user authorized opening and autonomously merging PRs on the fork after reviewing the diff and confirming all required checks are green.
 12. Keep PRs phased and small. Do not accumulate independent features in one PR. Continue e2e through implementation, validation, PR, check review, merge, and next phase.
+13. At runtime, load only the resolved OCR language plus English (English only when it is the resolved language). Resolution uses app locale or explicit OCR override; image-language auto-detection is not implemented.
+14. Automatically detect and target Path of Exile 1, Path of Exile 2, and GeForce NOW host windows where available. Preserve a manual title override and do not request screen-recording permission solely for detection.
+15. Maintain the fork as a serious project with actionable dependency/security bots, CI checks, branch protection, Pages, agent guidance, and accurate setup/release documentation.
+16. Review the upstream Awakened PoE Trade codebase as architectural and product lineage when writing the assessment and evaluating rebranding.
 
 ## Initial plan and how it changed
 
@@ -29,9 +33,9 @@ The first assessment plan was grouped into three phases:
 - **Phase 2: supported macOS workflow.** PR 3 for compatibility docs/tests; PR 4 for platform input/window/item-text interfaces.
 - **Phase 3: GFN feasibility.** PR 5 for manual item-text entry; PR 6 for local capture/OCR prototype.
 
-The user then clarified that all platforms must share features and user journeys, setup should be automatic, OCR must be bundled and optional, and OCR cannot use a separate capture action. This expanded the target from a macOS-only workaround into a shared desktop OCR fallback. The user also asked for Italian and broader OCR language support, a focused GFN architecture study, a fork-correct README, repository setup/Pages/agent guidance, and later review of every upstream PR and issue.
+The user then clarified that all platforms must share features and user journeys, setup should be automatic, OCR must be bundled and optional, and OCR cannot use a separate capture action. This expanded the target from a macOS-only workaround into a shared desktop OCR fallback. The user also asked for Italian and broader OCR language support, runtime loading limited to the resolved language plus English, automatic PoE 1/2 and GFN window detection, practical GFN implementation, dependency/security bots, a fork-correct README, repository setup/Pages/agent guidance, Awakened PoE Trade lineage research, and later review of every upstream PR and issue.
 
-To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 is multilingual OCR/Italian; PR 9 is GFN-only architecture experiments. Fork documentation/setup, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`FORK_ROADMAP.md`](FORK_ROADMAP.md).
+To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 bundles multilingual OCR/Italian data; PR 9 began as GFN feasibility research and is being extended with automatic local game/GFN window targeting; PR 10 will initialize only the resolved OCR model plus English. Fork documentation/security setup, upstream Awakened PoE Trade lineage research, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`FORK_ROADMAP.md`](FORK_ROADMAP.md).
 
 ## Original assessment deliverables still required
 
@@ -46,6 +50,7 @@ The first request was a comprehensive technical assessment before implementation
 - Prioritized roadmap with impact, complexity, and risks.
 - Automated-test gaps and recommended unit/integration/CI/manual validation strategy.
 - Traceability from every relevant open upstream issue/PR to current source/tests and the fork's disposition. Avoid duplicate work and unreviewed patch copies.
+- Source lineage and UX comparison with [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade), including what EE2 inherited, where it diverged for PoE 2, its current platform/GFN claims, license/attribution, and the practical cost of rebranding.
 
 Make this an evidence report, not marketing copy. Cite source paths, issue/PR URLs, commands, and reproduction evidence. Mark unverified claims and work requiring macOS/GFN runtime access.
 
@@ -61,6 +66,7 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #6 | Fork build/release/check workflow maintenance | Merged into fork `master` |
 | #7 | Opt-in screen OCR fallback, in-flow review, and OS/GFN environment guidance | Merged into fork `master` (`6aa263952391f1e41f2ac016500edbf4f2d5cf34`) |
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
+| #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`); implementation follow-up active |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
@@ -114,23 +120,37 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Finish independent review, inspect the final diff, and open the fork PR.
 - [x] Inspect every required check and merge only when green; record merge SHA and CI result.
 
-### Active phase — GeForce NOW feasibility
+### Active phase — automatic game and GFN window targeting (fork PR #10)
 
-- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/9
-- **Status:** documentation-only PR open; check the current fork CI before merging. No product behavior changes are included because a live GFN session is unavailable for capture, hotkey, fullscreen, or OCR measurements.
+- **PR #9 feasibility merge:** `0e9c2ecc906681dfc133353a197eb3a908f5c726`; Lint & Format and Tests passed on its reviewed head.
+- **Status:** implementing the requested behavior as a new PR because PR #9 is already merged. The code review and docs remain on master; PR #10 will contain the working target selection and automatic PoE 1/2 window detection.
 - [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
-- [x] Map the current code path and its limitation: environment detection does not choose the capture source or update overlay attachment; capture still uses the configured title.
-- [x] Keep this phase limited to GeForce NOW; no additional providers are proposed.
+- [x] Map the code gap: environment detection did not choose the capture source or overlay target; both depended on configured title.
+- [x] Keep this phase limited to GeForce NOW plus game-window detection; no additional cloud providers are proposed.
+- [ ] Resolve a target from visible PoE 1, PoE 2, or GFN host window sources; preserve an explicit title override and avoid enumerating macOS sources before screen permission is already granted.
+- [ ] Expose the detected target/game clearly enough to diagnose ambiguity without logging screen contents, item text, or clipboard contents.
+- [ ] Add tests for PoE 1/PoE 2/GFN title resolution and ambiguous/missing source behavior.
 - [ ] Measure capture, overlay, hotkey, OCR accuracy, latency, and setup friction on a live GFN session. No live session is available in this environment, so do not mark these measurements complete.
-- [x] Open a focused feasibility-documentation PR with runtime limitations explicit.
-- [ ] Inspect all required PR checks and merge only when green. If live testing remains unavailable, keep the result explicitly unverified and make no GFN product compatibility claim.
+- [x] Merge the focused GFN feasibility PR with runtime limitations explicit.
+- [ ] Open fork PR #10 for the implementation after final review and duplicate check.
+- [ ] Inspect all required PR checks and merge only when green. If live testing remains unavailable, keep runtime behavior unverified.
+
+### Next OCR phase — resolved language plus English (fork PR #11)
+
+- [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
+- [ ] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
+- [ ] Extend the verifier to assert active languages for all ten locale choices, sequentially, so it never loads all models at once.
+- [ ] Document that language resolution comes from app locale or OCR override, not image-language detection.
+- [ ] Open a separate fork PR after the GFN implementation phase and inspect all required checks.
 
 ### Fork setup and docs
 
-- [ ] Restore and review deferred README/fork link changes from the current local stash; make all release/site/issues links and attribution correct for `foo-l`.
+- [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
 - [ ] Verify Pages configuration/build and fork issue templates.
+- [ ] Configure and validate Dependabot updates/security alerts, code scanning, dependency review, workflow security checks, and branch protection on the fork.
 - [ ] Set up and validate repo agent instructions and checks on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.
+- [ ] Review Awakened PoE Trade as the source lineage, compare inherited architecture and UX, and record attribution/rebranding implications.
 - [ ] Split documentation/setup work into its own fork PR if it is not small enough to include with another coherent phase.
 
 ### Upstream contribution audit
@@ -150,7 +170,7 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ### Final project completion criteria
 
-- [ ] Finish PRs 7–9 and the fork docs/repository setup phases.
+- [ ] Finish PRs 7–10, automatic game-window detection, and the fork docs/repository setup phases.
 - [ ] Write `TECHNICAL_ASSESSMENT.md` covering all original assessment deliverables above.
 - [ ] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item.
 - [ ] Complete platform build/release validation and record what requires live macOS or GFN access.

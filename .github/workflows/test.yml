@@ -8,6 +8,7 @@ on:
       - master
       - dev
       - "work/**"
+  workflow_dispatch:
 
 jobs:
   lint-and-format:

@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - 'master'
-    tags-ignore:
-      - '**'
+    tags:
+      - 'v*'
     paths-ignore:
       - 'docs/**'
       - README.md
@@ -34,6 +34,8 @@ jobs:
 
   package:
     needs: renderer
+    permissions:
+      contents: write
     strategy:
       matrix:
         os: [windows-2025, ubuntu-22.04, macos-14]
@@ -57,7 +59,8 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Hash
       if: ${{ startsWith(matrix.os, 'windows') }}
-      run: type .\main\dist\latest.yml
+      shell: pwsh
+      run: Get-Content .\main\dist\latest.yml
     - name: Hash
       if: ${{ startsWith(matrix.os, 'ubuntu') }}
       run: cat ./main/dist/latest-linux.yml

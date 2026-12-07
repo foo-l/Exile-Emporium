@@ -114,13 +114,13 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Finish independent review, inspect the final diff, and open the fork PR.
 - [x] Inspect every required check and merge only when green; record merge SHA and CI result.
 
-### Next phase — GeForce NOW architecture experiments only
+### Active phase — GeForce NOW feasibility
 
-- [ ] Research GFN clipboard direction, local app/browser capture visibility, OS permissions, fullscreen behavior, and supported integration surfaces.
-- [ ] Prototype and measure alternatives: configured-window capture/OCR, clipboard read-back observation, and any supported local/remote bridge or adapter seam.
-- [ ] Record what is technically possible, what is blocked by GFN boundaries, measured accuracy/latency/setup cost, and whether a live GFN session was available.
-- [ ] Do not add support for Shadow, Boosteroid, Xbox Cloud Gaming, Luna, or other providers in this phase.
-- [ ] Open a GFN-only fork PR only if the experiment yields a focused, reviewable implementation; otherwise record the conclusion in docs.
+- [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
+- [x] Map the current code path and its limitation: environment detection does not choose the capture source or update overlay attachment; capture still uses the configured title.
+- [x] Keep this phase limited to GeForce NOW; no additional providers are proposed.
+- [ ] Measure capture, overlay, hotkey, OCR accuracy, latency, and setup friction on a live GFN session. No live session is available in this environment, so do not mark these measurements complete.
+- [ ] Open and merge the focused feasibility-documentation PR after validation. If live testing remains unavailable, keep the result explicitly unverified and make no GFN product compatibility claim.
 
 ### Fork setup and docs
 

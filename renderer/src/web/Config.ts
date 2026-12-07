@@ -172,7 +172,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 38,
+  configVersion: 39,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -217,7 +217,7 @@ export const defaultConfig = (): Config => ({
   ],
   clientLog: null,
   gameConfig: null,
-  windowTitle: "Path of Exile 2",
+  windowTitle: "",
   logKeys: false,
   accountName: "",
   stashScroll: true,
@@ -723,6 +723,15 @@ function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 38) {
     config.screenOcrLanguage = "auto";
     config.configVersion = 38;
+  }
+  if (config.configVersion < 39) {
+    if (
+      config.windowTitle === "Path of Exile" ||
+      config.windowTitle === "Path of Exile 2"
+    ) {
+      config.windowTitle = "";
+    }
+    config.configVersion = 39;
   }
   /* eslint-enable */
 

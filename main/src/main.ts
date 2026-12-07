@@ -116,12 +116,43 @@ let tray: AppTray;
         );
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
-          (cfg) => {
-            overlay.updateOpts(
+          async (cfg) => {
+            const target = await overlay.updateOpts(
               cfg.overlayKey,
               cfg.windowTitle,
               cfg.hideOverlayOnBlur,
+              cfg.screenOcrEnabled,
             );
+            if (target.resolution === "detected") {
+              const game =
+                target.gameVersion === "poe1"
+                  ? "Path of Exile 1"
+                  : target.gameVersion === "poe2"
+                    ? "Path of Exile 2"
+                    : "GeForce NOW window";
+              const provider = target.cloudProvider
+                ? " through GeForce NOW"
+                : "";
+              logger.write(
+                `info [GameWindow] Auto-detected ${game}${provider}`,
+              );
+            } else if (target.resolution === "ambiguous") {
+              logger.write(
+                "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+              );
+            } else if (target.resolution === "fallback") {
+              logger.write(
+                "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default.",
+              );
+            } else if (target.resolution === "permission-required") {
+              logger.write(
+                "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart EE2 to detect and attach to the game window.",
+              );
+            } else if (target.resolution === "unavailable") {
+              logger.write(
+                "warn [GameWindow] Window detection is unavailable in this session; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+              );
+            }
             shortcuts.updateActions(
               cfg.shortcuts,
               cfg.stashScroll,

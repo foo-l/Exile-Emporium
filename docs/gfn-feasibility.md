@@ -10,19 +10,21 @@ This phase investigates GeForce NOW only. It does not add other cloud providers.
 
 1. The item-check shortcut first asks the local clipboard service for item text.
 2. If clipboard acquisition fails and experimental OCR is enabled, `Shortcuts.captureAndSendItemText` asks `GameWindow.captureScreenshot` for a frame.
-3. `GameWindow.captureScreenshot` enumerates Electron window sources, then selects the one whose host title matches the configured `windowTitle`. It returns that source's thumbnail as PNG.
+3. On startup, `GameWindow` enumerates host window sources where the OS allows it and resolves an automatic target. It selects a single visible PoE 1/PoE 2 title, or a single GFN client title when the streamed game title is not exposed. An explicit `windowTitle` remains a manual override. The same resolved title is used for overlay attachment and screenshot selection.
 4. The bundled Tesseract WASM worker recognizes text. The existing price-check window lets the user review the OCR draft and fill in item class and rarity.
 5. `OverlayController.attachByTitle` attaches the overlay to a host window title.
 
 Relevant code: `main/src/shortcuts/Shortcuts.ts`, `main/src/windowing/GameWindow.ts`, `main/src/windowing/OverlayWindow.ts`, `main/src/vision/link-main.ts`, and `main/src/vision/link-worker.ts`.
 
-The host-environment detector can recognize GeForce NOW from configured or host-visible window titles, subject to OS permission rules. That detection currently informs guidance; it does not select a different capture source or change overlay attachment. The standard path therefore still depends on the configured title matching the actual local streaming window.
+The host-environment detector and target resolver are shared code. Detection records only the coarse result and does not log source titles, screenshots, clipboard contents, or item text. macOS source enumeration is skipped unless Screen Recording permission is already granted; the app does not request that permission just to detect a target. If macOS permission is absent, the app logs that automatic detection was skipped and keeps the existing PoE 2 fallback. After granting Screen Recording, restart EE2 so detection and the one-time overlay attachment can run again. Changes to the manual title override also require a restart because `electron-overlay-window` only permits one target attachment per process.
+
+Automatic title resolution is best effort. A single PoE window title wins over a GFN client title because the game source is the useful capture/overlay target. If neither game is exposed but exactly one GFN title exists, that GFN window is selected. Multiple game titles are treated as ambiguous and fall back to PoE 2 rather than silently selecting the wrong game. The app still has PoE 2-specific pricing/parser behavior; recognizing or targeting a PoE 1 window does not imply full PoE 1 support.
 
 ## Architecture options
 
 | Option | What it can provide | Setup and limitations | Disposition |
 |---|---|---|---|
-| Local Electron window capture | A frame of a GFN client/browser window rendered on the user's machine | Requires capture permission where the OS requires it. Source titles, thumbnails, fullscreen behavior, and stream surfaces need live validation. Current code only captures the configured title match (apart from the existing single-source Linux fallback). | Keep as the first experiment. Reuse the normal OCR fallback and item-check UI. |
+| Local Electron window capture | A frame of a GFN client/browser window rendered on the user's machine | Requires capture permission where the OS requires it. Source titles, thumbnails, fullscreen behavior, and capture availability need live validation. Current code resolves one host target automatically where the platform exposes source titles, but actual stream-frame capture is unverified. | Keep as the first experiment. Reuse the normal OCR fallback and item-check UI. |
 | Read back remote clipboard | The text copied by the remote game | NVIDIA documents pasting local text into the stream and states that GFN does not expose full clipboard functionality. No supported read-back API is documented. | Treat as unavailable unless NVIDIA publishes a supported interface. Do not poll or scrape undocumented internals. |
 | Browser extension frame capture | A visible frame from the active GFN web tab | Chrome's `captureVisibleTab` requires `activeTab` or broad URL permission. Sending frames to EE2 also requires a native-messaging bridge, which must be installed and registered with the browser. This creates browser-specific setup and another permissions surface. It is not a low-friction default path. | Keep as a prototype alternative only if local window capture fails in a real browser session. Do not ship yet. |
 | Code inside the remote game/session | Direct item text, game memory, or server-side capture | No supported EE2 or NVIDIA interface is available to install code into the managed game session. It would also cross a provider boundary and undermine a shared local workflow. | Out of scope. |
@@ -48,6 +50,18 @@ Use the same normal item hotkey and price-check workflow. Do not add a separate 
 - Which permissions were required and the number of setup actions.
 
 Do not log screenshots, clipboard contents, or recognized item text in diagnostics. Record only outcomes, dimensions, timings, and coarse error counts.
+
+## User validation checklist
+
+The host-side implementation is ready for a live check, but this repository environment has no active GFN stream. To test it without adding a separate app action:
+
+1. Leave General → Game window title blank (automatic selection) and enable experimental screen OCR.
+2. Start a GFN session with PoE 2 and keep the stream windowed for the first pass. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 before testing so the one-time target detection can run with access.
+3. Hover a representative item and use the normal price-check hotkey. If clipboard read-back is unavailable, the existing workflow should fall back to OCR and open the usual item review.
+4. Repeat with the GFN client/browser fullscreen, then with the browser client if relevant. Note whether the game source is detected, the screenshot contains the tooltip, the overlay stays visible, and the hotkey reaches EE2.
+5. If auto-selection attaches to the wrong host window, copy that window's visible title into General → Game window title and repeat.
+
+Please report only the outcome, OS/client, windowed/fullscreen mode, whether manual title selection was needed, and any visible error. Do not send screenshots or logs containing item/clipboard text unless they have been reviewed for private information.
 
 ## Current conclusion and follow-up
 

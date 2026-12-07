@@ -127,12 +127,12 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
 - [x] Map the code gap: environment detection did not choose the capture source or overlay target; both depended on configured title.
 - [x] Keep this phase limited to GeForce NOW plus game-window detection; no additional cloud providers are proposed.
-- [ ] Resolve a target from visible PoE 1, PoE 2, or GFN host window sources; preserve an explicit title override and avoid enumerating macOS sources before screen permission is already granted.
-- [ ] Expose the detected target/game clearly enough to diagnose ambiguity without logging screen contents, item text, or clipboard contents.
-- [ ] Add tests for PoE 1/PoE 2/GFN title resolution and ambiguous/missing source behavior.
-- [ ] Measure capture, overlay, hotkey, OCR accuracy, latency, and setup friction on a live GFN session. No live session is available in this environment, so do not mark these measurements complete.
+- [x] Resolve a target from visible PoE 1, PoE 2, or GFN host window sources; preserve an explicit title override and avoid enumerating macOS sources before screen permission is already granted.
+- [x] Expose detected/ambiguous/fallback/permission-gated status without logging screen contents, item text, or clipboard contents.
+- [x] Add tests for PoE 1/PoE 2/GFN title resolution and ambiguous/missing/unavailable source behavior.
+- [x] Update the GFN guide with a manual live-session checklist. No live session is available in this environment, so capture, overlay, hotkey, OCR accuracy, latency, and setup friction remain unverified.
 - [x] Merge the focused GFN feasibility PR with runtime limitations explicit.
-- [ ] Open fork PR #10 for the implementation after final review and duplicate check.
+- [ ] Finish independent review, inspect the final diff, and open fork PR #10 after confirming there is no duplicate open PR.
 - [ ] Inspect all required PR checks and merge only when green. If live testing remains unavailable, keep runtime behavior unverified.
 
 ### Next OCR phase — resolved language plus English (fork PR #11)

@@ -6,6 +6,7 @@ import {
   mergeTwoHotkeys,
 } from "../../../ipc/KeyToCode";
 import { getItemCopyModifiers } from "../../../ipc/CopyChord";
+import { pressKeysToCopyItemText } from "./CopyInput";
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
@@ -13,9 +14,14 @@ import { OcrWorker } from "../vision/link-main";
 import type { ItemCopyMode, ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
-import type { GameWindow } from "../windowing/GameWindow";
 import type { GameConfig } from "../host-files/GameConfig";
 import type { ServerEvents } from "../server";
+import type {
+  GameInputPort,
+  GamePlatformPorts,
+  GameWindowPort,
+  ItemTextSource,
+} from "../platform/GameServices";
 
 type UiohookKeyT = keyof typeof UiohookKey;
 const UiohookToName = Object.fromEntries(
@@ -29,13 +35,16 @@ export class Shortcuts {
   private itemCopyMode: ItemCopyMode = "advanced";
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  private gameInput: GameInputPort;
+  private itemTextSource: ItemTextSource;
 
   static async create(
     logger: Logger,
     overlay: OverlayWindow,
-    poeWindow: GameWindow,
+    poeWindow: GameWindowPort,
     gameConfig: GameConfig,
     server: ServerEvents,
+    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> = {},
   ) {
     const ocrWorker = await OcrWorker.create();
     const shortcuts = new Shortcuts(
@@ -45,6 +54,7 @@ export class Shortcuts {
       gameConfig,
       server,
       ocrWorker,
+      ports,
     );
     return shortcuts;
   }
@@ -52,13 +62,16 @@ export class Shortcuts {
   private constructor(
     private logger: Logger,
     private overlay: OverlayWindow,
-    private poeWindow: GameWindow,
+    private poeWindow: GameWindowPort,
     private gameConfig: GameConfig,
     private server: ServerEvents,
     private ocrWorker: OcrWorker,
+    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">>,
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
     this.clipboard = new HostClipboard(logger);
+    this.gameInput = ports.input ?? uIOhook;
+    this.itemTextSource = ports.itemTextSource ?? this.clipboard;
 
     this.poeWindow.on("active-change", (isActive) => {
       process.nextTick(() => {
@@ -74,7 +87,7 @@ export class Shortcuts {
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", (e) => {
       if (e.action === "stash-search") {
-        stashSearch(e.text, this.clipboard, this.overlay);
+        stashSearch(e.text, this.clipboard, this.overlay, this.gameInput);
       }
     });
 
@@ -97,9 +110,9 @@ export class Shortcuts {
 
       if (!isStashArea(e, this.poeWindow)) {
         if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight);
+          this.gameInput.keyTap(UiohookKey.ArrowRight);
         } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft);
+          this.gameInput.keyTap(UiohookKey.ArrowLeft);
         }
       }
     });
@@ -194,13 +207,16 @@ export class Shortcuts {
             const nonModKey = entry.shortcut
               .split(" + ")
               .filter((key) => !isModKey(key))[0];
-            uIOhook.keyToggle(UiohookKey[nonModKey as UiohookKeyT], "up");
+            this.gameInput.keyToggle(
+              UiohookKey[nonModKey as UiohookKeyT],
+              "up",
+            );
           } else {
             entry.shortcut
               .split(" + ")
               .reverse()
               .forEach((key) => {
-                uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
+                this.gameInput.keyToggle(UiohookKey[key as UiohookKeyT], "up");
               });
           }
 
@@ -208,14 +224,24 @@ export class Shortcuts {
             this.areaTracker.removeListeners();
             this.overlay.toggleActiveState();
           } else if (entry.action.type === "paste-in-chat") {
-            typeInChat(entry.action.text, entry.action.send, this.clipboard);
+            typeInChat(
+              entry.action.text,
+              entry.action.send,
+              this.clipboard,
+              this.gameInput,
+            );
           } else if (entry.action.type === "trigger-event") {
             this.server.sendEventTo("broadcast", {
               name: "MAIN->CLIENT::widget-action",
               payload: { target: entry.action.target },
             });
           } else if (entry.action.type === "stash-search") {
-            stashSearch(entry.action.text, this.clipboard, this.overlay);
+            stashSearch(
+              entry.action.text,
+              this.clipboard,
+              this.overlay,
+              this.gameInput,
+            );
           } else if (entry.action.type === "copy-item") {
             const { action } = entry;
 
@@ -234,7 +260,7 @@ export class Shortcuts {
               );
             }
 
-            this.clipboard
+            this.itemTextSource
               .readItemText()
               .then((clipboard) => {
                 this.areaTracker.removeListeners();
@@ -259,6 +285,9 @@ export class Shortcuts {
                 : undefined,
               this.gameConfig.showModsKey,
               this.itemCopyMode,
+              this.gameInput,
+              (key) => UiohookKey[key as UiohookKeyT],
+              process.platform === "darwin",
             );
           } else if (
             entry.action.type === "ocr-text" &&
@@ -308,40 +337,10 @@ export class Shortcuts {
   }
 }
 
-function pressKeysToCopyItemText(
-  pressedModKeys: string[] = [],
-  showModsKey: string,
-  itemCopyMode: ItemCopyMode = "advanced",
-) {
-  let keys = getItemCopyModifiers(itemCopyMode, showModsKey);
-  if (process.platform !== "darwin") {
-    // On non-Mac platforms, don't toggle keys that are already being pressed.
-    //
-    // For unknown reasons, we need to toggle pressed keys on Mac for advanced
-    // mod descriptions to be copied. You can test this by setting the shortcut
-    // to "Alt + any letter". They'll work with this line, but not if it's
-    // commented out.
-    keys = keys.filter((key) => !pressedModKeys.includes(key));
-  }
-
-  for (const key of keys) {
-    uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "down");
-  }
-
-  // finally press `C` to copy text
-  uIOhook.keyTap(UiohookKey.C);
-
-  // Timeout to enforce release of keys
-  // Game was dropping the release inputs for some reason
-  setTimeout(() => {
-    keys.reverse();
-    for (const key of keys) {
-      uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
-    }
-  }, 10);
-}
-
-function isStashArea(mouse: UiohookWheelEvent, poeWindow: GameWindow): boolean {
+function isStashArea(
+  mouse: UiohookWheelEvent,
+  poeWindow: GameWindowPort,
+): boolean {
   if (
     !poeWindow.bounds ||
     mouse.x > poeWindow.bounds.x + poeWindow.uiSidebarWidth

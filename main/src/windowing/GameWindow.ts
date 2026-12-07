@@ -1,11 +1,9 @@
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
+import type { GameWindowPort } from "../platform/GameServices";
 
-export interface GameWindow {
-  on: (event: "active-change", listener: (isActive: boolean) => void) => this;
-}
-export class GameWindow extends EventEmitter {
+export class GameWindow extends EventEmitter implements GameWindowPort {
   private _isActive = false;
   private _isTracking = false;
 

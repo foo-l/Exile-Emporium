@@ -6,7 +6,7 @@ import {
 } from "electron-overlay-window";
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
-import type { GameWindow } from "./GameWindow";
+import type { GameWindowPort } from "../platform/GameServices";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -20,7 +20,7 @@ export class OverlayWindow {
   constructor(
     private server: ServerEvents,
     private logger: Logger,
-    private poeWindow: GameWindow,
+    private poeWindow: GameWindowPort,
   ) {
     this.server.onEventAnyClient(
       "OVERLAY->MAIN::focus-game",

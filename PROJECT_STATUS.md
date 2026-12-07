@@ -59,10 +59,11 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #4 | Platform input/window/item-text interfaces | Merged into fork `master` |
 | #5 | Manual item-text entry path | Merged into fork `master` |
 | #6 | Fork build/release/check workflow maintenance | Merged into fork `master` |
+| #7 | Opt-in screen OCR fallback, in-flow review, and OS/GFN environment guidance | Merged into fork `master` (`6aa263952391f1e41f2ac016500edbf4f2d5cf34`) |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
 
-## Active checkpoint: PR 7
+## Completed checkpoint: PR 7
 
 - **Title:** Add opt-in screen OCR fallback
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/7
@@ -74,6 +75,13 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - **GitHub checks:** The first commit's Tests passed; Lint & Format failed because the format hooks modified files. Later pushed commit `12baa108` passed both required checks. A further local change connects detection to actual host window titles and is not yet pushed; rerun CI after pushing. Do not merge until checks pass for the final commit.
 - **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured title and host-visible window titles; clipboard failure is the dependable signal to offer OCR.
 - **Follow-up contents:** notification that OCR is available after clipboard failure; reusable host environment detector for OS and best-effort GFN from configured and host-visible window titles; platform-specific permission guidance; detector tests; and project-status documents. macOS source enumeration is skipped until Screen Recording is already granted; Linux source enumeration is skipped until OCR is opted in.
+
+## Active checkpoint: PR 8
+
+- **Title:** Multilingual OCR and Italian
+- **Branch:** `work/ocr-languages`, created from fork `master` after PR #7 merge.
+- **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Do not add full Italian parser/trade localization or other cloud providers here.
+- **Status:** analysis and implementation not yet complete.
 
 ## Ordered remaining work
 
@@ -90,6 +98,8 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [ ] Merge PR #7 only after every required check is green. Record merge SHA and update this file.
 
 ### PR 8 — Multilingual OCR including Italian
+
+- [ ] Verify language model sources, compatible Tesseract version, licenses, and checksums.
 
 - [ ] Select and pin compatible Tesseract data for existing app locales plus Italian; verify licenses and checksums.
 - [ ] Bundle language models in all release targets without manual user setup.

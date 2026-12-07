@@ -42,7 +42,7 @@
     "ini": "^6.0.0",
     "prettier": "3.4.2",
     "typescript": "5.9.x",
-    "ws": "^8.16.0"
+    "ws": "^8.23.0"
   },
   "optionalDependencies": {
     "@typescript-eslint/eslint-plugin": "^5.0.0",

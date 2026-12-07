@@ -30,10 +30,10 @@ describe("HostClipboard with asynchronous Electron clipboard methods", () => {
     const firstRead = hostClipboard.readItemText();
     const concurrentRead = hostClipboard.readItemText();
 
-    await expect(firstRead).resolves.toBe(
+    await expect(firstRead).resolves.toBe("Item Class: Ring\nRarity: Rare");
+    await expect(concurrentRead).resolves.toBe(
       "Item Class: Ring\nRarity: Rare",
     );
-    await expect(concurrentRead).resolves.toBe("Item Class: Ring\nRarity: Rare");
     expect(clipboard.readText).toHaveBeenCalledTimes(2);
     expect(clipboard.writeText).toHaveBeenCalledWith("previous clipboard text");
   });

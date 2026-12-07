@@ -19,6 +19,8 @@ jobs:
       with:
         node-version: 24
     - run: npm ci
+      working-directory: ./main
+    - run: npm ci
       working-directory: ./renderer
     - run: npm run make-index-files
       working-directory: ./renderer

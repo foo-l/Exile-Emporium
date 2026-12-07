@@ -116,11 +116,14 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ### Active phase — GeForce NOW feasibility
 
+- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/9
+- **Status:** documentation-only PR open; check the current fork CI before merging. No product behavior changes are included because a live GFN session is unavailable for capture, hotkey, fullscreen, or OCR measurements.
 - [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
 - [x] Map the current code path and its limitation: environment detection does not choose the capture source or update overlay attachment; capture still uses the configured title.
 - [x] Keep this phase limited to GeForce NOW; no additional providers are proposed.
 - [ ] Measure capture, overlay, hotkey, OCR accuracy, latency, and setup friction on a live GFN session. No live session is available in this environment, so do not mark these measurements complete.
-- [ ] Open and merge the focused feasibility-documentation PR after validation. If live testing remains unavailable, keep the result explicitly unverified and make no GFN product compatibility claim.
+- [x] Open a focused feasibility-documentation PR with runtime limitations explicit.
+- [ ] Inspect all required PR checks and merge only when green. If live testing remains unavailable, keep the result explicitly unverified and make no GFN product compatibility claim.
 
 ### Fork setup and docs
 

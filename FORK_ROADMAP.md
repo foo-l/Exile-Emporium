@@ -24,10 +24,10 @@
 
 ## Current execution order (updated 2026-12-07)
 
-1. **Completed:** Security automation PR #21 and Dependabot PRs #13–#45 (`#12` and `#33` closed) merged into `master`; open Dependabot alerts reduced from 180 to 7 (`tar` in `/main`, `minimatch` and `@vitest/mocker` in `/renderer`).
-2. **Active:** Finish OCR language-pair PR #11 (`work/ocr-language-pair`), synced with `master`, inspect all fresh CI checks, and merge.
-3. **Next:** Complete fork documentation, Pages, issue templates, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID` / `SECURITY.md`), branch protection, and Awakened PoE Trade lineage / rebranding evaluation.
-4. **Following:** Upstream open-PR audit, upstream open-issue audit, `TECHNICAL_ASSESSMENT.md`, and cross-platform release validation.
+1. **Completed:** Security automation PR #21, Dependabot PRs #13–#45 (`#12` and `#33` closed), and OCR language-pair PR #11 (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`) merged into `master`; open Dependabot alerts reduced from 180 to 7 (`tar` in `/main`, `minimatch` and `@vitest/mocker` in `/renderer`).
+2. **Active:** Fork documentation, Pages build, issue templates, `SECURITY.md`, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID`), agent instructions, and branch protection on `master`.
+3. **Next:** Upstream open-PR audit (8 open PRs in `Kvan7/Exiled-Exchange-2`), then upstream open-issue audit (173 open issues), porting confirmed fixes in small fork-only PRs.
+4. **Following:** Comprehensive `TECHNICAL_ASSESSMENT.md` (including Awakened PoE Trade lineage and rebranding evaluation) and cross-platform release validation.
 
 ### Security and dependency update policy
 
@@ -66,10 +66,10 @@
    - [x] Update the GFN guide with the implemented behavior and a concise live-session checklist.
    - [x] Finish review, open the fork PR, inspect CI, and merge only after checks passed.
    - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-10. **OCR language pairing (fork PR #11):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Implementation, sequential ten-locale verification, documentation, and local checks are complete.
+10. **OCR language pairing (fork PR #11) — merged:** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Merged as `19537de1aefa6b3abdb9bf4512ee5fc06acef578`; all 8 PR checks passed.
    - [x] Open fork PR #11 (`work/ocr-language-pair`).
    - [x] Sync the branch with current `master` and pass local checks.
-   - [ ] Confirm fresh GitHub checks on the refreshed head before merging.
+   - [x] Confirm fresh GitHub checks on the refreshed head and merge.
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 

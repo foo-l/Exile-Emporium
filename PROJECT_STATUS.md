@@ -68,7 +68,7 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 | #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`) |
 | #10 | Automatic PoE 1/2 and GFN host window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`) |
-| #11 | Load the resolved OCR language plus English | Open; refreshed onto `master`; local main/renderer checks and sequential 10-locale pair verification passed |
+| #11 | Load the resolved OCR language plus English | Merged into fork `master` (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`); all 8 PR checks passed |
 | #13–#45 | Dependency and security automation (`#21`) plus Dependabot updates (`#13`–`#20`, `#22`–`#32`, `#34`–`#45` merged; `#12` and `#33` closed) | Merged into fork `master` |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
@@ -103,7 +103,12 @@ The user moved fork security automation and dependency maintenance ahead of PR #
 
 Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
 
-PR #11 has been synced with current `master` (including the Electron 45, electron-builder/electron-updater, and Dependabot merges) and re-verified locally before checking CI and merging.
+PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local `main`/`renderer`/`verify:ocr-models` checks and all 8 GitHub PR checks passed.
+
+## Active phase — fork docs, Pages, security policy, and workflow hardening
+
+- **Branch:** `chore/fork-docs-and-setup`
+- **Scope:** restore fork README/issue-template/VitePress docs links (`foo-l/Exiled-Exchange-2` and `foo-l.github.io/Exiled-Exchange-2`), remove upstream Google site verification tag, fix release asset filename capitalization in `docs/download.md`, update `DEVELOPING.md` and `.github/agents/ee2-maintainer.agent.md`, add `SECURITY.md`, harden `.github/workflows/{test,pages,main}.yml` and `testUpdate.sh` (SHA-pinned actions, least-privilege permissions, `npm ci`), verify VitePress build, and configure branch protection on `master`.
 
 ## Ordered remaining work
 
@@ -146,7 +151,7 @@ PR #11 has been synced with current `master` (including the Electron 45, electro
 - [x] Finish review, inspect the final diff, and merge fork PR #10 after checks passed.
 - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
 
-### Active OCR phase — resolved language plus English (fork PR #11)
+### Completed OCR phase — resolved language plus English (fork PR #11)
 
 - [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
 - [x] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
@@ -154,19 +159,19 @@ PR #11 has been synced with current `master` (including the Electron 45, electro
 - [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
 - [x] Open a separate fork PR after the GFN implementation phase.
 - [x] Resolve the docs conflict against current master and validate locally (`pre-commit`, `main` typecheck/lint/build/`verify:ocr-models` all 10 locales, `renderer` lint/build/567 tests passed).
-- [ ] Inspect fresh PR #11 GitHub checks on the refreshed head before merging.
+- [x] Inspect fresh PR #11 GitHub checks on the refreshed head (`ff57c45`) and merge (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`).
 
 ### Fork setup and docs
 
-- [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
-- [ ] Verify Pages configuration/build and fork issue templates.
+- [x] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
+- [x] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
 - [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed); 7 remaining open alerts (`tar`, `minimatch`, `@vitest/mocker`) are tracked for follow-up.
 - [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
-- [ ] Set up and validate repo agent instructions and checks on the fork.
+- [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.
 - [ ] Review Awakened PoE Trade as the source lineage, compare inherited architecture and UX, and record attribution/rebranding implications.
-- [ ] Split documentation/setup work into its own fork PR if it is not small enough to include with another coherent phase.
+- [x] Split documentation/setup work into its own fork PR (`chore/fork-docs-and-setup`).
 
 ### Upstream contribution audit
 

@@ -9,7 +9,6 @@ import path from "path";
 export class OcrWorker {
   private binDir = getOcrAssetsDir();
   private api: Comlink.Remote<WorkerAPI>;
-  private lang = "";
 
   private constructor() {
     const worker = new Worker(path.join(__dirname, "vision.js"));
@@ -26,27 +25,26 @@ export class OcrWorker {
 
   async updateOptions(lang: string) {
     try {
-      if (lang !== this.lang) {
-        await this.api.changeLanguage(lang, this.binDir);
-      }
-    } catch {
-    } finally {
-      this.lang = lang;
-    }
+      await this.api.changeLanguage(lang, this.binDir);
+    } catch {}
   }
 
-  async findHeistGems(png: Uint8Array) {
+  async findHeistGems(png: Uint8Array, lang: string) {
     const transferable = Uint8Array.from(png);
     const result = await this.api.findHeistGems(
       Comlink.transfer(transferable, [transferable.buffer]),
+      lang,
+      this.binDir,
     );
     return result;
   }
 
-  async recognizeText(png: Uint8Array) {
+  async recognizeText(png: Uint8Array, lang: string) {
     const transferable = Uint8Array.from(png);
     return this.api.recognizeText(
       Comlink.transfer(transferable, [transferable.buffer]),
+      lang,
+      this.binDir,
     );
   }
 }
@@ -58,8 +56,17 @@ function getOcrAssetsDir() {
     "tesseract-core-simd.wasm",
     "opencv.js",
     "opencv_js.wasm",
+    "OCR_LANGUAGES.json",
     "eng.traineddata",
     "rus.traineddata",
+    "chi_tra.traineddata",
+    "kor.traineddata",
+    "jpn.traineddata",
+    "deu.traineddata",
+    "spa.traineddata",
+    "por.traineddata",
+    "fra.traineddata",
+    "ita.traineddata",
     "heist-lock.bmp",
   ];
   if (

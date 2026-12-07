@@ -59,6 +59,22 @@
       t(":screen_ocr_enabled")
     }}</ui-checkbox>
     <div class="italic text-gray-500 mb-4">{{ t(":screen_ocr_hint") }}</div>
+    <div class="mb-4" v-if="screenOcrEnabled">
+      <div class="flex-1 mb-1">{{ t(":screen_ocr_language") }}</div>
+      <select v-model="screenOcrLanguage" class="p-1 rounded bg-gray-700">
+        <option value="auto">{{ t(":screen_ocr_language_auto") }}</option>
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="cmn-Hant">正體中文</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="it">Italiano</option>
+      </select>
+    </div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":poe_log_file") }}</div>
       <input
@@ -234,6 +250,10 @@ export default defineComponent({
       screenOcrEnabled: configModelValue(
         () => props.config,
         "screenOcrEnabled",
+      ),
+      screenOcrLanguage: configModelValue(
+        () => props.config,
+        "screenOcrLanguage",
       ),
       showAttachNotification: configModelValue(
         () => props.config,

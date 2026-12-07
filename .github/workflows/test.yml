@@ -38,6 +38,8 @@ jobs:
         working-directory: ./main
       - run: npm run build
         working-directory: ./main
+      - run: npm run verify:ocr-models
+        working-directory: ./main
       - run: npm run make-index-files
         working-directory: ./renderer
       - run: npm run build

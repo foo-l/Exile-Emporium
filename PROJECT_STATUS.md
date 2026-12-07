@@ -33,6 +33,22 @@ The user then clarified that all platforms must share features and user journeys
 
 To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 is multilingual OCR/Italian; PR 9 is GFN-only architecture experiments. Fork documentation/setup, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`FORK_ROADMAP.md`](FORK_ROADMAP.md).
 
+## Original assessment deliverables still required
+
+The first request was a comprehensive technical assessment before implementation. Implementation began after the user's steering, but the assessment still needs to be written as `TECHNICAL_ASSESSMENT.md` against the current fork. It must include:
+
+- Architecture overview and data/input flow.
+- Bug inventory with reproduction status, severity/impact, source locations, and classification as confirmed bug, environment-specific limitation, or feature request.
+- macOS compatibility analysis: permissions, item copying, hotkeys, overlay/focus, packaging/signing/notarization, and real-hardware testing needs.
+- GFN feasibility: clipboard direction, text acquisition, input/hotkeys, overlay/capture limitations, screen capture/OCR feasibility, and supported versus unverified behavior.
+- Performance, reliability, security, architectural weaknesses, and technical debt.
+- UX/trading workflow opportunities and smallest viable architectural changes.
+- Prioritized roadmap with impact, complexity, and risks.
+- Automated-test gaps and recommended unit/integration/CI/manual validation strategy.
+- Traceability from every relevant open upstream issue/PR to current source/tests and the fork's disposition. Avoid duplicate work and unreviewed patch copies.
+
+Make this an evidence report, not marketing copy. Cite source paths, issue/PR URLs, commands, and reproduction evidence. Mark unverified claims and work requiring macOS/GFN runtime access.
+
 ## Merged fork PRs
 
 | PR | Scope | State |
@@ -51,26 +67,26 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - **Title:** Add opt-in screen OCR fallback
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/7
 - **Branch:** `work/gfn-screen-ocr`
-- **Latest pushed commit:** `8fcf6b51`
+- **PR head:** follow the current `work/gfn-screen-ocr` branch tip; check the linked PR for the exact SHA.
 - **Intended scope:** off-by-default OCR setting, same-hotkey fallback after clipboard failure, in-flow OCR review, bundled baseline OCR assets, cross-platform PNG capture, platform/GFN hinting, tests/docs.
 - **Must remain excluded:** Italian/additional language model rollout, non-GFN providers, rebranding/README/site overhaul, upstream issue/PR porting.
-- **Local validation observed:** renderer tests 544 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed. These checks were run before the latest host-environment and OCR-availability-notice edits; rerun all affected checks before considering PR ready.
-- **GitHub checks:** On the first commit, Tests passed and Lint & Format failed because the format hooks modified files. The hooks were run locally and all passed after formatting. Updated commit `8fcf6b51` is pushed; its CI checks are queued at last inspection. Do not merge until they pass.
-- **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured window title; clipboard failure is the dependable signal to offer OCR.
-- **Follow-up commit contents:** notification that OCR is available after clipboard failure, reusable host environment detector (`ipc/HostEnvironment.ts`) for OS and best-effort GFN from the configured window title, platform-specific permission guidance, detector tests, and these project-status documents.
+- **Local validation after host-source detection:** renderer tests 553 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed; local pre-commit hooks and `git diff --check` passed.
+- **GitHub checks:** The first commit's Tests passed; Lint & Format failed because the format hooks modified files. Later pushed commit `12baa108` passed both required checks. A further local change connects detection to actual host window titles and is not yet pushed; rerun CI after pushing. Do not merge until checks pass for the final commit.
+- **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured title and host-visible window titles; clipboard failure is the dependable signal to offer OCR.
+- **Follow-up contents:** notification that OCR is available after clipboard failure; reusable host environment detector for OS and best-effort GFN from configured and host-visible window titles; platform-specific permission guidance; detector tests; and project-status documents. macOS source enumeration is skipped until Screen Recording is already granted; Linux source enumeration is skipped until OCR is opted in.
 
 ## Ordered remaining work
 
 ### PR 7 — Experimental OCR fallback and environment detection
 
-- [ ] Format all changed files using repo hooks; check the hooks' output and commit formatter changes.
-- [ ] Ensure detector tests cover Windows/macOS/Linux/other and GFN/non-GFN title cases.
-- [ ] Ensure OCR opt-in defaults off on new installs and upgrades; verify the setting is shared across platforms.
-- [ ] On clipboard failure, show an OCR availability message if disabled; show an OS-appropriate hint and GFN-specific message when detected.
-- [ ] Ensure environment detection does not call screen capture APIs or trigger screen permission prompts.
-- [ ] Verify OCR fallback appears in the standard price-check flow and the OCR result can be corrected before parsing.
-- [ ] Run renderer tests/typecheck/lint/build and main lint/build; run `git diff --check`.
-- [ ] Inspect final PR diff and all GitHub checks. Fix and rerun any failures.
+- [x] Format all changed files using repo hooks; check the hooks' output.
+- [x] Ensure detector tests cover Windows/macOS/Linux/other and GFN/non-GFN titles, including host source titles alongside configured game title.
+- [x] Ensure OCR opt-in defaults off on new installs and upgrades; verify setting is shared across platforms.
+- [x] On clipboard failure, show OCR availability when disabled; show OS-appropriate hint and GFN-specific message when detected.
+- [x] Avoid source enumeration on Linux until OCR is opted in and on macOS until Screen Recording permission is already granted.
+- [x] Verify OCR fallback uses the standard price-check flow and OCR output can be corrected before parsing.
+- [x] Run renderer tests/typecheck/lint/build, main lint/build, local pre-commit hooks, and `git diff --check`.
+- [ ] Inspect the final PR diff and current GitHub checks; resolve failures and merge only after all required checks pass.
 - [ ] Merge PR #7 only after every required check is green. Record merge SHA and update this file.
 
 ### PR 8 — Multilingual OCR including Italian
@@ -111,6 +127,14 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [ ] Verify tag-triggered workflows, release artifacts, update metadata, and bundled OCR assets.
 - [ ] Check fork Pages and setup instructions against actual published artifacts.
 - [ ] Publish only on the fork, after checks pass and release contents are reviewed.
+
+### Final project completion criteria
+
+- [ ] Finish PRs 7–9 and the fork docs/repository setup phases.
+- [ ] Write `TECHNICAL_ASSESSMENT.md` covering all original assessment deliverables above.
+- [ ] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item.
+- [ ] Complete platform build/release validation and record what requires live macOS or GFN access.
+- [ ] Confirm every user-requested scope constraint is reflected in shipped behavior and repository docs.
 
 ## Working notes and limits
 

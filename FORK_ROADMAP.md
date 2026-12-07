@@ -23,7 +23,7 @@
    - [x] Add an opt-in setting, default off.
    - [x] Bundle the existing OCR runtime and baseline English/Russian data; remove manual OCR asset installation.
    - [x] Add a review step for OCR text, rarity, and item class inside the normal price-check window.
-   - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured window title) and expose it through IPC for platform-specific permission hints.
+   - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured and host-visible window titles) and expose it through IPC for platform-specific permission hints.
    - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
    - [x] Add tests for host/provider detection and OCR normalization. Re-run all local test/type/lint/build checks after the current format/detector changes.
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
@@ -47,4 +47,4 @@ OCR remains experimental until tested with real game windows and streaming clien
 - Keep each PR to its named phase. Recheck the fork's open PR list before creating one.
 - Required checks must be green before an autonomous merge. Do not merge a PR with a known lint, build, or test failure.
 - Keep the original upstream repository read-only. All branches, PRs, merges, Pages, settings, and releases belong to `foo-l/Exiled-Exchange-2`.
-- GFN detection is best effort, based on the configured host-window title; clipboard failure remains the reliable signal to offer OCR. Do not claim GFN support until live validation.
+- GFN detection is best effort, based on the configured title plus host-visible window titles when safe to enumerate (macOS screen permission must already exist); clipboard failure remains the reliable signal to offer OCR. Do not claim GFN support until live validation.

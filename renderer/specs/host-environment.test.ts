@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { detectHostEnvironment } from "@ipc/HostEnvironment";
+import {
+  detectHostEnvironment,
+  detectHostEnvironmentFromSources,
+} from "@ipc/HostEnvironment";
 
 describe("host environment detection", () => {
   it.each([
@@ -24,5 +27,13 @@ describe("host environment detection", () => {
     expect(
       detectHostEnvironment("win32", ["Path of Exile 2"]).cloudProvider,
     ).toBeUndefined();
+  });
+
+  it("detects GFN from a host window title alongside the configured game title", () => {
+    expect(
+      detectHostEnvironmentFromSources("win32", "Path of Exile 2", [
+        "GeForce NOW",
+      ]),
+    ).toEqual({ platform: "windows", cloudProvider: "geforce-now" });
   });
 });

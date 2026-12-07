@@ -323,7 +323,9 @@ export class Shortcuts {
                   );
                 } else {
                   void this.poeWindow
-                    .detectHostEnvironment()
+                    .detectHostEnvironment(
+                      this.screenOcrEnabled || process.platform !== "linux",
+                    )
                     .then((hostEnvironment) => {
                       this.sendOcrSuggestion(
                         action.target,

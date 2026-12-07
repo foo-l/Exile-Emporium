@@ -17,7 +17,9 @@ export interface GameWindowPort {
   attach: (window: BrowserWindow | undefined, title: string) => void;
   onAttach: (cb: (hasAccess: boolean | undefined) => void) => void;
   captureScreenshot: () => Promise<Uint8Array>;
-  detectHostEnvironment: () => Promise<HostEnvironment>;
+  detectHostEnvironment: (
+    enumerateWindows: boolean,
+  ) => Promise<HostEnvironment>;
 }
 
 export interface ItemTextSource {

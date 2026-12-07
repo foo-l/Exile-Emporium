@@ -1,9 +1,9 @@
-import { desktopCapturer } from "electron";
+import { desktopCapturer, systemPreferences } from "electron";
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
 import type { GameWindowPort } from "../platform/GameServices";
-import { detectHostEnvironment } from "../../../ipc/HostEnvironment";
+import { detectHostEnvironmentFromSources } from "../../../ipc/HostEnvironment";
 
 export class GameWindow extends EventEmitter implements GameWindowPort {
   private _isActive = false;
@@ -78,7 +78,21 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     return source.thumbnail.toPNG();
   }
 
-  async detectHostEnvironment() {
-    return detectHostEnvironment(process.platform, [this.windowTitle]);
+  async detectHostEnvironment(enumerateWindows: boolean) {
+    const mayEnumerate =
+      enumerateWindows &&
+      (process.platform !== "darwin" ||
+        systemPreferences.getMediaAccessStatus("screen") === "granted");
+    const sources = mayEnumerate
+      ? await desktopCapturer.getSources({
+          types: ["window"],
+          thumbnailSize: { width: 1, height: 1 },
+        })
+      : [];
+    return detectHostEnvironmentFromSources(
+      process.platform,
+      this.windowTitle,
+      sources.map((source) => source.name),
+    );
   }
 }

@@ -25,3 +25,11 @@ export function detectHostEnvironment(
     : undefined;
   return { platform: hostPlatform, cloudProvider };
 }
+
+export function detectHostEnvironmentFromSources(
+  platform: string,
+  configuredTitle: string,
+  sourceTitles: string[],
+): HostEnvironment {
+  return detectHostEnvironment(platform, [configuredTitle, ...sourceTitles]);
+}

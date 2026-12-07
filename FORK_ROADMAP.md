@@ -27,7 +27,8 @@
    - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
    - [x] Add tests for host/provider detection and OCR normalization. Re-run all local test/type/lint/build checks after the current format/detector changes.
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
-   - [ ] Push these updates, confirm all fork CI checks pass, and merge PR #7 only after reviewing the final diff and checks.
+   - [x] Push the formatter, environment detector, and OCR-availability notice updates.
+   - [ ] Confirm the updated fork CI checks pass and merge PR #7 only after reviewing the final diff and checks.
 7. **Multilingual OCR and Italian (PR 8):** bundle pinned language data for the languages OCR supports, including Italian, and expose any OCR-specific language choice in the shared settings UI. Keep OCR recognition support distinct from Italian trade-site, parser, and item-data localization; claim the latter only after implementation and tests.
 8. **GeForce NOW architecture experiments (PR 9):** investigate alternatives only for GFN, not additional providers. Compare clipboard read-back experiments, host-side capture/OCR, and supported local/remote integration seams. Measure permission needs, fullscreen behavior, OCR accuracy, latency, and setup friction. Keep the existing item-check journey and identify what can be verified without a live GFN session.
 

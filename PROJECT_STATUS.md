@@ -51,13 +51,13 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - **Title:** Add opt-in screen OCR fallback
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/7
 - **Branch:** `work/gfn-screen-ocr`
-- **Commit on PR at opening:** `6b653d57` (local follow-up changes are not pushed yet)
+- **Latest pushed commit:** `8fcf6b51`
 - **Intended scope:** off-by-default OCR setting, same-hotkey fallback after clipboard failure, in-flow OCR review, bundled baseline OCR assets, cross-platform PNG capture, platform/GFN hinting, tests/docs.
 - **Must remain excluded:** Italian/additional language model rollout, non-GFN providers, rebranding/README/site overhaul, upstream issue/PR porting.
 - **Local validation observed:** renderer tests 544 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed. These checks were run before the latest host-environment and OCR-availability-notice edits; rerun all affected checks before considering PR ready.
-- **GitHub checks at last inspection:** Tests passed. Lint & Format failed because both project format hooks modified files. Format locally, commit/push the fix, and re-check. Do not merge until all required checks are green.
+- **GitHub checks:** On the first commit, Tests passed and Lint & Format failed because the format hooks modified files. The hooks were run locally and all passed after formatting. Updated commit `8fcf6b51` is pushed; its CI checks are queued at last inspection. Do not merge until they pass.
 - **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured window title; clipboard failure is the dependable signal to offer OCR.
-- **Current uncommitted additions after PR opening:** notification that OCR is available after clipboard failure, reusable host environment detector (`ipc/HostEnvironment.ts`) for OS and best-effort GFN from the configured window title, platform-specific permission guidance, and detector tests. These are intended to remain in PR 7; format and all local pre-commit hooks now pass. Rerun tests/build after these changes, push them, then review the updated GitHub checks.
+- **Follow-up commit contents:** notification that OCR is available after clipboard failure, reusable host environment detector (`ipc/HostEnvironment.ts`) for OS and best-effort GFN from the configured window title, platform-specific permission guidance, detector tests, and these project-status documents.
 
 ## Ordered remaining work
 

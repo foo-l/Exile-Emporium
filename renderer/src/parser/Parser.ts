@@ -229,6 +229,40 @@ export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
   }
 }
 
+export function createClipboardFromOcr(
+  ocrText: string,
+  itemClass: string,
+  rarity: ItemRarity,
+): string | undefined {
+  const lines = ocrText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const itemClassText = itemClass.trim();
+  if (!itemClassText || lines.length < 2) return undefined;
+
+  const rarityText = {
+    [ItemRarity.Normal]: _$.RARITY_NORMAL,
+    [ItemRarity.Magic]: _$.RARITY_MAGIC,
+    [ItemRarity.Rare]: _$.RARITY_RARE,
+    [ItemRarity.Unique]: _$.RARITY_UNIQUE,
+  }[rarity];
+  const language = LANGUAGE_DETECTOR.find(
+    ({ lang }) => lang === AppConfig().language,
+  );
+  const itemClassLine = language?.itemClassLine ?? _$.ITEM_CLASS;
+  const rarityLine = language?.rarityLine ?? _$.RARITY;
+
+  return [
+    `${itemClassLine}${itemClassText}`,
+    `${rarityLine}${rarityText}`,
+    lines[0],
+    lines[1],
+    "--------",
+    ...lines.slice(2),
+  ].join("\n");
+}
+
 function itemTextToSections(text: string) {
   performance.mark("itemTextToSections");
   const lines = text.split(/\r?\n/);

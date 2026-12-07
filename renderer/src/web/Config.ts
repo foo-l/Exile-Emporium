@@ -134,6 +134,7 @@ export interface Config {
   hideOverlayOnBlur: boolean;
   restoreClipboard: boolean;
   itemCopyMode: ItemCopyMode;
+  screenOcrEnabled: boolean;
   commands: Array<{
     text: string;
     hotkey: string | null;
@@ -159,7 +160,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 36,
+  configVersion: 37,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -167,6 +168,7 @@ export const defaultConfig = (): Config => ({
   hideOverlayOnBlur: false,
   restoreClipboard: false,
   itemCopyMode: "advanced",
+  screenOcrEnabled: false,
   showAttachNotification: true,
   commands: [
     {
@@ -700,6 +702,11 @@ function upgradeConfig(_config: Config): Config {
       config.itemCopyMode,
     );
   }
+
+  if (config.configVersion < 37) {
+    config.screenOcrEnabled = false;
+    config.configVersion = 37;
+  }
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -844,6 +851,7 @@ function getConfigForHost(): HostConfig {
     shortcuts: actions,
     restoreClipboard: config.restoreClipboard,
     itemCopyMode: config.itemCopyMode,
+    screenOcrEnabled: config.screenOcrEnabled,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,
     stashScroll: config.stashScroll,

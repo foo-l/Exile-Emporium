@@ -129,6 +129,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     overlayBackgroundClose: false,
     restoreClipboard: false,
     itemCopyMode: "advanced",
+    screenOcrEnabled: false,
     commands: [],
     clientLog: null,
     gameConfig: null,

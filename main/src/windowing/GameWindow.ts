@@ -1,3 +1,4 @@
+import { desktopCapturer } from "electron";
 import type { BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
@@ -6,6 +7,7 @@ import type { GameWindowPort } from "../platform/GameServices";
 export class GameWindow extends EventEmitter implements GameWindowPort {
   private _isActive = false;
   private _isTracking = false;
+  private windowTitle = "";
 
   get bounds() {
     return OverlayController.targetBounds;
@@ -29,6 +31,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
   }
 
   attach(window: BrowserWindow | undefined, title: string) {
+    this.windowTitle = title;
     if (!this._isTracking) {
       OverlayController.events.on("focus", () => {
         this.isActive = true;
@@ -49,7 +52,28 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     });
   }
 
-  screenshot() {
-    return OverlayController.screenshot();
+  async captureScreenshot() {
+    const sources = await desktopCapturer.getSources({
+      types: ["window"],
+      thumbnailSize: {
+        width: Math.max(1, this.bounds.width),
+        height: Math.max(1, this.bounds.height),
+      },
+    });
+    const configuredTitle = this.windowTitle.trim().toLocaleLowerCase();
+    const source =
+      (configuredTitle
+        ? sources.find((candidate) =>
+            candidate.name.toLocaleLowerCase().includes(configuredTitle),
+          )
+        : undefined) ??
+      (process.platform === "linux" && sources.length === 1
+        ? sources[0]
+        : undefined);
+    if (!source || source.thumbnail.isEmpty()) {
+      throw new Error("Could not capture the configured game window");
+    }
+
+    return source.thumbnail.toPNG();
   }
 }

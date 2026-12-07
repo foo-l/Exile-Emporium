@@ -55,6 +55,10 @@
     <div class="italic text-gray-500 mb-4">
       {{ t(":item_copy_mode_hint") }}
     </div>
+    <ui-checkbox class="mb-1" v-model="screenOcrEnabled">{{
+      t(":screen_ocr_enabled")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4">{{ t(":screen_ocr_hint") }}</div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":poe_log_file") }}</div>
       <input
@@ -227,6 +231,10 @@ export default defineComponent({
         "restoreClipboard",
       ),
       itemCopyMode: configModelValue(() => props.config, "itemCopyMode"),
+      screenOcrEnabled: configModelValue(
+        () => props.config,
+        "screenOcrEnabled",
+      ),
       showAttachNotification: configModelValue(
         () => props.config,
         "showAttachNotification",

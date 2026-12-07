@@ -15,7 +15,7 @@ export interface GameWindowPort {
   ) => GameWindowPort;
   attach: (window: BrowserWindow | undefined, title: string) => void;
   onAttach: (cb: (hasAccess: boolean | undefined) => void) => void;
-  screenshot: () => Buffer;
+  captureScreenshot: () => Promise<Uint8Array>;
 }
 
 export interface ItemTextSource {

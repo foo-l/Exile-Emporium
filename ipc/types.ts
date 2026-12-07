@@ -2,6 +2,7 @@ export interface HostConfig {
   shortcuts: ShortcutAction[];
   restoreClipboard: boolean;
   itemCopyMode: ItemCopyMode;
+  screenOcrEnabled: boolean;
   clientLog: string | null;
   gameConfig: string | null;
   stashScroll: boolean;
@@ -189,6 +190,8 @@ type IpcItemText = Event<
     target: string;
     clipboard: string;
     item?: unknown;
+    ocrDraft?: boolean;
+    ocrError?: "capture-failed" | "no-text";
     position: { x: number; y: number };
     focusOverlay: boolean;
   }
@@ -201,6 +204,7 @@ type IpcOcrText = Event<
     pressTime: number;
     ocrTime: number;
     paragraphs: string[];
+    error?: "capture-failed" | "no-text";
   }
 >;
 

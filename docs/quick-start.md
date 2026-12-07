@@ -7,14 +7,16 @@ title: Quick Start
 When you press `Ctrl + C` Path of Exile 2 copies the item's text (under cursor, if any) to the clipboard.
 All that remains is to parse text in Exiled Exchange 2 and show to you in a fancy way.
 
+If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. It uses the normal price-check hotkey and asks you to review OCR output before continuing. See the [OCR guide](/ocr-guide).
+
 ### Usage
 
 - Default hotkeys
-{:.no-list}
+  {:.no-list}
   - Press `Ctrl + D` to check the price of the item\
-    *Hold CTRL if you do not want the window to close. As soon as the cursor is within the window, you can release CTRL.*{:.text-sm}
+    _Hold CTRL if you do not want the window to close. As soon as the cursor is within the window, you can release CTRL._{:.text-sm}
   - Press `Ctrl + Alt + D` to check the price of the item\
-    *Opens a window, but does not hide it automatically when moving the mouse*{:.text-sm}
+    _Opens a window, but does not hide it automatically when moving the mouse_{:.text-sm}
   - `Alt + W` to open the item on Wiki
   - `Shift + Space` to access overlay with widgets
 - Default chat commands

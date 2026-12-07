@@ -19,7 +19,17 @@
     "release_notes": "Release notes",
     "report_bug": "Report a bug on GitHub",
     "quit": "Quit",
-    "deprecated": "This feature is deprecated and will be removed in update {0}"
+    "deprecated": "This feature is deprecated and will be removed in update {0}",
+    "ocr_review_hint": "OCR is experimental. Review the recognized text before continuing.",
+    "ocr_capture-failed": "Could not capture or recognize the game window. Check screen capture permission and the configured window title.",
+    "ocr_no-text": "No item text was recognized. Keep the tooltip visible and try again.",
+    "ocr_item_class": "Item class",
+    "ocr_rarity": "Rarity",
+    "normal": "Normal",
+    "magic": "Magic",
+    "rare": "Rare",
+    "unique": "Unique",
+    "price_check": "Continue to price check"
   },
   "map.mods.heist": "heist",
   "map.mods.uber": "T17",
@@ -276,7 +286,23 @@
   "widget_menu": {
     "add": "add widget…",
     "always_show": "Show button for active widgets",
-    "price_check": "Price check (Ctrl + V)"
+    "price_check": "Price check (Ctrl + V)",
+    "capture_item_text": "Capture item text",
+    "capture_item_text_experimental": "Capture item text (experimental)",
+    "capture_macos_hint": "macOS may ask for Screen Recording permission the first time.",
+    "capture_windows_hint": "Set the game window title in General settings if capture cannot find the game.",
+    "capture_linux_hint": "Window capture depends on your desktop's capture backend.",
+    "capture_item_class": "Item class",
+    "capture_item_class_hint": "Enter the item class as shown in the game",
+    "capture_rarity": "Rarity",
+    "capture_review_hint": "The first two OCR lines are used as the name and base. Correct them if needed.",
+    "capture_incomplete": "Enter the item class and make sure OCR captured the name and base.",
+    "normal": "Normal",
+    "magic": "Magic",
+    "rare": "Rare",
+    "unique": "Unique",
+    "capture_failed": "Capture failed. Check Screen Recording permission, game window title, and OCR data setup.",
+    "no_text": "No text recognized. Check the tooltip and selected language."
   },
   "stopwatch": {
     "name": "Stopwatch",
@@ -299,6 +325,8 @@
     "name": "Image strip"
   },
   "item_search": {
+    "ocr_capture_failed": "Could not capture or recognize text. Check capture permissions and OCR data.",
+    "ocr_no_text": "No text was recognized. Keep the tooltip visible and try again.",
     "name": "Item search",
     "input": "Search by name…",
     "reset": "Reset items",
@@ -382,6 +410,8 @@
     "item_copy_mode_advanced": "Advanced descriptions (Ctrl + show-mods key + C)",
     "item_copy_mode_compatibility": "CrossOver/Wine compatibility (Ctrl + C)",
     "item_copy_mode_hint": "Use Ctrl + C if item copying fails under CrossOver or Wine. Enable Advanced Mod Descriptions in PoE2 to include full modifier details.",
+    "screen_ocr_enabled": "Experimental screen OCR fallback",
+    "screen_ocr_hint": "When enabled, EE2 reads the game window only if item text cannot be copied. Screen capture requires OS permission on some platforms. OCR is experimental and may not recognize every item correctly.",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
     "debug_hotkeys": "Record all key presses",
     "preferred_trade_site": "Preferred trade site",

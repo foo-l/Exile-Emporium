@@ -29,7 +29,7 @@
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
    - [x] Push the formatter, environment detector, and OCR-availability notice updates.
    - [x] Confirm final fork CI checks pass and merge PR #7 after reviewing the final diff and checks. Merge commit: `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
-7. **Multilingual OCR and Italian (fork PR #8) — checks pending:** bundle pinned Tesseract models for all current app locales plus Italian, with a shared OCR-language override and automatic app-language mapping. Keep recognition support distinct from Italian trade-site, parser, and item-data localization; do not imply those are included. [Review PR #8](https://github.com/foo-l/Exiled-Exchange-2/pull/8).
+7. **Multilingual OCR and Italian (fork PR #8) — merged:** bundle pinned Tesseract models for all current app locales plus Italian, with a shared OCR-language override and automatic app-language mapping. Keep recognition support distinct from Italian trade-site, parser, and item-data localization; do not imply those are included. Merged as `fd89561ebc206e4a50817f87bd9169c133bb4447`; Lint & Format and Tests passed.
    - [x] Pin compatible `tessdata_fast` models for the nine app locales plus Italian, record hashes, and verify licenses.
    - [x] Bundle models from the normal build; no user-side download or install.
    - [x] Add an OCR-only language override with same-as-app default; preserve Heist OCR language behavior.
@@ -39,7 +39,7 @@
    - [x] Package macOS arm64 app and confirm all ten models, manifest, and notices are present (unsigned local package).
    - [x] Add all-ten-model worker initialization to the fork's pull-request test workflow.
    - [ ] Finish independent code review, inspect the final diff, open the fork PR, wait for green CI, and merge.
-8. **GeForce NOW architecture experiments (PR 9):** investigate alternatives only for GFN, not additional providers. Compare clipboard read-back experiments, host-side capture/OCR, and supported local/remote integration seams. Measure permission needs, fullscreen behavior, OCR accuracy, latency, and setup friction. Keep the existing item-check journey and identify what can be verified without a live GFN session.
+8. **GeForce NOW architecture experiments (fork PR #9; checks pending):** investigate alternatives only for GFN, not additional providers. Compare clipboard read-back, host-side capture/OCR, and a browser-extension bridge. The source and public documentation review is recorded in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md). A live GFN session is still needed to measure source matching, fullscreen overlay, hotkey delivery, OCR accuracy, latency, and setup friction. Do not claim GFN support. [Review PR #9](https://github.com/foo-l/Exiled-Exchange-2/pull/9).
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 

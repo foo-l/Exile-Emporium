@@ -36,6 +36,8 @@ jobs:
         working-directory: ./renderer
       - run: npm ci
         working-directory: ./main
+      - run: npm run build
+        working-directory: ./main
       - run: npm run make-index-files
         working-directory: ./renderer
       - run: npm run test

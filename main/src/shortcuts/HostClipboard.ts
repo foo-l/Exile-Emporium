@@ -1,5 +1,6 @@
 import { clipboard, Clipboard } from "electron";
 import type { Logger } from "../RemoteLogger";
+import type { ItemTextSource } from "../platform/GameServices";
 
 const POLL_DELAY = 48;
 const POLL_LIMIT = 500;
@@ -10,7 +11,7 @@ const POLL_LIMIT = 500;
 // wrong content (= restored clipboard, potentially containing password).
 const RESTORE_AFTER = 120;
 
-export class HostClipboard {
+export class HostClipboard implements ItemTextSource {
   private pollPromise?: Promise<string>;
   private elapsed = 0;
   private shouldRestore = false;

@@ -42,4 +42,10 @@ describe("OCR language manifest", () => {
       );
     }
   });
+
+  it("rejects an OCR locale without a bundled model", () => {
+    expect(() => resolveOcrModelSet("xx", languageConfig)).toThrow(
+      "Unsupported OCR language: xx",
+    );
+  });
 });

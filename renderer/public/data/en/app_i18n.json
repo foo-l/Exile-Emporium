@@ -397,6 +397,8 @@
     "stash_scroll": "Stash tab scrolling",
     "delve_grid": "Grid for Delve Chart",
     "window_title": "PoE window title",
+    "window_title_auto": "Auto-detect running game",
+    "window_title_hint": "Leave blank to detect a running PoE 1, PoE 2, or GeForce NOW window. Enter a title to override detection. Restart EE2 after changing this setting.",
     "thank_you": "App development continues thanks to:",
     "hotkeys": "Hotkeys",
     "chat": "Chat",

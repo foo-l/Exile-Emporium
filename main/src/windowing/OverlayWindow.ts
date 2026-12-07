@@ -7,6 +7,7 @@ import {
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindowPort } from "../platform/GameServices";
+import type { GameWindowTarget } from "../../../ipc/HostEnvironment";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -121,14 +122,20 @@ export class OverlayWindow {
     }
   };
 
-  updateOpts(
+  async updateOpts(
     overlayKey: string,
     windowTitle: string,
     hideOverlayOnBlur: boolean,
-  ) {
+    allowWindowDiscovery: boolean,
+  ): Promise<GameWindowTarget> {
     this.overlayKey = overlayKey;
-    this.poeWindow.attach(this.window, windowTitle);
+    const target = await this.poeWindow.attach(
+      this.window,
+      windowTitle,
+      allowWindowDiscovery,
+    );
     this.hideOverlayOnBlur = hideOverlayOnBlur;
+    return target;
   }
 
   private handleExtraCommands = (

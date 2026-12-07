@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   detectHostEnvironment,
   detectHostEnvironmentFromSources,
+  resolveGameWindowTarget,
 } from "@ipc/HostEnvironment";
 
 describe("host environment detection", () => {
@@ -36,4 +37,74 @@ describe("host environment detection", () => {
       ]),
     ).toEqual({ platform: "windows", cloudProvider: "geforce-now" });
   });
+
+  it("auto-selects a single Path of Exile 1 or 2 window", () => {
+    expect(resolveGameWindowTarget("", ["Path of Exile"]).gameVersion).toBe(
+      "poe1",
+    );
+    expect(resolveGameWindowTarget("", ["Path of Exile 2"]).gameVersion).toBe(
+      "poe2",
+    );
+  });
+
+  it("detects a GFN host window when the game title is not exposed", () => {
+    expect(resolveGameWindowTarget("", ["GeForce NOW"])).toMatchObject({
+      title: "GeForce NOW",
+      gameVersion: "unknown",
+      cloudProvider: "geforce-now",
+      resolution: "detected",
+    });
+  });
+
+  it("keeps the game window as target and detects GFN from the source list", () => {
+    expect(
+      resolveGameWindowTarget("", [
+        "Path of Exile 2 - NVIDIA Games Streaming",
+        "GeForce NOW",
+      ]),
+    ).toMatchObject({
+      title: "Path of Exile 2 - NVIDIA Games Streaming",
+      gameVersion: "poe2",
+      cloudProvider: "geforce-now",
+      resolution: "detected",
+    });
+  });
+
+  it("preserves a configured window title as a manual override", () => {
+    expect(
+      resolveGameWindowTarget("My custom game window", ["Path of Exile"]),
+    ).toMatchObject({
+      title: "My custom game window",
+      resolution: "manual",
+    });
+  });
+
+  it("does not silently choose when both game versions are visible", () => {
+    expect(
+      resolveGameWindowTarget("", ["Path of Exile", "Path of Exile 2"]),
+    ).toMatchObject({
+      title: "Path of Exile 2",
+      gameVersion: "unknown",
+      resolution: "ambiguous",
+    });
+  });
+
+  it("uses the PoE 2 default when no supported host window is visible", () => {
+    expect(resolveGameWindowTarget("", ["Steam"])).toMatchObject({
+      title: "Path of Exile 2",
+      gameVersion: "unknown",
+      resolution: "fallback",
+    });
+  });
+
+  it.each(["permission-required", "unavailable"] as const)(
+    "does not report missing windows when detection is %s",
+    (status) => {
+      expect(resolveGameWindowTarget("", [], status)).toMatchObject({
+        title: "Path of Exile 2",
+        gameVersion: "unknown",
+        resolution: status,
+      });
+    },
+  );
 });

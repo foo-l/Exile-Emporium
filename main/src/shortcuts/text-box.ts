@@ -20,23 +20,23 @@ export function typeInChat(
   clipboard: HostClipboard,
   input: GameInputPort = uIOhook,
 ) {
-  clipboard.restoreShortly((clipboard) => {
+  clipboard.restoreShortly(async (clipboard) => {
     const modifiers = process.platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
 
     if (text.startsWith(PLACEHOLDER_LAST)) {
       text = text.slice(`${PLACEHOLDER_LAST} `.length);
-      clipboard.writeText(text);
+      await clipboard.writeText(text);
       input.keyTap(Key.Enter, modifiers);
     } else if (text.endsWith(PLACEHOLDER_LAST)) {
       text = text.slice(0, -PLACEHOLDER_LAST.length);
-      clipboard.writeText(text);
+      await clipboard.writeText(text);
       input.keyTap(Key.Enter, modifiers);
       input.keyTap(Key.Home);
       // press twice to focus input when using controller
       input.keyTap(Key.Home);
       input.keyTap(Key.Delete);
     } else {
-      clipboard.writeText(text);
+      await clipboard.writeText(text);
       input.keyTap(Key.Enter);
       if (!AUTO_CLEAR.includes(text[0])) {
         input.keyTap(Key.A, modifiers);
@@ -62,9 +62,9 @@ export function stashSearch(
   overlay: OverlayWindow,
   input: GameInputPort = uIOhook,
 ) {
-  clipboard.restoreShortly((clipboard) => {
+  clipboard.restoreShortly(async (clipboard) => {
     overlay.assertGameActive();
-    clipboard.writeText(text);
+    await clipboard.writeText(text);
     input.keyTap(Key.F, [Key.Ctrl]);
 
     input.keyTap(Key.V, [process.platform === "darwin" ? Key.Meta : Key.Ctrl]);

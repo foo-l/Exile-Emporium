@@ -1,4 +1,4 @@
-import { clipboard, Clipboard } from "electron";
+import type { Clipboard } from "electron";
 import type { Logger } from "../RemoteLogger";
 import type { ItemTextSource } from "../platform/GameServices";
 
@@ -10,6 +10,7 @@ const POLL_LIMIT = 500;
 // If game lagged for some reason, it will read
 // wrong content (= restored clipboard, potentially containing password).
 const RESTORE_AFTER = 120;
+type ClipboardTextPort = Pick<Clipboard, "readText" | "writeText">;
 
 export class HostClipboard implements ItemTextSource {
   private pollPromise?: Promise<string>;
@@ -24,7 +25,10 @@ export class HostClipboard implements ItemTextSource {
     return this.pollPromise != null;
   }
 
-  constructor(private logger: Logger) {}
+  constructor(
+    private logger: Logger,
+    private clipboard: ClipboardTextPort,
+  ) {}
 
   updateOptions(restoreClipboard: boolean, logPollResults: boolean) {
     this.shouldRestore = restoreClipboard;
@@ -37,64 +41,73 @@ export class HostClipboard implements ItemTextSource {
       return await this.pollPromise;
     }
 
-    let textBefore = clipboard.readText();
+    const pollPromise = this.readItemTextOnce();
+    this.pollPromise = pollPromise;
+    try {
+      return await pollPromise;
+    } finally {
+      if (this.pollPromise === pollPromise) {
+        this.pollPromise = undefined;
+      }
+    }
+  }
+
+  private async readItemTextOnce(): Promise<string> {
+    let textBefore = await this.clipboard.readText();
     if (isPoeItem(textBefore)) {
       textBefore = "";
       if (process.platform !== "linux") {
-        clipboard.writeText("");
+        await this.clipboard.writeText("");
       } else {
         // workaround KDE's "Prevent empty clipboard" feature
         // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
-        clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+        await this.clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
       }
     } else if (process.platform === "linux") {
       // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
-      clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+      await this.clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
     }
 
-    this.pollPromise = new Promise((resolve, reject) => {
-      const poll = () => {
-        const textAfter = clipboard.readText();
+    return await new Promise<string>((resolve, reject) => {
+      const poll = async () => {
+        try {
+          const textAfter = await this.clipboard.readText();
 
-        if (isPoeItem(textAfter)) {
-          if (this.logPollResults) {
-            this.logger.write(
-              `debug [ClipboardPoller] Received item text after ${this.elapsed}ms (${textAfter.length} characters).`,
-            );
-          }
-          if (this.shouldRestore) {
-            clipboard.writeText(textBefore);
-          }
-          this.pollPromise = undefined;
-          resolve(textAfter);
-        } else {
-          this.elapsed += POLL_DELAY;
-          if (this.elapsed < POLL_LIMIT) {
-            setTimeout(poll, POLL_DELAY);
-          } else {
-            if (this.shouldRestore) {
-              clipboard.writeText(textBefore);
+          if (isPoeItem(textAfter)) {
+            if (this.logPollResults) {
+              this.logger.write(
+                `debug [ClipboardPoller] Received item text after ${this.elapsed}ms (${textAfter.length} characters).`,
+              );
             }
-            this.pollPromise = undefined;
-
-            if (!isPoeItem(textAfter)) {
+            if (this.shouldRestore) {
+              await this.clipboard.writeText(textBefore);
+            }
+            resolve(textAfter);
+          } else {
+            this.elapsed += POLL_DELAY;
+            if (this.elapsed < POLL_LIMIT) {
+              setTimeout(poll, POLL_DELAY);
+            } else {
+              if (this.shouldRestore) {
+                await this.clipboard.writeText(textBefore);
+              }
               this.logger.write(
                 `warn [ClipboardPoller] No item text found after ${this.elapsed}ms (clipboard length: ${textAfter.length}).`,
               );
+              reject(new Error("Reading clipboard timed out"));
             }
-            reject(new Error("Reading clipboard timed out"));
           }
+        } catch (error) {
+          reject(error);
         }
       };
       setTimeout(poll, this.initialDelay);
     });
-
-    return await this.pollPromise;
   }
 
   // when `shouldRestore` is false, this function continues
   // to work as a throttler for callback
-  restoreShortly(cb: (clipboard: Clipboard) => void) {
+  restoreShortly(cb: (clipboard: ClipboardTextPort) => void | Promise<void>) {
     // Not only do we not overwrite the clipboard, but we don't exec callback.
     // This throttling helps against disconnects from "Too many actions".
     if (!this.isRestored) {
@@ -102,14 +115,42 @@ export class HostClipboard implements ItemTextSource {
     }
 
     this.isRestored = false;
-    const saved = clipboard.readText();
-    cb(clipboard);
-    setTimeout(() => {
-      if (this.shouldRestore) {
-        clipboard.writeText(saved);
+    void (async () => {
+      let saved: string;
+      try {
+        saved = await this.clipboard.readText();
+      } catch {
+        this.isRestored = true;
+        this.logger.write(
+          "warn [ClipboardPoller] Could not read the clipboard before game input.",
+        );
+        return;
       }
-      this.isRestored = true;
-    }, RESTORE_AFTER);
+
+      try {
+        await cb(this.clipboard);
+      } catch {
+        this.logger.write(
+          "warn [ClipboardPoller] Could not prepare clipboard text for game input.",
+        );
+      }
+
+      setTimeout(() => {
+        void (async () => {
+          try {
+            if (this.shouldRestore) {
+              await this.clipboard.writeText(saved);
+            }
+          } catch {
+            this.logger.write(
+              "warn [ClipboardPoller] Could not restore the clipboard after game input.",
+            );
+          } finally {
+            this.isRestored = true;
+          }
+        })();
+      }, RESTORE_AFTER);
+    })();
   }
 
   updateDelay(delay: number) {

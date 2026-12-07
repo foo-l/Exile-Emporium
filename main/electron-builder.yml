@@ -27,6 +27,7 @@ linux:
   target:
     - "AppImage"
 mac:
+  minimumSystemVersion: "13.0"
   target:
     - target: "dmg"
       arch:

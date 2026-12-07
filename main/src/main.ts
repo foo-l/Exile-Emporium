@@ -124,18 +124,22 @@ let tray: AppTray;
               cfg.screenOcrEnabled,
             );
             if (target.resolution === "detected") {
-              const game =
-                target.gameVersion === "poe1"
-                  ? "Path of Exile 1"
-                  : target.gameVersion === "poe2"
-                    ? "Path of Exile 2"
-                    : "GeForce NOW window";
               const provider = target.cloudProvider
                 ? " through GeForce NOW"
                 : "";
-              logger.write(
-                `info [GameWindow] Auto-detected ${game}${provider}`,
-              );
+              if (target.gameVersion === "poe1") {
+                logger.write(
+                  "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
+                );
+              } else {
+                const game =
+                  target.gameVersion === "poe2"
+                    ? "Path of Exile 2"
+                    : "GeForce NOW window";
+                logger.write(
+                  `info [GameWindow] Auto-detected ${game}${provider}`,
+                );
+              }
             } else if (target.resolution === "ambiguous") {
               logger.write(
                 "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",

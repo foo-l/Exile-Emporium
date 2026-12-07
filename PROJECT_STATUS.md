@@ -80,8 +80,9 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 - **Title:** Multilingual OCR and Italian
 - **Branch:** `work/ocr-languages`, created from fork `master` after PR #7 merge.
+- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/8
 - **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Do not add full Italian parser/trade localization or other cloud providers here.
-- **Status:** implementation and local validation are complete; independent review found no blocking defects. The review identified that model initialization needed CI coverage, so `.github/workflows/test.yml` now loads all ten models after the main build. The fork PR/checks remain.
+- **Status:** open; initial required checks were queued at the last inspection. Implementation and local validation are complete; independent review found no blocking defects. The review identified that model initialization needed CI coverage, so `.github/workflows/test.yml` now loads all ten models after the main build. Recheck the PR for final check results before merging.
 - **Local validation:** `pre-commit run --all-files` passed; main typecheck, lint, production build, and ten-model worker initialization passed; renderer tests passed (555 passed, 2 skipped), typecheck, lint, and production build passed. `npm run package -- --dir --mac` succeeded for arm64, and the packaged app contains all ten models, the language manifest, and third-party notices (35 MB OCR resources). macOS code signing was skipped because no signing identity is configured; this is a packaging check, not a signed distribution test.
 - **Runtime limitation:** model initialization proves the bundled language data loads. It does not measure recognition accuracy on actual game tooltips. Italian recognition does not add Italian parser/trade-data support.
 
@@ -108,7 +109,8 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 - [x] Add a shared OCR-language setting with same-as-app default; retain app-language OCR for Heist gems.
 - [x] Initialize every model against the bundled Tesseract WASM core. Clearly separate OCR models from app/parser locale support.
 - [x] Update the OCR guide and roadmap; model inventory, Italian scope, licensing/source revision, and current runtime-validation limits are documented.
-- [ ] Finish independent code review, inspect the final diff, open the fork PR, inspect every required check, and merge only when green.
+- [x] Finish independent review, inspect the final diff, and open the fork PR.
+- [ ] Inspect every required check and merge only when green.
 
 ### PR 9 — GeForce NOW architecture experiments only
 

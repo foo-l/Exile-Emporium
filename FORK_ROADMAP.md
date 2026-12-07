@@ -29,7 +29,7 @@
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
    - [x] Push the formatter, environment detector, and OCR-availability notice updates.
    - [x] Confirm final fork CI checks pass and merge PR #7 after reviewing the final diff and checks. Merge commit: `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
-7. **Multilingual OCR and Italian (PR 8) — in progress:** bundle pinned Tesseract models for all current app locales plus Italian, with a shared OCR-language override and automatic app-language mapping. Keep recognition support distinct from Italian trade-site, parser, and item-data localization; do not imply those are included.
+7. **Multilingual OCR and Italian (fork PR #8) — checks pending:** bundle pinned Tesseract models for all current app locales plus Italian, with a shared OCR-language override and automatic app-language mapping. Keep recognition support distinct from Italian trade-site, parser, and item-data localization; do not imply those are included. [Review PR #8](https://github.com/foo-l/Exiled-Exchange-2/pull/8).
    - [x] Pin compatible `tessdata_fast` models for the nine app locales plus Italian, record hashes, and verify licenses.
    - [x] Bundle models from the normal build; no user-side download or install.
    - [x] Add an OCR-only language override with same-as-app default; preserve Heist OCR language behavior.

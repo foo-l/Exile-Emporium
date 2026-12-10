@@ -141,6 +141,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #73 | The three price files are requested together: 460 to 476 ms to 153 to 156 ms with 150 ms simulated latency per file. Fake host serves price data and bulk exchange answers | `d330da6c` | 630 unit tests, renderer lint/type check/build, 12 interface tests (2 new) |
 | #74 | The OCR worker starts with the first recognition, or at start when OCR is enabled: main process footprint on macOS 99 to 107 MB to 60 to 62 MB with OCR off | `e75da999` | 634 unit tests (4 new), main lint/type check/build, renderer lint; live on macOS for the OCR-off and OCR-enabled start |
 | #75 | The 7 day price graph was not drawn in built versions (the chart wrapper's export object was used as the component); fixed, and the chart library is loaded on demand: start bundle 1485.66 kB to 913.40 kB | `754ca1db` | 634 unit tests, renderer lint/type check/build, 12 interface tests (the currency test now requires the drawn graph) |
+| #76 | Performance marks are cleared when a parse starts: 79 more marks per price check before, constant after | `463e3b07` | 635 unit tests (1 new), renderer lint/build, 12 interface tests |
 
 Checks observed on `master` after the wave:
 
@@ -152,7 +153,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #76 | `perf/clear-marks` | Every parse left about 70 performance marks that nothing reads and nothing removed, so memory grew with every item checked. They are now cleared when a parse starts. In the built renderer: 79 more marks after each price check before (792 after ten), a constant 77 after. In Node, 2000 parses kept 138,000 marks and 13.1 MB of heap before; 69 marks and 0.3 MB after | 635 unit tests (1 new, fails without the fix: 209 marks instead of 71 after three parses); renderer lint and build; 12 interface tests |
+| #77 | `perf/start-without-trade-site` | The overlay did not start until the trade site had sent its item and stat lists: with no answer it stayed blank. Start-up no longer waits for them. Built renderer against the fake host, time until the app has started, 5 runs each, trade site answering after 0 / 0.5 / 2.5 s: about 440 / 950 / 2960 ms before, about 450 / 470 / 460 ms after. Until the lists arrive, an item or modifier that is only known from the trade site is shown as unknown, as after a failed load before. The lookups are now also in place after a failed first load, so "Reload fallback data" can take effect | 636 unit tests (1 new: start-up finishes while the trade site has not answered and the lists are used once they arrive; it times out without the fix); renderer lint, type check and build; 13 interface tests (1 new: the overlay starts and checks an item while the trade site never answers). All 13 also passed with every trade list delayed by 1.5 s |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -177,7 +178,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
 - **Upstream items done in this round:** #66 to #70. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command, the private-league sign-in hint.
-- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn), #76 (performance marks). Measured and left alone: `loadUltraLateItems()` runs twice at start, at 2.9 ms a run. Still to do: the clipboard poll interval.
+- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn), #76 (performance marks), #77 (start-up no longer waits for the trade site). Measured and left alone: `loadUltraLateItems()` runs twice at start, at 2.9 ms a run; the OCR capture is encoded to PNG and decoded again, about 55 ms of about 570 ms for a 1920x1080 test capture on macOS. Not changed because it cannot be measured without the game: the 48 ms clipboard poll interval (the gain depends on when the game writes the clipboard, 16 ms on average at most).
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.

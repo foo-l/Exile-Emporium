@@ -34,6 +34,7 @@ Fork PRs 48 to 54 were merged on 2026-12-10 with all checks passing; merge commi
 | 67 | Unrevealed prefix and suffix counts are sent with the total | Issue 728 (and the rest of 618) |
 | 68 | French modifier headers give the modifier's name, tier and prefix or suffix | Issue 811 (remaining defect) |
 | 69 | Setting for the key that opens chat in game | Issue 899 |
+| 70 | Adapted PR 1015: setting to open magic items on the "Base item" filter | PR 1015, issue 808 |
 
 Not done, with the reason:
 
@@ -41,7 +42,6 @@ Not done, with the reason:
 |---|---|
 | Issue 471, second symptom (unique stats shown as "Roll is not variable" for text without roll ranges) | Needs the roll range of every unique modifier, which the bundled data does not have. |
 | Issue 832 (private-league sign-in hint) | Low priority text change. |
-| PR 1015 | Deferred: feature with no upstream decision. |
 | PRs 1003, 985, 964 | Rejected; reasons in the PR section. |
 
 ## Open upstream pull requests

@@ -252,6 +252,10 @@ describe("BFS", () => {
     [10, [10], [10]],
     [10, [], null],
     [40, [10, 20, 30], [20, 20]],
+    // a branch that runs into the depth limit must not hide the answer
+    [40, [20, 1], [20, 20]],
+    // 8 values without an answer: once took about 500 ms
+    [99.5, [1, 2, 3, 4, 5, 6, 7, 8], []],
   ])(
     "%#. should return valid combination for %o and %o",
     (target, options, expected) => {

@@ -175,6 +175,8 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
   parseModifiers, // implicit
   parseModifiers, // grant skill
   parseModifiers, // explicit
+  parsePlainModifiers, // implicit
+  parsePlainModifiers, // explicit
   { virtual: transformToLegacyModifiers },
   { virtual: parseFractured },
   { virtual: parseBlightedMap },
@@ -225,40 +227,6 @@ export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
     console.log(e);
     return err("item.parse_error");
   }
-}
-
-export function createClipboardFromOcr(
-  ocrText: string,
-  itemClass: string,
-  rarity: ItemRarity,
-): string | undefined {
-  const lines = ocrText
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const itemClassText = itemClass.trim();
-  if (!itemClassText || lines.length < 2) return undefined;
-
-  const rarityText = {
-    [ItemRarity.Normal]: _$.RARITY_NORMAL,
-    [ItemRarity.Magic]: _$.RARITY_MAGIC,
-    [ItemRarity.Rare]: _$.RARITY_RARE,
-    [ItemRarity.Unique]: _$.RARITY_UNIQUE,
-  }[rarity];
-  const language = LANGUAGE_DETECTOR.find(
-    ({ lang }) => lang === AppConfig().language,
-  );
-  const itemClassLine = language?.itemClassLine ?? _$.ITEM_CLASS;
-  const rarityLine = language?.rarityLine ?? _$.RARITY;
-
-  return [
-    `${itemClassLine}${itemClassText}`,
-    `${rarityLine}${rarityText}`,
-    lines[0],
-    lines[1],
-    "--------",
-    ...lines.slice(2),
-  ].join("\n");
 }
 
 function itemTextToSections(text: string) {
@@ -1353,6 +1321,78 @@ function parseModifiers(section: string[], item: ParsedItem) {
   return "SECTION_PARSED";
 }
 
+function plainModifierTypes(
+  modType: ModifierType,
+  item: ParsedItem,
+): ModifierType[] {
+  if (modType !== ModifierType.Explicit) return [modType];
+  if (item.category === ItemCategory.Relic) return [ModifierType.Sanctum];
+  // text read from the screen has no "(implicit)" tag
+  return [ModifierType.Explicit, ModifierType.Implicit];
+}
+
+// A stat can be found by its text and still have no trade id for this
+// modifier type; a filter built from it would break the trade request.
+export function isSearchableModifier(mod: ParsedModifier): boolean {
+  return (
+    mod.stats.length > 0 &&
+    mod.stats.every(
+      ({ stat }) =>
+        mod.info.type in stat.trade.ids ||
+        stat.ref.startsWith(_$REF.GRANTS_SKILL),
+    )
+  );
+}
+
+// Item text without "{ Prefix Modifier ... }" headers: copied without the
+// advanced description, or read from the screen by OCR.
+// shortcut: one modifier per line, upgrade if plain multi-line modifiers matter.
+function parsePlainModifiers(section: string[], item: ParsedItem) {
+  performance.mark("parsePlainModifiers");
+  if (
+    item.rarity !== ItemRarity.Normal &&
+    item.rarity !== ItemRarity.Magic &&
+    item.rarity !== ItemRarity.Rare &&
+    item.rarity !== ItemRarity.Unique
+  ) {
+    return "PARSER_SKIPPED";
+  }
+  if (item.rawText.split(/\r?\n/).some(isModInfoLine)) {
+    return "PARSER_SKIPPED";
+  }
+
+  const mods: ParsedModifier[] = [];
+  const unknown: ParsedItem["unknownModifiers"] = [];
+  for (const line of section) {
+    const { modType, lines } = parseModType([line]);
+    const mod = plainModifierTypes(modType, item)
+      .map((type) => {
+        const candidate: ParsedModifier = {
+          info: { type, tags: [] },
+          stats: [],
+        };
+        parseStatsFromMod(
+          lines,
+          { ...item, newMods: [], unknownModifiers: [] },
+          candidate,
+        );
+        return candidate;
+      })
+      .find(isSearchableModifier);
+    if (mod) {
+      mods.push(mod);
+    } else {
+      unknown.push({ text: line, type: modType });
+    }
+  }
+
+  // a section without a single known stat is flavour or help text
+  if (!mods.length) return "SECTION_SKIPPED";
+  item.newMods.push(...mods);
+  item.unknownModifiers.push(...unknown);
+  return "SECTION_PARSED";
+}
+
 function applyAugmentSockets(item: ParsedItem) {
   performance.mark("applyAugmentSockets");
   // If we have any augment sockets
@@ -1421,6 +1461,10 @@ function applyAugmentSockets(item: ParsedItem) {
     ).length;
   }
 
+  applySavedAugments(item);
+}
+
+export function applySavedAugments(item: ParsedItem) {
   if (
     item.augmentSockets &&
     (item.augmentSockets.empty === item.augmentSockets.normal ||

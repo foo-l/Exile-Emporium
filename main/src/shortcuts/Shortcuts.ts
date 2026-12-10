@@ -7,6 +7,7 @@ import {
 } from "../../../ipc/KeyToCode";
 import { getItemCopyModifiers } from "../../../ipc/CopyChord";
 import { pressKeysToCopyItemText } from "./CopyInput";
+import { guardHookListener } from "./guardHookListener";
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
@@ -71,7 +72,7 @@ export class Shortcuts {
     private ocrWorker: OcrWorker,
     ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">>,
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay);
+    this.areaTracker = new WidgetAreaTracker(server, overlay, logger);
     this.clipboard = new HostClipboard(logger, clipboard);
     this.gameInput = ports.input ?? uIOhook;
     this.itemTextSource = ports.itemTextSource ?? this.clipboard;
@@ -94,31 +95,43 @@ export class Shortcuts {
       }
     });
 
-    uIOhook.on("keydown", (e) => {
-      if (!this.logKeys) return;
-      const pressed = eventToString(e);
-      this.logger.write(`debug [Shortcuts] Keydown ${pressed}`);
-    });
-    uIOhook.on("keyup", (e) => {
-      if (!this.logKeys) return;
-      this.logger.write(
-        `debug [Shortcuts] Keyup ${
-          UiohookToName[e.keycode] || "not_supported_key"
-        }`,
-      );
-    });
+    const guard = <E>(listener: (e: E) => void) =>
+      guardHookListener(this.logger, "Shortcuts", listener);
 
-    uIOhook.on("wheel", (e) => {
-      if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
+    uIOhook.on(
+      "keydown",
+      guard((e) => {
+        if (!this.logKeys) return;
+        const pressed = eventToString(e);
+        this.logger.write(`debug [Shortcuts] Keydown ${pressed}`);
+      }),
+    );
+    uIOhook.on(
+      "keyup",
+      guard((e) => {
+        if (!this.logKeys) return;
+        this.logger.write(
+          `debug [Shortcuts] Keyup ${
+            UiohookToName[e.keycode] || "not_supported_key"
+          }`,
+        );
+      }),
+    );
 
-      if (!isStashArea(e, this.poeWindow)) {
-        if (e.rotation > 0) {
-          this.gameInput.keyTap(UiohookKey.ArrowRight);
-        } else if (e.rotation < 0) {
-          this.gameInput.keyTap(UiohookKey.ArrowLeft);
+    uIOhook.on(
+      "wheel",
+      guard((e) => {
+        if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
+
+        if (!isStashArea(e, this.poeWindow)) {
+          if (e.rotation > 0) {
+            this.gameInput.keyTap(UiohookKey.ArrowRight);
+          } else if (e.rotation < 0) {
+            this.gameInput.keyTap(UiohookKey.ArrowLeft);
+          }
         }
-      }
-    });
+      }),
+    );
   }
 
   private async captureAndRecognizeHeistGems(

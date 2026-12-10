@@ -1,0 +1,377 @@
+import {
+  createClipboardFromOcr,
+  findItemInOcrText,
+  ItemCategory,
+  ItemRarity,
+  parseClipboard,
+} from "@/parser";
+import { ModifierType } from "@/parser/modifiers";
+import { createPresets } from "@/web/price-check/filters/create-presets";
+import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
+import { createTestCreateOptions } from "@specs/helper";
+import { RareItem } from "./items";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setupTests } from "@specs/vitest.setup";
+import { init } from "@/assets/data";
+
+// What the game draws on screen: small-caps header, no "Item Class"/"Rarity"
+// lines, no separators and no "{ Prefix Modifier ... }" headers.
+const RARE_BOW_TOOLTIP = `OBLIVION STRIKE
+RIDER BOW
+Bow
+Physical Damage: 36-61
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+Requires: Level 51, 103 Dex
+Adds 5 to 82 Lightning Damage
+Adds 27 to 36 Fire Damage
+Adds 9 to 13 Cold Damage
++57 to Accuracy Rating
+15% increased Light Radius`;
+
+// Recognized by the bundled Tesseract build from a macOS capture of a window
+// showing that tooltip among other interface text. Two lines are misread.
+const CAPTURED_WINDOW_TEXT = `Clearfell Encampment
+Inventory
+OBLIVION STRIKE
+RIDER BOW
+Bow
+Physical Damage: 36-61
+‘itical Hit Chance: 5.00%
+Attacks per Second: 1.20
+Requires: Level 51, 103 Dex
+Adds 5 to 82 Lightning Damage
+Adds 27 to 36 Fire Damage
+Adds 9 to 13 Cold Damage
++57 to Accuracy Rating
+increased Light Radius
+#Trade: WTS Greater Jeweller's Orb 5 ex
+@From Someone: hi, still available?`;
+
+const BOW_STATS = [
+  "# to Accuracy Rating",
+  "#% increased Light Radius",
+  "Adds # to # Cold Damage",
+  "Adds # to # Fire Damage",
+  "Adds # to # Lightning Damage",
+];
+
+function parseOcr(ocrText: string) {
+  const draft = findItemInOcrText(ocrText);
+  expect(draft).toBeDefined();
+  const clipboard = createClipboardFromOcr(draft!.text, draft!.rarity);
+  expect(clipboard).toBeDefined();
+  return parseClipboard(clipboard!)._unsafeUnwrap();
+}
+
+function statRefs(item: ReturnType<typeof parseOcr>) {
+  return item.statsByType.map((calc) => calc.stat.ref).sort();
+}
+
+describe("OCR item text", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("parses a rare item tooltip with its modifiers", () => {
+    const item = parseOcr(RARE_BOW_TOOLTIP);
+
+    expect(item.rarity).toBe(ItemRarity.Rare);
+    expect(item.category).toBe(ItemCategory.Bow);
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(item.weaponPHYSICAL).toBe(48.5);
+    expect(item.weaponAS).toBe(1.2);
+    expect(item.weaponCRIT).toBe(5);
+    expect(item.requires).toMatchObject({ level: 51, dex: 103 });
+    expect(statRefs(item)).toEqual(BOW_STATS);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("parses text recognized from a captured window", () => {
+    const draft = findItemInOcrText(CAPTURED_WINDOW_TEXT)!;
+
+    // starts at the item name, with the base type spelled as in the database
+    expect(draft.text.split("\n").slice(0, 2)).toEqual([
+      "OBLIVION STRIKE",
+      "Rider Bow",
+    ]);
+    // the misread last modifier is kept, with one line of the text below it
+    expect(draft.text.split("\n").slice(-2)).toEqual([
+      "increased Light Radius",
+      "#Trade: WTS Greater Jeweller's Orb 5 ex",
+    ]);
+
+    const item = parseOcr(CAPTURED_WINDOW_TEXT);
+    expect(item.rarity).toBe(ItemRarity.Rare);
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(statRefs(item)).toEqual(
+      BOW_STATS.filter((ref) => ref !== "#% increased Light Radius"),
+    );
+    expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
+      "increased Light Radius",
+      "#Trade: WTS Greater Jeweller's Orb 5 ex",
+    ]);
+  });
+
+  it("stops at the end of the tooltip", () => {
+    const draft = findItemInOcrText(
+      [RARE_BOW_TOOLTIP, "Trade", "Party", "Social", "+10 to Strength"].join(
+        "\n",
+      ),
+    )!;
+
+    expect(draft.text).toBe(
+      [
+        RARE_BOW_TOOLTIP.replace("RIDER BOW", "Rider Bow"),
+        "Trade",
+        "Party",
+      ].join("\n"),
+    );
+  });
+
+  it("prefers the item with a tooltip over an item name elsewhere on screen", () => {
+    const item = parseOcr(["Exalted Orb", RARE_BOW_TOOLTIP].join("\n"));
+
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(statRefs(item)).toEqual(BOW_STATS);
+  });
+
+  it("joins a modifier the tooltip wrapped onto two lines", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "15% increased\nLight Radius",
+      ),
+    );
+
+    expect(statRefs(item)).toEqual(BOW_STATS);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("joins a wrapped modifier whose first line is a modifier by itself", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "20% increased Critical Hit Chance\nfor Spells",
+      ),
+    );
+
+    expect(statRefs(item)).toContain(
+      "#% increased Critical Hit Chance for Spells",
+    );
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("keeps a misread modifier visible instead of dropping it", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "15% increased Liqht Radlus",
+      ),
+    );
+
+    expect(item.statsByType).toHaveLength(4);
+    expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
+      "15% increased Liqht Radlus",
+    ]);
+  });
+
+  it("parses the item when the requirements are misread", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace("103 Dex", "103 Dex, 40 lnt"),
+    );
+
+    expect(item.requires).toBeUndefined();
+    expect(statRefs(item)).toEqual(BOW_STATS);
+  });
+
+  it("searches a modifier as implicit when it has no explicit trade id", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "20% increased Projectile Range",
+      ),
+    );
+    const mod = item.newMods.find(
+      (mod) => mod.stats[0].stat.ref === "#% increased Projectile Range",
+    )!;
+
+    expect(mod.info.type).toBe(ModifierType.Implicit);
+    expect(mod.stats[0].stat.trade.ids).toHaveProperty(ModifierType.Implicit);
+  });
+
+  it("builds a trade request with every recognized modifier enabled", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "20% increased Projectile Range",
+      ),
+    );
+    const { presets } = createPresets(item, createTestCreateOptions());
+
+    expect(presets.length).toBeGreaterThan(0);
+    for (const preset of presets) {
+      const stats = preset.stats.map((stat) => ({ ...stat, disabled: false }));
+      expect(stats.every((stat) => stat.tradeId.length > 0)).toBe(true);
+      expect(() =>
+        createTradeRequest(preset.filters, stats, item),
+      ).not.toThrow();
+    }
+  });
+
+  it("recognizes a unique item by its name", () => {
+    const item = parseOcr(`THE ETERNAL SPARK
+CRYSTAL FOCUS
+Focus
+Energy Shield: 44
+Requires: Level 26, 43 Int
+56% increased Energy Shield
++26% to Lightning Resistance`);
+
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.info.refName).toBe("The Eternal Spark");
+    expect(statRefs(item)).toEqual([
+      "#% increased Energy Shield",
+      "#% to Lightning Resistance",
+    ]);
+  });
+
+  it("recognizes a magic item by the base type inside its name", () => {
+    const item = parseOcr(`SCORCHING RIDER BOW OF RADIANCE
+Bow
+Physical Damage: 36-61
+Adds 27 to 36 Fire Damage
++57 to Accuracy Rating`);
+
+    expect(item.rarity).toBe(ItemRarity.Magic);
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(item.statsByType).toHaveLength(2);
+  });
+
+  it("does not take a base type mentioned in other text for an item", () => {
+    expect(findItemInOcrText("WTS Rider Bow cheap\nParty")).toBeUndefined();
+  });
+
+  it("recognizes stackable items without a rarity", () => {
+    const draft = findItemInOcrText("EXALTED ORB\nStack Size: 3/20");
+    expect(draft?.rarity).toBeUndefined();
+
+    const item = parseClipboard(
+      createClipboardFromOcr(draft!.text, draft!.rarity)!,
+    )._unsafeUnwrap();
+    expect(item.info.refName).toBe("Exalted Orb");
+    expect(item.category).toBe(ItemCategory.Currency);
+
+    const rune = findItemInOcrText("Stash\nLESSER IRON RUNE");
+    expect(rune).toEqual({ text: "Lesser Iron Rune", rarity: undefined });
+  });
+
+  it("finds nothing when no known item is on screen", () => {
+    expect(findItemInOcrText("Clearfell Encampment\n12,345")).toBeUndefined();
+    expect(findItemInOcrText("")).toBeUndefined();
+  });
+
+  it("lets the user type the name and base when nothing was found", () => {
+    const clipboard = createClipboardFromOcr(
+      "Oblivion Strike\nRider Bow\n+57 to Accuracy Rating",
+      ItemRarity.Rare,
+    );
+    const item = parseClipboard(clipboard!)._unsafeUnwrap();
+
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(item.statsByType).toHaveLength(1);
+    expect(createClipboardFromOcr("", ItemRarity.Rare)).toBeUndefined();
+  });
+
+  it("drops the line above a normal item when the rarity is corrected", () => {
+    const draft = findItemInOcrText(
+      "Inventory\nRIDER BOW\nPhysical Damage: 36-61",
+    )!;
+    expect(draft.rarity).toBe(ItemRarity.Rare);
+
+    const item = parseClipboard(
+      createClipboardFromOcr(draft.text, ItemRarity.Normal)!,
+    )._unsafeUnwrap();
+    expect(item.rarity).toBe(ItemRarity.Normal);
+    expect(item.info.refName).toBe("Rider Bow");
+  });
+});
+
+describe("item text copied without the advanced description", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("parses modifiers that have no modifier header lines", () => {
+    const item = parseClipboard(`Item Class: Bows
+Rarity: Rare
+Oblivion Strike
+Rider Bow
+--------
+Physical Damage: 36-61
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.20
+--------
+Requires: Level 51, 103 Dex
+--------
+Item Level: 80
+--------
++25% to Fire Resistance (implicit)
+--------
+Adds 27 to 36 Fire Damage
++57 to Accuracy Rating
+`)._unsafeUnwrap();
+
+    expect(
+      item.newMods.map((mod) => [mod.info.type, mod.stats[0].stat.ref]),
+    ).toEqual([
+      [ModifierType.Implicit, "#% to Fire Resistance"],
+      [ModifierType.Explicit, "Adds # to # Fire Damage"],
+      [ModifierType.Explicit, "# to Accuracy Rating"],
+    ]);
+  });
+
+  it("gives every parsed modifier a trade id for its type", () => {
+    const item = parseClipboard(`Item Class: Relics
+Rarity: Magic
+Amphora Relic
+--------
+Item Level: 80
+--------
+10 Resolve Aegis
+`)._unsafeUnwrap();
+
+    expect(item.newMods).toHaveLength(1);
+    for (const mod of item.newMods) {
+      expect(mod.info.type).toBe(ModifierType.Sanctum);
+      expect(mod.stats[0].stat.trade.ids).toHaveProperty(mod.info.type);
+    }
+  });
+
+  it("does not read flavour text of an item without modifiers as modifiers", () => {
+    const item = parseClipboard(`Item Class: Bows
+Rarity: Normal
+Rider Bow
+--------
+Physical Damage: 36-61
+--------
+Item Level: 80
+--------
+A bow for those who ride.
+`)._unsafeUnwrap();
+
+    expect(item.newMods).toEqual([]);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("leaves text with modifier headers to the regular parser", () => {
+    const item = parseClipboard(
+      `${RareItem.rawText}--------\n+10 to Strength\n`,
+    )._unsafeUnwrap();
+
+    expect(item.newMods).toHaveLength(4);
+    expect(statRefs(item)).not.toContain("# to Strength");
+  });
+});

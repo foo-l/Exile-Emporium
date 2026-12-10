@@ -2,6 +2,8 @@ import { uIOhook, UiohookKey } from "uiohook-napi";
 import type { ServerEvents } from "../server";
 import type { GameConfig } from "../host-files/GameConfig";
 import type { OverlayWindow } from "./OverlayWindow";
+import type { Logger } from "../RemoteLogger";
+import { guardHookListener } from "../shortcuts/guardHookListener";
 
 export class OverlayVisibility {
   private timerId: NodeJS.Timeout | undefined;
@@ -11,31 +13,44 @@ export class OverlayVisibility {
     private server: ServerEvents,
     private overlay: OverlayWindow,
     private gameConfig: GameConfig,
+    logger: Logger,
   ) {
-    uIOhook.on("keydown", (e) => {
-      if (
-        e.altKey &&
-        !e.shiftKey &&
-        !e.ctrlKey &&
-        e.keycode === UiohookKey.Alt
-      ) {
-        this.makeInvisible();
-      } else {
-        this.makeVisible();
-      }
-    });
+    const guard = <E>(listener: (e: E) => void) =>
+      guardHookListener(logger, "OverlayVisibility", listener);
 
-    uIOhook.on("keyup", (e) => {
-      if (!e.altKey) {
-        this.makeVisible();
-      }
-    });
+    uIOhook.on(
+      "keydown",
+      guard((e) => {
+        if (
+          e.altKey &&
+          !e.shiftKey &&
+          !e.ctrlKey &&
+          e.keycode === UiohookKey.Alt
+        ) {
+          this.makeInvisible();
+        } else {
+          this.makeVisible();
+        }
+      }),
+    );
 
-    uIOhook.on("mousemove", (e) => {
-      if (!e.altKey) {
-        this.makeVisible();
-      }
-    });
+    uIOhook.on(
+      "keyup",
+      guard((e) => {
+        if (!e.altKey) {
+          this.makeVisible();
+        }
+      }),
+    );
+
+    uIOhook.on(
+      "mousemove",
+      guard((e) => {
+        if (!e.altKey) {
+          this.makeVisible();
+        }
+      }),
+    );
   }
 
   private makeVisible() {

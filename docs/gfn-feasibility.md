@@ -11,7 +11,7 @@ This phase investigates GeForce NOW only. It does not add other cloud providers.
 1. The item-check shortcut first asks the local clipboard service for item text.
 2. If clipboard acquisition fails and experimental OCR is enabled, `Shortcuts.captureAndSendItemText` asks `GameWindow.captureScreenshot` for a frame.
 3. On startup, `GameWindow` enumerates host window sources where the OS allows it and resolves an automatic target. It selects a single visible PoE 1/PoE 2 title, or a single GFN client title when the streamed game title is not exposed. An explicit `windowTitle` remains a manual override. The same resolved title is used for overlay attachment and screenshot selection.
-4. The bundled Tesseract WASM worker recognizes text. The existing price-check window lets the user review the OCR draft and fill in item class and rarity.
+4. The bundled Tesseract WASM worker recognizes text. The price-check window finds the item in the recognized text, proposes its rarity, and lets the user correct both before the search.
 5. `OverlayController.attachByTitle` attaches the overlay to a host window title.
 
 Relevant code: `main/src/shortcuts/Shortcuts.ts`, `main/src/windowing/GameWindow.ts`, `main/src/windowing/OverlayWindow.ts`, `main/src/vision/link-main.ts`, and `main/src/vision/link-worker.ts`.
@@ -55,8 +55,8 @@ Do not log screenshots, clipboard contents, or recognized item text in diagnosti
 
 The host-side implementation is ready for a live check, but this repository environment has no active GFN stream. To test it without adding a separate app action:
 
-1. Leave General → Game window title blank (automatic selection) and enable experimental screen OCR.
-2. Start a GFN session with PoE 2 and keep the stream windowed for the first pass. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 before testing so the one-time target detection can run with access.
+1. Start a GFN session with PoE 2 first and keep the stream windowed for the first pass. EE2 looks for the game window once, when it starts. A stream window opened afterwards is not picked up unless its title is exactly `Path of Exile 2`.
+2. Start EE2 (or quit and restart it if it was already running). Leave General → Game window title blank (automatic selection) and enable experimental screen OCR. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 again so detection can run with access.
 3. Hover a representative item and use the normal price-check hotkey. If clipboard read-back is unavailable, the existing workflow should fall back to OCR and open the usual item review.
 4. Repeat with the GFN client/browser fullscreen, then with the browser client if relevant. Note whether the game source is detected, the screenshot contains the tooltip, the overlay stays visible, and the hotkey reaches EE2.
 5. If auto-selection attaches to the wrong host window, copy that window's visible title into General → Game window title and repeat.

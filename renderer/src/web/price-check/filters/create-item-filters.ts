@@ -464,9 +464,8 @@ export function createFilters(
       statRefs: item.statsByType
         .filter((calc) => calc.type === ModifierType.Veiled)
         .map((calc) => calc.stat.ref),
-      veiledCount: item.newMods.filter(
-        (m) => m.info.type === ModifierType.Veiled,
-      ).length,
+      value: item.newMods.filter((m) => m.info.type === ModifierType.Veiled)
+        .length,
       disabled: item.rarity !== ItemRarity.Unique,
     };
 
@@ -563,10 +562,13 @@ function createGemFilters(
     };
   }
 
-  filters.gemLevel = {
-    value: item.gemLevel!,
-    disabled: item.gemLevel! < 19,
-  };
+  // Support gems have no level line; an empty level filter would stay enabled.
+  if (item.gemLevel !== undefined) {
+    filters.gemLevel = {
+      value: item.gemLevel,
+      disabled: item.gemLevel < 19,
+    };
+  }
 
   return filters;
 }

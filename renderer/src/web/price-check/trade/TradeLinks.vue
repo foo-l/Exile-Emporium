@@ -3,12 +3,14 @@
     <template v-if="builtin">
       <button
         @click="open(false)"
+        @contextmenu.prevent="copy"
         class="rounded-l bg-gray-700 px-2 text-gray-400"
       >
         {{ t(text) }}
       </button>
       <button
         @click="open(true)"
+        @contextmenu.prevent="copy"
         class="rounded-r bg-gray-700 px-2 text-gray-400"
       >
         <i class="fas fa-external-link-alt text-xs" />
@@ -17,6 +19,7 @@
     <button
       v-else
       @click="open(true)"
+      @contextmenu.prevent="copy"
       class="rounded bg-gray-700 px-2 text-gray-400"
     >
       {{ t(text) }} <i class="fas fa-external-link-alt text-xs" />
@@ -53,6 +56,9 @@ export default defineComponent({
         const priceCheck = AppConfig("price-check") as PriceCheckWidget;
         return priceCheck.builtinBrowser;
       }),
+      copy() {
+        navigator.clipboard.writeText(props.getLink());
+      },
       open(isExternal: boolean) {
         const link = props.getLink();
         if (isExternal) {

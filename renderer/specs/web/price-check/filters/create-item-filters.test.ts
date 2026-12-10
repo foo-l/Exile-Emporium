@@ -1,4 +1,5 @@
 import { ItemRarity, ParsedItem } from "@/parser/ParsedItem";
+import { ItemCategory } from "@/parser/meta";
 import {
   areaLevelByAscendancyPoints,
   ascendancyPointsByAreaLevel,
@@ -132,4 +133,28 @@ describe("Ascendancy Points calcs", () => {
       expect(res).toBe(expected);
     },
   );
+});
+
+describe("gem level filter", () => {
+  function gem(gemLevel?: number): ParsedItem {
+    const item = createTestItem();
+    return {
+      ...item,
+      category: ItemCategory.Gem,
+      gemLevel,
+      info: { ...item.info, namespace: "GEM", gem: {} },
+    };
+  }
+
+  it("is absent for a support gem, which has no level line", () => {
+    const res = createFilters(gem(), createTestCreateOptions());
+
+    expect(res.gemLevel).toBeUndefined();
+  });
+
+  it("is present for a gem with a level", () => {
+    const res = createFilters(gem(20), createTestCreateOptions());
+
+    expect(res.gemLevel).toEqual({ value: 20, disabled: false });
+  });
 });

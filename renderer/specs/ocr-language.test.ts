@@ -19,6 +19,7 @@ describe("OCR language manifest", () => {
       "es",
       "pt",
       "fr",
+      "th",
     ]);
     for (const { model } of Object.values(languageConfig.languages)) {
       expect(languageConfig.sha256[model]).toMatch(/^[a-f0-9]{64}$/);

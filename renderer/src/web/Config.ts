@@ -138,7 +138,17 @@ export interface Config {
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
   screenOcrLanguage:
-    "auto" | "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
+    | "auto"
+    | "en"
+    | "ru"
+    | "cmn-Hant"
+    | "ko"
+    | "ja"
+    | "de"
+    | "es"
+    | "pt"
+    | "fr"
+    | "th";
   commands: Array<{
     text: string;
     hotkey: string | null;

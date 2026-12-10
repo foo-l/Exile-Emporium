@@ -129,6 +129,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #61 | When no game window is open at start-up, detection repeats every five seconds and the overlay attaches when one opens (not on Linux Wayland) | `a4c025bb` | main checks, 578 tests (1 new); running build with a stand-in window opened after EE2 |
 | #62 | Docs site build: empty image placeholders and two dead links removed from `docs/price-check.md` | `01936b43` | `npx vitepress build` |
 | #63 | Italian OCR model removed; config version 41 resets a saved Italian OCR language to automatic | `4445f9c1` | main `check-types`/`lint`/`build`/`verify:ocr-models` (9 models); renderer lint/build, 615 tests |
+| #64 | Interface tests: Playwright drives the built renderer against a fake host (config request, event socket, network proxy); runs in the Tests job | `ea266b49` | `npm run test:e2e` 7 passed; `vitest run` 615 passed, 2 skipped; `vue-tsc` clean with `e2e/` included. Renderer only: hotkeys, clipboard, window detection, capture and the OCR engine are not exercised |
 
 Checks observed on `master` after the wave:
 
@@ -140,7 +141,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #64 | `test/ui-playwright` | Interface tests: Playwright drives the built renderer against a fake host (config request, event socket, network proxy). Seven tests: rare price check with trade search and results, trade-site error, wrong game language, OCR review, item text typed into the widget menu, settings Save and Cancel. Runs in the Tests job | `npm run test:e2e` 7 passed on macOS; `vitest run` 615 passed, 2 skipped; `vue-tsc` clean with `e2e/` included; `pre-commit run --all-files` passed. Covers the renderer only: hotkeys, clipboard, window detection, capture and the OCR engine are not exercised |
+| (this PR) | `fix/thai-ocr-model` | Thai is an app language but had no OCR model, so OCR with "same as app language" failed with `Unsupported OCR language: th`. Adds the pinned `tha` model, the settings option, and an interface test that every app language is an OCR language | main `check-types`/`lint`/`build`; `verify:ocr-models` initialized all 10 languages including `tha+eng`; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips was not measured |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -159,14 +160,15 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
 - Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Active phase: interface tests (fork PR #64)
+## Active phase: feature review through the interface tests
 
-- **Branch:** `test/ui-playwright`
-- **Scope:** Playwright tests of the renderer with a fake backend, wired into the Tests job. No product code changes.
-- **Next, in order:** review of every feature through these tests; the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each; then the performance pass.
+- **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
+- **Found and fixed:** no OCR model for Thai (this PR).
+- **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
+- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each; then the performance pass.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
-- **Known gaps:** the Thai app language has no OCR model, so automatic OCR language fails for it; price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.
+- **Known gaps:** price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.
 
 ## Ordered remaining work
 

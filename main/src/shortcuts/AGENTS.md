@@ -23,4 +23,4 @@ Global hotkeys and what they do in the game: copying the item under the cursor, 
 ## Tests
 
 - `main/specs`: `shortcuts-item-hotkey`, `host-clipboard`, `next-press-screen-read`, `copy-input-adapter`, `text-box`, `hook-listener-guard`. Run one with `npx vitest run specs/host-clipboard.test.ts` in `main`.
-- `shortcuts-item-hotkey` drives `Shortcuts.ts` through its ports and passes a fake OCR worker as `ports.ocr` to `Shortcuts.create`; it covers what each `copy-item` press reads.
+- `shortcuts-item-hotkey` drives `Shortcuts.ts` through its ports and passes a fake OCR worker as `ports.ocr` to `Shortcuts.create`; it covers what each `copy-item` press reads, when hotkeys are registered, reserved and duplicate hotkeys, and the heist gem press.

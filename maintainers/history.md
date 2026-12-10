@@ -9,7 +9,7 @@ The work started on 2026-12-07 with priority on macOS and GeForce NOW compatibil
 1. All product features and user journeys must be shared across Windows, macOS, and Linux. Only platform-required permission and troubleshooting guidance may differ.
 2. Setup should require only basic user actions. Automate configuration and bundle OCR/runtime assets where feasible; do not ask users to download or install OCR tools manually.
 3. OCR is an experimental feature, disabled by default, and user-disableable.
-4. OCR must be transparent in the existing workflow: use the normal item hotkey; try clipboard acquisition first; use OCR automatically only after clipboard failure and only when opted in. Do not add a separate “Capture text” action.
+4. OCR must be transparent in the existing workflow: use the normal item hotkey and try clipboard acquisition first. When it fails and OCR is opted in, the next press of the same hotkey reads the screen instead. One press never reads both (GGG developer policy, 2026-12-10). Do not add a separate “Capture text” action.
 5. If standard item text acquisition fails, inform the user that experimental OCR is available and explain how to enable it. Detect host OS and GeForce NOW where possible, using reusable code. Detection must not prompt for screen recording by itself.
 6. OCR should support many languages. Italian was first required here; on 2026-12-10 the owner moved it out of scope: the game has no Italian client, so the Italian OCR model was removed and Italian (interface, OCR, parser, trade site, item data) is to be done together in a later phase.
 7. Investigate alternate architectures for GeForce NOW only. Do not add other cloud providers in the current scope.

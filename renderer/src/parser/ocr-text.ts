@@ -123,7 +123,7 @@ export function createClipboardFromOcr(
     rarity === ItemRarity.Rare || rarity === ItemRarity.Unique ? 2 : 1;
   if (headerLength === 1 && lines.length > 1) {
     // a line of other text above a normal item was taken for a rare name
-    const bases = lowerCaseIndex(ITEM_NS_NAMES());
+    const bases = lowerCaseIndex(ITEM_NS_NAMES);
     const base = bases.get(lines[1].toLowerCase());
     if (base && !bases.has(lines[0].toLowerCase())) {
       lines = [base, ...lines.slice(2)];
@@ -163,16 +163,27 @@ function toLines(text: string): string[] {
     .filter(Boolean);
 }
 
+const lowerCaseIndexes = new WeakMap<
+  () => Iterable<string>,
+  Map<string, string>
+>();
+
 // The tooltip header is drawn in small caps, which OCR reads as upper case.
-function lowerCaseIndex(names: Iterable<string>): Map<string, string> {
-  const index = new Map<string, string>();
-  for (const name of names) index.set(name.toLowerCase(), name);
+// Each name list scans the item data, so its index is built once per list;
+// loading another language replaces the list functions and so the indexes.
+function lowerCaseIndex(names: () => Iterable<string>): Map<string, string> {
+  let index = lowerCaseIndexes.get(names);
+  if (!index) {
+    index = new Map();
+    for (const name of names()) index.set(name.toLowerCase(), name);
+    lowerCaseIndexes.set(names, index);
+  }
   return index;
 }
 
 function* findHeaders(lines: string[]): Generator<Header> {
-  const bases = lowerCaseIndex(ITEM_NS_NAMES());
-  const uniques = lowerCaseIndex(UNIQUE_NS_NAMES());
+  const bases = lowerCaseIndex(ITEM_NS_NAMES);
+  const uniques = lowerCaseIndex(UNIQUE_NS_NAMES);
   const hasRarity = (base: string) => {
     const category = ITEM_BY_TRANSLATED("ITEM", base)?.[0].craftable?.category;
     return category != null && HAS_RARITY.has(category);

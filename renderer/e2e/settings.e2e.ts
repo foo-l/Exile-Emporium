@@ -1,4 +1,5 @@
 import { test, expect, type FakeHost, type Page } from "./fake-host";
+import { MAGIC_MAUL } from "./items";
 
 function lastPayload(host: FakeHost, name: string): Record<string, unknown> {
   const event = host.received.findLast((received) => received.name === name);
@@ -90,4 +91,21 @@ test("the key that opens chat in game can be changed", async ({
   await expect
     .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
     .toMatchObject({ chatKey: "F2" });
+});
+
+test('a magic item opens on the "Base item" filter when that is the default', async ({
+  page,
+  host,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  await page
+    .getByRole("button", { name: 'Default to "Base item" filter' })
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  host.copyItem(MAGIC_MAUL);
+  await expect(page.getByRole("button", { name: "Base item" })).toHaveClass(
+    /active/,
+  );
 });

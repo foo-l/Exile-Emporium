@@ -1,0 +1,14 @@
+{
+  "name": "exiled-exchange-2-repository",
+  "private": true,
+  "description": "Common commands for the repository. The app is in main (Electron) and renderer (interface); each keeps its own dependencies.",
+  "scripts": {
+    "setup": "npm ci --prefix main && npm ci --prefix renderer",
+    "lint": "npm run lint --prefix main && npm run lint --prefix renderer",
+    "check-types": "npm run check-types --prefix main && npm run check-types --prefix renderer",
+    "format": "npm run format --prefix main && npm run format --prefix renderer",
+    "build": "npm run build --prefix main && npm run build --prefix renderer",
+    "test": "npm test --prefix main && npm test --prefix renderer -- run",
+    "test:e2e": "npm run test:e2e --prefix renderer"
+  }
+}

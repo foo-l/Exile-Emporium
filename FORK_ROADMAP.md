@@ -24,10 +24,10 @@
 
 ## Current execution order (updated 2026-12-10, evening)
 
-The work that did not need the user is merged up to fork PR #81 (see `PROJECT_STATUS.md`). Three phases are planned below under "Planned phases". None has started. Each starts when its plan is accepted, and runs one PR at a time.
+The owner accepted the three phases under "Planned phases" on 2026-12-10. They run one PR at a time; each PR has a row in `PROJECT_STATUS.md`, "Phases 15 to 17".
 
-1. **Phase 15, reports from GitHub (44 open).** First: it is small and does not depend on where files are.
-2. **Phase 16, repository and folder structure.** Now is the cheapest moment, because the fork is 0 commits behind `upstream/dev`.
+1. **Phase 15, reports from GitHub: done on 2026-12-10** (fork PRs #83 to #89). Of 44 reports, 2 are open and cannot be closed by code: the repository age (closes from 2027-03-07) and the best-practices badge (registration, with the first release).
+2. **Phase 16, repository and folder structure: active.** Now is the cheapest moment, because the fork is 0 commits behind `upstream/dev`.
 3. **Phase 17, refactoring** of the largest files, once they are in their final folders.
 4. **Upstream sync** runs every week from now on, next to the phases. The procedure is in `UPSTREAM_SYNC.md`.
 
@@ -88,7 +88,7 @@ OCR remains experimental until tested with real game windows and streaming clien
 13. **Upstream issue review:** after upstream PRs, inspect each open issue, reproduce or validate reports, and resolve confirmed bugs/useful requests on the fork.
 14. **Release validation:** verify Windows/macOS/Linux builds, tag-triggered publishing, update metadata, and bundled OCR assets without creating an upstream release.
 
-## Planned phases (written 2026-12-10, not started)
+## Planned phases (written 2026-12-10)
 
 Numbers in these plans were measured on `master` at `2323d0ed`.
 
@@ -171,7 +171,7 @@ renderer/
 
 Steps, one PR each:
 
-1. Root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI and pre-commit call the root commands.
+1. Root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands. The pre-commit hooks keep their per-folder commands, so a change in one folder does not run the other.
 2. `main/specs` with a vitest config; move the seven tests; the renderer no longer imports from `main`.
 3. `@ipc` alias in `main` as well; replace the 16 relative imports.
 4. `main/src/app` and `main/src/server`.

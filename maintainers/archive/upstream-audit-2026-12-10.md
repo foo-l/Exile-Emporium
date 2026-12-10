@@ -1,5 +1,7 @@
 # Upstream audit
 
+Frozen at fork `master` `27f5a6df` (2026-12-10). Not maintained; paths and line numbers refer to the baseline commit named below (`19537de1`). Open items are in [`maintainers/roadmap.md`](../roadmap.md), Backlog.
+
 Audit date: 2026-12-10. Subject: every open pull request (8) and every open issue (174) in [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), assessed against this fork.
 
 **Numbering.** Issue and pull request numbers in this file are upstream numbers unless written as "fork PR". They are not links, because GitHub would resolve them against this fork.
@@ -54,7 +56,7 @@ Audit date: 2026-12-10. Read-only against upstream (`gh pr view`, `gh pr diff`, 
 
 Refs used: fork `origin/master` = `19537de1`, `upstream/master` = `cca30662`, `upstream/dev` = `d0cd3edf`. Fork master is 0 behind upstream/master, 40 behind upstream/dev.
 
-Method for "applies as-is": each PR diff was dry-run with `git apply --cached --check` against a throwaway index (outside the repo, deleted afterwards) loaded from `origin/master`, once for the whole diff and once per file. No tests, type checks, lint, or builds were run (no install allowed, working tree in use by another process), so every "should pass" statement below is static reasoning and is marked UNVERIFIED where it matters.
+Method for "applies as-is": each PR diff was dry-run with `git apply --cached --check` against a throwaway index (outside the repo, deleted afterwards) loaded from `origin/master`, once for the whole diff and once per file. No tests, type checks, lint, or builds were run, so every "should pass" statement below is static reasoning and is marked UNVERIFIED where it matters.
 
 The upstream open-PR list was re-read at audit time and is exactly these 8.
 

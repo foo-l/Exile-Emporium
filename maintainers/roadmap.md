@@ -1,149 +1,52 @@
 # Fork roadmap
 
-## Product constraints
+What is ahead, in order. Product rules are in [`AGENTS.md`](../AGENTS.md); the current checkpoint and the items waiting for the owner are in [`status.md`](status.md); finished work is in [`history.md`](history.md).
 
-- Keep the same features and user journeys on Windows, macOS, and Linux.
-- Use one shared interface and shared workflows. Show platform-specific permission or troubleshooting guidance only where the operating system requires it.
-- Keep setup automatic where possible. Bundle required runtime assets and avoid separate downloads or configuration edits for a normal install.
-- Maintain this fork's releases, pages, issues, and pull requests in `foo-l/Exiled-Exchange-2`. Keep upstream read-only.
-- Detect PoE 1, PoE 2, and GFN host windows automatically where available; keep a manual title override, handle ambiguity safely, and do not request capture permissions just to identify a game.
-- Bundle all OCR models, but load only the resolved language plus English at runtime (English alone when selected).
-- Maintain actionable dependency/security automation, required CI, branch protection, Pages, and repository agent guidance.
-- Preserve upstream attribution. Review upstream patches before adapting them; do not copy changes without checking whether they are current, safe, and complete.
-- Run CI and inspect every required check before merging a fork pull request.
+## Current execution order (updated 2026-12-10)
 
-## Completed implementation phases
+One PR at a time. Each PR has a row in `history.md`. The upstream sync runs every week next to the phases ([`upstream-sync.md`](upstream-sync.md)).
 
-1. **Reliable item copying:** configurable copy modes and diagnostics for native and Wine/CrossOver environments.
-2. **macOS onboarding:** Accessibility permission guidance and setup recovery.
-3. **Compatibility workflow:** macOS QA notes and repeatable repository checks.
-4. **Platform seams:** input, game window, and item text service interfaces.
-5. **Manual item text:** explicit paste and price-check path.
-
-## Active phases
-
-## Current execution order (updated 2026-12-10, evening)
-
-The owner accepted the three phases under "Planned phases" on 2026-12-10. They run one PR at a time; each PR has a row in `maintainers/history.md`, "Phases 15 to 17".
-
-1. **Phase 15, reports from GitHub: done on 2026-12-10** (fork PRs #83 to #89). Of 44 reports, 2 are open and cannot be closed by code: the repository age (closes from 2027-03-07) and the best-practices badge (registration, with the first release).
-2. **Phase 16, repository and folder structure: active.** Now is the cheapest moment, because the fork is 0 commits behind `upstream/dev`.
-3. **Phase 17, refactoring** of the largest files, once they are in their final folders.
-4. **Upstream sync** runs every week from now on, next to the phases. The procedure is in `maintainers/upstream-sync.md`.
-
-Still open from the previous order:
-
-- **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`.
-- **Decision for the user:** the product name. `README.md` has a proposal. If the name is decided before phase 16 ends, the rename is the last step but one of that phase.
-- **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. After phases 15 and 16, so that the first release is built from the final structure.
-
-### Security and dependency update policy
-
-- On the evening of 2026-12-10 GitHub reports 32 open Dependabot alerts (23 `/main`, 0 `/renderer`, 9 `/docs`) and 12 open code scanning alerts. Phase 15 below lists each group and its fix.
-- Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
-- For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
-- Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
-- Do not enable auto-merge. Configure branch protection only after observing stable check names and successful required workflows.
-
-6. **Experimental transparent OCR fallback (PR 7) — merged:** OCR is off by default and user-disableable. The existing price-check hotkey tries clipboard first; if that fails and OCR is enabled, capture and OCR the game window, then review the draft in the same price-check window. There is no separate capture action.
-   - [x] Add an opt-in setting, default off.
-   - [x] Bundle the existing OCR runtime and baseline English/Russian data; remove manual OCR asset installation.
-   - [x] Add a review step for OCR text, rarity, and item class inside the normal price-check window.
-   - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured and host-visible window titles) and expose it through IPC for platform-specific permission hints.
-   - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
-   - [x] Add tests for host/provider detection and OCR normalization. (2026-12-10 review: the OCR normalization test used clipboard-format text and did not cover on-screen text; replaced in #54.) Re-run all local test/type/lint/build checks after the current format/detector changes.
-   - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
-   - [x] Push the formatter, environment detector, and OCR-availability notice updates.
-   - [x] Confirm final fork CI checks pass and merge PR #7 after reviewing the final diff and checks. Merge commit: `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
-7. **Multilingual OCR and Italian (fork PR #8) — merged:** bundle pinned Tesseract models for all current app locales plus Italian, with a shared OCR-language override and automatic app-language mapping. Keep recognition support distinct from Italian trade-site, parser, and item-data localization; do not imply those are included. Merged as `fd89561ebc206e4a50817f87bd9169c133bb4447`; Lint & Format and Tests passed.
-   - [x] Pin compatible `tessdata_fast` models for the nine app locales plus Italian, record hashes, and verify licenses.
-   - [x] Bundle models from the normal build; no user-side download or install.
-   - [x] Add an OCR-only language override with same-as-app default; preserve Heist OCR language behavior.
-   - [x] Verify all ten models initialize in the packaged Tesseract WASM worker and confirm the macOS app package contains all models and notices.
-   - [x] Document language coverage, pinned model source/checksums, and Italian OCR-only scope.
-   - [x] Pass local pre-commit, main and renderer type/lint/build checks, renderer tests, and all-ten-model worker initialization.
-   - [x] Package macOS arm64 app and confirm all ten models, manifest, and notices are present (unsigned local package).
-   - [x] Add all-ten-model worker initialization to the fork's pull-request test workflow.
-   - [x] Finish independent review, inspect the final diff, open the fork PR, wait for green CI, and merge. PR #8 merged as `fd89561ebc206e4a50817f87bd9169c133bb4447`.
-8. **GFN feasibility (fork PR #9) — merged:** source review and documented limits in `docs/gfn-feasibility.md`; clipboard read-back is not supported by public documentation. Live GFN validation remains outstanding.
-9. **Automatic game/GFN window targeting (fork PR #10; merged):** select a visible PoE 1, PoE 2, or GFN host window where safely available, preserve the manual title override, and keep the normal OCR/item-check journey. Merged in fork commit `23c6a32951b06d10a267a41ea71ae413d90fc139`. Live GFN capture, overlay, hotkey, and OCR validation remains a user test requirement; do not claim compatibility until it passes.
-   - [x] Add shared PoE 1/PoE 2/GFN title resolution and select the target before overlay attach and screenshot capture.
-   - [x] Preserve an explicit window-title override and migrate legacy default titles to automatic selection.
-   - [x] Avoid macOS source enumeration unless Screen Recording permission is already granted; distinguish permission-required and unavailable scans from “no game found.”
-   - [x] Add resolver tests for PoE 1/2, GFN-only, manual override, ambiguity, no match, and gated/unavailable enumeration.
-   - [x] Update the GFN guide with the implemented behavior and a concise live-session checklist.
-   - [x] Finish review, open the fork PR, inspect CI, and merge only after checks passed.
-   - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-10. **OCR language pairing (fork PR #11) — merged:** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Merged as `19537de1aefa6b3abdb9bf4512ee5fc06acef578`; all 8 PR checks passed.
-   - [x] Open fork PR #11 (`work/ocr-language-pair`).
-   - [x] Sync the branch with current `master` and pass local checks.
-   - [x] Confirm fresh GitHub checks on the refreshed head and merge.
-
-OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
-
-## Follow-up repository work
-
-11. **Fork docs and serious repository setup:** correct README, release/site links, issue templates, Pages, agent guidance, and fork attribution; enable dependency/security automation and required CI branch rules; assess rebranding before changing identity.
-12. **Upstream pull request review:** inspect every open upstream PR, avoid duplicates, validate its problem and implementation, then adapt sensible fixes to the fork in small PRs.
-13. **Upstream issue review:** after upstream PRs, inspect each open issue, reproduce or validate reports, and resolve confirmed bugs/useful requests on the fork.
-14. **Release validation:** verify Windows/macOS/Linux builds, tag-triggered publishing, update metadata, and bundled OCR assets without creating an upstream release.
+1. **Phase 16, repository and folder structure: active.** Step 1 is merged (#90). Then, in this order:
+   1. **Documents and scripts** (step 8, widened and done first):
+      - #91, merged: the maintainer records moved to `maintainers/`.
+      - #94: `status.md` for the current state, `history.md` as the record, this roadmap with only what is ahead.
+      - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
+      - `CONTRIBUTING.md` from `DEVELOPING.md` (with the security and dependency policy below), `CHANGELOG.md`, a root `scripts/` folder (`versionCheck.py` becomes `scripts/check-versions.py`; `testUpdate.sh` is replaced by `npm run setup && npm run build && npm run package --prefix main` or a root `package` script; both are upstream files, so the pre-commit hook is updated and the path table gets two rows; the two VS Code workspace files and `dataParser/copymain.sh`, a copy script for the original maintainer's folders, are removed), a pull request template, and a better bug form.
+      - A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
+      - The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players with the research moved to `maintainers/`, and corrections.
+      - Before the first release: `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`.
+   2. **Tests** (owner request, 2026-12-10): a plan per area, then small PRs. Code step 2 (main gets its own test runner) comes first, then coverage measurement in CI with a ratchet, the dataParser tests in CI, and tests for the riskiest behaviour: trade requests and rate limits, config migration, the local server guards, the hotkey and OCR decisions, the parser.
+   3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b, then 9 only if the owner decides a name. Step 10 was evaluated and is not done. Details under "Phase 16".
+2. **Phase 17, refactoring** of the largest files, once they are in their final folders.
+3. **The first release**, with release validation on Windows, macOS, and Linux.
+4. **A pre-release, experimental phase.**
 
 ## Planned phases (written 2026-12-10)
 
-Numbers in these plans were measured on `master` at `2323d0ed`.
-
-### Phase 15: resolve the 44 reports from GitHub
-
-32 Dependabot alerts and 12 code scanning alerts are open. No secret scanning alert is open. Every Dependabot alert is in a package used only to build or lint, not in the shipped app.
-
-| Report                                 | Count | Where                           | How it is resolved                                                                                                                                                                                                                                                                        |
-| -------------------------------------- | ----- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| zizmor `dependabot-cooldown`           | 4     | `.github/dependabot.yml`        | Add a `cooldown` to each of the four update entries.                                                                                                                                                                                                                                      |
-| zizmor `ref-version-mismatch`          | 3     | `codeql.yml` (2), `scorecard.yml` | Make the version comment name the tag that the pinned commit belongs to.                                                                                                                                                                                                                  |
-| Dependabot `tar`                       | 18    | `main`                          | tar 7.5.24 comes in through `app-builder-lib` (its latest release still asks for `^7.5.7`) and `node-gyp`. The fixes are in tar 8.0.2. Add an npm `overrides` entry for tar 8.0.2 or later and prove it by packaging on the three operating systems. If packaging breaks, revert and dismiss with the reason. |
-| Dependabot `glob`, `minimatch`         | 3     | `main`                          | They come in through ESLint 8 and `@electron/asar` 3. Move `main` to the ESLint flat config that the renderer already uses, then override what is left.                                                                                                                                     |
-| Dependabot `extract-zip`               | 2     | `main`                          | No fixed release exists. It is used once, in `main/build/script.mjs`, to unpack the pinned OCR archive. Replace it with a short extractor on `yauzl` (already installed) that refuses symlinks and paths outside the target folder, and remove the dependency.                               |
-| Dependabot `vite`, `esbuild`           | 9     | `docs`                          | VitePress 1.6.4, the latest stable release, needs vite 5; the fixes are in vite 6.4.4. Try VitePress 2 (alpha) on a branch. Take it if the site builds and the pages match. Otherwise dismiss with the reason "development server only; the site is built in CI and served as static files" and look again when VitePress 2 is stable. |
-| Scorecard `Vulnerabilities`            | 1     | repository                      | Closes when the Dependabot rows above close.                                                                                                                                                                                                                                              |
-| Scorecard `Fuzzing`                    | 1     | repository                      | Property tests with `fast-check` for the item parser and the OCR text reader: any text gives an item or a parse error, never an exception. Read Scorecard's description of the check first, to confirm it counts these tests.                                                              |
-| Scorecard `CII-Best-Practices`         | 1     | repository                      | Needs the user: register the project for the OpenSSF best practices badge, after the name is decided.                                                                                                                                                                                     |
-| Scorecard `Code-Review`                | 1     | repository                      | It counts pull requests approved by a second person. One maintainer cannot satisfy it. The user decides: add a reviewer, or dismiss with that reason.                                                                                                                                      |
-| Scorecard `Maintained`                 | 1     | repository                      | The repository is younger than 90 days. Nothing to change; it closes with time.                                                                                                                                                                                                           |
-
-Of the 44, code changes can close 40 (if the tar override and VitePress 2 work), 1 follows from them, and 3 cannot be closed by a code change.
-
-Order, one PR each:
-
-1. The seven workflow reports.
-2. The `extract-zip` replacement.
-3. The tar override, with the Build workflow run on the three operating systems.
-4. ESLint flat config for `main`, then `glob` and `minimatch`.
-5. VitePress.
-6. The property tests.
-7. The per-session token for the local server (open item from `maintainers/archive/technical-assessment-2026-12-10.md`, A5; not a GitHub report).
-
-After each merge the alert lists are read again from the API and the counts go into `maintainers/history.md`. An alert is dismissed only with a written reason there. Nothing is dismissed to reach zero.
+Numbers in these plans were measured on `master` at `2323d0ed` unless a step says otherwise.
 
 ### Phase 16: repository and folder structure
 
-What is wrong today:
+What is wrong today (read on 2026-12-10, after #91):
 
-- There is no root package. `main`, `renderer` and `docs` are three npm projects with three lockfiles and no common command.
-- `ipc/`, the code shared by both processes, is not a package. It is imported by relative path in 16 places and by the `@ipc` alias in 7.
-- Seven tests of main-process code live in `renderer/specs` and reach into `../../main/src` and `main/node_modules`. `main` has no test runner of its own.
-- `main` is linted with an ESLint 8 legacy config, the renderer with a flat config.
+- `main`, `renderer` and `docs` are three npm projects with three lockfiles. Since #90 a root `package.json` runs the common commands in `main` and `renderer`.
+- `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
+- Eight tests of main-process code live in `renderer/specs` and reach into `../../main` (`src`, `node_modules`, `ocr-languages.json`). `main` has only the tests of its build script.
+- `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
-- The root has eight markdown files and two loose scripts. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, pull request template, `.editorconfig` or `.nvmrc`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade.
+- The root holds two loose scripts (`versionCheck.py`, `testUpdate.sh`) and `DEVELOPING.md`. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` or pull request template. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
 
 Target:
 
 ```text
-package.json          root commands: lint, check-types, test, build (they call main and renderer)
+package.json          root commands (#90): setup, lint, check-types, format, build, test, test:e2e
 .editorconfig  .nvmrc
-README.md  LICENSE  SECURITY.md  CONTRIBUTING.md  CODE_OF_CONDUCT.md  CHANGELOG.md  AGENTS.md
+README.md  LICENSE  CONTRIBUTING.md  CODE_OF_CONDUCT.md (if the owner chooses a contact)
+SECURITY.md  CHANGELOG.md  AGENTS.md  THIRD_PARTY_NOTICES.md
 .github/              workflows, issue and pull request templates, dependabot
-maintainers/          PROJECT_STATUS, FORK_ROADMAP, TECHNICAL_ASSESSMENT, UPSTREAM_AUDIT, UPSTREAM_SYNC
-scripts/              versionCheck.py, testUpdate.sh
+maintainers/          status.md, history.md, roadmap.md, upstream-sync.md, macos-qa.md,
+                      release.md, name-proposal.md, the GeForce NOW research, archive/
+scripts/              check-versions.py
 docs/                 user documentation site (not moved)
 dataParser/           game data generator (not moved)
 ipc/                  contract between the two processes, imported only as @ipc/...
@@ -152,7 +55,7 @@ main/
     app/              main.ts, AppTray, AppUpdater, RemoteLogger
     server/           server, proxy, request guards, file uploads
     host-files/ platform/ shortcuts/ vision/ windowing/    (as today)
-  specs/              the seven tests now in renderer/specs, with their own vitest config
+  specs/              the eight tests now in renderer/specs, with their own vitest config
 renderer/
   public/             data and images (not moved)
   specs/  e2e/        (not moved)
@@ -169,27 +72,28 @@ renderer/
     widgets/          one folder per widget, components only (price-check, item-check, map-check, ...)
 ```
 
-Steps, one PR each:
+Steps, one PR each, in the order they run:
 
-1. Root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands. The pre-commit hooks keep their per-folder commands, so a change in one folder does not run the other.
-2. `main/specs` with a vitest config; move the seven tests; the renderer no longer imports from `main`.
-3. `@ipc` alias in `main` as well; replace the 16 relative imports.
-4. `main/src/app` and `main/src/server`.
-5. Renderer logic out of `web/`: `data`, `config`, `host`, `prices`, then `trade`, then `filters`. One PR per folder.
-6. `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
-7. A lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.
-8. `maintainers/` and `scripts/`; `CONTRIBUTING.md` (from `DEVELOPING.md`), `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, pull request template; `AGENTS.md` updated to the new paths. The user decides what `.github/FUNDING.yml` should say.
-9. Only if the name is decided: the rename (`README.md`, "Name proposal").
-10. Evaluate npm workspaces with one lockfile. Take it only if the packaged builds on the three operating systems are unchanged; native modules and electron-builder are the risk.
+- **Step 1, done (#90):** root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands.
+- **Step 8, documents and scripts:** see "Current execution order".
+- **Step 2:** `main/specs` with a vitest config; move the eight tests (`ocr-language.test.ts` belongs to `main` too); the renderer no longer imports from `main`.
+- **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
+- **Step 4:** `main/src/app` and `main/src/server`.
+- **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages go to `devDependencies`, not `optionalDependencies`, because the optional dependencies of `main` are packaged with the app.
+- **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR.
+- **Step 6:** `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
+- **Step 7b:** a lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.
+- **Step 9:** the rename, only if the owner decides a name (`README.md`, "Name proposal").
+- **Step 10, decided on 2026-12-10: no npm workspaces.** The three lockfiles stay. Reasons: it is not a move; it needs at least 14 edits that change behaviour; electron-builder would have to package hoisted dependencies; the `patch-package` paths would change; Dependabot's directories would change. This list is the only record of that evaluation.
 
 Rules for this phase:
 
 - A move PR contains `git mv` and import path changes only. No logic changes, so history follows the files.
 - Before each move PR the fork is synced with upstream, so that no upstream change is waiting for the old path.
-- Every moved path is added to the path table in `maintainers/upstream-sync.md`.
+- Every moved or removed upstream path is added to the path table in [`upstream-sync.md`](upstream-sync.md). Files that exist only in the fork need no row.
 - Not moved, because upstream changes them most and the fork has no reason to: `renderer/public/data` (802 of the file changes in upstream's last 300 commits), `renderer/public/images`, `dataParser/`, `renderer/specs`.
 - The cost: upstream changed files under `web/price-check` 268 times in those 300 commits. A moved file still merges, because git follows renames. A file that phase 17 splits does not, and its upstream changes are then ported by hand.
-- Each PR passes the full local checks and the 8 GitHub checks. Steps 1, 2, 4 and 10 also need the Build workflow on the three operating systems.
+- Each PR passes the full local checks and the 8 GitHub checks. Steps 2, 4 and 7a also need the Build workflow on the three operating systems.
 
 ### Phase 17: refactoring
 
@@ -221,7 +125,7 @@ Files, in this order:
 
 Tools:
 
-- One ESLint flat config for `main` and the renderer (step 4 of phase 15). Add `max-lines` (800), `max-lines-per-function` and `complexity` as warnings, and make them errors once the files above are done.
+- One ESLint flat config for `main` and the renderer (phase 16, step 7a). Add `max-lines` (800), `max-lines-per-function` and `complexity` as warnings, and make them errors once the files above are done.
 - Coverage thresholds in `vitest.config.ts` at today's values, so coverage cannot drop; raised as files are split. Goal: 80 % of lines in `parser`, `trade`, `filters`, `config` and `prices`.
 - One pass with `knip` (run with `npx`, not installed) for unused files, exports and dependencies. Remove the unused strings `widget_menu.capture_*` and `trade_result.getting_price*`.
 - Each `TODO`/`FIXME` is fixed, turned into an issue on the fork, or deleted. Each lint suppression gets a reason or is removed.
@@ -230,10 +134,63 @@ Not in this phase: changes of behaviour, another framework, another state librar
 
 Done when no source file is over 800 lines, the lint limits are errors, and the coverage goal is met.
 
-## Execution rules
+## The first release
 
-- Finish and merge the active phase before starting the next branch; each phase starts from the previous merged fork `master`.
-- Keep each PR to its named phase. Recheck the fork's open PR list before creating one.
-- Required checks must be green before an autonomous merge. Do not merge a PR with a known lint, build, or test failure.
-- Keep the original upstream repository read-only. All branches, PRs, merges, Pages, settings, and releases belong to `foo-l/Exiled-Exchange-2`.
-- GFN detection is best effort, based on the configured title plus host-visible window titles when safe to enumerate (macOS screen permission must already exist); clipboard failure remains the reliable signal to offer OCR. Do not claim GFN support until live validation.
+After phases 16 and 17, so that the first release is built from the final structure.
+
+- `maintainers/release.md` finished from the first real release, with the version policy.
+- The owner has decided the product name or chosen to release without a rename (a rename after a release needs a migration).
+- The OpenSSF Best Practices Passing badge: the owner registers on bestpractices.dev and the passing criteria are met (closes Scorecard alert 64).
+- Packaged builds for Windows, macOS, and Linux, each started on its system.
+- Tag-triggered workflows, release artifacts, update metadata, and bundled OCR assets checked.
+- The documentation site and setup instructions checked against the published artifacts.
+- Every product rule in `AGENTS.md` checked against the shipped behaviour and the documents.
+- Published only on the fork, after the checks pass and the release contents are reviewed.
+
+## Pre-release, experimental phase
+
+- A review of the interface against three design guides, keeping the current look and feel.
+- Feature research: done on 2026-12-10, not yet written down in the repository; the plan is still to be written.
+- A plan for the pre-release.
+
+## Backlog
+
+Open leads from the archived reviews, each checked against `history.md` and the current code on 2026-12-10. Not ordered. The other Part B items of the assessment (appendix 1, section 8, and the appendix 2 bug table) are unconfirmed source-reading leads; they are not tracked here.
+
+From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md):
+
+- **B6** (appendix 2): a superseded search that fails still writes `error.value`, so its error shows over the current item's results. The catch block in `trade-api.ts` still lacks the search-id check.
+- **B13** (appendix 2): HTTP 429 and the restriction time reported by the trade site are ignored; only the hit count is synced (`trade/common.ts`). `renderer/src` has no 429 or `Retry-After` handling.
+- **B5** (appendix 2), the part #77 left: a failed first load no longer leaves the lookups as stubs, but `load(true)` always returns counts, so the failure branch of `ReloadTradeData.vue` is unreachable and a failed reload reads as "no new data".
+- **B-3 and B-5** (appendix 1), `main/src/host-files/GameLogWatcher.ts`: turning log reading off and on again with the same path does not watch the log again, and a failed open is not retried; a rejected read leaves `isReading` set, and a truncated log is not handled.
+- **B7** (appendix 2), `renderer/src/web/background/TradeData.ts`: refreshed trade data is accepted only when both the item count and the stat count grow.
+- **B9** (appendix 2), `renderer/src/parser/Parser.ts`: every socket character is replaced with `#` before `W` is counted, so the white-socket count is always 0.
+- **B10** (appendix 2), `renderer/src/web/price-check/trade/pathofexile-trade.ts`: the comment says "sort in descending order", the comparator sorts ascending, so the smallest socket count is picked.
+- **B-16** (appendix 1), `main/src/host-files/FileWriter.ts`: `openChannel` for the client log is not awaited, so the first event is dropped.
+- **B-21** (appendix 1), `main/src/host-files/ConfigStore.ts`: any read error is reported as "no config".
+- **B-15** (appendix 1), `main/src/vision/link-main.ts`: OCR start-up errors are swallowed, so the user is told `capture-failed`.
+- **B-7** (appendix 1), `main/src/server.ts`: `--listen` without `=` throws and the overlay never loads.
+- **B-2** (appendix 1), `main/src/main.ts`: `os.release` is logged without being called. **B-10** (appendix 1), `ipc/HostEnvironment.ts`: `\bgfn\b` matches unrelated window titles.
+
+From [`archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md), "Not done, with the reason":
+
+- Upstream issue 471, second symptom: unique stats shown as "Roll is not variable" for text without roll ranges. Needs the roll range of every unique modifier.
+- Upstream issue 310: chaos damage is not part of weapon DPS. Needs the game's "Chaos Damage" label in each language, exported with `dataParser`.
+- Upstream issue 229: mouse buttons as hotkeys. Needs a new hotkey model.
+- Upstream issue 367: `@last` anywhere in a chat command.
+
+From the feature review (`history.md`):
+
+- Two sample items in `renderer/specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown.
+
+Already planned elsewhere, so not listed: tests for the config migrations (phase 17, `Config.ts`), the unused translation strings (phase 17, `knip` pass). Unit tests of `createTradeRequest` (`pathofexile-trade.ts`) came from upstream and were extended in #49 and #67; `Parser/ocr-text.test.ts` (#54) calls it too.
+
+## Security and dependency update policy
+
+Moves to `CONTRIBUTING.md` in the next documents PR.
+
+- Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
+- For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
+- Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
+- Dismiss an alert only with a written reason in the PR row in `history.md`; never dismiss to reach zero.
+- Do not enable auto-merge.

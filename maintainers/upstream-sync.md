@@ -11,6 +11,7 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
 - In pull request text, write "upstream issue 123" or "upstream pull request 123", not `#123`, and do not write `@name`.
+- Never merge with `--allow-unrelated-histories`. On a shallow clone, run `git fetch --unshallow origin` first.
 
 ## Procedure
 
@@ -27,7 +28,7 @@ git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/maste
 The fork follows `upstream/dev`, the branch it already contains.
 
 - No commits listed: stop. Open nothing and change nothing.
-- An open pull request on the fork from a `sync/upstream-` branch: continue that one. Do not open a second.
+- An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exiled-Exchange-2 --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits.
 
 ### 2. Choose how far to merge
 
@@ -51,37 +52,39 @@ Check for duplicates before taking a fix: search [`maintainers/archive/upstream-
 Always keep the fork's side for:
 
 - `.github/` (workflows, issue templates, funding, dependabot)
-- `README.md`, the documentation site's links and names, `AGENTS.md`, `SECURITY.md`, and the fork's status and plan files
+- `README.md`, `AGENTS.md`, `SECURITY.md`, and the documentation site's links and names
+- the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
 - `AI_POLICY.md`, which this fork removed
-- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and the `version` in `main/package.json`
+- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `versionCheck.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
 
 Look harder at:
 
 - a new dependency or a changed lockfile: what the package is, who publishes it, why it is needed
+- a lockfile conflict: resolve `package.json` by hand, take the fork's lockfile (`git checkout --ours <dir>/package-lock.json`), then run `npm install --package-lock-only --prefix <dir>`. List in the PR body every package whose resolved version changed; anything that is not part of upstream's change is Left out
 - a new network address, a changed proxy host, or code that reads files or the screen
-- game data under `renderer/public/data` and `dataParser/`: take it as a whole, then run the parser tests
+- game data under `renderer/public/data` and `dataParser/`: take it as a whole, then run `npm test` (the renderer's parser specs are part of it). `dataParser`'s pytest suite is not run: it has no dependency file, and `test_main.py` and the integration tests need files that are not in the repository
 
 ### 4. Check locally
 
-All of these must pass before the branch is pushed:
+All of these must pass before the branch is pushed. Run them from the repository root; the root `package.json` lists what each command runs in `main` and `renderer`:
 
 ```sh
+npm run setup
 pre-commit run --all-files
-(cd main && npm ci && npm run lint && npm run check-types && npm run build)
-(cd renderer && npm ci && npm run lint && npm run build && npx vitest run && npx playwright install chromium && npm run test:e2e)
+npm run lint && npm run check-types && npm run build && npm test && npm run verify:ocr-models --prefix main
+(cd renderer && npx playwright install chromium) && npm run test:e2e
 ```
 
 Add a test for every adapted change that alters behaviour. If a check cannot be run where the agent runs, say so in the pull request and rely on the GitHub checks for it.
 
 ### 5. Open the pull request
 
-Commit the merge, then record the sync in the same branch:
+Commit the merge, then record the sync in the same branch: one row per sync in [`maintainers/history.md`](history.md), "Upstream syncs", with the upstream commit merged up to, the checks that were run, and what was not checked. Update the `Upstream` line of [`status.md`](status.md), "Last observed state". After opening the pull request, put its number in the row's PR column and push that commit.
 
-- [`maintainers/archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md): the upstream commit merged up to, and each change that was adapted or left out, with the reason.
-- [`maintainers/history.md`](history.md): the pull request, the checks that were run, and what was not checked.
+Title: `chore: sync with upstream dev through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group (each change that was adapted or left out, with the reason), the checks that were run, and what could not be checked.
 
-Title: `chore: sync with upstream dev through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group, the checks that were run, and what could not be checked.
+The archived upstream audit is no longer appended to. It stays the reference for the duplicate search in step 3.
 
 ### 6. Review and merge
 
@@ -91,11 +94,12 @@ Wait for the checks. Merge with a merge commit only if all of them passed. Other
 
 ## Path table
 
-When a file is moved or split in this fork, add a row, so that later upstream changes to the old path are ported to the new one.
+When an upstream file is moved, split, or removed in this fork, add a row, so that later upstream changes to the old path are ported to the new one. Files that exist only in the fork need no row.
 
 | Upstream path | Path in this fork | Since |
 | ------------- | ----------------- | ----- |
 | `AI_POLICY.md` | removed           | 2026-12-10 |
+| `renderer/src/web/price-check/trade/artificial-slowdown.ts` | removed (#72: results are shown without the 900/800 ms delay) | 2026-12-10 |
 
 ## Not covered
 

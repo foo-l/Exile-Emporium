@@ -8,6 +8,7 @@ import {
 import { getItemCopyModifiers } from "../../../ipc/CopyChord";
 import { pressKeysToCopyItemText } from "./CopyInput";
 import { guardHookListener } from "./guardHookListener";
+import { NextPressScreenRead } from "./NextPressScreenRead";
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
@@ -35,6 +36,7 @@ export class Shortcuts {
   private logKeys = false;
   private itemCopyMode: ItemCopyMode = "advanced";
   private screenOcrEnabled = false;
+  private nextPressScreenRead = new NextPressScreenRead();
   private appOcrLanguage = "en";
   private screenOcrLanguage = "en";
   private chatKey = "Enter";
@@ -314,6 +316,32 @@ export class Shortcuts {
 
             const pressPosition = screen.getCursorScreenPoint();
 
+            const pressRead =
+              action.target === "price-check"
+                ? this.nextPressScreenRead.press(
+                    Date.now(),
+                    this.screenOcrEnabled,
+                  )
+                : "clipboard";
+            if (pressRead === "busy") return;
+            if (pressRead === "screen") {
+              // This press reads the screen only: no copy keys, no clipboard.
+              this.sendOcrNotice(
+                action.target,
+                pressPosition,
+                Boolean(action.focusOverlay),
+                "reading",
+              );
+              void this.captureAndSendItemText(
+                pressPosition,
+                action.target,
+                Boolean(action.focusOverlay),
+              ).then((ok) => {
+                this.nextPressScreenRead.screenRead(ok, Date.now());
+              });
+              return;
+            }
+
             if (this.logKeys) {
               const modifiers = getItemCopyModifiers(
                 this.itemCopyMode,
@@ -330,6 +358,11 @@ export class Shortcuts {
             this.itemTextSource
               .readItemText()
               .then((clipboard) => {
+                this.nextPressScreenRead.clipboardRead(
+                  true,
+                  this.screenOcrEnabled,
+                  Date.now(),
+                );
                 this.areaTracker.removeListeners();
                 this.server.sendEventTo("last-active", {
                   name: "MAIN->CLIENT::item-text",
@@ -346,11 +379,17 @@ export class Shortcuts {
               })
               .catch(() => {
                 if (action.target !== "price-check") return;
+                this.nextPressScreenRead.clipboardRead(
+                  false,
+                  this.screenOcrEnabled,
+                  Date.now(),
+                );
                 if (this.screenOcrEnabled) {
-                  void this.captureAndSendItemText(
-                    pressPosition,
+                  this.sendOcrNotice(
                     action.target,
+                    pressPosition,
                     Boolean(action.focusOverlay),
+                    "press-again",
                   );
                 } else {
                   void this.poeWindow
@@ -412,7 +451,7 @@ export class Shortcuts {
     position: { x: number; y: number },
     target: string,
     focusOverlay: boolean,
-  ) {
+  ): Promise<boolean> {
     try {
       const screenshot = await this.poeWindow.captureScreenshot();
       const paragraphs = await this.ocrWorker.recognizeText(
@@ -421,7 +460,7 @@ export class Shortcuts {
       );
       if (!paragraphs.length) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
-        return;
+        return false;
       }
       this.areaTracker.removeListeners();
       this.server.sendEventTo("last-active", {
@@ -437,12 +476,26 @@ export class Shortcuts {
       if (focusOverlay && this.overlay.wasUsedRecently) {
         this.overlay.assertOverlayActive();
       }
+      return true;
     } catch (error) {
       this.logger.write(
         `warn [Shortcuts] Experimental screen OCR fallback failed: ${String(error)}`,
       );
       this.sendOcrFailure(target, position, focusOverlay, "capture-failed");
+      return false;
     }
+  }
+
+  private sendOcrNotice(
+    target: string,
+    position: { x: number; y: number },
+    focusOverlay: boolean,
+    ocrNotice: "press-again" | "reading",
+  ) {
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::item-text",
+      payload: { target, clipboard: "", ocrNotice, position, focusOverlay },
+    });
   }
 
   private sendOcrFailure(

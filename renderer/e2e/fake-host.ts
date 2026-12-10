@@ -33,7 +33,10 @@ export class FakeHost {
   }
 
   /** The item hotkey was pressed and the game put this text on the clipboard. */
-  copyItem(clipboard: string, extra: { ocrDraft?: boolean } = {}) {
+  copyItem(
+    clipboard: string,
+    extra: { ocrDraft?: boolean; ocrNotice?: "press-again" | "reading" } = {},
+  ) {
     this.emit({
       name: "MAIN->CLIENT::item-text",
       payload: {

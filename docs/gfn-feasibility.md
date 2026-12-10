@@ -9,7 +9,7 @@ This phase investigates GeForce NOW only. It does not add other cloud providers.
 ## Current code path
 
 1. The item-check shortcut first asks the local clipboard service for item text.
-2. If clipboard acquisition fails and experimental OCR is enabled, `Shortcuts.captureAndSendItemText` asks `GameWindow.captureScreenshot` for a frame.
+2. If clipboard acquisition fails and experimental OCR is enabled, the overlay asks for another press. The next press of the shortcut within 15 seconds skips the copy keys and the clipboard: `Shortcuts.captureAndSendItemText` asks `GameWindow.captureScreenshot` for a frame. A GFN user therefore presses twice per item.
 3. On startup, `GameWindow` enumerates host window sources where the OS allows it and resolves an automatic target. It selects a single visible PoE 1/PoE 2 title, or a single GFN client title when the streamed game title is not exposed. An explicit `windowTitle` remains a manual override. The same resolved title is used for overlay attachment and screenshot selection.
 4. The bundled Tesseract WASM worker recognizes text. The price-check window finds the item in the recognized text, proposes its rarity, and lets the user correct both before the search.
 5. `OverlayController.attachByTitle` attaches the overlay to a host window title.
@@ -57,11 +57,11 @@ The host-side implementation is ready for a live check, but this repository envi
 
 1. Start a GFN session with PoE 2 first and keep the stream windowed for the first pass. EE2 looks for the game window once, when it starts. A stream window opened afterwards is not picked up unless its title is exactly `Path of Exile 2`.
 2. Start EE2 (or quit and restart it if it was already running). Leave General → Game window title blank (automatic selection) and enable experimental screen OCR. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 again so detection can run with access.
-3. Hover a representative item and use the normal price-check hotkey. If clipboard read-back is unavailable, the existing workflow should fall back to OCR and open the usual item review.
+3. Hover a representative item and press the normal price-check hotkey. If clipboard read-back is unavailable, EE2 says to press the same hotkey again. Press it again within 15 seconds: that press reads the screen only and opens the usual item review.
 4. Repeat with the GFN client/browser fullscreen, then with the browser client if relevant. Note whether the game source is detected, the screenshot contains the tooltip, the overlay stays visible, and the hotkey reaches EE2.
 5. If auto-selection attaches to the wrong host window, copy that window's visible title into General → Game window title and repeat.
 
-Please report only the outcome, OS/client, windowed/fullscreen mode, whether manual title selection was needed, and any visible error. Do not send screenshots or logs containing item/clipboard text unless they have been reviewed for private information.
+Please report only the outcome, how many presses were needed, OS/client, windowed/fullscreen mode, whether manual title selection was needed, and any visible error. Do not send screenshots or logs containing item/clipboard text unless they have been reviewed for private information.
 
 ## Current conclusion and follow-up
 

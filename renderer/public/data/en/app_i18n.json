@@ -26,6 +26,8 @@
     "ocr_enable_hint_linux": "Item text could not be copied. You can enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey. Linux capture depends on your desktop session and may require screen-capture permission.",
     "ocr_enable_hint_other": "Item text could not be copied. You can enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey.",
     "ocr_enable_gfn": "GeForce NOW may not copy item text back to this device. Enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey. Detection checks the configured title and available host window titles; some setups may not be identifiable.",
+    "ocr_press-again": "Item text could not be copied. Press the same hotkey again within 15 seconds to read the item from the screen with experimental OCR.",
+    "ocr_reading": "Reading the item from the screen…",
     "ocr_capture-failed": "Could not capture or recognize the game window. Check screen capture permission and the configured window title.",
     "ocr_no-text": "No item text was recognized. Keep the tooltip visible and try again.",
     "ocr_item_not_found": "No known item was found in the recognized text. Put the item name on the first line and, for rare and unique items, the base type on the second line.",

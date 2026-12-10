@@ -69,6 +69,9 @@
             )
           }}
         </div>
+        <div v-else-if="ocrNotice" class="p-3">
+          {{ t(`app.ocr_${ocrNotice}`) }}
+        </div>
         <div v-else-if="ocrDraft !== null" class="flex flex-col gap-2 p-3">
           <div>{{ t("app.ocr_review_hint") }}</div>
           <div v-if="ocrError" class="text-red-300">
@@ -314,6 +317,7 @@ export default defineComponent({
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
     const ocrSuggestion = ref(false);
+    const ocrNotice = ref<"press-again" | "reading" | null>(null);
     const hostEnvironment = ref<HostEnvironment | null>(null);
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
@@ -352,6 +356,7 @@ export default defineComponent({
       wm.show(props.config.wmId);
       checkPosition.value = e.position;
       advancedCheck.value = e.focusOverlay;
+      ocrNotice.value = e.ocrNotice ?? null;
       if (e.ocrDraft) {
         ocrSuggestion.value = false;
         const found = e.ocrError ? undefined : findItemInOcrText(e.clipboard);
@@ -363,7 +368,7 @@ export default defineComponent({
       }
       ocrSuggestion.value = Boolean(e.ocrSuggestion);
       hostEnvironment.value = e.hostEnvironment ?? null;
-      if (e.ocrSuggestion) {
+      if (e.ocrSuggestion || e.ocrNotice) {
         item.value = null;
         return;
       }
@@ -544,6 +549,7 @@ export default defineComponent({
       ocrItemRarity,
       ocrError,
       ocrSuggestion,
+      ocrNotice,
       hostEnvironment,
       ItemRarity,
       overlayKey,

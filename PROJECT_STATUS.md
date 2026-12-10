@@ -1,6 +1,6 @@
 # Exiled Exchange 2 fork: project status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 ## Purpose
 
@@ -99,16 +99,27 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ## Priority update: repository security automation
 
-The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180 to 7 (3 high `tar` in `/main`, 2 medium `minimatch` in `/renderer`, and 2 medium `@vitest/mocker` in `/renderer`). Counts change as alerts update.
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180. The count of 7 recorded on 2026-12-07 was not accurate: on 2026-12-10 GitHub reports 59 open alerts (29 in `/main`, 4 in `/renderer`, 26 in `/docs`; 27 high, 28 moderate, 4 low), nearly all in transitive development dependencies. A lockfile-only fix is tracked as the next maintenance PR.
 
 Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
 
 PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local `main`/`renderer`/`verify:ocr-models` checks and all 8 GitHub PR checks passed.
 
+## Blocker (2026-12-10): GitHub Actions is disabled on the fork
+
+- Since 2026-12-07T22:18Z no workflow run has been created on `foo-l/Exiled-Exchange-2`. A push to PR #46 on 2026-12-10 created no runs, a re-run of Build run `47932176708` stays queued with no jobs, and `workflow_dispatch` returns `HTTP 422: Actions has been disabled for this repository`.
+- The repository setting still reports `enabled: true` (`GET /repos/foo-l/Exiled-Exchange-2/actions/permissions`); re-applying it and toggling it off/on changed nothing. Other repositories on the same account ran workflows on 2026-12-10, so the restriction is specific to this repository and was applied by GitHub, not by a repository setting.
+- **Owner action required:** open the fork's Actions tab and Settings → Actions for a banner or re-enable prompt, check email from GitHub, and contact GitHub Support if neither offers a fix.
+- **Effect:** no PR can satisfy "all required checks pass", so nothing is merged until Actions works. Branch protection and release validation also wait. Work continues as locally validated, unmerged PRs; each needs a fresh push or close/reopen to get checks once Actions is back.
+- Before that, 37 of the 39 most recent Build runs on `master` failed for one reason: the `package (macos-15)` job was cancelled with "The job was not acquired by Runner of type hosted even after multiple attempts". Windows and Linux packaging succeeded in those runs; macOS packaging succeeded in the two runs that got a runner (`23c6a329`, `9460b60c`).
+
 ## Active phase — fork docs, Pages, security policy, and workflow hardening
 
 - **Branch:** `chore/fork-docs-and-setup`
 - **Scope:** restore fork README/issue-template/VitePress docs links (`foo-l/Exiled-Exchange-2` and `foo-l.github.io/Exiled-Exchange-2`), remove upstream Google site verification tag, fix release asset filename capitalization in `docs/download.md`, update `DEVELOPING.md` and `.github/agents/ee2-maintainer.agent.md`, add `SECURITY.md`, harden `.github/workflows/{test,pages,main}.yml` and `testUpdate.sh` (SHA-pinned actions, least-privilege permissions, `npm ci`), verify VitePress build, and configure branch protection on `master`.
+- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/46 (open). Head `192a8db4` passed Lint & Format, Tests, CodeQL, Dependency Review, and the zizmor workflow, but the zizmor code-scanning check failed on three `cache-poisoning` errors (`setup-node` caching in `main.yml` and `pages.yml`). The follow-up commit sets `package-manager-cache: false` there and states in README and `docs/download.md` that no fork release exists yet. No check has run on that commit (see blocker above).
+- **Local validation of the follow-up:** `actionlint`, `pre-commit run --all-files`, and `npx vitepress build` passed.
+- **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
 
 ## Ordered remaining work
 
@@ -166,7 +177,8 @@ PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after 
 - [x] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
 - [x] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
-- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed); 7 remaining open alerts (`tar`, `minimatch`, `@vitest/mocker`) are tracked for follow-up.
+- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed).
+- [ ] Clear the 59 Dependabot alerts still open on 2026-12-10 with lockfile updates; record which need a major upgrade.
 - [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
 - [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
 - [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.

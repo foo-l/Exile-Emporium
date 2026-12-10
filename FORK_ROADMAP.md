@@ -24,14 +24,15 @@
 
 ## Current execution order (updated 2026-12-07)
 
-1. **Completed:** Security automation PR #21, Dependabot PRs #13–#45 (`#12` and `#33` closed), and OCR language-pair PR #11 (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`) merged into `master`; open Dependabot alerts reduced from 180 to 7 (`tar` in `/main`, `minimatch` and `@vitest/mocker` in `/renderer`).
+1. **Completed:** Security automation PR #21, Dependabot PRs #13–#45 (`#12` and `#33` closed), and OCR language-pair PR #11 (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`) merged into `master`; open Dependabot alerts reduced from 180 (59 still open on 2026-12-10).
+0. **Blocked on the repository owner:** GitHub has disabled Actions on the fork (see `PROJECT_STATUS.md`). No PR is merged until checks can run again.
 2. **Active:** Fork documentation, Pages build, issue templates, `SECURITY.md`, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID`), agent instructions, and branch protection on `master`.
 3. **Next:** Upstream open-PR audit (8 open PRs in `Kvan7/Exiled-Exchange-2`), then upstream open-issue audit (173 open issues), porting confirmed fixes in small fork-only PRs.
 4. **Following:** Comprehensive `TECHNICAL_ASSESSMENT.md` (including Awakened PoE Trade lineage and rebranding evaluation) and cross-platform release validation.
 
 ### Security and dependency update policy
 
-- GitHub currently reports 7 open Dependabot alerts (3 high `tar` in `main/package-lock.json`, 2 medium `minimatch` in `renderer/package-lock.json`, and 2 medium `@vitest/mocker` in `renderer/package-lock.json`). Counts change as alerts update and can include repeated instances.
+- On 2026-12-10 GitHub reports 59 open Dependabot alerts (29 `/main`, 4 `/renderer`, 26 `/docs`). Counts change as alerts update and can include repeated instances.
 - Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
 - For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
 - Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.

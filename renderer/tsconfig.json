@@ -4,7 +4,7 @@
     "module": "esnext",
     "strict": true,
     "jsx": "preserve",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "skipLibCheck": true,
     "isolatedModules": true,
     "esModuleInterop": true,
@@ -16,7 +16,7 @@
       "@ipc/*": ["../ipc/*"],
       "@specs/*": ["./specs/*"]
     },
-    "types": ["vite/client", "vitest/importMeta"],
+    "types": ["vite/client", "vitest/importMeta", "vitest/globals"],
     "lib": ["esnext", "dom", "dom.iterable"]
   },
   "include": [

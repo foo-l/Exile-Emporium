@@ -10,7 +10,6 @@ rm -rf ./main/dist
 cd ./renderer
 
 npm ci
-npm run make-index-files
 npm run build
 cd ..
 

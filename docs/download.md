@@ -31,8 +31,8 @@ Latest version is <span class="bg-gray-100 border rounded px-1">{{ theme.appVers
   - ✔ Windowed Fullscreen, Windowed
   - ❌ Fullscreen
 - PoE language
-  - ✔ English, Russian, Portuguese, French, German, Spanish, Korean, Traditional Chinese, Japanese
-  - ❌ Thai
+  - ✔ English, Russian, Portuguese, French, German, Spanish, Korean, Traditional Chinese, Japanese, Thai
+  - ❌ Simplified Chinese, Turkish
 
 Translation status for each language:
 

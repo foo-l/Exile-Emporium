@@ -38,6 +38,7 @@ npm run build
 npm test             # unit tests of both
 npm run test:e2e     # interface tests; needs the build, and once `npx playwright install chromium` in renderer
 npm run verify:ocr-models --prefix main
+npm run package      # setup, build, then the electron-builder package of main
 ```
 
 Repository formatting and type-check hooks are configured in `.pre-commit-config.yaml` (`pre-commit run --all-files`).
@@ -77,8 +78,10 @@ CSC_NAME="Certificate name in Keychain" npm run package
 
 # How to build yourself
 
+From the root of the repository:
+
 ```shell
-sh testUpdate.sh
+npm run package
 ```
 
-Read the contents of `testUpdate.sh` to understand what it does. Running random scripts from the internet is not recommended so you really should read the code before running it.
+It runs `npm run setup` (a clean `npm ci` in `main` and `renderer`), `npm run build`, then `npm run package --prefix main`. The installers are written to `main/dist`.

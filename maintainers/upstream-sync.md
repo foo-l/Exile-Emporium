@@ -51,11 +51,11 @@ Check for duplicates before taking a fix: search [`maintainers/archive/upstream-
 
 Always keep the fork's side for:
 
-- `.github/` (workflows, issue templates, funding, dependabot)
+- `.github/` (workflows, issue templates, dependabot)
 - `README.md`, `AGENTS.md`, `SECURITY.md`, and the documentation site's links and names
 - the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
 - `AI_POLICY.md`, which this fork removed
-- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `versionCheck.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
+- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
 - the fork's dataParser test setup: `dataParser/tests/conftest.py`, the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, `dataParser/requirements-dev.txt`, and the fork's fixes to the tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
 
@@ -101,6 +101,12 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | ------------- | ----------------- | ----- |
 | `AI_POLICY.md` | removed           | 2026-12-10 |
 | `renderer/src/web/price-check/trade/artificial-slowdown.ts` | removed (#72: results are shown without the 900/800 ms delay) | 2026-12-10 |
+| `versionCheck.py` | `scripts/check-versions.py` | 2026-12-11 |
+| `testUpdate.sh` | removed (root `npm run package`) | 2026-12-11 |
+| `exiled-exchange-2.code-workspace` | removed | 2026-12-11 |
+| `dataParser/ee2-data-builder.code-workspace` | removed | 2026-12-11 |
+| `dataParser/copymain.sh` | removed (copied into the original maintainer's folders) | 2026-12-11 |
+| `.github/FUNDING.yml` | removed (its Sponsor button went to the Patreon of Awakened PoE Trade) | 2026-12-11 |
 
 ## Not covered
 

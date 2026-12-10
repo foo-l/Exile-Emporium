@@ -4,6 +4,9 @@
       <ui-checkbox v-model="logKeys">{{
         t("settings.debug_hotkeys")
       }}</ui-checkbox>
+      <button class="btn mt-2" @click="copyLogs">
+        <i class="fas fa-copy" /> {{ t("settings.debug_copy_log") }}
+      </button>
     </div>
     <pre class="flex-1 overflow-y-scroll p-2">{{ logs }}</pre>
   </div>
@@ -27,6 +30,9 @@ export default defineComponent({
       t,
       logs: Host.logs,
       logKeys: configModelValue(() => props.config, "logKeys"),
+      copyLogs() {
+        navigator.clipboard.writeText(Host.logs.value);
+      },
     };
   },
 });

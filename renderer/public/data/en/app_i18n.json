@@ -424,6 +424,7 @@
     "screen_ocr_language_auto": "Same as app language",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
     "debug_hotkeys": "Record all key presses",
+    "debug_copy_log": "Copy log",
     "preferred_trade_site": "Preferred trade site",
     "enable_alphas": "Enable experimental features",
     "alpha_library": "Item Data Collection",

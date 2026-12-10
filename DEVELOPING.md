@@ -28,19 +28,16 @@ npm run dev
 
 ## Verification and hooks
 
-```shell
-cd renderer
-npm ci
-npm run lint
-npm run build
-npx vitest run
+The common commands run from the root of the repository, with the Node version in `.nvmrc`. Each of them runs the command of the same name in `main` and then in `renderer`:
 
-cd ../main
-npm ci
-npm run check-types
+```shell
+npm run setup        # npm ci in main and renderer
 npm run lint
+npm run check-types
 npm run build
-npm run verify:ocr-models
+npm test             # unit tests of both
+npm run test:e2e     # interface tests; needs the build, and once `npx playwright install chromium` in renderer
+npm run verify:ocr-models --prefix main
 ```
 
 Repository formatting and type-check hooks are configured in `.pre-commit-config.yaml` (`pre-commit run --all-files`).
@@ -48,7 +45,6 @@ Repository formatting and type-check hooks are configured in `.pre-commit-config
 ## Formatting
 
 ```shell
-cd renderer
 npm run format
 ```
 

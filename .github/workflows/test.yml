@@ -26,12 +26,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 24
+          node-version-file: .nvmrc
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-      - run: npm ci
-        working-directory: ./renderer
-      - run: npm ci
-        working-directory: ./main
+      - run: npm run setup
       - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
 
   test:
@@ -45,24 +42,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 24
-      - run: npm ci
-        working-directory: ./renderer
-      - run: npm ci
-        working-directory: ./main
+          node-version-file: .nvmrc
+      - run: npm run setup
       - run: npm run build
-        working-directory: ./main
       - run: npm run verify:ocr-models
         working-directory: ./main
       - run: npm test
-        working-directory: ./main
-      - run: npm run build
-        working-directory: ./renderer
-      - run: npm run test
-        working-directory: ./renderer
       # without --with-deps: the runner image already has the libraries, the option
       # only adds fonts, and it fails the job when the package mirror is unreachable
       - run: npx playwright install chromium
         working-directory: ./renderer
       - run: npm run test:e2e
-        working-directory: ./renderer

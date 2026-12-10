@@ -31,13 +31,13 @@ Fork PRs 48 to 54 were merged on 2026-12-10 with all checks passing; merge commi
 | 53 | Four small fixes | Issues 382, 303, 451, 981 |
 | 54 | Modifiers are parsed from item text without modifier headers | Issue 900 |
 | 66 | The search range percentage is applied when item text has no roll ranges | Issues 552, 471 (first symptom) |
+| 67 | Unrevealed prefix and suffix counts are sent with the total | Issue 728 (and the rest of 618) |
 
 Not done, with the reason:
 
 | Upstream item | Why it is still open in the fork |
 |---|---|
 | Issue 471, second symptom (unique stats shown as "Roll is not variable" for text without roll ranges) | Needs the roll range of every unique modifier, which the bundled data does not have. |
-| Issue 728 (veiled prefix and suffix counts) | Builds on fork PR 49; small, but needs a current half-revealed item text as a fixture. |
 | Issue 811 (French modifier headers) | The regex defect is proven, but the current in-game French wording is unverified; needs a current French item text. |
 | Issue 899 (rebound chat key) | Needs the chat binding's name in a real `poe2_production_Config.ini`. |
 | Issue 832 (private-league sign-in hint) | Low priority text change. |

@@ -90,9 +90,12 @@ forever sinking under the weight of the newly dead.
 --------
 Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.`;
 
-  function unrevealedFilter(body: ReturnType<typeof createTradeRequest>) {
+  function unrevealedFilter(
+    body: ReturnType<typeof createTradeRequest>,
+    kind: "" | "prefix_" | "suffix_" = "",
+  ) {
     return body.query.stats[0].filters.find(
-      (f) => f.id === "pseudo.pseudo_number_of_unrevealed_mods",
+      (f) => f.id === `pseudo.pseudo_number_of_unrevealed_${kind}mods`,
     );
   }
 
@@ -125,5 +128,41 @@ Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to r
     expect(body.query.filters.misc_filters?.filters.veiled?.option).toBe(
       "true",
     );
+  });
+
+  it("sends how many of them are prefixes and suffixes", () => {
+    const item = parseClipboard(HEART_OF_THE_WELL)._unsafeUnwrap();
+    const filters = createFilters(item, createTestCreateOptions());
+
+    const body = createTradeRequest(filters, [], item);
+    expect(unrevealedFilter(body)?.value).toEqual({ min: 4 });
+    expect(unrevealedFilter(body, "prefix_")?.value).toEqual({ min: 2 });
+    expect(unrevealedFilter(body, "suffix_")?.value).toEqual({ min: 2 });
+  });
+
+  it("leaves out a side that has none", () => {
+    const item = parseClipboard(
+      HEART_OF_THE_WELL.replaceAll(
+        '{ Prefix Modifier "Veiled" }\nDesecrated Prefix\n',
+        "",
+      ),
+    )._unsafeUnwrap();
+    const filters = createFilters(item, createTestCreateOptions());
+
+    const body = createTradeRequest(filters, [], item);
+    expect(unrevealedFilter(body)?.value).toEqual({ min: 2 });
+    expect(unrevealedFilter(body, "prefix_")).toBeUndefined();
+    expect(unrevealedFilter(body, "suffix_")?.value).toEqual({ min: 2 });
+  });
+
+  it("sends only the total once the count is edited", () => {
+    const item = parseClipboard(HEART_OF_THE_WELL)._unsafeUnwrap();
+    const filters = createFilters(item, createTestCreateOptions());
+
+    filters.veiled!.value = 3;
+    const body = createTradeRequest(filters, [], item);
+    expect(unrevealedFilter(body)?.value).toEqual({ min: 3 });
+    expect(unrevealedFilter(body, "prefix_")).toBeUndefined();
+    expect(unrevealedFilter(body, "suffix_")).toBeUndefined();
   });
 });

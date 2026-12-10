@@ -14,9 +14,10 @@ Before changing this repository, read [`maintainers/history.md`](maintainers/his
 
 ## Product requirements
 
+- Every feature follows Grinding Gear Games' Terms of Use and the "API Policies and Third-Party Requirements" in the [developer docs](https://www.pathofexile.com/developer/docs). Check a feature against them before planning it. In short: a hotkey press is manual, does one function, and sends at most one action to the game; nothing sends input to the game from a timer, a file change, or screen contents; the screen or clipboard is read at most once per key press; users know what the app reads; the app never reads game memory or network traffic and never modifies game files.
 - Windows, macOS, and Linux must have the same features and user journeys. Platform-specific guidance may differ only where OS permissions or capture behavior require it.
 - Users should need only basic platform actions. Automate setup and bundle required runtime/data where licensing and release size allow.
-- OCR is experimental, off by default, user-disableable, and invoked through the existing item hotkey only when normal clipboard acquisition fails and OCR is enabled. Never add a separate capture-text action or silently enable OCR.
+- OCR is experimental, off by default, user-disableable, and invoked only through the existing item hotkey: when the clipboard read fails and OCR is enabled, the next press of that hotkey reads the screen. One press never reads both the clipboard and the screen. Never add a separate capture-text action or silently enable OCR.
 - When the normal clipboard path fails, inform the user that experimental OCR is available. Detect the host OS and detect GeForce NOW on a best-effort basis through reusable shared code; use this for accurate guidance. GFN detection must not itself trigger screen-capture permission prompts.
 - Italian is out of scope for now. The game has no Italian client, so Italian (interface, OCR model, parser, trade site, item data) will be done together in a later phase; do not add parts of it piecemeal.
 - Current cloud investigation scope is GeForce NOW only. Explore alternative GFN architectures; do not add support for other cloud providers unless the user changes scope.

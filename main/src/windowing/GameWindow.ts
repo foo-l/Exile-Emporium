@@ -210,7 +210,8 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     const sources = mayEnumerate
       ? await desktopCapturer.getSources({
           types: ["window"],
-          thumbnailSize: { width: 1, height: 1 },
+          // Titles only: a zero size skips capturing window contents.
+          thumbnailSize: { width: 0, height: 0 },
         })
       : [];
     return detectHostEnvironmentFromSources(

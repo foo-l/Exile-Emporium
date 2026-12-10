@@ -6,6 +6,8 @@ Exiled Exchange 2 includes OCR for Heist gem recognition and an experimental ite
 
 ## Heist gem OCR
 
+Each press of the Heist hotkey asks the operating system for images of the open windows and recognizes text only in the image of the game window.
+
 1. Open the widget by clicking near the Settings button.
    ![](https://i.imgur.com/Y0RJune.png)
 
@@ -22,7 +24,7 @@ Before pressing the hotkey, keep both icons fully visible and ensure the text is
 
 ## Experimental item-text fallback
 
-Enable **Experimental screen OCR fallback** in General settings to opt in. It is off by default. The existing price-check hotkey first tries the normal clipboard path. If that fails and OCR is enabled, EE2 captures the configured game window, recognizes all text in it, and looks for an item whose name or base type is in its item data. There is no separate capture action.
+Enable **Experimental screen OCR fallback** in General settings to opt in. It is off by default. The price-check hotkey always tries the normal clipboard path first. If that fails and OCR is enabled, the price-check window asks you to press the same hotkey again within 15 seconds. That press sends no copy keys and does not read the clipboard; it reads the screen instead. EE2 asks the operating system for images of the open windows, uses only the image of the configured game window, recognizes all text in it, and looks for an item whose name or base type is in its item data. The other images are not used, and no image is stored or sent anywhere. While recognition runs, further presses of the hotkey are ignored. If nothing is recognized, the next press within 15 seconds tries the screen again; after a successful read, the hotkey goes back to the clipboard. One press never reads both the clipboard and the screen, because Grinding Gear Games' developer policy allows one screen or clipboard read per key press. There is no separate capture action.
 
 Before parsing, the price-check window shows the lines it attributes to the item and the rarity it inferred, and lets you correct both. If no known item is found, or the corrected text cannot be parsed, it keeps the text and says so: put the item name on the first line and, for rare and unique items, the base type on the second line.
 

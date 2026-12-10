@@ -7,7 +7,7 @@ title: Quick Start
 When you press `Ctrl + C` Path of Exile 2 copies the item's text (under cursor, if any) to the clipboard.
 All that remains is to parse text in Exiled Exchange 2 and show to you in a fancy way.
 
-If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. It uses the normal price-check hotkey and asks you to review OCR output before continuing. See the [OCR guide](/ocr-guide).
+If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. After a failed copy, press the normal price-check hotkey once more to read the item from the screen; you review the OCR output before continuing. See the [OCR guide](/ocr-guide).
 
 ### Usage
 

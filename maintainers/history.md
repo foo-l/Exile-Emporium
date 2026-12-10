@@ -35,11 +35,11 @@ The first assessment plan was grouped into three phases:
 
 The user then clarified that all platforms must share features and user journeys, setup should be automatic, OCR must be bundled and optional, and OCR cannot use a separate capture action. This expanded the target from a macOS-only workaround into a shared desktop OCR fallback. The user also asked for Italian and broader OCR language support, runtime loading limited to the resolved language plus English, automatic PoE 1/2 and GFN window detection, practical GFN implementation, dependency/security bots, a fork-correct README, repository setup/Pages/agent guidance, Awakened PoE Trade lineage research, and later review of every upstream PR and issue.
 
-To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 bundles multilingual OCR/Italian data; PR 9 began as GFN feasibility research and is being extended with automatic local game/GFN window targeting; PR 10 will initialize only the resolved OCR model plus English. Fork documentation/security setup, upstream Awakened PoE Trade lineage research, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`FORK_ROADMAP.md`](FORK_ROADMAP.md).
+To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 bundles multilingual OCR/Italian data; PR 9 began as GFN feasibility research and is being extended with automatic local game/GFN window targeting; PR 10 will initialize only the resolved OCR model plus English. Fork documentation/security setup, upstream Awakened PoE Trade lineage research, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`maintainers/roadmap.md`](roadmap.md).
 
 ## Original assessment deliverables still required
 
-The first request was a comprehensive technical assessment before implementation. It is written as `TECHNICAL_ASSESSMENT.md` (fork PR #58, open). Part A holds findings checked by running something; Part B holds source-reading reviews that still need confirmation. The required contents were:
+The first request was a comprehensive technical assessment before implementation. It is written as `maintainers/archive/technical-assessment-2026-12-10.md` (fork PR #58, open). Part A holds findings checked by running something; Part B holds source-reading reviews that still need confirmation. The required contents were:
 
 - Architecture overview and data/input flow.
 - Bug inventory with reproduction status, severity/impact, source locations, and classification as confirmed bug, environment-specific limitation, or feature request.
@@ -114,7 +114,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #46 | Fork docs, templates, `SECURITY.md`, workflow hardening, this status record | `177c0092` | `actionlint`, `pre-commit run --all-files`, `npx vitepress build` |
 | #60 | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | `6b7faa61` | Markdown only |
 | #48 | Merge of 40 `upstream/dev` commits; config version renumbered to 40 | `8b71d73c` | main `check-types`/`lint`/`build`/`verify:ocr-models`; renderer lint/build, 576 tests; unsigned macOS package |
-| #58 | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | `334f8176` | n/a |
+| #58 | `maintainers/archive/technical-assessment-2026-12-10.md`, `maintainers/archive/upstream-audit-2026-12-10.md` | `334f8176` | n/a |
 | #49 | Port of upstream PR 1084 (unrevealed mods) | `7949e9b0` | renderer lint/build/tests |
 | #51 | Adapted from upstream PR 1080: input-hook listener errors are logged instead of aborting the process | `2a85d43a` | main checks, 3 new tests |
 | #50 | Port of upstream PR 1088 (empty augment sockets) | `ca4b8207` | renderer lint/build/tests |
@@ -143,7 +143,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #75 | The 7 day price graph was not drawn in built versions (the chart wrapper's export object was used as the component); fixed, and the chart library is loaded on demand: start bundle 1485.66 kB to 913.40 kB | `754ca1db` | 634 unit tests, renderer lint/type check/build, 12 interface tests (the currency test now requires the drawn graph) |
 | #76 | Performance marks are cleared when a parse starts: 79 more marks per price check before, constant after | `463e3b07` | 635 unit tests (1 new), renderer lint/build, 12 interface tests |
 | #77 | Start-up no longer waits for the trade site's lists: overlay start about 440 / 950 / 2960 ms to about 450 / 470 / 460 ms with the trade site answering after 0 / 0.5 / 2.5 s | `83e2042d` | 636 unit tests (1 new), renderer lint/type check/build, 13 interface tests (1 new) |
-| #78 | Upstream issue 832: hint that a private league needs a sign-in to the trade site; `UPSTREAM_AUDIT.md` lists every open upstream item with its reason | `fe967f6c` | 636 unit tests, renderer lint/type check/build, 14 interface tests (1 new) |
+| #78 | Upstream issue 832: hint that a private league needs a sign-in to the trade site; `maintainers/archive/upstream-audit-2026-12-10.md` lists every open upstream item with its reason | `fe967f6c` | 636 unit tests, renderer lint/type check/build, 14 interface tests (1 new) |
 | #79 | With a saved config that cannot be used (not JSON, `{}`, no `widgets`, `null`) the overlay never started; it now starts with the defaults and keeps the original file | `9d95510a` | 636 unit tests, renderer lint/type check/build, 17 interface tests (3 new); live on macOS with a config file cut short: the app started and the file was unchanged |
 
 Checks observed on `master` after the wave:
@@ -158,7 +158,7 @@ None. Every PR up to #82 is merged. From #83 on, each PR is listed in the next s
 
 ## Phases 15 to 17 (started 2026-12-10)
 
-Plans: `FORK_ROADMAP.md`, "Planned phases". Each row is written in the PR itself; the merge commit is in `git log`. "Full local checks" means `pre-commit run --all-files`, lint, type check and build of `main` and the renderer, the unit tests and the interface tests.
+Plans: `maintainers/roadmap.md`, "Planned phases". Each row is written in the PR itself; the merge commit is in `git log`. "Full local checks" means `pre-commit run --all-files`, lint, type check and build of `main` and the renderer, the unit tests and the interface tests.
 
 | PR  | Phase, step | Change | Validation | Open alerts after |
 | --- | ----------- | ------ | ---------- | ----------------- |
@@ -174,10 +174,11 @@ Plans: `FORK_ROADMAP.md`, "Planned phases". Each row is written in the PR itself
 | #89 | 15, 6 | Property tests with `fast-check` for the item parser and the OCR text reader: any text, and real items with lines removed, repeated or replaced, give an item or an error and never an exception. Scorecard's fuzzing check counts `fast-check` (read in its `docs/checks.md` and `checks/raw/fuzzing.go`) | 646 unit tests (4 new), type check of the tests. No input was found that makes the parser throw | The `Fuzzing` report (39) closed at the Scorecard run after the merge |
 | none | 15, closing | Scorecard `Vulnerabilities` (alert 41) dismissed on 2026-12-10 as "won't fix". After #86 it listed 11 advisories: the 9 of the documentation site and `glob`, each dismissed above with its reason, and `vue-i18n` GHSA-mp7h-j8pr-w35w, a false match: 11.4.26 is installed, the fix is in 11.4.14, and the OSV record has a range that starts at 7.0.0 and never ends. New advisories still arrive one by one as Dependabot reports. The macOS job of the Build workflow for #86 found no runner (GitHub: capacity); the package was built and started locally on macOS, and the workflow runs again on `master` | GitHub API, OSV API | 2 of 44: `Maintained` (63, closes from 2027-03-07) and `CII-Best-Practices` (64, registration with the first release). 0 Dependabot reports |
 | #90 | 16, 1 | Root `package.json` with the common commands (`setup`, `lint`, `check-types`, `format`, `build`, `test`, `test:e2e`); each runs the command of the same name in `main` and `renderer`. It has no dependencies and no workspaces. `.editorconfig`, `.nvmrc` (24). The `Tests` and `Lint & Format` jobs use the root commands; the three workflows read the Node version from `.nvmrc`. The pre-commit hooks keep their per-folder commands, so a change in one folder does not run the other | Every root command run locally with exit 0: 646 unit tests, 3 build-script tests, 18 interface tests; `format` changes no file; `actionlint`. Build workflow on the branch: result in the PR | 2 |
+| #91 | 16, 8 (documents, first part) | The maintainer records leave the root: `PROJECT_STATUS.md` becomes `maintainers/history.md`, `FORK_ROADMAP.md` becomes `maintainers/roadmap.md`, `UPSTREAM_SYNC.md` becomes `maintainers/upstream-sync.md`, `docs/macos-qa.md` (a release checklist, not a player page) becomes `maintainers/macos-qa.md`, and the two dated reviews go to `maintainers/archive/` with their date in the name. Renames and path updates only: `AGENTS.md`, `README.md`, the Copilot agent file (now a pointer to `AGENTS.md`), and the links inside the moved files. Old file names inside dated text are left as written. The cloud upstream-sync task is pointed at the new path after the merge | Relative-link check over every Markdown file outside `docs/` (one false match: a regular expression in a table); documentation site build; `pre-commit run --all-files` | 2 |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
-Fork PRs #7–#11 were merged with passing checks. They were re-read and exercised without relying on their tests. Details and evidence are in `TECHNICAL_ASSESSMENT.md`, Part A.
+Fork PRs #7–#11 were merged with passing checks. They were re-read and exercised without relying on their tests. Details and evidence are in `maintainers/archive/technical-assessment-2026-12-10.md`, Part A.
 
 - **PR #7 did not deliver a usable OCR price check.** Tooltip-format text for a rare item parsed to zero modifiers; whole-window text, which is what the main process sends, failed with `item.unknown`. Its only parser test fed clipboard-format text and asserted the rarity. Addressed by #54. No real game frame has been tried; there is still no tooltip cropping or image preprocessing. A capture of a plain window with clean tooltip-style text, taken with the app's own capture and recognition calls, already came back with two misread lines, so misreads on a real frame are expected and the review step is required, not optional.
 - **PR #10 detected a browser tab as the game.** On a running build with no game open, a tab titled after the game was logged as "Auto-detected Path of Exile 2". Addressed by #57. Detection also ran once per process, so a GeForce NOW window opened after EE2 started was not picked up until restart. Addressed by #61; the real GeForce NOW window title is still unobserved.
@@ -194,7 +195,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 
 ## Completed on 2026-12-10: feature review, upstream items, performance pass
 
-No phase is active. Phases 15 (the 44 reports from GitHub), 16 (repository and folder structure) and 17 (refactoring) are planned in `FORK_ROADMAP.md` and wait for the user to accept the plans. Upstream changes come in through `UPSTREAM_SYNC.md`; on 2026-12-10 the fork is 0 commits behind `upstream/dev` (`d0cd3edf`). What is left besides the plans needs the user:
+No phase is active. Phases 15 (the 44 reports from GitHub), 16 (repository and folder structure) and 17 (refactoring) are planned in `maintainers/roadmap.md` and wait for the user to accept the plans. Upstream changes come in through `UPSTREAM_SYNC.md`; on 2026-12-10 the fork is 0 commits behind `upstream/dev` (`d0cd3edf`). What is left besides the plans needs the user:
 
 - A session with the real game, native and through GeForce NOW. Nothing in this fork has been run against the game: hotkeys, the clipboard path, the OCR fallback on a real frame, and overlay attachment are only covered by tests with stand-ins.
 - A decision on the product name before a first release, then the first release. The fork has no published release. `README.md` has a name proposal (Cambist, with two alternatives and the checks behind them); nothing is renamed.
@@ -208,7 +209,7 @@ Notes from this phase:
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank (fixed in #79); two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
-- **Upstream items done in this round:** #66 to #70 and #78. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command.
+- **Upstream items done in this round:** #66 to #70 and #78. Left open with reasons in `maintainers/archive/upstream-audit-2026-12-10.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command.
 - **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn), #76 (performance marks), #77 (start-up no longer waits for the trade site). Measured and left alone: `loadUltraLateItems()` runs twice at start, at 2.9 ms a run; the OCR capture is encoded to PNG and decoded again, about 55 ms of about 570 ms for a 1920x1080 test capture on macOS. Not changed because it cannot be measured without the game: the 48 ms clipboard poll interval (the gain depends on when the game writes the clipboard, 16 ms on average at most). Not changed because it cannot be checked without real requests: the trade request limiter starts with one request per 5 seconds until the trade site reports its limits, which can delay results 11 to 20 of the first search of a session.
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
@@ -246,7 +247,7 @@ Notes from this phase:
 
 - **PR #9 feasibility merge:** `0e9c2ecc906681dfc133353a197eb3a908f5c726`; Lint & Format and Tests passed on its reviewed head.
 - **Status:** merged into fork `master` as `23c6a32951b06d10a267a41ea71ae413d90fc139`.
-- [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](docs/gfn-feasibility.md).
+- [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](../docs/gfn-feasibility.md).
 - [x] Map the code gap: environment detection did not choose the capture source or overlay target; both depended on configured title.
 - [x] Keep this phase limited to GeForce NOW plus game-window detection; no additional cloud providers are proposed.
 - [x] Resolve a target from visible PoE 1, PoE 2, or GFN host window sources; preserve an explicit title override and avoid enumerating macOS sources before screen permission is already granted.
@@ -273,16 +274,16 @@ Notes from this phase:
 - [x] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
 - [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed).
-- [ ] Clear the Dependabot alerts (32 open on the evening of 2026-12-10, with 12 code scanning alerts: `FORK_ROADMAP.md`, phase 15). State at midday on 2026-12-10: 59 open. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
+- [ ] Clear the Dependabot alerts (32 open on the evening of 2026-12-10, with 12 code scanning alerts: `maintainers/roadmap.md`, phase 15). State at midday on 2026-12-10: 59 open. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
 - [ ] Validate branch protection. Configured on `master` on 2026-12-10 (required checks `Lint & Format` and `Tests`, both observed passing on PR #11; no force pushes or deletions; admins not enforced). Not validated: no check can run while Actions is disabled.
 - [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
-- [x] Evaluate rebranding and migration/redirect impact (`TECHNICAL_ASSESSMENT.md`, appendix 3). Recommendation: decide before the first fork release; the fork currently shares its package name, user-data directory, installer identity, and bundle id with upstream's build. No identifier has been changed.
-- [x] Review Awakened PoE Trade as the source lineage and record attribution/rebranding implications (`TECHNICAL_ASSESSMENT.md`, appendix 3). Open item from it: the in-app About page still points release notes and bug reports at upstream.
+- [x] Evaluate rebranding and migration/redirect impact (`maintainers/archive/technical-assessment-2026-12-10.md`, appendix 3). Recommendation: decide before the first fork release; the fork currently shares its package name, user-data directory, installer identity, and bundle id with upstream's build. No identifier has been changed.
+- [x] Review Awakened PoE Trade as the source lineage and record attribution/rebranding implications (`maintainers/archive/technical-assessment-2026-12-10.md`, appendix 3). Open item from it: the in-app About page still points release notes and bug reports at upstream.
 - [x] Split documentation/setup work into its own fork PR (`chore/fork-docs-and-setup`).
 
 ### Upstream contribution audit
 
-- [x] List every open upstream PR (8) and issue (174); dispositions are in `UPSTREAM_AUDIT.md` (PR #58).
+- [x] List every open upstream PR (8) and issue (174); dispositions are in `maintainers/archive/upstream-audit-2026-12-10.md` (PR #58).
 - [x] Classify each. PRs: 1 accept, 3 adapt, 1 defer, 3 reject. Issues: 14 fix, 20 already fixed on `upstream/dev`, 18 already addressed, 32 defer, 90 skip. Most were classified from source reading, not reproduced.
 - [x] Port useful fixes to fork branches only (PRs #48–#53). Nothing was pushed, commented, or merged upstream.
 - [x] Inspect every open upstream issue (see above).
@@ -298,8 +299,8 @@ Notes from this phase:
 ### Final project completion criteria
 
 - [ ] Finish PRs 7–10, automatic game-window detection, and the fork docs/repository setup phases.
-- [x] Write `TECHNICAL_ASSESSMENT.md` (PR #58). Part B is unexecuted source reading.
-- [x] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item (`UPSTREAM_AUDIT.md`).
+- [x] Write `maintainers/archive/technical-assessment-2026-12-10.md` (PR #58). Part B is unexecuted source reading.
+- [x] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item (`maintainers/archive/upstream-audit-2026-12-10.md`).
 - [ ] Complete platform build/release validation and record what requires live macOS or GFN access.
 - [ ] Confirm every user-requested scope constraint is reflected in shipped behavior and repository docs.
 

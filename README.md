@@ -56,7 +56,7 @@ Neither is registered on npm, and no GitHub repository pairs either name with "p
 
 ### What a rename would change, and what stays
 
-It would change `productName` in `main/electron-builder.yml`, the package `name` in `main/package.json` and `renderer/package.json`, the application ID, the settings folder, the installer file names, the repository name and the documentation address. The app icon and the image in the title of this page are game art, which the MIT licence does not cover; they would be replaced by an icon made for the fork. Grinding Gear Games asks that a tool is not presented as if it were official ([developer docs](https://www.pathofexile.com/developer/docs)). The full list is in appendix 3 of [TECHNICAL_ASSESSMENT.md](./TECHNICAL_ASSESSMENT.md).
+It would change `productName` in `main/electron-builder.yml`, the package `name` in `main/package.json` and `renderer/package.json`, the application ID, the settings folder, the installer file names, the repository name and the documentation address. The app icon and the image in the title of this page are game art, which the MIT licence does not cover; they would be replaced by an icon made for the fork. Grinding Gear Games asks that a tool is not presented as if it were official ([developer docs](https://www.pathofexile.com/developer/docs)). The full list is in appendix 3 of [the technical assessment](./maintainers/archive/technical-assessment-2026-12-10.md).
 
 It would not change the licence file and its copyright notice, the credit to Exiled Exchange 2 and Awakened PoE Trade, or the statement that this product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

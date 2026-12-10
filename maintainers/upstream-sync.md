@@ -2,7 +2,7 @@
 
 How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. A scheduled agent follows this file once a week. A person or an agent can follow it by hand at any time.
 
-Read [`AGENTS.md`](AGENTS.md) first. Its rules apply to every step here.
+Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
 ## Rules that do not bend
 
@@ -46,7 +46,7 @@ Read each upstream commit and its diff. For each one, choose and write down:
 - **Adapted**: the fork wants it, but the code here is different. Port it to the fork's code. Use the path table below for moved files.
 - **Left out**: the fork already has it, or does not want it. Keep the fork's side of the merge for those lines.
 
-Check for duplicates before taking a fix: search [`UPSTREAM_AUDIT.md`](UPSTREAM_AUDIT.md) and `git log --grep` on the fork for the same issue, and read the fork's current code at that place. If the fork solved the same problem another way, keep the fork's solution and take only the upstream tests that still apply.
+Check for duplicates before taking a fix: search [`maintainers/archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md) and `git log --grep` on the fork for the same issue, and read the fork's current code at that place. If the fork solved the same problem another way, keep the fork's solution and take only the upstream tests that still apply.
 
 Always keep the fork's side for:
 
@@ -78,8 +78,8 @@ Add a test for every adapted change that alters behaviour. If a check cannot be 
 
 Commit the merge, then record the sync in the same branch:
 
-- [`UPSTREAM_AUDIT.md`](UPSTREAM_AUDIT.md): the upstream commit merged up to, and each change that was adapted or left out, with the reason.
-- [`PROJECT_STATUS.md`](PROJECT_STATUS.md): the pull request, the checks that were run, and what was not checked.
+- [`maintainers/archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md): the upstream commit merged up to, and each change that was adapted or left out, with the reason.
+- [`maintainers/history.md`](history.md): the pull request, the checks that were run, and what was not checked.
 
 Title: `chore: sync with upstream dev through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group, the checks that were run, and what could not be checked.
 
@@ -99,4 +99,4 @@ When a file is moved or split in this fork, add a row, so that later upstream ch
 
 ## Not covered
 
-Open pull requests and issues of the upstream project are not read by this procedure, only commits on `upstream/dev`. `UPSTREAM_AUDIT.md` holds the last review of those.
+Open pull requests and issues of the upstream project are not read by this procedure, only commits on `upstream/dev`. `maintainers/archive/upstream-audit-2026-12-10.md` holds the last review of those.

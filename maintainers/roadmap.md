@@ -24,12 +24,12 @@
 
 ## Current execution order (updated 2026-12-10, evening)
 
-The owner accepted the three phases under "Planned phases" on 2026-12-10. They run one PR at a time; each PR has a row in `PROJECT_STATUS.md`, "Phases 15 to 17".
+The owner accepted the three phases under "Planned phases" on 2026-12-10. They run one PR at a time; each PR has a row in `maintainers/history.md`, "Phases 15 to 17".
 
 1. **Phase 15, reports from GitHub: done on 2026-12-10** (fork PRs #83 to #89). Of 44 reports, 2 are open and cannot be closed by code: the repository age (closes from 2027-03-07) and the best-practices badge (registration, with the first release).
 2. **Phase 16, repository and folder structure: active.** Now is the cheapest moment, because the fork is 0 commits behind `upstream/dev`.
 3. **Phase 17, refactoring** of the largest files, once they are in their final folders.
-4. **Upstream sync** runs every week from now on, next to the phases. The procedure is in `UPSTREAM_SYNC.md`.
+4. **Upstream sync** runs every week from now on, next to the phases. The procedure is in `maintainers/upstream-sync.md`.
 
 Still open from the previous order:
 
@@ -120,9 +120,9 @@ Order, one PR each:
 4. ESLint flat config for `main`, then `glob` and `minimatch`.
 5. VitePress.
 6. The property tests.
-7. The per-session token for the local server (open item from `TECHNICAL_ASSESSMENT.md`, A5; not a GitHub report).
+7. The per-session token for the local server (open item from `maintainers/archive/technical-assessment-2026-12-10.md`, A5; not a GitHub report).
 
-After each merge the alert lists are read again from the API and the counts go into `PROJECT_STATUS.md`. An alert is dismissed only with a written reason there. Nothing is dismissed to reach zero.
+After each merge the alert lists are read again from the API and the counts go into `maintainers/history.md`. An alert is dismissed only with a written reason there. Nothing is dismissed to reach zero.
 
 ### Phase 16: repository and folder structure
 
@@ -186,7 +186,7 @@ Rules for this phase:
 
 - A move PR contains `git mv` and import path changes only. No logic changes, so history follows the files.
 - Before each move PR the fork is synced with upstream, so that no upstream change is waiting for the old path.
-- Every moved path is added to the path table in `UPSTREAM_SYNC.md`.
+- Every moved path is added to the path table in `maintainers/upstream-sync.md`.
 - Not moved, because upstream changes them most and the fork has no reason to: `renderer/public/data` (802 of the file changes in upstream's last 300 commits), `renderer/public/images`, `dataParser/`, `renderer/specs`.
 - The cost: upstream changed files under `web/price-check` 268 times in those 300 commits. A moved file still merges, because git follows renames. A file that phase 17 splits does not, and its upstream changes are then ported by hand.
 - Each PR passes the full local checks and the 8 GitHub checks. Steps 1, 2, 4 and 10 also need the Build workflow on the three operating systems.

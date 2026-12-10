@@ -5,6 +5,7 @@ Before changing this repository, read [`PROJECT_STATUS.md`](PROJECT_STATUS.md) a
 ## Repository and collaboration rules
 
 - This is the user's fork: `foo-l/Exiled-Exchange-2`. Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
+- Changes from upstream come in only through the procedure in [`UPSTREAM_SYNC.md`](UPSTREAM_SYNC.md).
 - Check the fork's open PRs before opening a PR; avoid duplicate fixes and overlapping work.
 - Work one roadmap phase at a time. Finish and merge the active phase before starting the next branch, based on the latest fork `master`.
 - The user authorized autonomous merges. Before merging, inspect the final diff and every required check; merge only if all required checks pass.

@@ -5,7 +5,7 @@ title: Price Check
 <!-- omit in toc -->
 ## Price Check
 
-Generally the main feature people use EE2 for, this allows you to search the [Trade Site](www.pathofexile.com/trade2) for items similar to yours.
+Generally the main feature people use EE2 for, this allows you to search the [Trade Site](https://www.pathofexile.com/trade2) for items similar to yours.
 
 This page itself is not describing **how** to price check, and is instead attempting to describe what all the various elements of the price check UI do & how to use them.
 
@@ -66,23 +66,20 @@ For a shorter description, see [Quick Start](/quick-start)
 ## Window Header
 
 <!-- TODO: add image -->
-![Window Header Image](/reference-images/)
 
-Basically just shows the current exchange rate of your selected core currency & divines using [poe.ninja](poe.ninja), the currently selected trade league, and a close button nobody has ever clicked.
+Basically just shows the current exchange rate of your selected core currency & divines using [poe.ninja](https://poe.ninja), the currently selected trade league, and a close button nobody has ever clicked.
 
 NOTE: You can change the core currency between exalts & chaos in settings
 
 ## Name Block
 
 <!-- TODO: add image -->
-![Name Block](/reference-images/)
 
 Displays the item's class or basetype on the left and the corruption status on the right. Clicking either will cycle between class & basetype or corrupted/not corrupted.
 
 ## Item Properties
 
 <!-- TODO: add image -->
-![Item Properties](/reference-images/)
 
 Almost all the various filters on the left panel of the trade site. Basically any that are not dependent 100% on the stat filters like DPS & defense stats.
 They can be enabled/disabled by clicking on them, and any that display a number can be changed via clicking the number and entering a new value or clicking a scrolling.
@@ -110,14 +107,12 @@ Current filters:
 ## Item Editor
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 Allows adding socketables into equipment or applying catalysts to rings, amulets, and jewels. The **main purpose** of this, is to check if it is worth adding some socketable or catalyst to an item **before** spending the currency on it. With that in mind, it will also display the estimated cost of adding the crafting currency at the top & below the results.
 
 ### Augments
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 Augments can be viewed in a couple different categories, then able to be applied by selecting an augment and clicking the socket to apply it to. This will update all the stat filters to account for the new modifier. If there is already a socket with an augment, clicking on it with a selected augment will replace the existing one & remove its stats from the filters.
 
@@ -126,7 +121,6 @@ Augments can be viewed in a couple different categories, then able to be applied
 For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most marital weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 At the bottom of the item editor is the section for saving currently applied augments. The dropdown can select when category of items these socketables should be applied on, with more narrow ones taking precedence over broader ones (ie, if Marital Weapons has augment A setup, and class Swords has another, when checking Swords, augment B will be applied instead of augment A).
 
@@ -135,26 +129,22 @@ Clear button will remove the currently saved auto-apply for the category in the 
 For quickly clearing augments without price checking the specific item, go to the bottom of the price check settings (in the "advanced dropdown") and remove any saved auto-apply entries for the socketables you want to clear.
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 ### Catalysts
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 Catalysts can be applied to rings, amulets, and jewels to increase some of the modifiers on them. Since these are applied in common increments, there is a simple selector at the top to choose how much quality to apply, at common breakpoints. The cost calculation for these assumes you are very unlucky and only get 1 quality per catalyst. Statistically for 20 quality this is almost impossible so assume the cost will be less than what is displayed.
 
 ## Stat Filters
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 Each stat filter corresponds to (usually) one stat filter line on the trade site. There are a couple special cases but save for pseudos, it should almost match.
 
 ### Basic Structure
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used.
 
@@ -167,7 +157,6 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 ### Tags
 
 <!-- TODO: add image -->
-![Item Editor](/reference-images/)
 
 Tags will be underneath some filters denoting what type of modifier is contributing to that stat. Filters without any will most of the time be explicit stats.
 

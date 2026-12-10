@@ -144,6 +144,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #76 | Performance marks are cleared when a parse starts: 79 more marks per price check before, constant after | `463e3b07` | 635 unit tests (1 new), renderer lint/build, 12 interface tests |
 | #77 | Start-up no longer waits for the trade site's lists: overlay start about 440 / 950 / 2960 ms to about 450 / 470 / 460 ms with the trade site answering after 0 / 0.5 / 2.5 s | `83e2042d` | 636 unit tests (1 new), renderer lint/type check/build, 13 interface tests (1 new) |
 | #78 | Upstream issue 832: hint that a private league needs a sign-in to the trade site; `UPSTREAM_AUDIT.md` lists every open upstream item with its reason | `fe967f6c` | 636 unit tests, renderer lint/type check/build, 14 interface tests (1 new) |
+| #79 | With a saved config that cannot be used (not JSON, `{}`, no `widgets`, `null`) the overlay never started; it now starts with the defaults and keeps the original file | `9d95510a` | 636 unit tests, renderer lint/type check/build, 17 interface tests (3 new); live on macOS with a config file cut short: the app started and the file was unchanged |
 
 Checks observed on `master` after the wave:
 
@@ -153,9 +154,7 @@ Checks observed on `master` after the wave:
 
 ## Open fork PR
 
-| PR | Branch | Scope | Local validation |
-|---|---|---|---|
-| #79 | `fix/unusable-saved-config` | Found in the feature review and wider than noted there: with a saved config that cannot be used, the overlay never started. That covered a file that is not JSON (cut short by a crash, for example), where the existing recovery code itself failed because it sent a save before the host was connected, and valid JSON that is not a config (`{}`, no `widgets`, `null`). The app now starts with the defaults in all these cases and saves to `config.json.tmp`, so the original file is kept | 636 unit tests; renderer lint, type check and build; 17 interface tests (3 new, written first and seen failing: a file cut short, `{}`, no `widgets`). Not covered: the main process writing the `.tmp` file, which is existing code; the user is not told that the defaults are in use |
+None. Every PR up to #79 is merged.
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -174,7 +173,18 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
 - Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Active phase: performance pass (after the upstream issues)
+## Completed on 2026-12-10: feature review, upstream items, performance pass
+
+No phase is active. What is left needs the user:
+
+- A session with the real game, native and through GeForce NOW. Nothing in this fork has been run against the game: hotkeys, the clipboard path, the OCR fallback on a real frame, and overlay attachment are only covered by tests with stand-ins.
+- A decision on the product name before a first release, then the first release. The fork has no published release.
+- Italian, as one later phase (see `AGENTS.md`).
+
+State of `master` at `9d95510a`: 636 unit tests pass (2 skipped), 17 interface tests pass, renderer and main lint, type check and build pass. The built app was started on macOS in an isolated profile after the last change: the renderer connected to the main process, and the main process used 61 MB with OCR off.
+
+Notes from this phase:
+
 
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).

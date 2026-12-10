@@ -858,7 +858,7 @@ Command: `git show origin/master:<file> | grep -cE '^[[:space:]]*(async )?def te
 Coverage threshold / report: not configured. `renderer/vitest.config.ts:10-12` only sets `coverage.exclude: ["*.vue"]`; `@vitest/coverage-v8` is installed (`renderer/package.json:41`) but the `test` script is plain `vitest` (`package.json:14`) and no workflow passes `--coverage`.
 
 ##### What each GitHub workflow runs
-| Workflow | Triggers | Jobs and steps | 
+| Workflow | Triggers | Jobs and steps |
 |---|---|---|
 | `.github/workflows/test.yml` (unnamed) | push to `master`, `dev`; PR to `master`, `dev`, `work/**`; manual (`:1-11`) | **`lint-and-format` "Lint & Format"** (ubuntu): checkout, Node 24, setup-python, `npm ci` in `renderer` and `main`, `pre-commit/action@v3.0.1` (`:14-29`). Hooks from `.pre-commit-config.yaml`: trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files 2048 KB (`:5-9`), `versionCheck.py` (`:12-16`), eslint `--fix` for main and renderer (`:18-30`), prettier `--write` for both (`:32-44`), `tsc --noemit` for both (`:46-58`). **`test` "Tests"** (ubuntu): `npm ci` x2, `main: npm run build` (tsc + esbuild), `main: npm run verify:ocr-models`, `renderer: npm run make-index-files`, `renderer: npm run build` (vue-tsc + vite build), `renderer: npm run test` (`:30-53`). |
 | `.github/workflows/main.yml` "Build" | push to `master` or tag `v*`, ignoring `docs/**` and `README.md` (`:3-11`) | **`renderer`**: `npm ci` x2, make-index-files, `npm run lint`, `npm run build`, upload `renderer/dist` (`:14-35`). **`package`** matrix `windows-2025`, `ubuntu-22.04`, `macos-15`: download dist, `npm ci`, `main: npm run build`, `npm run package -- -p onTagOrDraft` with `GH_TOKEN`, print `latest*.yml` (`:37-71`). |
@@ -1569,4 +1569,3 @@ What would change this recommendation: evidence that the trade site or Kvan7's p
 - Which bundled npm dependencies require notice retention in the minified bundle.
 - macOS and Linux user-data paths were derived from Electron documentation, not observed.
 - Git dates were taken as recorded and not cross-checked against release dates.
-

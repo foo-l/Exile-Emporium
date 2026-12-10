@@ -56,6 +56,7 @@ Always keep the fork's side for:
 - the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
 - `AI_POLICY.md`, which this fork removed
 - release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `versionCheck.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
+- the fork's dataParser test setup: `dataParser/tests/conftest.py`, the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, `dataParser/requirements-dev.txt`, and the fork's fixes to the tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
 
 Look harder at:
@@ -63,7 +64,7 @@ Look harder at:
 - a new dependency or a changed lockfile: what the package is, who publishes it, why it is needed
 - a lockfile conflict: resolve `package.json` by hand, take the fork's lockfile (`git checkout --ours <dir>/package-lock.json`), then run `npm install --package-lock-only --prefix <dir>`. List in the PR body every package whose resolved version changed; anything that is not part of upstream's change is Left out
 - a new network address, a changed proxy host, or code that reads files or the screen
-- game data under `renderer/public/data` and `dataParser/`: take it as a whole, then run `npm test` (the renderer's parser specs are part of it). `dataParser`'s pytest suite is not run: it has no dependency file, and `test_main.py` and the integration tests need files that are not in the repository
+- game data under `renderer/public/data` and `dataParser/`: take it as a whole, then run `npm test` (the renderer's parser specs are part of it). Then run `python -m pytest` in `dataParser` (see `dataParser/AGENTS.md` for the venv). Tests that need game data are marked `gamedata` and are not run; the `Data parser tests` check runs the rest. If upstream added a test that needs game data or writes files, mark it or stub it the way the fork's tests do
 
 ### 4. Check locally
 

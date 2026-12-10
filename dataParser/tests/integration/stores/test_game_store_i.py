@@ -6,6 +6,8 @@ from constants.filenames import GAME_API_TABLES, STAT_DESCRIPTION_FILES
 from constants.lang import LANGUAGES
 from stores.game_store import GameStore
 
+pytestmark = pytest.mark.gamedata
+
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_game_store_get_description(lang):

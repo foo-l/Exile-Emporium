@@ -11,10 +11,11 @@ pytest suite for the pipeline. `unit/` and `integration/` mirror `src/`; `data/c
 
 - Run from `dataParser/`: tests open `tests/data/...` relative to the working directory, and `pyproject.toml` adds `.` and `src` to the import path.
 - Integration test files end in `_i.py`.
-- Tests that read `data/vendor` (all of `integration/`, `test_main.py`, part of `unit/services/`) fail until `main.py --pull` has run. The expected JSON in `tests/data/expected/` that the description tests compare against is not in the repository.
-- With the game data present, `test_main.py` rewrites `output/<lang>/`; check `git status` afterwards.
+- Tests that need `data/vendor` (`test_main.py`, `integration/stores/test_game_store_i.py`, `test_historic_agg_integration`) carry `@pytest.mark.gamedata`; `addopts` deselects them. Run them with `python -m pytest -m gamedata` after `main.py --pull`; `test_main.py` then rewrites `output/<lang>/`, so check `git status`.
+- `conftest.py` stubs `ValueConverterService` and `ImageProvider` in `nd_builder_service`, which read game tables and the image cache. A test must not write into `src/` or `output/`; use `tmp_path`.
+- The expected JSON in `tests/data/expected/` is not in the repository; the description tests that compare against it skip.
 - Mock `subprocess.run` and HTTP sessions as `unit/providers/` does; no test downloads anything.
 
 ## Tests
 
-- `python -m pytest tests/unit` (Python 3.12 or later; packages in [../AGENTS.md](../AGENTS.md)). One file: `python -m pytest tests/unit/stores/helpers/test_hash_computer.py`.
+- `python -m pytest` (Python 3.12 or later; venv setup in [../AGENTS.md](../AGENTS.md)). One file: `python -m pytest tests/unit/stores/helpers/test_hash_computer.py`.

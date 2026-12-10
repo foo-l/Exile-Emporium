@@ -1,2 +1,20 @@
+[project]
+name = "ee2-data-builder"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "cloudscraper",
+    "murmurhash2",
+    "numpy>=2",
+    "pandas>=2.2,<3",
+    "requests",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
+markers = ["gamedata: needs a pathofexile-dat export in data/vendor"]
+addopts = "-m 'not gamedata'"

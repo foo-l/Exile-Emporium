@@ -250,6 +250,7 @@ def test_agg_by_hash_called_with_grouped_data():
         pd.testing.assert_frame_equal(second_call_df, expected_df2)
 
 
+@pytest.mark.gamedata
 def test_historic_agg_integration():
     # Create mock data
     df = pd.DataFrame(

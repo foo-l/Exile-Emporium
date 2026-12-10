@@ -55,8 +55,8 @@ Do not log screenshots, clipboard contents, or recognized item text in diagnosti
 
 The host-side implementation is ready for a live check, but this repository environment has no active GFN stream. To test it without adding a separate app action:
 
-1. Leave General → Game window title blank (automatic selection) and enable experimental screen OCR.
-2. Start a GFN session with PoE 2 and keep the stream windowed for the first pass. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 before testing so the one-time target detection can run with access.
+1. Start a GFN session with PoE 2 first and keep the stream windowed for the first pass. EE2 looks for the game window once, when it starts. A stream window opened afterwards is not picked up unless its title is exactly `Path of Exile 2`.
+2. Start EE2 (or quit and restart it if it was already running). Leave General → Game window title blank (automatic selection) and enable experimental screen OCR. On macOS, automatic detection does not prompt for Screen Recording. If you grant that permission for OCR capture, restart EE2 again so detection can run with access.
 3. Hover a representative item and use the normal price-check hotkey. If clipboard read-back is unavailable, the existing workflow should fall back to OCR and open the usual item review.
 4. Repeat with the GFN client/browser fullscreen, then with the browser client if relevant. Note whether the game source is detected, the screenshot contains the tooltip, the overlay stays visible, and the hotkey reaches EE2.
 5. If auto-selection attaches to the wrong host window, copy that window's visible title into General → Game window title and repeat.

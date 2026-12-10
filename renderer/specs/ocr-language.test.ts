@@ -19,18 +19,10 @@ describe("OCR language manifest", () => {
       "es",
       "pt",
       "fr",
-      "it",
     ]);
     for (const { model } of Object.values(languageConfig.languages)) {
       expect(languageConfig.sha256[model]).toMatch(/^[a-f0-9]{64}$/);
     }
-  });
-
-  it("includes Italian OCR data", () => {
-    expect(languageConfig.languages.it).toEqual({
-      model: "ita",
-      label: "Italian",
-    });
   });
 
   it("loads only the selected model and English, except for English alone", () => {

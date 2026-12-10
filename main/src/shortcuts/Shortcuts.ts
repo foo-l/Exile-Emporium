@@ -190,7 +190,7 @@ export class Shortcuts {
     this.screenOcrLanguage = screenOcrLanguage;
     this.clipboard.updateOptions(restoreClipboard, logKeys);
     // Heist gem recognition remains tied to the app language. Item OCR may use
-    // its independent language override, including Italian.
+    // its independent language override.
     this.ocrWorker.updateOptions(this.appOcrLanguage);
 
     // Upstream dropped this reservation when it stopped sending the show-mods

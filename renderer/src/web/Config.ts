@@ -138,17 +138,7 @@ export interface Config {
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
   screenOcrLanguage:
-    | "auto"
-    | "en"
-    | "ru"
-    | "cmn-Hant"
-    | "ko"
-    | "ja"
-    | "de"
-    | "es"
-    | "pt"
-    | "fr"
-    | "it";
+    "auto" | "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
   commands: Array<{
     text: string;
     hotkey: string | null;
@@ -175,7 +165,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 40,
+  configVersion: 41,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -748,6 +738,15 @@ function upgradeConfig(_config: Config): Config {
     itemCheck.filterBladeKey ??= null;
 
     config.configVersion = 40;
+  }
+
+  if (config.configVersion < 41) {
+    // the Italian OCR model was removed
+    if ((config.screenOcrLanguage as string) === "it") {
+      config.screenOcrLanguage = "auto";
+    }
+
+    config.configVersion = 41;
   }
   /* eslint-enable */
 

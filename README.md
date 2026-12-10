@@ -1,50 +1,45 @@
 # ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/kvan7/exiled-exchange-2/latest/Exiled-Exchange-2-Setup-0.16.3.exe?style=plastic&link=https%3A%2F%2Ftooomm.github.io%2Fgithub-release-stats%2F%3Fusername%3Dkvan7%26repository%3DExiled-Exchange-2)](https://tooomm.github.io/github-release-stats/?username=kvan7&repository=Exiled-Exchange-2)
-[![GitHub Tag](https://img.shields.io/github/v/tag/kvan7/exiled-exchange-2?style=plastic&label=latest%20version)](https://github.com/Kvan7/Exiled-Exchange-2/releases/latest)
-[![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/kvan7/exiled-exchange-2/latest/dev?style=plastic)](https://github.com/Kvan7/Exiled-Exchange-2/commits/dev/)
-[![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/svg-badge.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
+[![Build](https://img.shields.io/github/actions/workflow/status/foo-l/Exiled-Exchange-2/main.yml?branch=master&label=build)](https://github.com/foo-l/Exiled-Exchange-2/actions/workflows/main.yml)
+[![Latest fork release](https://img.shields.io/github/v/release/foo-l/Exiled-Exchange-2)](https://github.com/foo-l/Exiled-Exchange-2/releases)
+[![Fork downloads](https://img.shields.io/github/downloads/foo-l/Exiled-Exchange-2/total?label=fork%20downloads)](https://github.com/foo-l/Exiled-Exchange-2/releases)
 
-Path of Exile 2 overlay program for price checking items, among many other loved features.
+Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and will be published on its [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
 
-Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade).
+> **No fork release has been published yet.** Until the first one is, the download links below and on the documentation site do not resolve; build from source with [DEVELOPING.md](./DEVELOPING.md).
 
-The ONLY official download sites are <https://kvan7.github.io/Exiled-Exchange-2/download> or <https://github.com/Kvan7/Exiled-Exchange-2/releases>, any other locations are not official and may be malicious.
+## About this fork
 
-## Moving from POE1/Awakened PoE Trade
+This is [foo-l](https://github.com/foo-l)'s personal fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Fork-specific fixes, releases, issues, and discussions are maintained here. This fork is independent of the upstream project and is not endorsed by Grinding Gear Games.
 
-1. Download latest release from [releases](https://github.com/Kvan7/exiled-exchange-2/releases)
-2. Run installer
-3. Run Exiled Exchange 2
-4. Launch PoE2 to generate correct files
-5. Quit PoE2 and EE2 after seeing the banner popup that EE2 loaded
-6. Copy `apt-data` from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\exiled-exchange-2` to copy your previous settings
-  - Resulting directory structure should look like this:
-  - `%APPDATA%\exiled-exchange-2\apt-data\`
-    - `config.json`
-7. Edit `config.json` and change the value of "windowTitle": "Path of Exile" to instead be "Path of Exile 2", otherwise it will open only for poe1
-8. Start Exiled Exchange 2 and PoE2
+The upstream project remains at [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2). Contributions to this fork should target this repository only.
 
-## FAQ
+## Install and start
 
-<https://kvan7.github.io/Exiled-Exchange-2/faq>
+1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases) (current package version `0.16.3`, e.g., `Exiled-Exchange-2-Setup-0.16.3.exe` on Windows, `Exiled-Exchange-2-0.16.3-universal.dmg` on macOS, or `Exiled-Exchange-2-0.16.3.AppImage` on Linux).
+2. Install or launch Exiled Exchange 2.
+3. Start Path of Exile 2. Follow any operating system permission prompts shown by the app.
+4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exiled-Exchange-2/quick-start).
 
-## Tool showcase
+A fresh install creates its configuration automatically. Copying an `apt-data` folder is only needed when migrating settings from an older Awakened PoE Trade installation; it is not part of a normal setup. OCR assets are bundled into builds, so they do not need a separate download.
 
-| Gem                                                | Rare                                                 | Unique                                                   | Currency                                                     |
-| -------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Gem Check](./docs/reference-images/GemCheck.png) | ![Rare Check](./docs/reference-images/RareCheck.png) | ![Unique Check](./docs/reference-images/UniqueCheck.png) | ![Currency Check](./docs/reference-images/CurrencyCheck.png) |
+Hotkeys, item copying, manual item text entry, and experimental screen OCR are available through the same app flow across supported platforms. macOS may require Accessibility and Screen Recording permissions. See the [setup guide](https://foo-l.github.io/Exiled-Exchange-2/download) and [OCR guide](https://foo-l.github.io/Exiled-Exchange-2/ocr-guide) for platform details and current limitations.
 
-### Development
+## Screenshots
 
-See [DEVELOPING.md](./DEVELOPING.md)
+| Gems                                               | Rare items                                                | Unique items                                                  | Currency                                                     |
+| -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Gem check](./docs/reference-images/GemCheck.png) | ![Rare item check](./docs/reference-images/RareCheck.png) | ![Unique item check](./docs/reference-images/UniqueCheck.png) | ![Currency check](./docs/reference-images/CurrencyCheck.png) |
 
-### Acknowledgments
+## Development
 
-- [awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
+See [DEVELOPING.md](./DEVELOPING.md). The build fetches a pinned OCR runtime archive, verifies its checksum, and includes the required OCR files in release packages.
+
+## Acknowledgments
+
+- [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2)
+- [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
 - [poeprices.info](https://www.poeprices.info/)
 - [poe.ninja](https://poe.ninja/)
-
-![graph](https://i.imgur.com/MATqhv7.png)

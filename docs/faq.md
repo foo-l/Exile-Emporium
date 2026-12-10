@@ -69,8 +69,8 @@ title: FAQ
 
   Discord :( Change the default key for saving clips. By default it is `Alt + c` which is pressed by EE2 every time a price check happens.
 
-- **Is exiledexchange2.com an official website?**
+- **Where are the releases for this fork?**
 
-  No, the only official website is <https://kvan7.github.io/Exiled-Exchange-2/> and the official github repo is <https://github.com/Kvan7/Exiled-Exchange-2>. Any other mirrors are not known to the developer, downloading from them may be unsafe or malicious.
+  This fork's releases and documentation are at <https://github.com/foo-l/Exiled-Exchange-2/releases> and <https://foo-l.github.io/Exiled-Exchange-2/>. The original project remains at <https://github.com/Kvan7/Exiled-Exchange-2/>.
 
 - [Index Page](/index-page.md)

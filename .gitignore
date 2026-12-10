@@ -29,3 +29,7 @@ docs/.vitepress/dist
 docs/.vitepress/cache
 
 *.bin
+
+# Playwright output
+renderer/test-results/
+renderer/playwright-report/

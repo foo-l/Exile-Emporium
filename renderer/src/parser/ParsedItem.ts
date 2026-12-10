@@ -101,6 +101,8 @@ export interface ParsedItem {
   isSynthesised?: boolean;
   isFractured?: boolean;
   isVeiled?: boolean;
+  // text without "(min-max)" roll ranges: a roll's bounds are not its limits
+  rollRangesUnknown?: boolean;
   isFoil?: boolean;
   statsByType: StatCalculated[];
   newMods: ParsedModifier[];

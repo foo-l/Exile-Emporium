@@ -33,3 +33,6 @@ docs/.vitepress/cache
 # Playwright output
 renderer/test-results/
 renderer/playwright-report/
+
+# unit test coverage reports
+coverage/

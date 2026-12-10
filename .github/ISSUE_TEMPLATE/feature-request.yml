@@ -1,0 +1,52 @@
+name: Feature Request
+description: Propose a new feature or a change for this fork.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every feature must follow Grinding Gear Games' Terms of Use and [developer policy](https://www.pathofexile.com/developer/docs): one hotkey press does one thing and sends at most one action to the game, nothing sends input to the game on its own, and the screen or clipboard is read at most once per press. To talk an idea through first, use [Discussions, Ideas](https://github.com/foo-l/Exiled-Exchange-2/discussions/categories/ideas).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible today? When does it happen in the game?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should the app do? Which hotkey or screen would you use?
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Path of Exile 2
+        - Path of Exile 1
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Where you would use it. Features ship on Windows, macOS and Linux alike.
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - GeForce NOW
+    validations:
+      required: true
+  - type: checkboxes
+    id: no-automation
+    attributes:
+      label: Game input
+      options:
+        - label: This feature needs no automated input to the game. Every action starts with one key press and sends at most one action to the game.
+          required: true

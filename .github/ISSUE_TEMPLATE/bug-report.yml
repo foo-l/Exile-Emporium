@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report!
+        Thanks for taking the time to fill out this bug report. This form is for this fork only; report security problems privately as described in the [security policy](https://github.com/foo-l/Exiled-Exchange-2/security/policy).
   - type: checkboxes
     id: faq
     attributes:
@@ -43,15 +43,6 @@ body:
       default: 3
     validations:
       required: true
-  - type: textarea
-    id: what-happened
-    attributes:
-      label: What happened?
-      description: Also what did you expect to happen?
-      placeholder: Tell us what you see!
-      value: "Change this text please"
-    validations:
-      required: true
   - type: dropdown
     id: version
     attributes:
@@ -73,6 +64,80 @@ body:
         - 0.15.0
         - Change me
       default: 13
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      description: Your operating system. Also choose GeForce NOW if you play through it.
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux (X11)
+        - Linux (Wayland)
+        - GeForce NOW
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Path of Exile 2
+        - Path of Exile 1
+    validations:
+      required: true
+  - type: dropdown
+    id: app-language
+    attributes:
+      label: App language
+      description: The language chosen in Settings -> General.
+      options:
+        - English
+        - Russian
+        - Traditional Chinese
+        - Korean
+        - Japanese
+        - German
+        - Spanish
+        - Portuguese (Brazil)
+        - French
+        - Thai
+    validations:
+      required: true
+  - type: dropdown
+    id: ocr
+    attributes:
+      label: Experimental OCR
+      description: Is "Experimental screen OCR fallback" turned on in Settings -> General?
+      options:
+        - "Off"
+        - "On"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, one step per line, including the hotkey you pressed.
+      placeholder: |
+        1. Hover over an item in the stash
+        2. Press the price check hotkey
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead. Screenshots help.
     validations:
       required: true
   - type: textarea

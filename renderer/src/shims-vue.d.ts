@@ -8,7 +8,8 @@ declare module "*.vue" {
 
 declare module "vue3-apexcharts" {
   import type { DefineComponent } from "vue";
-  const component: DefineComponent<{}, {}, any>;
+  type Chart = DefineComponent<{}, {}, any>;
+  const component: Chart & { default?: Chart };
   export default component;
 }
 

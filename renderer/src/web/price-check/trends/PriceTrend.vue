@@ -125,7 +125,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed } from "vue";
+import { defineComponent, defineAsyncComponent, PropType, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import {
   CurrencyValue,
@@ -134,13 +134,20 @@ import {
 } from "@/web/background/Prices";
 import { isValuableBasetype, getDetailsId } from "./getDetailsId";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
-import VueApexcharts from "vue3-apexcharts";
 import { ParsedItem } from "@/parser";
 import { ItemFilters } from "../filters/interfaces";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import UiItemImg from "@/web/ui/UiItemImg.vue";
 import CoreCurrencyImg from "@/web/ui/CoreCurrencyImg.vue";
+
+// The chart library is a third of the bundle and only draws this graph, so it
+// is loaded on first use. It is a CommonJS package: depending on the bundler
+// the component is the default export or that export's own `default`.
+const VueApexcharts = defineAsyncComponent(async () => {
+  const { default: chart } = await import("vue3-apexcharts");
+  return chart.default ?? chart;
+});
 
 export default defineComponent({
   components: {

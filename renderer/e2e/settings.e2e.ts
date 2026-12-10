@@ -69,3 +69,25 @@ test("every app language can be chosen as the OCR language", async ({
   expect(appLanguages).toContain("th");
   expect(ocrLanguages).toEqual(["auto", ...appLanguages]);
 });
+
+test("the key that opens chat in game can be changed", async ({
+  page,
+  host,
+}) => {
+  expect(lastPayload(host, "CLIENT->MAIN::update-host-config")).toMatchObject({
+    chatKey: "Enter",
+  });
+
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  const chatKey = page
+    .getByText("Key that opens chat in game")
+    .locator("xpath=following-sibling::*[1]");
+  await chatKey.click();
+  await page.keyboard.press("F2");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect
+    .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
+    .toMatchObject({ chatKey: "F2" });
+});

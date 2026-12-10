@@ -132,6 +132,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     screenOcrEnabled: false,
     screenOcrLanguage: "auto",
     commands: [],
+    chatKey: "Enter",
     clientLog: null,
     gameConfig: null,
     windowTitle: "Test Window",

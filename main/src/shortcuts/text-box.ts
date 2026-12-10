@@ -23,6 +23,7 @@ export function typeInChat(
   clipboard: HostClipboard,
   input: GameInputPort = uIOhook,
   platform: string = process.platform,
+  chatKey: number = Key.Enter,
 ) {
   clipboard.restoreShortly(async (clipboard) => {
     const modifiers = platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
@@ -36,12 +37,12 @@ export function typeInChat(
     if (text.startsWith(PLACEHOLDER_LAST)) {
       text = text.slice(`${PLACEHOLDER_LAST} `.length);
       await clipboard.writeText(text);
-      input.keyTap(Key.Enter, modifiers);
+      input.keyTap(chatKey, modifiers);
       await chatFocused();
     } else if (text.endsWith(PLACEHOLDER_LAST)) {
       text = text.slice(0, -PLACEHOLDER_LAST.length);
       await clipboard.writeText(text);
-      input.keyTap(Key.Enter, modifiers);
+      input.keyTap(chatKey, modifiers);
       await chatFocused();
       input.keyTap(Key.Home);
       // press twice to focus input when using controller
@@ -49,7 +50,7 @@ export function typeInChat(
       input.keyTap(Key.Delete);
     } else {
       await clipboard.writeText(text);
-      input.keyTap(Key.Enter);
+      input.keyTap(chatKey);
       await chatFocused();
       if (!AUTO_CLEAR.includes(text[0])) {
         input.keyTap(Key.A, modifiers);
@@ -63,7 +64,7 @@ export function typeInChat(
       // A command can change zone; reopening chat then types into the loading game.
       if (platform === "linux" && text.startsWith("/")) return;
       // restore the last chat
-      input.keyTap(Key.Enter);
+      input.keyTap(chatKey);
       input.keyTap(Key.ArrowUp);
       input.keyTap(Key.ArrowUp);
       input.keyTap(Key.Escape);

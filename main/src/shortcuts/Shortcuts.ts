@@ -37,6 +37,7 @@ export class Shortcuts {
   private screenOcrEnabled = false;
   private appOcrLanguage = "en";
   private screenOcrLanguage = "en";
+  private chatKey = "Enter";
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
   private gameInput: GameInputPort;
@@ -181,7 +182,9 @@ export class Shortcuts {
     itemCopyMode: ItemCopyMode,
     screenOcrEnabled: boolean,
     screenOcrLanguage: string,
+    chatKey: string,
   ) {
+    this.chatKey = chatKey in UiohookKey ? chatKey : "Enter";
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
     this.itemCopyMode = itemCopyMode;
@@ -219,6 +222,8 @@ export class Shortcuts {
       "ArrowRight",
       "ArrowLeft",
       copyItemShortcut,
+      this.chatKey,
+      `Ctrl + ${this.chatKey}`,
     ]);
 
     for (const action of actions) {
@@ -288,6 +293,8 @@ export class Shortcuts {
               entry.action.send,
               this.clipboard,
               this.gameInput,
+              process.platform,
+              UiohookKey[this.chatKey as UiohookKeyT],
             );
           } else if (entry.action.type === "trigger-event") {
             this.server.sendEventTo("broadcast", {

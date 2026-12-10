@@ -2,12 +2,16 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { type AddressInfo } from "net";
 import { createServer } from "http";
 import { EventEmitter } from "events";
-import * as fs from "fs";
 import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
+import {
+  isSameOriginRequest,
+  resolveInside,
+  serveFile,
+} from "./host-files/requestGuards";
 import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
 
@@ -42,7 +46,7 @@ if (!process.env.VITE_DEV_SERVER_URL) {
         break;
     }
 
-    fs.createReadStream(path.join(__dirname, filePath)).pipe(res);
+    serveFile(resolveInside(__dirname, filePath), res);
   });
 }
 
@@ -79,7 +83,11 @@ export const eventPipe = {
 };
 
 server.on("upgrade", (req, socket, head) => {
-  if (req.url !== "/events") {
+  if (
+    req.url !== "/events" ||
+    // the Vite dev server proxies the socket from its own origin
+    (!process.env.VITE_DEV_SERVER_URL && !isSameOriginRequest(req.headers))
+  ) {
     return req.destroy();
   }
   websocketServer.handleUpgrade(req, socket, head, (ws) => {

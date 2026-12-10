@@ -3,6 +3,7 @@ import crypto from "crypto";
 import fs from "fs";
 import { app } from "electron";
 import type { Server } from "http";
+import { resolveInside, serveFile } from "./requestGuards";
 
 export function addFileUploadRoutes(server: Server) {
   const uploadsPath = path.join(app.getPath("userData"), "apt-data", "files");
@@ -10,9 +11,10 @@ export function addFileUploadRoutes(server: Server) {
   server.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
 
-    fs.createReadStream(
-      path.join(uploadsPath, req.url.slice("/uploads/".length)),
-    ).pipe(res);
+    serveFile(
+      resolveInside(uploadsPath, req.url.slice("/uploads".length)),
+      res,
+    );
   });
 
   server.addListener("request", (req, res) => {

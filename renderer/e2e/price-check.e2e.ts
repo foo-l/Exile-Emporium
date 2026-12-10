@@ -1,5 +1,5 @@
 import { test, expect } from "./fake-host";
-import { GERMAN_ITEM, OCR_WINDOW_TEXT, RARE_BOW } from "./items";
+import { ALCHEMY_STACK, GERMAN_ITEM, OCR_WINDOW_TEXT, RARE_BOW } from "./items";
 
 test("price check of a rare item searches the trade site and lists the results", async ({
   page,
@@ -32,6 +32,46 @@ test("price check of a rare item searches the trade site and lists the results",
   expect(host.proxied.at(-1)?.url).toBe(
     "www.pathofexile.com/api/trade2/fetch/r1,r2?query=query1",
   );
+});
+
+test("price check of a currency stack shows its price trend and the bulk listings", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(ALCHEMY_STACK);
+
+  // the price service lists it at 0.01 divine, with 300 exalted to a divine
+  await expect(page.getByText("Last 7 days")).toBeVisible();
+  await expect(page.getByText("15 exalted")).toBeVisible();
+  // the seller asks 7 exalted for 2
+  await expect(page.getByText("7 / 2")).toBeVisible();
+
+  expect(host.proxied.at(-1)).toMatchObject({
+    url: "www.pathofexile.com/api/trade2/exchange/Standard",
+    body: { query: { want: ["alch"] } },
+  });
+});
+
+test("price check works while the price service cannot be reached", async ({
+  page,
+  host,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  host.onProxy(/^api\.exiledexchange2\.dev\//, (route) => route.abort());
+  const started = () =>
+    host.received.filter(
+      (event) => event.name === "CLIENT->MAIN::update-host-config",
+    ).length;
+  const before = started();
+  await page.reload();
+  await expect.poll(started).toBeGreaterThan(before);
+
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("an error from the trade site is shown instead of results", async ({

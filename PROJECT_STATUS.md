@@ -137,6 +137,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #69 | Upstream issue 899: setting for the key that opens chat in game (config version 42) | `a4d7afc6` | main `check-types`/`lint`/`build`; 625 unit tests (2 new); 9 interface tests (1 new). Not tried in the game |
 | #70 | Adapted upstream PR 1015 (issue 808): setting to open magic items on the "Base item" filter | `7c798393` | 628 unit tests (3 new), renderer lint/build, 10 interface tests (1 new) |
 | #71 | Augment search visits each combination once: 8 values without an answer 491.6 ms to 0.11 ms; also fixes 40 from 20 and 1 giving no augments | `7bef2fa5` | 630 unit tests (2 new cases), renderer lint/build, 10 interface tests |
+| #72 | The 900/800 ms display delay on trade results, bulk results, price trend and price prediction is removed: item copy to visible results about 1050 ms to about 190 ms against the fake host | `5e51abdf` | 630 unit tests, renderer lint/type check/build, 10 interface tests |
 
 Checks observed on `master` after the wave:
 
@@ -148,7 +149,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #72 | `perf/no-display-delay` | Trade results, bulk results, the price trend and the price prediction were held back behind placeholders for 900 or 800 ms after an item was checked, even when the data was already there. The delay is removed. Measured in the built renderer against the fake host, item copy to visible results, 5 runs each: about 1050 ms (1049 to 1485) before, about 190 ms (160 to 209) after | 630 unit tests; renderer lint, type check and build; 10 interface tests. The price trend view has no interface test yet (the fake host has no price data) |
+| #73 | `perf/parallel-price-files` | At start-up and on a league change the three files of the price service were downloaded one after another; they are now requested together. Measured in the built renderer with 150 ms of simulated latency per file, 5 runs each: 460 to 476 ms before, 153 to 156 ms after. The fake host now serves price data and bulk exchange answers, so the price trend and bulk listings have an interface test | 630 unit tests; renderer lint, type check and build; 12 interface tests (2 new: a currency stack with price trend and bulk listings; price check while the price service cannot be reached, which fails without the rejection handling) |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -173,7 +174,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
 - **Upstream items done in this round:** #66 to #70. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command, the private-league sign-in hint.
-- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay). Still to do, in order: price files fetched one after another at start-up, duplicate start-up requests, the OCR worker started even when OCR is off, performance marks never cleared, the chart library in the main bundle, the clipboard poll interval.
+- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files). Still to do, in order: duplicate start-up requests, the OCR worker started even when OCR is off, performance marks never cleared, the chart library in the main bundle, the clipboard poll interval.
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.

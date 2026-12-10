@@ -122,3 +122,27 @@ test("entering a private league explains that the trade site needs a sign-in", a
 
   await expect(hint).toBeVisible();
 });
+
+for (const [what, contents] of [
+  ["is cut short", '{"configVersion":42,"lang'],
+  ["is empty JSON", "{}"],
+  ["has no widgets", '{"configVersion":42,"language":"en"}'],
+] as const) {
+  test(`the overlay starts with the defaults when the saved config ${what}`, async ({
+    page,
+    host,
+  }) => {
+    host.config = contents;
+    await host.restart(page);
+
+    await openGeneralSettings(page);
+    await page.getByRole("button", { name: OCR_TOGGLE }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+    // saved beside the file that could not be used, which is kept
+    await expect
+      .poll(() => lastPayload(host, "CLIENT->MAIN::save-config"))
+      .toMatchObject({ isTemporary: true });
+  });
+}

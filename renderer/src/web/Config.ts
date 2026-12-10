@@ -12,6 +12,9 @@ import { LibraryWidget } from "./library/widget";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
+// The saved file could not be used. Saves then go to a separate file, so the
+// original is kept.
+let _keepSavedFile = false;
 
 export function AppConfig(): Config;
 export function AppConfig<T extends widget.Widget>(type: string): T | undefined;
@@ -44,7 +47,7 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
       name: "CLIENT->MAIN::save-config",
       payload: {
         contents: JSON.stringify(AppConfig()),
-        isTemporary: opts?.isTemporary ?? false,
+        isTemporary: opts?.isTemporary ?? _keepSavedFile,
       },
     });
   }
@@ -71,22 +74,17 @@ export async function initConfig() {
 
   let config: Config;
   try {
-    config = JSON.parse(contents);
-  } catch {
+    config = upgradeConfig(JSON.parse(contents));
+  } catch (error) {
+    // Not JSON (a file cut short, for example), or JSON that is not a config
+    // this version can read. Nothing is sent here: the host is not connected yet.
+    console.warn("The saved config cannot be used; using the defaults.", error);
+    _keepSavedFile = true;
     updateConfig(defaultConfig());
-    saveConfig({ isTemporary: true });
     return;
-
-    // TODO
-    // dialog.showErrorBox(
-    //   'Exiled Exchange 2 - Incompatible configuration',
-    //   // ----------------------
-    //   'You are trying to use an older version of Exiled Exchange 2 with a newer incompatible configuration file.\n' +
-    //   'You need to install the latest version to continue using it.'
-    // )
   }
 
-  updateConfig(upgradeConfig(config));
+  updateConfig(config);
 }
 
 export function poeWebApi() {

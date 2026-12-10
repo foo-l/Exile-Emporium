@@ -22,13 +22,16 @@
 
 ## Active phases
 
-## Current execution order (updated 2026-12-07)
+## Current execution order (updated 2026-12-10)
 
-1. **Completed:** Security automation PR #21, Dependabot PRs #13–#45 (`#12` and `#33` closed), and OCR language-pair PR #11 (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`) merged into `master`; open Dependabot alerts reduced from 180 (59 still open on 2026-12-10).
-0. **Blocked on the repository owner:** GitHub has disabled Actions on the fork (see `PROJECT_STATUS.md`). No PR is merged until checks can run again.
-2. **Active:** Fork documentation, Pages build, issue templates, `SECURITY.md`, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID`), agent instructions, and branch protection on `master`.
-3. **Next:** Upstream open-PR audit (8 open PRs in `Kvan7/Exiled-Exchange-2`), then upstream open-issue audit (173 open issues), porting confirmed fixes in small fork-only PRs.
-4. **Following:** Comprehensive `TECHNICAL_ASSESSMENT.md` (including Awakened PoE Trade lineage and rebranding evaluation) and cross-platform release validation.
+1. **Blocked on the repository owner:** GitHub has disabled Actions on the fork (see `PROJECT_STATUS.md`). No PR is merged until checks can run again. Twelve PRs are open and validated locally on macOS arm64 only.
+2. **Merge when checks run, in this order:** #46 (fork docs and setup), #47 (dependency fixes), #48 (sync with `upstream/dev`), then #49–#57, which are based on the sync branch, and #58 (assessment and audit documents). Each needs a new push or a close/reopen to trigger checks.
+3. **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`. Record the real window titles, whether the copy chord reaches the game, a captured frame, and the recognized text. Tooltip cropping and image preprocessing are designed from that frame, not before.
+4. **Decision for the user:** product identity before the first fork release (`TECHNICAL_ASSESSMENT.md`, appendix 3).
+5. **Next code phases, one PR each:** re-detect the game window after start-up (a GeForce NOW window opened later is missed today); a per-session token for the local server; the remaining audit fixes (upstream issues 552/471, 728, 811, 899, 832); tests for config migrations and `createTradeRequest`.
+6. **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. Blocked by item 1.
+
+Completed since 2026-12-07: upstream PR and issue audit (`UPSTREAM_AUDIT.md`), `TECHNICAL_ASSESSMENT.md`, lineage and rebranding evaluation, and a review of the merged OCR, window-targeting, and macOS start-up work. That review found that the OCR fallback returned no modifiers (#54), that a browser tab was detected as the game (#57), and that the app did not start after the first-run Accessibility prompt (#55).
 
 ### Security and dependency update policy
 
@@ -44,7 +47,7 @@
    - [x] Add a review step for OCR text, rarity, and item class inside the normal price-check window.
    - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured and host-visible window titles) and expose it through IPC for platform-specific permission hints.
    - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
-   - [x] Add tests for host/provider detection and OCR normalization. Re-run all local test/type/lint/build checks after the current format/detector changes.
+   - [x] Add tests for host/provider detection and OCR normalization. (2026-12-10 review: the OCR normalization test used clipboard-format text and did not cover on-screen text; replaced in #54.) Re-run all local test/type/lint/build checks after the current format/detector changes.
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
    - [x] Push the formatter, environment detector, and OCR-availability notice updates.
    - [x] Confirm final fork CI checks pass and merge PR #7 after reviewing the final diff and checks. Merge commit: `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.

@@ -1,0 +1,24 @@
+# .github/workflows/
+
+CI for the fork. Branch protection on `master` requires two checks, `Lint & Format` and `Tests`, both jobs of `test.yml`.
+
+## Key files
+
+- `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit and e2e tests.
+- `main.yml` (Build): push to `master` unless only `docs/` or `README.md` changed, `v*` tags, manual. Lints and builds the renderer, then packages on Windows, Ubuntu and macOS and publishes with `-p onTagOrDraft`.
+- `pages.yml` (Docs): push to `master` that changes `docs/**`. Builds VitePress and deploys GitHub Pages.
+- `codeql.yml` (CodeQL): push and pull requests to `master`, weekly, manual; JavaScript/TypeScript and Python.
+- `dependency-review.yml` (Dependency Review): pull requests to `master`, manual; fails on moderate or higher severity.
+- `zizmor.yml` (GitHub Actions Security): push and pull requests to `master`, weekly, manual; audits these workflows.
+- `scorecard.yml` (OpenSSF Scorecard): push to `master`, branch protection changes, weekly, manual.
+
+## Rules
+
+- The job names `Lint & Format` and `Tests` are the required check names. Renaming either blocks every merge until branch protection is updated.
+- `Tests` calls the root `package.json` scripts `setup`, `build`, `test` and `test:e2e`, and `verify:ocr-models` in `main`; renaming them breaks CI.
+- Pin each action to a full commit SHA with a version comment, set `permissions: {}` at the top (`scorecard.yml` uses `contents: read`) and grant permissions per job, and check out with `persist-credentials: false`. Dependabot updates the pins.
+- Jobs that use Node read the version from `.nvmrc`.
+
+## Tests
+
+- No local runner. `check-yaml` in root pre-commit parses the files; the workflows run on the pull request, and `workflow_dispatch` lets `main.yml` package a branch.

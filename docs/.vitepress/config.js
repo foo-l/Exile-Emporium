@@ -6,6 +6,8 @@ export default defineConfig({
   title: "Exiled Exchange 2",
   description: "App for price-checking items in Path of Exile 2",
   base: BASE,
+  // Agent instruction files are for contributors, not site pages.
+  srcExclude: ["**/AGENTS.md", "**/CLAUDE.md"],
   mpa: true,
   head: [
     [

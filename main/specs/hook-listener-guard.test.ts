@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { guardHookListener } from "../../main/src/shortcuts/guardHookListener";
+import { guardHookListener } from "../src/shortcuts/guardHookListener";
 
 describe("guardHookListener", () => {
   it("passes the event through when the listener succeeds", () => {

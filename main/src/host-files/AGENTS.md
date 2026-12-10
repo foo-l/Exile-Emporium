@@ -20,4 +20,4 @@ Main-process code that touches files on the user's machine and guards the local 
 
 ## Tests
 
-- `renderer/specs/request-guards.test.ts` covers `requestGuards.ts`: `npm test --prefix renderer -- run specs/request-guards.test.ts`. The other files have no unit tests.
+- `main/specs/request-guards.test.ts` covers `requestGuards.ts`: `npx vitest run specs/request-guards.test.ts` in `main`. The other files have no unit tests.

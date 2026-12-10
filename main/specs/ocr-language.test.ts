@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import rawLanguageConfig from "../../main/ocr-languages.json";
+import rawLanguageConfig from "../ocr-languages.json";
 import { resolveOcrModelSet } from "../../ipc/OcrLanguage";
 
 const languageConfig = rawLanguageConfig as {

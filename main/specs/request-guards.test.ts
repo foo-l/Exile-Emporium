@@ -8,7 +8,7 @@ import {
   resolveInside,
   SESSION_TOKEN,
   sessionCookie,
-} from "../../main/src/host-files/requestGuards";
+} from "../src/host-files/requestGuards";
 
 describe("isSameOriginRequest", () => {
   it("accepts the app's own page", () => {

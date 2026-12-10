@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  decodePngToBgra,
-  decodePngToGrayscale,
-} from "../../main/src/vision/image";
+import { decodePngToBgra, decodePngToGrayscale } from "../src/vision/image";
 
 describe("decodePngToGrayscale", () => {
   it("decodes PNG color channels before converting to grayscale", () => {

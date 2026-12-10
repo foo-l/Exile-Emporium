@@ -5,7 +5,7 @@ const clipboard = {
   writeText: vi.fn<(text: string) => Promise<void>>(),
 };
 
-import { HostClipboard } from "../../main/src/shortcuts/HostClipboard";
+import { HostClipboard } from "../src/shortcuts/HostClipboard";
 
 describe("HostClipboard with asynchronous Electron clipboard methods", () => {
   beforeEach(() => {

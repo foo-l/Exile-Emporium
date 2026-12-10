@@ -18,5 +18,5 @@ OCR in a Node worker thread: Tesseract and OpenCV (WebAssembly from `cv-ocr`) fo
 
 ## Tests
 
-- `renderer/specs`: `ocr-worker` (`OcrWorker` with mocks), `ocr-image`, `ocr-language`. Run with `npm test --prefix renderer -- run specs/ocr-worker.test.ts specs/ocr-image.test.ts specs/ocr-language.test.ts`.
+- `main/specs`: `ocr-worker` (`OcrWorker` with mocks), `ocr-image`, `ocr-language`. Run with `npx vitest run specs/ocr-worker.test.ts specs/ocr-image.test.ts specs/ocr-language.test.ts` in `main`.
 - `npm run verify:ocr-models --prefix main`, after `npm run build --prefix main`, loads every language in the real worker.

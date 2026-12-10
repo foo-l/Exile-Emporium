@@ -55,7 +55,7 @@ main/
     app/              main.ts, AppTray, AppUpdater, RemoteLogger
     server/           server, proxy, request guards, file uploads
     host-files/ platform/ shortcuts/ vision/ windowing/    (as today)
-  specs/              the eight tests now in renderer/specs, with their own vitest config
+  specs/              main's unit tests, with their own vitest config (step 2, done)
 renderer/
   public/             data and images (not moved)
   specs/  e2e/        (not moved)
@@ -76,7 +76,7 @@ Steps, one PR each, in the order they run:
 
 - **Step 1, done (#90):** root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands.
 - **Step 8, documents and scripts:** see "Current execution order".
-- **Step 2:** `main/specs` with a vitest config; move the eight tests (`ocr-language.test.ts` belongs to `main` too); the renderer no longer imports from `main`.
+- **Step 2 (done, #96):** `main/specs` with a vitest config; the nine main tests moved there; the renderer no longer imports from `main`.
 - **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
 - **Step 4:** `main/src/app` and `main/src/server`.
 - **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages go to `devDependencies`, not `optionalDependencies`, because the optional dependencies of `main` are packaged with the app.

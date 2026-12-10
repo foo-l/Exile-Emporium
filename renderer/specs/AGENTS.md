@@ -1,6 +1,6 @@
 # renderer/specs/
 
-Vitest unit tests. `Parser/` tests `src/parser` and `web/` tests `src/web`; top-level files test `main/src`, `ipc/` and some renderer code.
+Vitest unit tests. `Parser/` tests `src/parser` and `web/` tests `src/web`; top-level files test `ipc/` and some renderer code. Tests of `main/src` are in `main/specs`.
 
 ## Key files
 
@@ -12,10 +12,9 @@ Vitest unit tests. `Parser/` tests `src/parser` and `web/` tests `src/web`; top-
 
 - Tests that parse items or read game data call `setupTests()` from `@specs/vitest.setup`, then `await init("en")` from `@/assets/data`. They run against the real files in `public/data`.
 - The `@/web/Config` mock exports only `AppConfig` and `TipsFrequency`.
-- Import renderer code through `@/`, ipc code through `@ipc/`, and main code by relative path (`../../main/src/...`).
-- Main code resolves its packages from `main/node_modules`; mock them by that path, as `ocr-worker.test.ts` does for `electron`.
+- Import renderer code through `@/` and ipc code through `@ipc/`. Do not import from `main`.
 - Name files `*.test.ts`. Put tests of `src/web` code under `web/` at the path of the code they test.
 
 ## Tests
 
-- All: `npm test --prefix renderer -- run`. One file: `npm test --prefix renderer -- run specs/host-clipboard.test.ts`; a folder path runs every file under it.
+- All: `npm test --prefix renderer -- run`. One file: `npm test --prefix renderer -- run specs/manual-item-text.test.ts`; a folder path runs every file under it.

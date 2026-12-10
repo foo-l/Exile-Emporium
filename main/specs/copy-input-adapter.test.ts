@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pressKeysToCopyItemText } from "../../main/src/shortcuts/CopyInput";
+import { pressKeysToCopyItemText } from "../src/shortcuts/CopyInput";
 
 describe("item copy input adapter", () => {
   afterEach(() => vi.useRealTimers());

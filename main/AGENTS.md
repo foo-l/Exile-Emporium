@@ -7,6 +7,7 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 - `src/main.ts`: entry point; see [src/AGENTS.md](src/AGENTS.md).
 - `build/script.mjs`: esbuild build and OCR asset download, run by `npm run dev` and `npm run build`.
 - `electron-builder.yml`: packaging. Ships `dist/main.js`, `dist/vision.js`, `../renderer/dist`, and `build/cv-ocr` as the `cv-ocr` extra resource.
+- `specs/`: vitest unit tests of `src/`; see [specs/AGENTS.md](specs/AGENTS.md).
 - `ocr-languages.json`: OCR language to Tesseract model map, the pinned `tessdata_fast` revision and a SHA-256 per model.
 - `third-party-licenses/`: Apache-2.0 (Tesseract, OpenCV) and Awakened PoE Trade MIT texts. `build/script.mjs` copies them into `build/cv-ocr/licenses`, so they ship with the OCR assets; keep both.
 
@@ -16,10 +17,10 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 - `npm run dev` points the overlay at the renderer's Vite server on port 5173 (`npm run dev --prefix renderer`).
 - The app version is in `package.json` and `package-lock.json`; `versionCheck.py` (pre-commit) requires it to match `README.md`, `.github/ISSUE_TEMPLATE/bug-report.yml` and `docs/.vitepress/config.js`.
 - `uiohook-napi` and `electron-overlay-window` are `external` in `build/script.mjs`, load from `node_modules` at run time, and must stay in `dependencies`. esbuild bundles every other package except `electron`.
-- A new OCR language needs its model and SHA-256 in `ocr-languages.json`, the model file in `requiredAssets` in `src/vision/link-main.ts`, the language in `renderer/specs/ocr-language.test.ts`, the `screenOcrLanguage` type in `renderer/src/web/Config.ts`, and an option in `renderer/src/web/settings/general.vue`.
+- A new OCR language needs its model and SHA-256 in `ocr-languages.json`, the model file in `requiredAssets` in `src/vision/link-main.ts`, the language in `specs/ocr-language.test.ts`, the `screenOcrLanguage` type in `renderer/src/web/Config.ts`, and an option in `renderer/src/web/settings/general.vue`.
 
 ## Tests
 
-- `npm test` runs only `build/unzip.test.mjs` (`node --test`).
-- Unit tests for `src/` live in `renderer/specs` and import `../../main/src/...`; run them with `npm test --prefix renderer -- run specs/<name>.test.ts`. They load main's packages, so run `npm ci` here first.
+- `npm test` runs `build/unzip.test.mjs` with `node --test`, then the vitest unit tests in `specs/`.
+- One file: `npx vitest run specs/<name>.test.ts` here.
 - `npm run verify:ocr-models` loads every OCR language in the built worker; run `npm run build` first. CI runs both.

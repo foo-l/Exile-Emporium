@@ -2192,47 +2192,54 @@ export function isArmourOrWeaponOrCaster(
   }
 }
 
+// The fewest augment values that add up to `remaining`. Among equally short
+// answers, prefer one value repeated, then fewer different values.
+// Values are tried largest first and never increase along a combination, so
+// each set of values is visited once instead of once per ordering.
 function modifiedBfs(
   remaining: number,
   combo: number[],
   available: number[],
 ): number[] | null {
-  if (remaining === 0) return [...combo];
-  if (combo.length >= 7 || available.length > 8) return [];
+  if (available.length > 8) return [];
 
+  const values = [...new Set(available)].sort((a, b) => b - a);
   let best: number[] | null = null;
-  for (const augValue of available) {
-    if (augValue > remaining) {
-      // overflow
-      continue;
+  let gaveUp = false;
+
+  const search = (left: number, from: number) => {
+    if (Math.abs(left) < AUGMENT_SUM_TOLERANCE) {
+      if (!best || isBetterAugmentCombo(combo, best)) best = [...combo];
+      return;
     }
-    combo.push(augValue);
-    const result = modifiedBfs(remaining - augValue, combo, available);
-    combo.pop();
-    if (result) {
-      if (!best || result.length < best.length) {
-        best = result;
-      } else if (result.length === best.length) {
-        const resultMax = Math.max(
-          ...result.map((v) => result.filter((x) => x === v).length),
-        );
-        const bestMax = Math.max(
-          ...best.map((v) => best!.filter((x) => x === v).length),
-        );
-        if (resultMax > bestMax) {
-          best = result;
-        } else if (resultMax === bestMax) {
-          const resultSet = new Set(result);
-          const bestSet = new Set(best);
-          if (resultSet.size < bestSet.size) {
-            // use one with more duplicates
-            best = result;
-          }
-        }
-      }
+    if (combo.length >= 7) {
+      gaveUp = true;
+      return;
     }
-  }
-  return best?.toSorted((a, b) => b - a) ?? null;
+    // a longer combination can never replace the best one
+    if (best && combo.length + 1 > best.length) return;
+    for (let i = from; i < values.length; i++) {
+      if (values[i] > left + AUGMENT_SUM_TOLERANCE) continue;
+      combo.push(values[i]);
+      search(left - values[i], i);
+      combo.pop();
+    }
+  };
+  search(remaining, 0);
+
+  // [] means the search hit its depth limit without an answer
+  return best ?? (gaveUp ? [] : null);
+}
+
+// averaged augment values are not always exact in binary
+const AUGMENT_SUM_TOLERANCE = 1e-9;
+
+function isBetterAugmentCombo(combo: number[], best: number[]): boolean {
+  if (combo.length !== best.length) return combo.length < best.length;
+  const repeats = (values: number[]) =>
+    Math.max(...values.map((v) => values.filter((x) => x === v).length));
+  if (repeats(combo) !== repeats(best)) return repeats(combo) > repeats(best);
+  return new Set(combo).size < new Set(best).size;
 }
 
 function determineAugments(

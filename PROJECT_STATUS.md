@@ -135,6 +135,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #67 | Upstream issue 728: unrevealed prefix and suffix counts are sent with the total | `5b4a577a` | renderer lint/build, 620 unit tests (3 new), 8 interface tests |
 | #68 | Upstream issue 811: French modifier headers give the name, tier and prefix/suffix | `733f7564` | 623 unit tests (3 new), renderer build, 8 interface tests. No text from a running French client |
 | #69 | Upstream issue 899: setting for the key that opens chat in game (config version 42) | `a4d7afc6` | main `check-types`/`lint`/`build`; 625 unit tests (2 new); 9 interface tests (1 new). Not tried in the game |
+| #70 | Adapted upstream PR 1015 (issue 808): setting to open magic items on the "Base item" filter | `7c798393` | 628 unit tests (3 new), renderer lint/build, 10 interface tests (1 new) |
 
 Checks observed on `master` after the wave:
 
@@ -146,7 +147,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #70 | `port/upstream-1015-base-item-on-magic` | Adapted from upstream PR 1015 (issue 808): price check setting "Default to Base item filter for magic items", off by default. Differs from the upstream PR: the option is optional, so there is no config migration and no change to existing callers | 628 unit tests (3 new); renderer lint/build; 10 interface tests (1 new: enable the setting, a magic item opens on the Base item filter) |
+| #71 | `perf/augment-search` | The search that works out which augments produced a stat tried every ordering of every combination. It now visits each combination once. Measured with warm code in vitest: 8 values without an answer 491.6 ms to 0.11 ms; the input of the flaky test 2.47 ms to 0.01 ms. Also fixes a wrong result: a branch that ran into the depth limit hid a valid answer (40 from 20 and 1 gave nothing, now 20 + 20) | 630 unit tests (2 new cases; the 40-from-20-and-1 case fails on the old code); renderer lint/build; 10 interface tests |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -165,15 +166,16 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
 - Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Active phase: upstream issues (after the feature review)
+## Active phase: performance pass (after the upstream issues)
 
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
-- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each (#66 to #70 so far); then the performance pass.
+- **Upstream items done in this round:** #66 to #70. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command, the private-league sign-in hint.
+- **Next:** the performance pass, one measured change per PR, starting with #71.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
-- **Flaky test seen twice locally:** `specs/Parser/augment.test.ts` "should not infinite loop2" has a 50 ms limit and took 448 ms once under load; the search it exercises is exponential and is on the list for the performance pass.
+- **Flaky test:** `specs/Parser/augment.test.ts` "should not infinite loop2" (50 ms limit) failed three times locally under load; its cause is removed by #71.
 - **Known gaps:** price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.
 
 ## Ordered remaining work

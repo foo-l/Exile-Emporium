@@ -2,6 +2,8 @@ import { Rectangle, Point, screen } from "electron";
 import { uIOhook, UiohookMouseEvent } from "uiohook-napi";
 import type { OverlayWindow } from "./OverlayWindow";
 import type { ServerEvents } from "../server";
+import type { Logger } from "../RemoteLogger";
+import { guardHookListener } from "../shortcuts/guardHookListener";
 
 export class WidgetAreaTracker {
   private holdKey!: string;
@@ -11,6 +13,7 @@ export class WidgetAreaTracker {
   constructor(
     private server: ServerEvents,
     private overlay: OverlayWindow,
+    private logger: Logger,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::track-area", (opts) => {
       this.holdKey = opts.holdKey;
@@ -68,31 +71,39 @@ export class WidgetAreaTracker {
     uIOhook.removeListener("mousedown", this.handleMouseDown);
   }
 
-  private readonly handleMouseMove = (e: UiohookMouseEvent) => {
-    const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
-    if (!this.overlay.isInteractable && modifier !== this.holdKey) {
-      const distance = Math.hypot(e.x - this.from.x, e.y - this.from.y);
-      if (distance > this.closeThreshold) {
-        this.server.sendEventTo("broadcast", {
-          name: "MAIN->OVERLAY::hide-exclusive-widget",
-          payload: undefined,
-        });
+  private readonly handleMouseMove = guardHookListener(
+    this.logger,
+    "WidgetAreaTracker",
+    (e: UiohookMouseEvent) => {
+      const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
+      if (!this.overlay.isInteractable && modifier !== this.holdKey) {
+        const distance = Math.hypot(e.x - this.from.x, e.y - this.from.y);
+        if (distance > this.closeThreshold) {
+          this.server.sendEventTo("broadcast", {
+            name: "MAIN->OVERLAY::hide-exclusive-widget",
+            payload: undefined,
+          });
+          this.removeListeners();
+        }
+      } else if (isPointInsideRect(e, this.area)) {
+        this.overlay.assertOverlayActive();
+      } else if (this.overlay.isInteractable) {
         this.removeListeners();
+        this.overlay.assertGameActive();
       }
-    } else if (isPointInsideRect(e, this.area)) {
-      this.overlay.assertOverlayActive();
-    } else if (this.overlay.isInteractable) {
-      this.removeListeners();
-      this.overlay.assertGameActive();
-    }
-  };
+    },
+  );
 
-  private readonly handleMouseDown = (e: UiohookMouseEvent) => {
-    if (isPointInsideRect(e, this.area)) {
-      this.removeListeners();
-      this.overlay.assertOverlayActive();
-    }
-  };
+  private readonly handleMouseDown = guardHookListener(
+    this.logger,
+    "WidgetAreaTracker",
+    (e: UiohookMouseEvent) => {
+      if (isPointInsideRect(e, this.area)) {
+        this.removeListeners();
+        this.overlay.assertOverlayActive();
+      }
+    },
+  );
 }
 
 function isPointInsideRect(point: Point, rect: Rectangle) {

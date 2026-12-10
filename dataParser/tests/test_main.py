@@ -1,6 +1,10 @@
 from unittest.mock import patch
 
+import pytest
+
 from main import main
+
+pytestmark = pytest.mark.gamedata
 
 
 def test_main_does_not_throw():

@@ -107,7 +107,7 @@ PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after 
 
 ## Open fork PRs (2026-12-10)
 
-None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 and #59 are based on `sync/upstream-dev`, so #48 must merge first.
+None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 and #59 are based on `sync/upstream-dev`, so #48 must merge first. #61 is based on #57.
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
@@ -126,13 +126,14 @@ None is merged and no GitHub check has run on any of them, because Actions is di
 | #58 | `docs/technical-assessment` | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | n/a |
 | #59 | `fix/about-page-fork-links` | About page links point at the fork; upstream's Discord contact removed | renderer lint/build |
 | #60 | `docs/gfn-start-order-and-listen-warning` | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | Not built; two paragraphs of Markdown |
+| #61 | `fix/game-window-detect-after-start` | When no game window is open at start-up, detection repeats every five seconds and the overlay attaches when one opens (not on Linux Wayland) | main checks, 578 tests (1 new); running build with a stand-in window opened after EE2, plain and GeForce NOW style titles |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
 Fork PRs #7–#11 were merged with passing checks. They were re-read and exercised without relying on their tests. Details and evidence are in `TECHNICAL_ASSESSMENT.md`, Part A.
 
 - **PR #7 did not deliver a usable OCR price check.** Tooltip-format text for a rare item parsed to zero modifiers; whole-window text, which is what the main process sends, failed with `item.unknown`. Its only parser test fed clipboard-format text and asserted the rarity. Addressed by #54. No real game frame has been tried; there is still no tooltip cropping or image preprocessing. A capture of a plain window with clean tooltip-style text, taken with the app's own capture and recognition calls, already came back with two misread lines, so misreads on a real frame are expected and the review step is required, not optional.
-- **PR #10 detected a browser tab as the game.** On a running build with no game open, a tab titled after the game was logged as "Auto-detected Path of Exile 2". Addressed by #57. Detection also runs once per process, so a GeForce NOW window opened after EE2 starts is not picked up until restart. Not fixed.
+- **PR #10 detected a browser tab as the game.** On a running build with no game open, a tab titled after the game was logged as "Auto-detected Path of Exile 2". Addressed by #57. Detection also ran once per process, so a GeForce NOW window opened after EE2 started was not picked up until restart. Addressed by #61; the real GeForce NOW window title is still unobserved.
 - **PR #2's first-run flow never started the app** after the Accessibility grant, because the `ready` listener was added after the awaited prompt. The late listener is upstream's; the fork's dialog lengthened the wait. Addressed by #55.
 - **PR #8's Italian model cannot affect a price check.** The game has no Italian client and the fork has no Italian item data. It is recognition-only, as documented. Left in place because Italian OCR is a stated requirement.
 - **OCR interface strings exist in English only.**

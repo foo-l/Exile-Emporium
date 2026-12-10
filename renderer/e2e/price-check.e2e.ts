@@ -157,6 +157,25 @@ test("text recognized from the screen is reviewed, then price checked", async ({
   await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
 });
 
+test("a failed copy with OCR on asks for a second press, which reads the screen", async ({
+  page,
+  host,
+}) => {
+  const pressAgain = page.getByText("Press the same hotkey again within 15");
+  const reading = page.getByText("Reading the item from the screen");
+
+  host.copyItem("", { ocrNotice: "press-again" });
+  await expect(pressAgain).toBeVisible();
+
+  host.copyItem("", { ocrNotice: "reading" });
+  await expect(reading).toBeVisible();
+  await expect(pressAgain).toBeHidden();
+
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+  await expect(page.getByText("OCR is experimental")).toBeVisible();
+  await expect(reading).toBeHidden();
+});
+
 test("item text typed into the widget menu is price checked", async ({
   page,
 }) => {

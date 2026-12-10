@@ -197,6 +197,8 @@ type IpcItemText = Event<
     ocrDraft?: boolean;
     ocrError?: "capture-failed" | "no-text";
     ocrSuggestion?: boolean;
+    /** press-again: the copy failed and the next press reads the screen; reading: that read has started. */
+    ocrNotice?: "press-again" | "reading";
     hostEnvironment?: HostEnvironment;
     position: { x: number; y: number };
     focusOverlay: boolean;

@@ -302,7 +302,7 @@ CLIENT_STRING_REGEX: list[RegexClientString] = [
             (on_character("(", o=1), on_character("(.")),
         ],
         override={
-            FRENCH: '(?<type>[^"]+)(?:\\s+«(?<name>[^»]*)»)?(?:\\s*\\({0}(?<tier>\\d+)\\))?(?:\\s*\\({1}(?<rank>\\d+)\\))?'
+            FRENCH: '(?<type>[^«]+«?)(?:\\s*(?<name>[^»]*?)\\s*»)?(?:\\s*\\({0}(?<tier>\\d+)\\))?(?:\\s*\\({1}(?<rank>\\d+)\\))?'
         },
     ),
     CapturePlaceholderClientString(

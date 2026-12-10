@@ -157,7 +157,7 @@ export default {
   QUALITY_DIVERGENT: /^(.*) (?:divergent|divergente|divergents|divergentes)$/,
   QUALITY_PHANTASMAL: /^(.*) (?:fantasmatique|fantasmatique|fantasmatiques|fantasmatiques)$/,
   // [Override]
-  MODIFIER_LINE: /^(?<type>[^"]+)(?:\s+«(?<name>[^»]*)»)?(?:\s*\(Palier : (?<tier>\d+)\))?(?:\s*\(Rang : (?<rank>\d+)\))?$/,
+  MODIFIER_LINE: /^(?<type>[^«]+«?)(?:\s*(?<name>[^»]*?)\s*»)?(?:\s*\(Palier : (?<tier>\d+)\))?(?:\s*\(Rang : (?<rank>\d+)\))?$/,
   MODIFIER_INCREASED: /^Augmentation : (.*)%$/,
   EATER_IMPLICIT: /^Implicite du Mangeur de mondes \((?<rank>.+)\)$/,
   EXARCH_IMPLICIT: /^Implicite de l'Exarque ardent \((?<rank>.+)\)$/,

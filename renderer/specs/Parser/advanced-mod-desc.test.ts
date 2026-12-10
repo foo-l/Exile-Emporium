@@ -71,3 +71,39 @@ describe("parseModInfoLine", () => {
     expect(modInfo.tier).toBe(mod.tier);
   });
 });
+
+// Headers built from the bundled French client strings, where « » stand in
+// for the English quotes. Not copied from a running French client.
+describe("parseModInfoLine in French", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("fr");
+  });
+
+  it.each([
+    ["Préfixe", "prefix", "Protecteurs", 7],
+    ["Suffixe", "suffix", "de la Victoire", 3],
+  ] as const)("reads a %s header", (label, generation, name, tier) => {
+    const info = parseModInfoLine(
+      `{ ${label} : « ${name} » (Palier : ${tier}) — Vie, Défenses }`,
+      ModifierType.Explicit,
+    );
+
+    expect(info).toMatchObject({
+      generation,
+      name,
+      tier,
+      tags: ["Vie", "Défenses"],
+    });
+  });
+
+  it("reads a header without a name", () => {
+    const info = parseModInfoLine(
+      "{ Modificateur Implicite — Vie }",
+      ModifierType.Explicit,
+    );
+
+    expect(info).toMatchObject({ type: ModifierType.Implicit, tags: ["Vie"] });
+    expect(info.name).toBeUndefined();
+  });
+});

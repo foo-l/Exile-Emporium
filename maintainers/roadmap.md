@@ -31,7 +31,6 @@ What is wrong today (read on 2026-12-10, after #91):
 
 - `main`, `renderer` and `docs` are three npm projects with three lockfiles. Since #90 a root `package.json` runs the common commands in `main` and `renderer`.
 - `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
-- Eight tests of main-process code live in `renderer/specs` and reach into `../../main` (`src`, `node_modules`, `ocr-languages.json`). `main` has only the tests of its build script.
 - `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
 - The root holds two loose scripts (`versionCheck.py`, `testUpdate.sh`) and `DEVELOPING.md`. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` or pull request template. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
@@ -55,7 +54,7 @@ main/
     app/              main.ts, AppTray, AppUpdater, RemoteLogger
     server/           server, proxy, request guards, file uploads
     host-files/ platform/ shortcuts/ vision/ windowing/    (as today)
-  specs/              the eight tests now in renderer/specs, with their own vitest config
+  specs/              main's unit tests, with their own vitest config (step 2, done)
 renderer/
   public/             data and images (not moved)
   specs/  e2e/        (not moved)
@@ -76,7 +75,7 @@ Steps, one PR each, in the order they run:
 
 - **Step 1, done (#90):** root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands.
 - **Step 8, documents and scripts:** see "Current execution order".
-- **Step 2:** `main/specs` with a vitest config; move the eight tests (`ocr-language.test.ts` belongs to `main` too); the renderer no longer imports from `main`.
+- **Step 2 (done, #96):** `main/specs` with a vitest config; the nine main tests moved there; the renderer no longer imports from `main`.
 - **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
 - **Step 4:** `main/src/app` and `main/src/server`.
 - **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages go to `devDependencies`, not `optionalDependencies`, because the optional dependencies of `main` are packaged with the app.

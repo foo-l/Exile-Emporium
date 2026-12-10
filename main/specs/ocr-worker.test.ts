@@ -17,14 +17,14 @@ vi.mock("worker_threads", () => ({
     }
   },
 }));
-vi.mock("../../main/node_modules/comlink", () => ({
+vi.mock("comlink", () => ({
   wrap: () => state.api,
   transfer: (value: unknown) => value,
 }));
-vi.mock("../../main/node_modules/comlink/dist/umd/node-adapter", () => ({
+vi.mock("comlink/dist/umd/node-adapter", () => ({
   default: (worker: unknown) => worker,
 }));
-vi.mock("../../main/node_modules/electron", () => ({
+vi.mock("electron", () => ({
   app: {
     getPath: () => "/nowhere",
     getAppPath: () => "/nowhere",
@@ -32,7 +32,7 @@ vi.mock("../../main/node_modules/electron", () => ({
   },
 }));
 
-import { OcrWorker } from "../../main/src/vision/link-main";
+import { OcrWorker } from "../src/vision/link-main";
 
 const PNG = new Uint8Array([1, 2, 3]);
 

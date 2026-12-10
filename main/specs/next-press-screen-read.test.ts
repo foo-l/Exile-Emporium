@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NextPressScreenRead } from "../../main/src/shortcuts/NextPressScreenRead";
+import { NextPressScreenRead } from "../src/shortcuts/NextPressScreenRead";
 
 const OCR_ON = true;
 const OCR_OFF = false;

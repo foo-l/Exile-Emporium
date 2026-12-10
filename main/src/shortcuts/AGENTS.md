@@ -22,4 +22,4 @@ Global hotkeys and what they do in the game: copying the item under the cursor, 
 
 ## Tests
 
-- `renderer/specs`: `host-clipboard`, `next-press-screen-read`, `copy-input-adapter`, `text-box`, `hook-listener-guard`. Run one with `npm test --prefix renderer -- run specs/host-clipboard.test.ts`. `Shortcuts.ts` has no unit test.
+- `main/specs`: `host-clipboard`, `next-press-screen-read`, `copy-input-adapter`, `text-box`, `hook-listener-guard`. Run one with `npx vitest run specs/host-clipboard.test.ts` in `main`. `Shortcuts.ts` has no unit test.

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../main/node_modules/uiohook-napi", () => ({
+vi.mock("uiohook-napi", () => ({
   uIOhook: {},
   UiohookKey: {
     Enter: 1,
@@ -16,7 +16,7 @@ vi.mock("../../main/node_modules/uiohook-napi", () => ({
   },
 }));
 
-import { typeInChat } from "../../main/src/shortcuts/text-box";
+import { typeInChat } from "../src/shortcuts/text-box";
 
 const ENTER = 1;
 const CTRL = 2;

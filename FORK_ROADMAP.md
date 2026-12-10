@@ -22,16 +22,20 @@
 
 ## Active phases
 
-## Current execution order (updated 2026-12-07)
+## Current execution order (updated 2026-12-10)
 
-1. **Completed:** Security automation PR #21 and Dependabot PRs #13–#45 (`#12` and `#33` closed) merged into `master`; open Dependabot alerts reduced from 180 to 7 (`tar` in `/main`, `minimatch` and `@vitest/mocker` in `/renderer`).
-2. **Active:** Finish OCR language-pair PR #11 (`work/ocr-language-pair`), synced with `master`, inspect all fresh CI checks, and merge.
-3. **Next:** Complete fork documentation, Pages, issue templates, Scorecard workflow hardening (`TokenPermissionsID` / `PinnedDependenciesID` / `SECURITY.md`), branch protection, and Awakened PoE Trade lineage / rebranding evaluation.
-4. **Following:** Upstream open-PR audit, upstream open-issue audit, `TECHNICAL_ASSESSMENT.md`, and cross-platform release validation.
+1. **Blocked on the repository owner:** GitHub has disabled Actions on the fork (see `PROJECT_STATUS.md`). No PR is merged until checks can run again. Twelve PRs are open and validated locally on macOS arm64 only.
+2. **Merge when checks run, in this order:** #46 (fork docs and setup), #47 (dependency fixes), #48 (sync with `upstream/dev`), then #49–#57, which are based on the sync branch, and #58 (assessment and audit documents). Each needs a new push or a close/reopen to trigger checks.
+3. **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`. Record the real window titles, whether the copy chord reaches the game, a captured frame, and the recognized text. Tooltip cropping and image preprocessing are designed from that frame, not before.
+4. **Decision for the user:** product identity before the first fork release (`TECHNICAL_ASSESSMENT.md`, appendix 3).
+5. **Next code phases, one PR each:** a per-session token for the local server; the remaining audit fixes (upstream issues 552/471, 728, 811, 899, 832); tests for config migrations and `createTradeRequest`.
+6. **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. Blocked by item 1.
+
+Completed since 2026-12-07: upstream PR and issue audit (`UPSTREAM_AUDIT.md`), `TECHNICAL_ASSESSMENT.md`, lineage and rebranding evaluation, and a review of the merged OCR, window-targeting, and macOS start-up work. That review found that the OCR fallback returned no modifiers (#54), that a browser tab was detected as the game (#57), and that the app did not start after the first-run Accessibility prompt (#55).
 
 ### Security and dependency update policy
 
-- GitHub currently reports 7 open Dependabot alerts (3 high `tar` in `main/package-lock.json`, 2 medium `minimatch` in `renderer/package-lock.json`, and 2 medium `@vitest/mocker` in `renderer/package-lock.json`). Counts change as alerts update and can include repeated instances.
+- On 2026-12-10 GitHub reports 59 open Dependabot alerts (29 `/main`, 4 `/renderer`, 26 `/docs`). Counts change as alerts update and can include repeated instances.
 - Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
 - For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
 - Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
@@ -43,7 +47,7 @@
    - [x] Add a review step for OCR text, rarity, and item class inside the normal price-check window.
    - [x] Add reusable host-environment detection (Windows/macOS/Linux plus best-effort GFN detection from configured and host-visible window titles) and expose it through IPC for platform-specific permission hints.
    - [x] If clipboard acquisition fails, tell the user that experimental OCR is available when it is off; when enabled, report capture/no-text failures in the same price-check flow.
-   - [x] Add tests for host/provider detection and OCR normalization. Re-run all local test/type/lint/build checks after the current format/detector changes.
+   - [x] Add tests for host/provider detection and OCR normalization. (2026-12-10 review: the OCR normalization test used clipboard-format text and did not cover on-screen text; replaced in #54.) Re-run all local test/type/lint/build checks after the current format/detector changes.
    - [x] Fix pre-commit formatting locally; all local pre-commit hooks pass.
    - [x] Push the formatter, environment detector, and OCR-availability notice updates.
    - [x] Confirm final fork CI checks pass and merge PR #7 after reviewing the final diff and checks. Merge commit: `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
@@ -66,10 +70,10 @@
    - [x] Update the GFN guide with the implemented behavior and a concise live-session checklist.
    - [x] Finish review, open the fork PR, inspect CI, and merge only after checks passed.
    - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-10. **OCR language pairing (fork PR #11):** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Implementation, sequential ten-locale verification, documentation, and local checks are complete.
+10. **OCR language pairing (fork PR #11) — merged:** retain all ten bundled models, but initialize only the resolved language plus English in the worker (English alone for English selection). Merged as `19537de1aefa6b3abdb9bf4512ee5fc06acef578`; all 8 PR checks passed.
    - [x] Open fork PR #11 (`work/ocr-language-pair`).
    - [x] Sync the branch with current `master` and pass local checks.
-   - [ ] Confirm fresh GitHub checks on the refreshed head before merging.
+   - [x] Confirm fresh GitHub checks on the refreshed head and merge.
 
 OCR remains experimental until tested with real game windows and streaming clients on each operating system. In particular, live GFN capture, fullscreen behavior, permissions, image quality, OCR accuracy, and the host/stream clipboard boundary need runtime validation. Shared features and user journeys remain the same on Windows, macOS, and Linux; only OS-required permission and troubleshooting guidance may differ.
 

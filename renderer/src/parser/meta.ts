@@ -65,6 +65,7 @@ export enum ItemCategory {
   Talisman = "Talisman",
   Augment = "Augment",
   Wombgift = "BrequelFruit",
+  Trap = "Trap",
 }
 
 export const WEAPON_ONE_HANDED_MELEE = new Set([
@@ -81,6 +82,7 @@ export const WEAPON_ONE_HANDED_MELEE = new Set([
 export const WEAPON_ONE_HANDED = new Set([
   ItemCategory.Sceptre,
   ItemCategory.Wand,
+  ItemCategory.Trap, // check this
   ...WEAPON_ONE_HANDED_MELEE,
 ]);
 
@@ -150,3 +152,16 @@ export enum ItemEditorType {
   Catalyst = "catalyst",
   None = "none",
 }
+
+export const MAGIC_ONLY_OR_UNIQUE_ITEM = new Set([
+  ItemCategory.Flask,
+  ItemCategory.Tincture,
+  ItemCategory.Voidstone,
+  ItemCategory.SanctumRelic,
+  ItemCategory.Charm,
+]);
+
+export const CONSUMABLE_CRAFTABLE_ITEM = new Set([
+  ItemCategory.Map,
+  ItemCategory.Tablet,
+]);

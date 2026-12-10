@@ -47,6 +47,18 @@ describe("host environment detection", () => {
     );
   });
 
+  it("does not take a browser tab about the game for the game window", () => {
+    const tab = "The Only Path Of Exile 2 Video You Need To See - YouTube";
+
+    expect(resolveGameWindowTarget("", [tab])).toMatchObject({
+      title: "Path of Exile 2",
+      resolution: "fallback",
+    });
+    expect(resolveGameWindowTarget("", [tab, "Path of Exile 2"])).toMatchObject(
+      { title: "Path of Exile 2", gameVersion: "poe2", resolution: "detected" },
+    );
+  });
+
   it("detects a GFN host window when the game title is not exposed", () => {
     expect(resolveGameWindowTarget("", ["GeForce NOW"])).toMatchObject({
       title: "GeForce NOW",

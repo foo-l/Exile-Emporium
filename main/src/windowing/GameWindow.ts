@@ -8,6 +8,17 @@ import {
   resolveGameWindowTarget,
 } from "../../../ipc/HostEnvironment";
 import type { GameWindowTarget } from "../../../ipc/HostEnvironment";
+import { pollFor } from "../../../ipc/waitUntil";
+
+const REDETECT_INTERVAL_MS = 5_000;
+
+function isLinuxWayland() {
+  return (
+    process.platform === "linux" &&
+    (process.env.XDG_SESSION_TYPE?.toLowerCase() === "wayland" ||
+      Boolean(process.env.WAYLAND_DISPLAY))
+  );
+}
 
 export class GameWindow extends EventEmitter implements GameWindowPort {
   private _isActive = false;
@@ -29,6 +40,11 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       this._isActive = active;
       this.emit("active-change", this._isActive);
     }
+  }
+
+  /** False while no game window was found and detection is still running. */
+  get isTracking() {
+    return this._isTracking;
   }
 
   get uiSidebarWidth() {
@@ -62,32 +78,59 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     configuredTitle: string,
     allowWindowDiscovery: boolean,
   ): Promise<GameWindowTarget> {
+    const target = await this.resolveTarget(
+      configuredTitle,
+      allowWindowDiscovery,
+    );
+    this.targetResolution = target;
+    this.windowTitle = target.title;
+
+    // The overlay library attaches to one exact title per process, so a guessed
+    // title would miss a window that opens later under another name.
+    // On Wayland every enumeration opens the portal picker: no polling there.
+    if (target.resolution === "fallback" && !isLinuxWayland()) {
+      void pollFor(async () => {
+        const found = await this.resolveTarget("", allowWindowDiscovery);
+        return found.resolution === "fallback" ? undefined : found;
+      }, REDETECT_INTERVAL_MS).then((found) => {
+        this.targetResolution = found;
+        this.track(window, found.title);
+        this.emit("target-change", found);
+      });
+    } else {
+      this.track(window, target.title);
+    }
+    return target;
+  }
+
+  private async resolveTarget(
+    configuredTitle: string,
+    allowWindowDiscovery: boolean,
+  ): Promise<GameWindowTarget> {
     const detection = await this.getWindowTitlesForDetection(
       configuredTitle,
       allowWindowDiscovery,
     );
-    const target = resolveGameWindowTarget(
+    return resolveGameWindowTarget(
       configuredTitle,
       detection.sourceTitles,
       detection.status,
     );
-    this.windowTitle = target.title;
+  }
 
-    if (!this._isTracking) {
-      OverlayController.events.on("focus", () => {
-        this.isActive = true;
-      });
-      OverlayController.events.on("blur", () => {
-        this.isActive = false;
-      });
-      OverlayController.attachByTitle(window, target.title, {
-        hasTitleBarOnMac: true,
-      });
-      this._isTracking = true;
-    }
-
-    this.targetResolution = target;
-    return target;
+  private track(window: BrowserWindow | undefined, title: string) {
+    if (this._isTracking) return;
+    this.windowTitle = title;
+    OverlayController.events.on("focus", () => {
+      this.isActive = true;
+    });
+    OverlayController.events.on("blur", () => {
+      this.isActive = false;
+    });
+    OverlayController.attachByTitle(window, title, {
+      hasTitleBarOnMac: true,
+    });
+    this._isTracking = true;
   }
 
   private async getWindowTitlesForDetection(
@@ -104,12 +147,10 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     const macScreenAccessGranted =
       process.platform !== "darwin" ||
       systemPreferences.getMediaAccessStatus("screen") === "granted";
-    const isLinuxWayland =
-      process.platform === "linux" &&
-      (process.env.XDG_SESSION_TYPE?.toLowerCase() === "wayland" ||
-        Boolean(process.env.WAYLAND_DISPLAY));
-
-    if (!macScreenAccessGranted || (isLinuxWayland && !allowWindowDiscovery)) {
+    if (
+      !macScreenAccessGranted ||
+      (isLinuxWayland() && !allowWindowDiscovery)
+    ) {
       return {
         sourceTitles: [],
         status: !macScreenAccessGranted ? "permission-required" : "unavailable",

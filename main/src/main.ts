@@ -7,6 +7,7 @@ import { waitUntil } from "../../ipc/waitUntil";
 import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
 import { GameWindow } from "./windowing/GameWindow";
+import type { GameWindowTarget } from "../../ipc/HostEnvironment";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";
@@ -114,6 +115,43 @@ let tray: AppTray;
           gameConfig,
           eventPipe,
         );
+        const logGameWindowTarget = (target: GameWindowTarget) => {
+          if (target.resolution === "detected") {
+            const provider = target.cloudProvider ? " through GeForce NOW" : "";
+            if (target.gameVersion === "poe1") {
+              logger.write(
+                "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
+              );
+            } else {
+              const game =
+                target.gameVersion === "poe2"
+                  ? "Path of Exile 2"
+                  : "GeForce NOW window";
+              logger.write(
+                `info [GameWindow] Auto-detected ${game}${provider}`,
+              );
+            }
+          } else if (target.resolution === "ambiguous") {
+            logger.write(
+              "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+            );
+          } else if (target.resolution === "fallback") {
+            logger.write(
+              poeWindow.isTracking
+                ? "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default."
+                : "info [GameWindow] No supported game window is open yet; EE2 attaches when one opens.",
+            );
+          } else if (target.resolution === "permission-required") {
+            logger.write(
+              "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart EE2 to detect and attach to the game window.",
+            );
+          } else if (target.resolution === "unavailable") {
+            logger.write(
+              "warn [GameWindow] Window detection is unavailable in this session; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+            );
+          }
+        };
+        poeWindow.on("target-change", logGameWindowTarget);
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
           async (cfg) => {
@@ -123,40 +161,7 @@ let tray: AppTray;
               cfg.hideOverlayOnBlur,
               cfg.screenOcrEnabled,
             );
-            if (target.resolution === "detected") {
-              const provider = target.cloudProvider
-                ? " through GeForce NOW"
-                : "";
-              if (target.gameVersion === "poe1") {
-                logger.write(
-                  "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
-                );
-              } else {
-                const game =
-                  target.gameVersion === "poe2"
-                    ? "Path of Exile 2"
-                    : "GeForce NOW window";
-                logger.write(
-                  `info [GameWindow] Auto-detected ${game}${provider}`,
-                );
-              }
-            } else if (target.resolution === "ambiguous") {
-              logger.write(
-                "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
-              );
-            } else if (target.resolution === "fallback") {
-              logger.write(
-                "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default.",
-              );
-            } else if (target.resolution === "permission-required") {
-              logger.write(
-                "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart EE2 to detect and attach to the game window.",
-              );
-            } else if (target.resolution === "unavailable") {
-              logger.write(
-                "warn [GameWindow] Window detection is unavailable in this session; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
-              );
-            }
+            logGameWindowTarget(target);
             shortcuts.updateActions(
               cfg.shortcuts,
               cfg.stashScroll,

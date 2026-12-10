@@ -132,6 +132,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #64 | Interface tests: Playwright drives the built renderer against a fake host (config request, event socket, network proxy); runs in the Tests job | `ea266b49` | `npm run test:e2e` 7 passed; `vitest run` 615 passed, 2 skipped; `vue-tsc` clean with `e2e/` included. Renderer only: hotkeys, clipboard, window detection, capture and the OCR engine are not exercised |
 | #65 | Thai OCR model (`tha`), OCR language option, interface test that every app language is an OCR language | `e52cdc41` | main `check-types`/`lint`/`build`, `verify:ocr-models` all 10 languages; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips not measured |
 | #66 | Upstream issues 552 and 471: the search range percentage is applied to item text without roll ranges | `9ab68576` | renderer lint/build, 617 unit tests (2 new), 8 interface tests |
+| #67 | Upstream issue 728: unrevealed prefix and suffix counts are sent with the total | `5b4a577a` | renderer lint/build, 620 unit tests (3 new), 8 interface tests |
 
 Checks observed on `master` after the wave:
 
@@ -143,7 +144,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #67 | `fix/unrevealed-prefix-suffix-counts` | Upstream issue 728: an item with unrevealed modifiers was searched by their total only. The request now also carries how many are prefixes and how many are suffixes, unless the user edited the total | renderer lint/build; 620 unit tests (3 new); 8 interface tests. Not checked against the live trade site |
+| #68 | `fix/french-modifier-header` | Upstream issue 811: the French pattern for a modifier header put the whole header into the type, so French items had no modifier name, tier, or prefix/suffix. The pattern now stops the type at the opening guillemet; fixed in the generator source and both generated copies | 623 unit tests (3 new, built from the bundled French client strings); renderer lint/build; 8 interface tests. No text from a running French client was available |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -167,7 +168,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
-- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each (#66, #67 so far); then the performance pass.
+- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each (#66 to #68 so far); then the performance pass.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
 - **Flaky test seen twice locally:** `specs/Parser/augment.test.ts` "should not infinite loop2" has a 50 ms limit and took 448 ms once under load; the search it exercises is exponential and is on the list for the performance pass.

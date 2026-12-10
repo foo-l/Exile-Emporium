@@ -4,11 +4,13 @@
 [![Latest fork release](https://img.shields.io/github/v/release/foo-l/Exiled-Exchange-2)](https://github.com/foo-l/Exiled-Exchange-2/releases)
 [![Fork downloads](https://img.shields.io/github/downloads/foo-l/Exiled-Exchange-2/total?label=fork%20downloads)](https://github.com/foo-l/Exiled-Exchange-2/releases)
 
-Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are published on this repository's [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
+Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and will be published on its [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
+
+> **No fork release has been published yet.** Until the first one is, the download links below and on the documentation site do not resolve; build from source with [DEVELOPING.md](./DEVELOPING.md).
 
 ## About this fork
 
-This is Foo L's personal fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Fork-specific fixes, releases, issues, and discussions are maintained here. This fork is independent of the upstream project and is not endorsed by Grinding Gear Games.
+This is [foo-l](https://github.com/foo-l)'s personal fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Fork-specific fixes, releases, issues, and discussions are maintained here. This fork is independent of the upstream project and is not endorsed by Grinding Gear Games.
 
 The upstream project remains at [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2). Contributions to this fork should target this repository only.
 

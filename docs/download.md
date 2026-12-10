@@ -10,6 +10,8 @@ const { theme } = useData()
 
 Download builds maintained by this fork from the Releases page. Do not use third-party mirrors.
 
+**No fork release has been published yet.** The links below resolve once the first fork release exists; until then, build from source.
+
 | Download link                                                                                                                                      | Automatic updates | Startup time |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------ |
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-Setup-${theme.appVersion}.exe`">Windows 10+ (installer)</a> | ✔                | Fast         |

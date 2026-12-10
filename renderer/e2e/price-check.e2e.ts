@@ -42,6 +42,8 @@ test("price check of a currency stack shows its price trend and the bulk listing
 
   // the price service lists it at 0.01 divine, with 300 exalted to a divine
   await expect(page.getByText("Last 7 days")).toBeVisible();
+  // the 7 day graph is drawn by the chart library, which is loaded on demand
+  await expect(page.locator(".vue-apexcharts svg")).toBeVisible();
   await expect(page.getByText("15 exalted")).toBeVisible();
   // the seller asks 7 exalted for 2
   await expect(page.getByText("7 / 2")).toBeVisible();

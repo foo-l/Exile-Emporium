@@ -1,5 +1,7 @@
 # Technical assessment
 
+Frozen at fork `master` `27f5a6df` (2026-12-10). Not maintained; paths and line numbers refer to the baseline commit named below (`19537de1`). Open items are in [`maintainers/roadmap.md`](../roadmap.md), Backlog.
+
 Date: 2026-12-10. Baseline: fork `master` at `19537de1`. Upstream references: `Kvan7/Exiled-Exchange-2` (`upstream/master`, `upstream/dev`) and `SnosMe/awakened-poe-trade`, both read-only.
 
 This document has two parts.

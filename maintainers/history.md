@@ -1,12 +1,10 @@
-# Exiled Exchange 2 fork: project status
+# Exiled Exchange 2 fork: history
 
-Last updated: 2026-12-10
+The record of the fork's work: every pull request with its validation, the reviews behind them, and what was decided. The current checkpoint, open work and the items waiting for the owner are in [`status.md`](status.md); what is ahead is in [`roadmap.md`](roadmap.md).
 
-## Purpose
+## Requests from the user (recorded up to 2026-12-10)
 
-Maintain and improve the user's fork, [`foo-l/Exiled-Exchange-2`](https://github.com/foo-l/Exiled-Exchange-2), with priority on macOS and GeForce NOW compatibility. The original repository, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), is an upstream reference only and must not be modified.
-
-## Product requirements from the user
+The work started on 2026-12-07 with priority on macOS and GeForce NOW compatibility. This list records what the user asked for. The rules that still apply are in [`AGENTS.md`](../AGENTS.md), "Product requirements" and "Repository and collaboration rules".
 
 1. All product features and user journeys must be shared across Windows, macOS, and Linux. Only platform-required permission and troubleshooting guidance may differ.
 2. Setup should require only basic user actions. Automate configuration and bundle OCR/runtime assets where feasible; do not ask users to download or install OCR tools manually.
@@ -25,36 +23,7 @@ Maintain and improve the user's fork, [`foo-l/Exiled-Exchange-2`](https://github
 15. Maintain the fork as a serious project with actionable dependency/security bots, CI checks, branch protection, Pages, agent guidance, and accurate setup/release documentation.
 16. Review the upstream Awakened PoE Trade codebase as architectural and product lineage when writing the assessment and evaluating rebranding.
 
-## Initial plan and how it changed
-
-The first assessment plan was grouped into three phases:
-
-- **Phase 1: macOS item copying.** PR 1 for copy modes and diagnostics; PR 2 for Accessibility permission/setup and release-path review.
-- **Phase 2: supported macOS workflow.** PR 3 for compatibility docs/tests; PR 4 for platform input/window/item-text interfaces.
-- **Phase 3: GFN feasibility.** PR 5 for manual item-text entry; PR 6 for local capture/OCR prototype.
-
-The user then clarified that all platforms must share features and user journeys, setup should be automatic, OCR must be bundled and optional, and OCR cannot use a separate capture action. This expanded the target from a macOS-only workaround into a shared desktop OCR fallback. The user also asked for Italian and broader OCR language support, runtime loading limited to the resolved language plus English, automatic PoE 1/2 and GFN window detection, practical GFN implementation, dependency/security bots, a fork-correct README, repository setup/Pages/agent guidance, Awakened PoE Trade lineage research, and later review of every upstream PR and issue.
-
-To keep the work reviewable, the technical OCR work was split further: PR 7 is the opt-in transparent fallback and reusable environment detection; PR 8 bundles multilingual OCR/Italian data; PR 9 began as GFN feasibility research and is being extended with automatic local game/GFN window targeting; PR 10 will initialize only the resolved OCR model plus English. Fork documentation/security setup, upstream Awakened PoE Trade lineage research, upstream PR review, upstream issue review, and release validation remain later phases. The exact ordered queue is in [`maintainers/roadmap.md`](roadmap.md).
-
-## Original assessment deliverables still required
-
-The first request was a comprehensive technical assessment before implementation. It is written as `maintainers/archive/technical-assessment-2026-12-10.md` (fork PR #58, open). Part A holds findings checked by running something; Part B holds source-reading reviews that still need confirmation. The required contents were:
-
-- Architecture overview and data/input flow.
-- Bug inventory with reproduction status, severity/impact, source locations, and classification as confirmed bug, environment-specific limitation, or feature request.
-- macOS compatibility analysis: permissions, item copying, hotkeys, overlay/focus, packaging/signing/notarization, and real-hardware testing needs.
-- GFN feasibility: clipboard direction, text acquisition, input/hotkeys, overlay/capture limitations, screen capture/OCR feasibility, and supported versus unverified behavior.
-- Performance, reliability, security, architectural weaknesses, and technical debt.
-- UX/trading workflow opportunities and smallest viable architectural changes.
-- Prioritized roadmap with impact, complexity, and risks.
-- Automated-test gaps and recommended unit/integration/CI/manual validation strategy.
-- Traceability from every relevant open upstream issue/PR to current source/tests and the fork's disposition. Avoid duplicate work and unreviewed patch copies.
-- Source lineage and UX comparison with [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade), including what EE2 inherited, where it diverged for PoE 2, its current platform/GFN claims, license/attribution, and the practical cost of rebranding.
-
-Make this an evidence report, not marketing copy. Cite source paths, issue/PR URLs, commands, and reproduction evidence. Mark unverified claims and work requiring macOS/GFN runtime access.
-
-## Merged fork PRs
+## Fork PRs #1 to #45
 
 | PR | Scope | State |
 |---|---|---|
@@ -71,39 +40,39 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #11 | Load the resolved OCR language plus English | Merged into fork `master` (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`); all 8 PR checks passed |
 | #13–#45 | Dependency and security automation (`#21`) plus Dependabot updates (`#13`–`#20`, `#22`–`#32`, `#34`–`#45` merged; `#12` and `#33` closed) | Merged into fork `master` |
 
-The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
+Merge state of #1 to #45 read from the GitHub API on 2026-12-10: all merged except #12 and #33, which were closed.
 
-## Completed checkpoint: PR 7
+## PR 7 checkpoint (merged 2026-12-07)
 
 - **Title:** Add opt-in screen OCR fallback
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/7
 - **Branch:** `work/gfn-screen-ocr`
 - **Merged:** 2026-12-07; merge commit `6aa263952391f1e41f2ac016500edbf4f2d5cf34`.
-- **Intended scope:** off-by-default OCR setting, same-hotkey fallback after clipboard failure, in-flow OCR review, bundled baseline OCR assets, cross-platform PNG capture, platform/GFN hinting, tests/docs.
-- **Must remain excluded:** Italian/additional language model rollout, non-GFN providers, rebranding/README/site overhaul, upstream issue/PR porting.
+- **Intended scope:** off-by-default OCR setting, same-hotkey fallback after clipboard failure, in-flow OCR review, bundled baseline OCR assets (English and Russian), cross-platform PNG capture, platform/GFN hinting, tests/docs.
+- **Excluded:** Italian/additional language model rollout, non-GFN providers, rebranding/README/site overhaul, upstream issue/PR porting.
 - **Local validation:** renderer tests 553 passed / 2 skipped; renderer typecheck, lint, and production build passed; main lint and production build passed; local pre-commit hooks and `git diff --check` passed.
 - **GitHub checks:** Final commit passed Lint & Format and Tests. The first commit's Lint & Format failed because hooks modified files; fixes were pushed and CI rerun successfully before merge.
 - **Runtime limitation:** no live GeForce NOW session was available for host-window naming, fullscreen, capture permissions, or OCR-accuracy validation. GFN detection is best effort from the configured title and host-visible window titles; clipboard failure is the dependable signal to offer OCR.
 - **Follow-up contents:** notification that OCR is available after clipboard failure; reusable host environment detector for OS and best-effort GFN from configured and host-visible window titles; platform-specific permission guidance; detector tests; and project-status documents. macOS source enumeration is skipped until Screen Recording is already granted; Linux source enumeration is skipped until OCR is opted in.
 
-## Active checkpoint: PR 8
+## PR 8 checkpoint (merged 2026-12-07)
 
 - **Title:** Multilingual OCR and Italian
 - **Branch:** `work/ocr-languages`, created from fork `master` after PR #7 merge.
 - **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/8
-- **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Do not add full Italian parser/trade localization or other cloud providers here.
+- **Scope:** pin/bundle OCR models for current app locales plus Italian, add OCR-language selection/mapping as needed, and test model loading/normalization. Full Italian parser/trade localization and other cloud providers were excluded.
 - **Status:** merged 2026-12-07 as `fd89561ebc206e4a50817f87bd9169c133bb4447`.
 - **Local validation:** `pre-commit run --all-files` passed; main typecheck, lint, production build, and ten-model worker initialization passed; renderer tests passed (555 passed, 2 skipped), typecheck, lint, and production build passed. `npm run package -- --dir --mac` succeeded for arm64, and the packaged app contains all ten models, the language manifest, and third-party notices (35 MB OCR resources). macOS code signing was skipped because no signing identity is configured; this is a packaging check, not a signed distribution test.
 - **GitHub checks:** Lint & Format passed in 2m02s; Tests passed in 2m28s on final PR head `e85b5154bcacf3e87e5dc1dbd23912900475c191`. Tests included initializing all ten language models in the Tesseract WASM worker.
 - **Runtime limitation:** model initialization proves the bundled language data loads. It does not measure recognition accuracy on actual game tooltips. Italian recognition does not add Italian parser/trade-data support.
 
-## Priority update: repository security automation
+## Repository security automation (2026-12-07 to 2026-12-10)
 
-The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180. The count of 7 recorded on 2026-12-07 was not accurate: on 2026-12-10 GitHub reports 59 open alerts (29 in `/main`, 4 in `/renderer`, 26 in `/docs`; 27 high, 28 moderate, 4 low), nearly all in transitive development dependencies. A lockfile-only fix is tracked as the next maintenance PR.
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180. The count of 7 recorded on 2026-12-07 was not accurate: on 2026-12-10 GitHub reports 59 open alerts (29 in `/main`, 4 in `/renderer`, 26 in `/docs`; 27 high, 28 moderate, 4 low), nearly all in transitive development dependencies. The non-breaking fixes followed in #47; the rest were closed or dismissed with a reason in phase 15 (#83 to #89).
 
-Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
+Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow.
 
-PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local `main`/`renderer`/`verify:ocr-models` checks and all 8 GitHub PR checks passed.
+PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local checks (`pre-commit`; `main` type check, lint, build and `verify:ocr-models` for all 10 locales; `renderer` lint, build and 567 tests) and all 8 GitHub PR checks passed on the refreshed head `ff57c45`. Before it, the bundled Tesseract build was checked to accept two languages: `Init(null, "ita+eng", ...)` succeeded and `GetInitLanguagesAsString()` returned `ita+eng`. PR #9 passed Lint & Format and Tests on its reviewed head; PR #10 was merged after its final diff was read and its checks passed.
 
 ## Fork PRs merged on 2026-12-10
 
@@ -145,6 +114,9 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #77 | Start-up no longer waits for the trade site's lists: overlay start about 440 / 950 / 2960 ms to about 450 / 470 / 460 ms with the trade site answering after 0 / 0.5 / 2.5 s | `83e2042d` | 636 unit tests (1 new), renderer lint/type check/build, 13 interface tests (1 new) |
 | #78 | Upstream issue 832: hint that a private league needs a sign-in to the trade site; `maintainers/archive/upstream-audit-2026-12-10.md` lists every open upstream item with its reason | `fe967f6c` | 636 unit tests, renderer lint/type check/build, 14 interface tests (1 new) |
 | #79 | With a saved config that cannot be used (not JSON, `{}`, no `widgets`, `null`) the overlay never started; it now starts with the defaults and keeps the original file | `9d95510a` | 636 unit tests, renderer lint/type check/build, 17 interface tests (3 new); live on macOS with a config file cut short: the app started and the file was unchanged |
+| #80 | `PROJECT_STATUS.md`: the record after the performance pass (#79 moved to this table, no open PR, what is left for the user, the observed state of `master`) | `9c7d5e40` | Documents only |
+| #81 | `README.md`, "Name proposal": Cambist, two alternatives, names ruled out with the reason, what a rename would change. Nothing renamed. Names checked by web search, GitHub search and `npm view`; trademark registers and domain names not checked | `2323d0ed` | `pre-commit run --all-files` |
+| #82 | Plans for phases 15 to 17 in `FORK_ROADMAP.md`; `UPSTREAM_SYNC.md`, the procedure for the weekly upstream sync; `AI_POLICY.md`, inherited from upstream, removed | `08ed25cf` | `pre-commit run --all-files` |
 
 Checks observed on `master` after the wave:
 
@@ -152,13 +124,9 @@ Checks observed on `master` after the wave:
 - `01936b43`: Docs passed, which confirms #62.
 - `4445f9c1`: Test, CodeQL, zizmor and Scorecard passed. The Docs run built the site, then its deploy step found no uploaded artifact while GitHub was returning HTTP 500 on other API calls; it was re-run.
 
-## Open fork PR
-
-None. Every PR up to #82 is merged. From #83 on, each PR is listed in the next section and is merged before the next one starts.
-
 ## Phases 15 to 17 (started 2026-12-10)
 
-Plans: `maintainers/roadmap.md`, "Planned phases". Each row is written in the PR itself; the merge commit is in `git log`. "Full local checks" means `pre-commit run --all-files`, lint, type check and build of `main` and the renderer, the unit tests and the interface tests.
+The owner accepted the plans of phases 15 to 17 on 2026-12-10. Plans: [`roadmap.md`](roadmap.md); the plan of phase 15 is in `git show 27f5a6df:FORK_ROADMAP.md`. Each row is written in the PR itself; the merge commit is in `git log`. "Full local checks" means `pre-commit run --all-files`, lint, type check and build of `main` and the renderer, the unit tests and the interface tests.
 
 | PR  | Phase, step | Change | Validation | Open alerts after |
 | --- | ----------- | ------ | ---------- | ----------------- |
@@ -175,6 +143,16 @@ Plans: `maintainers/roadmap.md`, "Planned phases". Each row is written in the PR
 | none | 15, closing | Scorecard `Vulnerabilities` (alert 41) dismissed on 2026-12-10 as "won't fix". After #86 it listed 11 advisories: the 9 of the documentation site and `glob`, each dismissed above with its reason, and `vue-i18n` GHSA-mp7h-j8pr-w35w, a false match: 11.4.26 is installed, the fix is in 11.4.14, and the OSV record has a range that starts at 7.0.0 and never ends. New advisories still arrive one by one as Dependabot reports. The macOS job of the Build workflow for #86 found no runner (GitHub: capacity); the package was built and started locally on macOS, and the workflow runs again on `master` | GitHub API, OSV API | 2 of 44: `Maintained` (63, closes from 2027-03-07) and `CII-Best-Practices` (64, registration with the first release). 0 Dependabot reports |
 | #90 | 16, 1 | Root `package.json` with the common commands (`setup`, `lint`, `check-types`, `format`, `build`, `test`, `test:e2e`); each runs the command of the same name in `main` and `renderer`. It has no dependencies and no workspaces. `.editorconfig`, `.nvmrc` (24). The `Tests` and `Lint & Format` jobs use the root commands; the three workflows read the Node version from `.nvmrc`. The pre-commit hooks keep their per-folder commands, so a change in one folder does not run the other | Every root command run locally with exit 0: 646 unit tests, 3 build-script tests, 18 interface tests; `format` changes no file; `actionlint`. Build workflow on the branch: result in the PR | 2 |
 | #91 | 16, 8 (documents, first part) | The maintainer records leave the root: `PROJECT_STATUS.md` becomes `maintainers/history.md`, `FORK_ROADMAP.md` becomes `maintainers/roadmap.md`, `UPSTREAM_SYNC.md` becomes `maintainers/upstream-sync.md`, `docs/macos-qa.md` (a release checklist, not a player page) becomes `maintainers/macos-qa.md`, and the two dated reviews go to `maintainers/archive/` with their date in the name. Renames and path updates only: `AGENTS.md`, `README.md`, the Copilot agent file (now a pointer to `AGENTS.md`), and the links inside the moved files. Old file names inside dated text are left as written. The cloud upstream-sync task is pointed at the new path after the merge | Relative-link check over every Markdown file outside `docs/` (one false match: a regular expression in a table); documentation site build; `pre-commit run --all-files` | 2 |
+| #92 | fix found in tests | The OCR text reader rebuilt a lower-case map of every base type and unique name on each call, and each name list scans the whole item data. The maps are now built once per name list; loading another language replaces the lists and so the maps. The OCR property test of #89 had run in 5 to 7 s against vitest's 5 s limit and failed on a busy machine | Per sample item `createClipboardFromOcr` 11.7 → 1.4 ms, `findItemInOcrText` 14 → 9.7 ms; the property test 1.9 s. New test: the lookup follows a switch from English to French (red with a cache that ignores the language, then green). Renderer lint and type check clean; 647 unit tests, 2 skipped; pre-commit. 8/8 checks; merged as `7d59df55` | 2 |
+| #93 | owner decision 2026-12-10 (GGG developer policy) | Each price-check press reads the clipboard or the screen, never both: a failed copy with OCR on asks for another press, and the next press within 15 s reads the screen only (`main/src/shortcuts/NextPressScreenRead.ts`). Presses during the read are ignored, a failed read is retried, a successful copy clears the pending read. GeForce NOW detection lists window titles with zero-size thumbnails. AGENTS.md: every feature follows GGG's Terms of Use and developer policy. The OCR guide says the capture call returns images of every open window and only the game window's is used | 9 unit tests for the decision (red, then green), one e2e journey (press again, reading, review). Full local checks: lint, type check, build, 655 unit tests, 2 skipped, 19 e2e. An independent review found 9 problems in the first version, all fixed. Not run against the game | 2 |
+| #94 | 16, 8 (documents, second part) | `maintainers/status.md` holds the checkpoint, the next steps, the items waiting for the owner, the last observed state and the known limits. `history.md` keeps every PR row and drops the living state, the initial plan and the done checklists; rows for #80 to #82 added. `roadmap.md` keeps only what is ahead: the phase 16 order (documents first, then the code steps; npm workspaces decided against), phase 17, the first release, a pre-release phase, and a backlog from the archived reviews. `AGENTS.md` gains the OCR language, window-targeting and repository-maintenance rules and points to `status.md`. `upstream-sync.md`: step 4 runs `npm run setup` before the root commands, each sync gets a row here, the procedure covers a waiting draft, lockfile conflicts and the version fields, and the path table gains `artificial-slowdown.ts` (removed in #72). The two archived files get a note that they are frozen | Relative-link check; documentation site build; pre-commit | 2 |
+
+## Upstream syncs
+
+One row per sync, written in the sync PR ([`upstream-sync.md`](upstream-sync.md), step 5). #48 merged the first 40 commits of `upstream/dev`, up to `d0cd3edf`; its row is in "Fork PRs merged on 2026-12-10".
+
+| PR | Upstream commit merged up to | Checks run | Not checked |
+| -- | ---------------------------- | ---------- | ----------- |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -193,18 +171,13 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
 - Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Completed on 2026-12-10: feature review, upstream items, performance pass
+## Feature review, upstream items and performance pass (2026-12-10)
 
-No phase is active. Phases 15 (the 44 reports from GitHub), 16 (repository and folder structure) and 17 (refactoring) are planned in `maintainers/roadmap.md` and wait for the user to accept the plans. Upstream changes come in through `UPSTREAM_SYNC.md`; on 2026-12-10 the fork is 0 commits behind `upstream/dev` (`d0cd3edf`). What is left besides the plans needs the user:
-
-- A session with the real game, native and through GeForce NOW. Nothing in this fork has been run against the game: hotkeys, the clipboard path, the OCR fallback on a real frame, and overlay attachment are only covered by tests with stand-ins.
-- A decision on the product name before a first release, then the first release. The fork has no published release. `README.md` has a name proposal (Cambist, with two alternatives and the checks behind them); nothing is renamed.
-- Italian, as one later phase (see `AGENTS.md`).
+Covers #65 to #80, before phases 15 to 17 were planned. On 2026-12-10 the fork was 0 commits behind `upstream/dev` (`d0cd3edf`).
 
 State of `master` at `9d95510a`: 636 unit tests pass (2 skipped), 17 interface tests pass, renderer and main lint, type check and build pass. The built app was started on macOS in an isolated profile after the last change: the renderer connected to the main process, and the main process used 61 MB with OCR off.
 
 Notes from this phase:
-
 
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).
@@ -212,104 +185,4 @@ Notes from this phase:
 - **Upstream items done in this round:** #66 to #70 and #78. Left open with reasons in `maintainers/archive/upstream-audit-2026-12-10.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command.
 - **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn), #76 (performance marks), #77 (start-up no longer waits for the trade site). Measured and left alone: `loadUltraLateItems()` runs twice at start, at 2.9 ms a run; the OCR capture is encoded to PNG and decoded again, about 55 ms of about 570 ms for a 1920x1080 test capture on macOS. Not changed because it cannot be measured without the game: the 48 ms clipboard poll interval (the gain depends on when the game writes the clipboard, 16 ms on average at most). Not changed because it cannot be checked without real requests: the trade request limiter starts with one request per 5 seconds until the trade site reports its limits, which can delay results 11 to 20 of the first search of a session.
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
-- **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
-- **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
 - **Flaky test:** `specs/Parser/augment.test.ts` "should not infinite loop2" (50 ms limit) failed three times locally under load; its cause was removed by #71.
-- **Known gaps:** price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.
-
-## Ordered remaining work
-
-### PR 7 — Experimental OCR fallback and environment detection
-
-- [x] Format all changed files using repo hooks; check the hooks' output.
-- [x] Ensure detector tests cover Windows/macOS/Linux/other and GFN/non-GFN titles, including host source titles alongside configured game title.
-- [x] Ensure OCR opt-in defaults off on new installs and upgrades; verify setting is shared across platforms.
-- [x] On clipboard failure, show OCR availability when disabled; show OS-appropriate hint and GFN-specific message when detected.
-- [x] Avoid source enumeration on Linux until OCR is opted in and on macOS until Screen Recording permission is already granted.
-- [x] Verify OCR fallback uses the standard price-check flow and OCR output can be corrected before parsing.
-- [x] Run renderer tests/typecheck/lint/build, main lint/build, local pre-commit hooks, and `git diff --check`.
-- [x] Inspect the final PR diff and current GitHub checks; resolve failures.
-- [x] Merge PR #7 after every required check was green and record its merge SHA.
-
-### PR 8 — Multilingual OCR including Italian
-
-- [x] Verify language model sources, compatible Tesseract version, licenses, and checksums.
-
-- [x] Select and pin compatible Tesseract data for existing app locales plus Italian; verify licenses and checksums.
-- [x] Bundle language models in builds without manual user setup; verify macOS package resource inclusion.
-- [x] Add a shared OCR-language setting with same-as-app default; retain app-language OCR for Heist gems.
-- [x] Initialize every model against the bundled Tesseract WASM core. Clearly separate OCR models from app/parser locale support.
-- [x] Update the OCR guide and roadmap; model inventory, Italian scope, licensing/source revision, and current runtime-validation limits are documented.
-- [x] Finish independent review, inspect the final diff, and open the fork PR.
-- [x] Inspect every required check and merge only when green; record merge SHA and CI result.
-
-### Completed phase — automatic game and GFN window targeting (fork PR #10)
-
-- **PR #9 feasibility merge:** `0e9c2ecc906681dfc133353a197eb3a908f5c726`; Lint & Format and Tests passed on its reviewed head.
-- **Status:** merged into fork `master` as `23c6a32951b06d10a267a41ea71ae413d90fc139`.
-- [x] Research documented GFN clipboard direction, Electron local capture, Chrome tab-capture alternative, permission/setup needs, and relevant integration surfaces in [`docs/gfn-feasibility.md`](../docs/gfn-feasibility.md).
-- [x] Map the code gap: environment detection did not choose the capture source or overlay target; both depended on configured title.
-- [x] Keep this phase limited to GeForce NOW plus game-window detection; no additional cloud providers are proposed.
-- [x] Resolve a target from visible PoE 1, PoE 2, or GFN host window sources; preserve an explicit title override and avoid enumerating macOS sources before screen permission is already granted.
-- [x] Expose detected/ambiguous/fallback/permission-gated status without logging screen contents, item text, or clipboard contents.
-- [x] Add tests for PoE 1/PoE 2/GFN title resolution and ambiguous/missing/unavailable source behavior.
-- [x] Update the GFN guide with a manual live-session checklist. No live session is available in this environment, so capture, overlay, hotkey, OCR accuracy, latency, and setup friction remain unverified.
-- [x] Merge the focused GFN feasibility PR with runtime limitations explicit.
-- [x] Finish review, inspect the final diff, and merge fork PR #10 after checks passed.
-- [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
-
-### Completed OCR phase — resolved language plus English (fork PR #11)
-
-- [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
-- [x] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
-- [x] Extend the verifier to assert active languages for all ten locale choices sequentially, so it never loads all models at once.
-- [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
-- [x] Open a separate fork PR after the GFN implementation phase.
-- [x] Resolve the docs conflict against current master and validate locally (`pre-commit`, `main` typecheck/lint/build/`verify:ocr-models` all 10 locales, `renderer` lint/build/567 tests passed).
-- [x] Inspect fresh PR #11 GitHub checks on the refreshed head (`ff57c45`) and merge (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`).
-
-### Fork setup and docs
-
-- [x] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
-- [x] Verify Pages configuration/build and fork issue templates.
-- [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
-- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed).
-- [ ] Clear the Dependabot alerts (32 open on the evening of 2026-12-10, with 12 code scanning alerts: `maintainers/roadmap.md`, phase 15). State at midday on 2026-12-10: 59 open. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
-- [ ] Validate branch protection. Configured on `master` on 2026-12-10 (required checks `Lint & Format` and `Tests`, both observed passing on PR #11; no force pushes or deletions; admins not enforced). Not validated: no check can run while Actions is disabled.
-- [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
-- [x] Evaluate rebranding and migration/redirect impact (`maintainers/archive/technical-assessment-2026-12-10.md`, appendix 3). Recommendation: decide before the first fork release; the fork currently shares its package name, user-data directory, installer identity, and bundle id with upstream's build. No identifier has been changed.
-- [x] Review Awakened PoE Trade as the source lineage and record attribution/rebranding implications (`maintainers/archive/technical-assessment-2026-12-10.md`, appendix 3). Open item from it: the in-app About page still points release notes and bug reports at upstream.
-- [x] Split documentation/setup work into its own fork PR (`chore/fork-docs-and-setup`).
-
-### Upstream contribution audit
-
-- [x] List every open upstream PR (8) and issue (174); dispositions are in `maintainers/archive/upstream-audit-2026-12-10.md` (PR #58).
-- [x] Classify each. PRs: 1 accept, 3 adapt, 1 defer, 3 reject. Issues: 14 fix, 20 already fixed on `upstream/dev`, 18 already addressed, 32 defer, 90 skip. Most were classified from source reading, not reproduced.
-- [x] Port useful fixes to fork branches only (PRs #48–#53). Nothing was pushed, commented, or merged upstream.
-- [x] Inspect every open upstream issue (see above).
-- [ ] Resolve the remaining "fix" items. Done in #53: 382, 303, 451, 981. Covered by #54: 900. Still open: 552/471, 728, 811, 899, 832.
-
-### Release validation
-
-- [ ] Verify builds for Windows, macOS, and Linux.
-- [ ] Verify tag-triggered workflows, release artifacts, update metadata, and bundled OCR assets.
-- [ ] Check fork Pages and setup instructions against actual published artifacts.
-- [ ] Publish only on the fork, after checks pass and release contents are reviewed.
-
-### Final project completion criteria
-
-- [ ] Finish PRs 7–10, automatic game-window detection, and the fork docs/repository setup phases.
-- [x] Write `maintainers/archive/technical-assessment-2026-12-10.md` (PR #58). Part B is unexecuted source reading.
-- [x] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item (`maintainers/archive/upstream-audit-2026-12-10.md`).
-- [ ] Complete platform build/release validation and record what requires live macOS or GFN access.
-- [ ] Confirm every user-requested scope constraint is reflected in shipped behavior and repository docs.
-
-## Working notes and limits
-
-- No live GFN test has been performed yet; do not describe GFN OCR as supported until it has.
-- Nothing has been run against the game on any platform, and nothing has been run on Windows or Linux. All 2026-12-10 validation is macOS arm64 with the dev Electron binary or an unsigned package.
-- After #47 and #48 are both merged, re-check `main/build/app-builder-lib+26.18.0.patch` against the installed app-builder-lib version, and remove `npm run make-index-files` from the `DEVELOPING.md` section added by #46 (the script is gone after #48).
-- Whether the default `advanced` copy chord still copies in the current game build is unverified; upstream now always sends plain Ctrl+C.
-- macOS screen recording consent and Linux compositor capture behavior cannot be validated by CI alone.
-- The project UI currently has no full Italian parser/trade-data localization; adding Italian OCR alone does not solve that separate requirement.
-- PR 7 bundled English/Russian baseline OCR data. PR 8 adds models for all current app locales plus Italian.

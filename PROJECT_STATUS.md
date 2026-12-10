@@ -154,7 +154,7 @@ Checks observed on `master` after the wave:
 
 ## Open fork PR
 
-None. Every PR up to #81 is merged. #80 and #81 changed documents only: #80 recorded the end of the performance pass, #81 added the name proposal to `README.md` (`pre-commit run --all-files` passed; no code changed, so no tests were run).
+None. Every PR up to #82 is merged. #82 removed `AI_POLICY.md`, added the plans for phases 15 to 17 to `FORK_ROADMAP.md` and added `UPSTREAM_SYNC.md` (documents only; `pre-commit run --all-files` passed, no tests were run). #80 and #81 changed documents only: #80 recorded the end of the performance pass, #81 added the name proposal to `README.md` (`pre-commit run --all-files` passed; no code changed, so no tests were run).
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -175,7 +175,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 
 ## Completed on 2026-12-10: feature review, upstream items, performance pass
 
-No phase is active. What is left needs the user:
+No phase is active. Phases 15 (the 44 reports from GitHub), 16 (repository and folder structure) and 17 (refactoring) are planned in `FORK_ROADMAP.md` and wait for the user to accept the plans. Upstream changes come in through `UPSTREAM_SYNC.md`; on 2026-12-10 the fork is 0 commits behind `upstream/dev` (`d0cd3edf`). What is left besides the plans needs the user:
 
 - A session with the real game, native and through GeForce NOW. Nothing in this fork has been run against the game: hotkeys, the clipboard path, the OCR fallback on a real frame, and overlay attachment are only covered by tests with stand-ins.
 - A decision on the product name before a first release, then the first release. The fork has no published release. `README.md` has a name proposal (Cambist, with two alternatives and the checks behind them); nothing is renamed.
@@ -254,7 +254,7 @@ Notes from this phase:
 - [x] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
 - [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed).
-- [ ] Clear the 59 Dependabot alerts still open on 2026-12-10. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
+- [ ] Clear the Dependabot alerts (32 open on the evening of 2026-12-10, with 12 code scanning alerts: `FORK_ROADMAP.md`, phase 15). State at midday on 2026-12-10: 59 open. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
 - [ ] Validate branch protection. Configured on `master` on 2026-12-10 (required checks `Lint & Format` and `Tests`, both observed passing on PR #11; no force pushes or deletions; admins not enforced). Not validated: no check can run while Actions is disabled.
 - [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
 - [x] Evaluate rebranding and migration/redirect impact (`TECHNICAL_ASSESSMENT.md`, appendix 3). Recommendation: decide before the first fork release; the fork currently shares its package name, user-data directory, installer identity, and bundle id with upstream's build. No identifier has been changed.

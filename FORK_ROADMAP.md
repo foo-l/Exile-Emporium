@@ -22,20 +22,25 @@
 
 ## Active phases
 
-## Current execution order (updated 2026-12-10)
+## Current execution order (updated 2026-12-10, evening)
 
-1. **Blocked on the repository owner:** GitHub has disabled Actions on the fork (see `PROJECT_STATUS.md`). No PR is merged until checks can run again. Twelve PRs are open and validated locally on macOS arm64 only.
-2. **Merge when checks run, in this order:** #46 (fork docs and setup), #47 (dependency fixes), #48 (sync with `upstream/dev`), then #49–#57, which are based on the sync branch, and #58 (assessment and audit documents). Each needs a new push or a close/reopen to trigger checks.
-3. **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`. Record the real window titles, whether the copy chord reaches the game, a captured frame, and the recognized text. Tooltip cropping and image preprocessing are designed from that frame, not before.
-4. **Decision for the user:** product identity before the first fork release (`TECHNICAL_ASSESSMENT.md`, appendix 3).
-5. **Next code phases, one PR each:** a per-session token for the local server; the remaining audit fixes (upstream issues 552/471, 728, 811, 899, 832); tests for config migrations and `createTradeRequest`.
-6. **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. Blocked by item 1.
+The work that did not need the user is merged up to fork PR #81 (see `PROJECT_STATUS.md`). Three phases are planned below under "Planned phases". None has started. Each starts when its plan is accepted, and runs one PR at a time.
 
-Completed since 2026-12-07: upstream PR and issue audit (`UPSTREAM_AUDIT.md`), `TECHNICAL_ASSESSMENT.md`, lineage and rebranding evaluation, and a review of the merged OCR, window-targeting, and macOS start-up work. That review found that the OCR fallback returned no modifiers (#54), that a browser tab was detected as the game (#57), and that the app did not start after the first-run Accessibility prompt (#55).
+1. **Phase 15, reports from GitHub (44 open).** First: it is small and does not depend on where files are.
+2. **Phase 16, repository and folder structure.** Now is the cheapest moment, because the fork is 0 commits behind `upstream/dev`.
+3. **Phase 17, refactoring** of the largest files, once they are in their final folders.
+4. **Upstream sync** runs every week from now on, next to the phases. The procedure is in `UPSTREAM_SYNC.md`.
+
+Still open from the previous order:
+
+- **Local server:** a per-session token for clients that send no `Origin` header (`TECHNICAL_ASSESSMENT.md`, A5). It is a security item, so it is done inside phase 15.
+- **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`.
+- **Decision for the user:** the product name. `README.md` has a proposal. If the name is decided before phase 16 ends, the rename is the last step but one of that phase.
+- **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. After phases 15 and 16, so that the first release is built from the final structure.
 
 ### Security and dependency update policy
 
-- On 2026-12-10 GitHub reports 59 open Dependabot alerts (29 `/main`, 4 `/renderer`, 26 `/docs`). Counts change as alerts update and can include repeated instances.
+- On the evening of 2026-12-10 GitHub reports 32 open Dependabot alerts (23 `/main`, 0 `/renderer`, 9 `/docs`) and 12 open code scanning alerts. Phase 15 below lists each group and its fix.
 - Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
 - For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
 - Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
@@ -83,6 +88,148 @@ OCR remains experimental until tested with real game windows and streaming clien
 12. **Upstream pull request review:** inspect every open upstream PR, avoid duplicates, validate its problem and implementation, then adapt sensible fixes to the fork in small PRs.
 13. **Upstream issue review:** after upstream PRs, inspect each open issue, reproduce or validate reports, and resolve confirmed bugs/useful requests on the fork.
 14. **Release validation:** verify Windows/macOS/Linux builds, tag-triggered publishing, update metadata, and bundled OCR assets without creating an upstream release.
+
+## Planned phases (written 2026-12-10, not started)
+
+Numbers in these plans were measured on `master` at `2323d0ed`.
+
+### Phase 15: resolve the 44 reports from GitHub
+
+32 Dependabot alerts and 12 code scanning alerts are open. No secret scanning alert is open. Every Dependabot alert is in a package used only to build or lint, not in the shipped app.
+
+| Report                                 | Count | Where                           | How it is resolved                                                                                                                                                                                                                                                                        |
+| -------------------------------------- | ----- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| zizmor `dependabot-cooldown`           | 4     | `.github/dependabot.yml`        | Add a `cooldown` to each of the four update entries.                                                                                                                                                                                                                                      |
+| zizmor `ref-version-mismatch`          | 3     | `codeql.yml` (2), `scorecard.yml` | Make the version comment name the tag that the pinned commit belongs to.                                                                                                                                                                                                                  |
+| Dependabot `tar`                       | 18    | `main`                          | tar 7.5.24 comes in through `app-builder-lib` (its latest release still asks for `^7.5.7`) and `node-gyp`. The fixes are in tar 8.0.2. Add an npm `overrides` entry for tar 8.0.2 or later and prove it by packaging on the three operating systems. If packaging breaks, revert and dismiss with the reason. |
+| Dependabot `glob`, `minimatch`         | 3     | `main`                          | They come in through ESLint 8 and `@electron/asar` 3. Move `main` to the ESLint flat config that the renderer already uses, then override what is left.                                                                                                                                     |
+| Dependabot `extract-zip`               | 2     | `main`                          | No fixed release exists. It is used once, in `main/build/script.mjs`, to unpack the pinned OCR archive. Replace it with a short extractor on `yauzl` (already installed) that refuses symlinks and paths outside the target folder, and remove the dependency.                               |
+| Dependabot `vite`, `esbuild`           | 9     | `docs`                          | VitePress 1.6.4, the latest stable release, needs vite 5; the fixes are in vite 6.4.4. Try VitePress 2 (alpha) on a branch. Take it if the site builds and the pages match. Otherwise dismiss with the reason "development server only; the site is built in CI and served as static files" and look again when VitePress 2 is stable. |
+| Scorecard `Vulnerabilities`            | 1     | repository                      | Closes when the Dependabot rows above close.                                                                                                                                                                                                                                              |
+| Scorecard `Fuzzing`                    | 1     | repository                      | Property tests with `fast-check` for the item parser and the OCR text reader: any text gives an item or a parse error, never an exception. Read Scorecard's description of the check first, to confirm it counts these tests.                                                              |
+| Scorecard `CII-Best-Practices`         | 1     | repository                      | Needs the user: register the project for the OpenSSF best practices badge, after the name is decided.                                                                                                                                                                                     |
+| Scorecard `Code-Review`                | 1     | repository                      | It counts pull requests approved by a second person. One maintainer cannot satisfy it. The user decides: add a reviewer, or dismiss with that reason.                                                                                                                                      |
+| Scorecard `Maintained`                 | 1     | repository                      | The repository is younger than 90 days. Nothing to change; it closes with time.                                                                                                                                                                                                           |
+
+Of the 44, code changes can close 40 (if the tar override and VitePress 2 work), 1 follows from them, and 3 cannot be closed by a code change.
+
+Order, one PR each:
+
+1. The seven workflow reports.
+2. The `extract-zip` replacement.
+3. The tar override, with the Build workflow run on the three operating systems.
+4. ESLint flat config for `main`, then `glob` and `minimatch`.
+5. VitePress.
+6. The property tests.
+7. The per-session token for the local server (open item from `TECHNICAL_ASSESSMENT.md`, A5; not a GitHub report).
+
+After each merge the alert lists are read again from the API and the counts go into `PROJECT_STATUS.md`. An alert is dismissed only with a written reason there. Nothing is dismissed to reach zero.
+
+### Phase 16: repository and folder structure
+
+What is wrong today:
+
+- There is no root package. `main`, `renderer` and `docs` are three npm projects with three lockfiles and no common command.
+- `ipc/`, the code shared by both processes, is not a package. It is imported by relative path in 16 places and by the `@ipc` alias in 7.
+- Seven tests of main-process code live in `renderer/specs` and reach into `../../main/src` and `main/node_modules`. `main` has no test runner of its own.
+- `main` is linted with an ESLint 8 legacy config, the renderer with a flat config.
+- In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
+- The root has eight markdown files and two loose scripts. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, pull request template, `.editorconfig` or `.nvmrc`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade.
+
+Target:
+
+```text
+package.json          root commands: lint, check-types, test, build (they call main and renderer)
+.editorconfig  .nvmrc
+README.md  LICENSE  SECURITY.md  CONTRIBUTING.md  CODE_OF_CONDUCT.md  CHANGELOG.md  AGENTS.md
+.github/              workflows, issue and pull request templates, dependabot
+maintainers/          PROJECT_STATUS, FORK_ROADMAP, TECHNICAL_ASSESSMENT, UPSTREAM_AUDIT, UPSTREAM_SYNC
+scripts/              versionCheck.py, testUpdate.sh
+docs/                 user documentation site (not moved)
+dataParser/           game data generator (not moved)
+ipc/                  contract between the two processes, imported only as @ipc/...
+main/
+  src/
+    app/              main.ts, AppTray, AppUpdater, RemoteLogger
+    server/           server, proxy, request guards, file uploads
+    host-files/ platform/ shortcuts/ vision/ windowing/    (as today)
+  specs/              the seven tests now in renderer/specs, with their own vitest config
+renderer/
+  public/             data and images (not moved)
+  specs/  e2e/        (not moved)
+  src/
+    app/              main.ts, App.vue, i18n.ts
+    config/           Config.ts
+    host/             connection to the main process (web/background/IPC.ts)
+    data/             access to the game data (assets/data)
+    parser/           item text to item (as today)
+    trade/            trade site requests, results, cache, rate limits (the .ts files of web/price-check/trade)
+    filters/          item and stat filters (the .ts files of web/price-check/filters)
+    prices/           price service, leagues, trade lists (web/background)
+    ui/               shared components (web/ui)
+    widgets/          one folder per widget, components only (price-check, item-check, map-check, ...)
+```
+
+Steps, one PR each:
+
+1. Root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI and pre-commit call the root commands.
+2. `main/specs` with a vitest config; move the seven tests; the renderer no longer imports from `main`.
+3. `@ipc` alias in `main` as well; replace the 16 relative imports.
+4. `main/src/app` and `main/src/server`.
+5. Renderer logic out of `web/`: `data`, `config`, `host`, `prices`, then `trade`, then `filters`. One PR per folder.
+6. `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
+7. A lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.
+8. `maintainers/` and `scripts/`; `CONTRIBUTING.md` (from `DEVELOPING.md`), `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, pull request template; `AGENTS.md` updated to the new paths. The user decides what `.github/FUNDING.yml` should say.
+9. Only if the name is decided: the rename (`README.md`, "Name proposal").
+10. Evaluate npm workspaces with one lockfile. Take it only if the packaged builds on the three operating systems are unchanged; native modules and electron-builder are the risk.
+
+Rules for this phase:
+
+- A move PR contains `git mv` and import path changes only. No logic changes, so history follows the files.
+- Before each move PR the fork is synced with upstream, so that no upstream change is waiting for the old path.
+- Every moved path is added to the path table in `UPSTREAM_SYNC.md`.
+- Not moved, because upstream changes them most and the fork has no reason to: `renderer/public/data` (802 of the file changes in upstream's last 300 commits), `renderer/public/images`, `dataParser/`, `renderer/specs`.
+- The cost: upstream changed files under `web/price-check` 268 times in those 300 commits. A moved file still merges, because git follows renames. A file that phase 17 splits does not, and its upstream changes are then ported by hand.
+- Each PR passes the full local checks and the 8 GitHub checks. Steps 1, 2, 4 and 10 also need the Build workflow on the three operating systems.
+
+### Phase 17: refactoring
+
+Where the code stands:
+
+- 636 unit tests. Coverage of the TypeScript files (Vue components are not measured): 62.9 % of lines, 49.6 % of branches.
+- 15 TypeScript and Vue files are over 500 lines, 4 are over 800.
+- 23 lint suppressions and 33 `TODO`/`FIXME` comments. No use of `any`.
+
+Method, the same for every file:
+
+1. Tests first. Check that the existing tests fix the behaviour; add tests where they do not.
+2. Split by moving code unchanged into new files.
+3. Only then simplify, one change per PR.
+4. Every PR changes no behaviour and does not lower coverage.
+
+Files, in this order:
+
+| File                                             | Lines     | Problem                                                                                  | Change                                                                                                                                                         |
+| ------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `parser/Parser.ts`                               | 2361      | 69 functions, 49 of them section parsers, in one file                                    | One file per item area under `parser/sections/`. `Parser.ts` keeps the pipeline and the table of parsers. 15 test files cover it.                              |
+| `trade/pathofexile-trade.ts`                     | 2130      | `createTradeRequest` is one function of about 710 lines; types, request, fetch and result parsing together | `types.ts`, one request builder per filter group, `results.ts`. Before splitting, add a snapshot of the request for every sample item.                         |
+| `Config.ts`                                      | 936       | `upgradeConfig` is about 516 lines of migrations up to version 42, without tests; the shape of a loaded config is not checked | `schema.ts` (type and defaults), `migrations.ts` (one entry per version), `store.ts` (load and save). A test per migration; check the shape after migrating.   |
+| `filters/create-stat-filters.ts`, `create-item-filters.ts`, `pseudo/item-property.ts`, `pseudo/index.ts` | 983, 720, 725, 635 | Every filter family in one file                                                          | One file per filter family.                                                                                                                                    |
+| `data/index.ts`                                  | 678       | Loading, lookups and trade lists in one module                                           | Loaders apart from lookups.                                                                                                                                    |
+| `prices/Prices.ts`                               | 572       | Download, parsing and price lookup together                                              | Download and parsing apart from lookup.                                                                                                                        |
+| `main/src/shortcuts/Shortcuts.ts`                | 536       | `register()` is about 225 lines and handles every action                                 | One handler per action, chosen from a table.                                                                                                                   |
+| Four Vue components over 500 lines               | 515 to 607 | Logic inside the component                                                               | Logic into plain functions next to the component, with tests.                                                                                                  |
+
+Tools:
+
+- One ESLint flat config for `main` and the renderer (step 4 of phase 15). Add `max-lines` (800), `max-lines-per-function` and `complexity` as warnings, and make them errors once the files above are done.
+- Coverage thresholds in `vitest.config.ts` at today's values, so coverage cannot drop; raised as files are split. Goal: 80 % of lines in `parser`, `trade`, `filters`, `config` and `prices`.
+- One pass with `knip` (run with `npx`, not installed) for unused files, exports and dependencies. Remove the unused strings `widget_menu.capture_*` and `trade_result.getting_price*`.
+- Each `TODO`/`FIXME` is fixed, turned into an issue on the fork, or deleted. Each lint suppression gets a reason or is removed.
+
+Not in this phase: changes of behaviour, another framework, another state library.
+
+Done when no source file is over 800 lines, the lint limits are errors, and the coverage goal is met.
 
 ## Execution rules
 

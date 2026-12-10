@@ -11,7 +11,7 @@ Note that these 2 both depend on each other, and one cannot run without the othe
 
 The most up-to-date instructions can always be derived from CI:
 
-[.github/workflows/main.yml](https://github.com/Kvan7/exiled-exchange-2/blob/master/.github/workflows/main.yml)
+[.github/workflows/main.yml](https://github.com/foo-l/Exiled-Exchange-2/blob/master/.github/workflows/main.yml) and [.github/workflows/test.yml](https://github.com/foo-l/Exiled-Exchange-2/blob/master/.github/workflows/test.yml)
 
 Here's what that looks like as of 2023-12-03.
 
@@ -25,6 +25,25 @@ cd main
 npm install
 npm run dev
 ```
+
+## Verification and hooks
+
+```shell
+cd renderer
+npm ci
+npm run lint
+npm run build
+npx vitest run
+
+cd ../main
+npm ci
+npm run check-types
+npm run lint
+npm run build
+npm run verify:ocr-models
+```
+
+Repository formatting and type-check hooks are configured in `.pre-commit-config.yaml` (`pre-commit run --all-files`).
 
 ## Formatting
 

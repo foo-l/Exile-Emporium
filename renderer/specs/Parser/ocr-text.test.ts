@@ -375,3 +375,15 @@ A bow for those who ride.
     expect(statRefs(item)).not.toContain("# to Strength");
   });
 });
+
+describe("text recognized after a language change", () => {
+  it("looks up the base types of the language loaded last", async () => {
+    setupTests();
+    await init("en");
+    expect(findItemInOcrText("RIDER BOW")?.text).toBe("Rider Bow");
+
+    await init("fr");
+    expect(findItemInOcrText("ARC DE CAVALIER")?.text).toBe("Arc de cavalier");
+    expect(findItemInOcrText("RIDER BOW")).toBeUndefined();
+  });
+});

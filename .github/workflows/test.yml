@@ -60,7 +60,9 @@ jobs:
         working-directory: ./renderer
       - run: npm run test
         working-directory: ./renderer
-      - run: npx playwright install --with-deps chromium
+      # without --with-deps: the runner image already has the libraries, the option
+      # only adds fonts, and it fails the job when the package mirror is unreachable
+      - run: npx playwright install chromium
         working-directory: ./renderer
       - run: npm run test:e2e
         working-directory: ./renderer

@@ -5,6 +5,7 @@ import {
   OVERLAY_WINDOW_OPTS,
 } from "electron-overlay-window";
 import type { ServerEvents } from "../server";
+import { appPageUrl } from "../host-files/requestGuards";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindowPort } from "../platform/GameServices";
 import type { GameWindowTarget } from "../../../ipc/HostEnvironment";
@@ -76,8 +77,7 @@ export class OverlayWindow {
   }
 
   loadAppPage(port: number) {
-    const url =
-      process.env.VITE_DEV_SERVER_URL || `http://localhost:${port}/index.html`;
+    const url = process.env.VITE_DEV_SERVER_URL || appPageUrl(port);
 
     if (!this.window) {
       shell.openExternal(url);

@@ -1,6 +1,7 @@
 import path from "path";
 import { app, Tray, Menu, shell, nativeImage, dialog } from "electron";
 import type { ServerEvents } from "./server";
+import { appPageUrl } from "./host-files/requestGuards";
 
 export class AppTray {
   public overlayKey = "Shift + Space";
@@ -47,7 +48,7 @@ export class AppTray {
       {
         label: "Open in Browser",
         click: () => {
-          shell.openExternal(`http://localhost:${this.serverPort}`);
+          shell.openExternal(appPageUrl(this.serverPort));
         },
       },
       { type: "separator" },

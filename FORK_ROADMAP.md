@@ -33,7 +33,6 @@ The work that did not need the user is merged up to fork PR #81 (see `PROJECT_ST
 
 Still open from the previous order:
 
-- **Local server:** a per-session token for clients that send no `Origin` header (`TECHNICAL_ASSESSMENT.md`, A5). It is a security item, so it is done inside phase 15.
 - **Needs the user, with the game:** one live session on macOS, native and through GeForce NOW, following `docs/gfn-feasibility.md`.
 - **Decision for the user:** the product name. `README.md` has a proposal. If the name is decided before phase 16 ends, the rename is the last step but one of that phase.
 - **Release validation:** Windows, macOS, and Linux builds, tag workflows, update metadata, and bundled OCR assets. After phases 15 and 16, so that the first release is built from the final structure.

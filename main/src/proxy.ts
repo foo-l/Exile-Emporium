@@ -1,6 +1,7 @@
 import type { Server } from "http";
 import { app, net, session } from "electron";
 import type { Logger } from "./RemoteLogger";
+import { refuseOthers } from "./host-files/requestGuards";
 
 const PROXY_HOSTS = [
   { host: "www.pathofexile.com", official: true },
@@ -24,6 +25,7 @@ export class HttpProxy {
   constructor(server: Server, logger: Logger) {
     server.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
+      if (refuseOthers(req, res)) return;
       const host = req.url.split("/", 3)[2];
 
       const official = PROXY_HOSTS.find(
@@ -36,6 +38,8 @@ export class HttpProxy {
           key.startsWith("sec-") ||
           key === "host" ||
           key === "origin" ||
+          // the session cookie of the local server is not for the proxied site
+          key === "cookie" ||
           key === "content-length"
         ) {
           // eslint-disable-next-line @typescript-eslint/no-dynamic-delete

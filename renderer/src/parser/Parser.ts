@@ -1388,6 +1388,7 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
 
   // a section without a single known stat is flavour or help text
   if (!mods.length) return "SECTION_SKIPPED";
+  item.rollRangesUnknown = true;
   item.newMods.push(...mods);
   item.unknownModifiers.push(...unknown);
   return "SECTION_PARSED";

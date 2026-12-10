@@ -565,8 +565,10 @@ export function filterPseudo(ctx: FiltersCreationContext) {
       max: percentRoll(totalRoll.value, +ctx.searchInRange, Math.ceil, dp),
     };
 
-    filterDefault.min = Math.max(filterDefault.min, filterBounds.min);
-    filterDefault.max = Math.min(filterDefault.max, filterBounds.max);
+    if (!ctx.item.rollRangesUnknown) {
+      filterDefault.min = Math.max(filterDefault.min, filterBounds.min);
+      filterDefault.max = Math.min(filterDefault.max, filterBounds.max);
+    }
 
     filter.roll = {
       value: roundRoll(totalRoll.value, dp),

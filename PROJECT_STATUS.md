@@ -130,6 +130,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #62 | Docs site build: empty image placeholders and two dead links removed from `docs/price-check.md` | `01936b43` | `npx vitepress build` |
 | #63 | Italian OCR model removed; config version 41 resets a saved Italian OCR language to automatic | `4445f9c1` | main `check-types`/`lint`/`build`/`verify:ocr-models` (9 models); renderer lint/build, 615 tests |
 | #64 | Interface tests: Playwright drives the built renderer against a fake host (config request, event socket, network proxy); runs in the Tests job | `ea266b49` | `npm run test:e2e` 7 passed; `vitest run` 615 passed, 2 skipped; `vue-tsc` clean with `e2e/` included. Renderer only: hotkeys, clipboard, window detection, capture and the OCR engine are not exercised |
+| #65 | Thai OCR model (`tha`), OCR language option, interface test that every app language is an OCR language | `e52cdc41` | main `check-types`/`lint`/`build`, `verify:ocr-models` all 10 languages; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips not measured |
 
 Checks observed on `master` after the wave:
 
@@ -141,7 +142,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #65 | `fix/thai-ocr-model` | Thai is an app language but had no OCR model, so OCR with "same as app language" failed with `Unsupported OCR language: th`. Adds the pinned `tha` model, the settings option, and an interface test that every app language is an OCR language | main `check-types`/`lint`/`build`; `verify:ocr-models` initialized all 10 languages including `tha+eng`; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips was not measured |
+| #66 | `fix/plain-text-search-range` | Upstream issues 552 and 471: the search range percentage was ignored for item text without roll ranges (compatibility copy mode, manual text, OCR), because the range was clamped to the single known value. Plain-text items are now marked and not clamped | renderer lint/build; 617 unit tests (2 new: plain text gets 51 to 63 for a value of 57 at 10%, advanced text still stops at its roll range and keeps fixed values fixed); 8 interface tests |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -160,12 +161,12 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
 - Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Active phase: feature review through the interface tests
+## Active phase: upstream issues (after the feature review)
 
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
-- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each; then the performance pass.
+- **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each (started with #66); then the performance pass.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
 - **Known gaps:** price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.

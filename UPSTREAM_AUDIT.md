@@ -19,7 +19,7 @@ The 14 "fix" issues are 13 distinct changes. Issue counts per range are at the t
 
 ## What the fork did with it
 
-All fork PRs below were opened on 2026-12-10 and are unmerged. No GitHub check has run on them, because GitHub Actions is disabled on the fork (see `PROJECT_STATUS.md`).
+Fork PRs 48 to 54 were merged on 2026-12-10 with all checks passing; merge commits are in `PROJECT_STATUS.md`.
 
 | Fork PR | Content | Upstream items covered |
 |---|---|---|
@@ -29,17 +29,18 @@ All fork PRs below were opened on 2026-12-10 and are unmerged. No GitHub check h
 | 51 | Adapted PR 1080, plus a guard for the no-overlay mode | Issues 1073, 393 |
 | 52 | Adapted PR 1078 | Issue 1061 |
 | 53 | Four small fixes | Issues 382, 303, 451, 981 |
+| 54 | Modifiers are parsed from item text without modifier headers | Issue 900 |
+| 66 | The search range percentage is applied when item text has no roll ranges | Issues 552, 471 (first symptom) |
 
 Not done, with the reason:
 
 | Upstream item | Why it is still open in the fork |
 |---|---|
-| Issues 552, 471 (fill percentage ignored when item text has no roll ranges) | Real, and it affects the fork's OCR and manual-text paths. It needs a per-item "no ranges" flag in the parser and changes default filter ranges, so it wants its own PR with fixtures. |
+| Issue 471, second symptom (unique stats shown as "Roll is not variable" for text without roll ranges) | Needs the roll range of every unique modifier, which the bundled data does not have. |
 | Issue 728 (veiled prefix and suffix counts) | Builds on fork PR 49; small, but needs a current half-revealed item text as a fixture. |
 | Issue 811 (French modifier headers) | The regex defect is proven, but the current in-game French wording is unverified; needs a current French item text. |
 | Issue 899 (rebound chat key) | Needs the chat binding's name in a real `poe2_production_Config.ini`. |
 | Issue 832 (private-league sign-in hint) | Low priority text change. |
-| Issue 900 (plain item text without modifier headers) | Also affects OCR drafts; needs real chat-copy fixtures. |
 | PR 1015 | Deferred: feature with no upstream decision. |
 | PRs 1003, 985, 964 | Rejected; reasons in the PR section. |
 

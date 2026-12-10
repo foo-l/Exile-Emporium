@@ -8,30 +8,34 @@ import path from "path";
 
 export class OcrWorker {
   private binDir = getOcrAssetsDir();
-  private api: Comlink.Remote<WorkerAPI>;
+  private api?: Promise<Comlink.Remote<WorkerAPI>>;
 
-  private constructor() {
-    const worker = new Worker(path.join(__dirname, "vision.js"));
-    this.api = Comlink.wrap<WorkerAPI>(nodeEndpoint(worker));
+  // The worker loads Tesseract and OpenCV. It is started by the first call
+  // that needs it, so the app does not pay for it while OCR is unused.
+  private async start() {
+    this.api ??= (async () => {
+      const worker = new Worker(path.join(__dirname, "vision.js"));
+      const api = Comlink.wrap<WorkerAPI>(nodeEndpoint(worker));
+      try {
+        await api.init(this.binDir);
+      } catch {}
+      return api;
+    })();
+    return await this.api;
   }
 
-  static async create() {
-    const worker = new OcrWorker();
-    try {
-      await worker.api.init(worker.binDir);
-    } catch {}
-    return worker;
-  }
-
+  /** Starts the worker and loads the language ahead of the first use. */
   async updateOptions(lang: string) {
     try {
-      await this.api.changeLanguage(lang, this.binDir);
+      const api = await this.start();
+      await api.changeLanguage(lang, this.binDir);
     } catch {}
   }
 
   async findHeistGems(png: Uint8Array, lang: string) {
+    const api = await this.start();
     const transferable = Uint8Array.from(png);
-    const result = await this.api.findHeistGems(
+    const result = await api.findHeistGems(
       Comlink.transfer(transferable, [transferable.buffer]),
       lang,
       this.binDir,
@@ -40,8 +44,9 @@ export class OcrWorker {
   }
 
   async recognizeText(png: Uint8Array, lang: string) {
+    const api = await this.start();
     const transferable = Uint8Array.from(png);
-    return this.api.recognizeText(
+    return api.recognizeText(
       Comlink.transfer(transferable, [transferable.buffer]),
       lang,
       this.binDir,

@@ -138,6 +138,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #70 | Adapted upstream PR 1015 (issue 808): setting to open magic items on the "Base item" filter | `7c798393` | 628 unit tests (3 new), renderer lint/build, 10 interface tests (1 new) |
 | #71 | Augment search visits each combination once: 8 values without an answer 491.6 ms to 0.11 ms; also fixes 40 from 20 and 1 giving no augments | `7bef2fa5` | 630 unit tests (2 new cases), renderer lint/build, 10 interface tests |
 | #72 | The 900/800 ms display delay on trade results, bulk results, price trend and price prediction is removed: item copy to visible results about 1050 ms to about 190 ms against the fake host | `5e51abdf` | 630 unit tests, renderer lint/type check/build, 10 interface tests |
+| #73 | The three price files are requested together: 460 to 476 ms to 153 to 156 ms with 150 ms simulated latency per file. Fake host serves price data and bulk exchange answers | `d330da6c` | 630 unit tests, renderer lint/type check/build, 12 interface tests (2 new) |
 
 Checks observed on `master` after the wave:
 
@@ -149,7 +150,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #73 | `perf/parallel-price-files` | At start-up and on a league change the three files of the price service were downloaded one after another; they are now requested together. Measured in the built renderer with 150 ms of simulated latency per file, 5 runs each: 460 to 476 ms before, 153 to 156 ms after. The fake host now serves price data and bulk exchange answers, so the price trend and bulk listings have an interface test | 630 unit tests; renderer lint, type check and build; 12 interface tests (2 new: a currency stack with price trend and bulk listings; price check while the price service cannot be reached, which fails without the rejection handling) |
+| #74 | `perf/lazy-ocr-worker` | The OCR worker (Tesseract and OpenCV in a worker thread) was started at every app start, also with OCR off, which is the default. It now starts with the first recognition, or at start-up when OCR is enabled. Measured on macOS with the built app in an isolated profile, 6 alternating runs each: physical footprint of the main process 99 to 107 MB before, 60 to 62 MB after. Time until the app answers was unchanged within noise (0.9 to 1.9 s in both) | 634 unit tests (4 new for the lazy start); main lint, type check and build; renderer lint. Live on macOS: with OCR off 63 MB; after the app was told OCR is enabled, 108 MB and three more threads. Not exercised live: a recognition started by the hotkey; Windows and Linux |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -174,7 +175,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
 - **Upstream items done in this round:** #66 to #70. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command, the private-league sign-in hint.
-- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files). Still to do, in order: duplicate start-up requests, the OCR worker started even when OCR is off, performance marks never cleared, the chart library in the main bundle, the clipboard poll interval.
+- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker). Still to do, in order: duplicate start-up requests, performance marks never cleared, the chart library in the main bundle, the clipboard poll interval.
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.

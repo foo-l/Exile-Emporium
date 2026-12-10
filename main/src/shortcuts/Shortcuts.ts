@@ -51,7 +51,7 @@ export class Shortcuts {
     server: ServerEvents,
     ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> = {},
   ) {
-    const ocrWorker = await OcrWorker.create();
+    const ocrWorker = new OcrWorker();
     const shortcuts = new Shortcuts(
       logger,
       overlay,
@@ -193,8 +193,9 @@ export class Shortcuts {
     this.screenOcrLanguage = screenOcrLanguage;
     this.clipboard.updateOptions(restoreClipboard, logKeys);
     // Heist gem recognition remains tied to the app language. Item OCR may use
-    // its independent language override.
-    this.ocrWorker.updateOptions(this.appOcrLanguage);
+    // its independent language override. With OCR off the worker is not
+    // started here; a recognition starts it and loads its language itself.
+    if (screenOcrEnabled) this.ocrWorker.updateOptions(this.appOcrLanguage);
 
     // Upstream dropped this reservation when it stopped sending the show-mods
     // key. The fork's "advanced" copy mode still sends it, so keep it reserved.

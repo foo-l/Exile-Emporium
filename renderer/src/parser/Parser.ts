@@ -47,9 +47,7 @@ import { useAugment } from "@/web/price-check/item-editor/augment";
 import { avg, combinations } from "./utils";
 
 type SectionParseResult =
-  | "SECTION_PARSED"
-  | "SECTION_SKIPPED"
-  | "PARSER_SKIPPED";
+  "SECTION_PARSED" | "SECTION_SKIPPED" | "PARSER_SKIPPED";
 
 type ParserFn = (section: string[], item: ParserState) => SectionParseResult;
 type VirtualParserFn = (item: ParserState) => Result<never, string> | void;
@@ -265,6 +263,8 @@ export function createClipboardFromOcr(
 
 function itemTextToSections(text: string) {
   performance.mark("itemTextToSections");
+  const ZWSP = "\u200b"; // gem icons representation in copied text
+  text = text.replaceAll(ZWSP, "");
   const lines = text.split(/\r?\n/);
   if (lines[lines.length - 1] === "") {
     lines.pop();
@@ -619,7 +619,6 @@ function parseNamePlate(section: string[]) {
     name,
     baseType,
     isUnidentified: false,
-    isCorrupted: false,
     newMods: [],
     statsByType: [],
     unknownModifiers: [],
@@ -699,14 +698,14 @@ function parseInfluence(section: string[], item: ParsedItem) {
 // #region Small Sections
 function parseCorrupted(section: string[], item: ParsedItem) {
   performance.mark("parseCorrupted");
-  if (
-    section[0].trim() === _$.CORRUPTED ||
-    section[0].trim() === _$.DOUBLE_CORRUPTED
-  ) {
-    item.isCorrupted = true;
+  if (section[0].trim() === _$.CORRUPTED) {
+    item.isCorrupted = {};
+    return "SECTION_PARSED";
+  } else if (section[0].trim() === _$.DOUBLE_CORRUPTED) {
+    item.isCorrupted = { twice: true };
     return "SECTION_PARSED";
   } else if (section[0] === _$.UNMODIFIABLE) {
-    item.isCorrupted = true;
+    item.isCorrupted = {};
     item.isUnmodifiable = true;
     return "SECTION_PARSED";
   }
@@ -889,6 +888,7 @@ function parseAugmentSockets(section: string[], item: ParsedItem) {
       item.augmentSockets = {
         empty: 0,
         current,
+        available: current,
         normal: categoryMax,
         augments: Array(current).fill(null),
       };
@@ -896,6 +896,7 @@ function parseAugmentSockets(section: string[], item: ParsedItem) {
       item.augmentSockets = {
         empty: 0,
         current,
+        available: current,
         normal: categoryMax,
         augments: Array(categoryMax > current ? categoryMax : current).fill(
           null,
@@ -910,6 +911,7 @@ function parseAugmentSockets(section: string[], item: ParsedItem) {
     item.augmentSockets = {
       empty: categoryMax,
       current: 0,
+      available: 0,
       normal: categoryMax,
       augments: Array(categoryMax).fill(null),
     };
@@ -1367,7 +1369,7 @@ function applyAugmentSockets(item: ParsedItem) {
       .filter((f) => f.length)
       .toSorted((a, b) => b.length - a.length);
     const augs: BaseType[][] = [];
-    for (let i = 0; i < statCombinations.length; ) {
+    for (let i = 0; i < statCombinations.length;) {
       const foundAugs = determineAugments(augmentMods[0], statCombinations[i]);
       if (foundAugs.length) {
         augs.push(foundAugs);
@@ -1414,6 +1416,9 @@ function applyAugmentSockets(item: ParsedItem) {
       (augment) => augment === null,
     ).length;
     item.augmentSockets.augments = augments;
+    item.augmentSockets.available = augments.filter(
+      (aug) => aug == null || !aug.socketBound,
+    ).length;
   }
 
   if (
@@ -1895,15 +1900,11 @@ export function parseStatsFromMod(
   const statIterator = linesToStatStrings(lines);
   let stat = statIterator.next();
   while (!stat.done) {
-    if (item.info.refName === "From Nothing") {
-      stat.value.string = stat.value.string.replace("()", "");
-    }
-
-    const parsedStat = tryParseTranslation(
-      stat.value,
-      modifier.info.type,
-      item.category,
-    );
+    const parsedStat = tryParseTranslation(stat.value, modifier.info.type, {
+      itemCategory: item.category,
+      itemRarity: item.rarity,
+      refName: item.info.refName,
+    });
 
     // fully skip builtin skills
     if (
@@ -2101,6 +2102,7 @@ export function getMaxSockets(item: ParsedItem) {
     case ItemCategory.Wand:
     case ItemCategory.Buckler:
     case ItemCategory.Sceptre:
+    case ItemCategory.Trap:
       return 1;
     default:
       return 0;
@@ -2135,6 +2137,7 @@ export function isArmourOrWeaponOrCaster(
     case ItemCategory.Spear:
     case ItemCategory.Flail:
     case ItemCategory.Talisman:
+    case ItemCategory.Trap:
       return "weapon";
     case ItemCategory.Wand:
     case ItemCategory.Staff:

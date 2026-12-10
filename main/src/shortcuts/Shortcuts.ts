@@ -180,6 +180,8 @@ export class Shortcuts {
     // its independent language override, including Italian.
     this.ocrWorker.updateOptions(this.appOcrLanguage);
 
+    // Upstream dropped this reservation when it stopped sending the show-mods
+    // key. The fork's "advanced" copy mode still sends it, so keep it reserved.
     const copyItemShortcut = mergeTwoHotkeys(
       "Ctrl + C",
       this.gameConfig.showModsKey,

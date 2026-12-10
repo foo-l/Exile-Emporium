@@ -73,6 +73,7 @@
         <option value="es">Español</option>
         <option value="pt">Português</option>
         <option value="fr">Français</option>
+        <option value="th">ภาษาไทย</option>
       </select>
     </div>
     <div class="mb-2">

@@ -50,3 +50,22 @@ test("cancelling settings discards the change", async ({ page, host }) => {
     screenOcrEnabled: false,
   });
 });
+
+test("every app language can be chosen as the OCR language", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+
+  const values = (select: string) =>
+    page
+      .locator(select)
+      .locator("option")
+      .evaluateAll((options) =>
+        options.map((option) => (option as HTMLOptionElement).value),
+      );
+  const appLanguages = await values('select:has(option[value="en"]) >> nth=0');
+  const ocrLanguages = await values('select:has(option[value="auto"])');
+  expect(appLanguages).toContain("th");
+  expect(ocrLanguages).toEqual(["auto", ...appLanguages]);
+});

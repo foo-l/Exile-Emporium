@@ -93,6 +93,8 @@ export class OverlayWindow {
   }
 
   assertOverlayActive = () => {
+    // --no-overlay: no window is attached and activateOverlay() would throw.
+    if (!this.window) return;
     if (!this.isInteractable) {
       this.isInteractable = true;
 

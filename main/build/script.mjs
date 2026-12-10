@@ -3,10 +3,10 @@ import child_process from 'child_process'
 import electron from 'electron'
 import esbuild from 'esbuild'
 import { createHash } from 'crypto'
-import extract from 'extract-zip'
 import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
+import { unzip } from './unzip.mjs'
 
 const isDev = !process.argv.includes('--prod')
 const OCR_ARCHIVE_URL = 'https://github.com/SnosMe/awakened-poe-trade/releases/download/v3.20.10007/cv-ocr.zip'
@@ -31,9 +31,7 @@ async function prepareOcrAssets () {
     const digest = createHash('sha256').update(archive).digest('hex')
     if (digest !== OCR_ARCHIVE_SHA256) throw new Error('OCR asset checksum did not match')
 
-    const archivePath = path.join(tempDir, 'cv-ocr.zip')
-    await fs.writeFile(archivePath, archive)
-    await extract(archivePath, { dir: tempDir })
+    await unzip(archive, tempDir)
 
     await fs.rm(ocrAssetsDir, { recursive: true, force: true })
     await fs.cp(path.join(tempDir, 'cv-ocr'), ocrAssetsDir, { recursive: true })

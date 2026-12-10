@@ -1,4 +1,4 @@
-import { test, expect } from "./fake-host";
+import { test, expect, PRICE_OVERVIEW } from "./fake-host";
 import { ALCHEMY_STACK, GERMAN_ITEM, OCR_WINDOW_TEXT, RARE_BOW } from "./items";
 
 test("price check of a rare item searches the trade site and lists the results", async ({
@@ -52,6 +52,26 @@ test("price check of a currency stack shows its price trend and the bulk listing
     url: "www.pathofexile.com/api/trade2/exchange/Standard",
     body: { query: { want: ["alch"] } },
   });
+});
+
+test("the price trend appears when the prices arrive after the item is shown", async ({
+  page,
+  host,
+}) => {
+  let sendPrices = () => {};
+  const itemIsShown = new Promise<void>((resolve) => (sendPrices = resolve));
+  host.onProxy(/overviewData/, async (route) => {
+    await itemIsShown;
+    await route.fulfill({ json: PRICE_OVERVIEW });
+  });
+  await host.restart(page);
+
+  host.copyItem(ALCHEMY_STACK);
+  await expect(page.getByText("7 / 2")).toBeVisible();
+  await expect(page.getByText("Last 7 days")).toBeHidden();
+
+  sendPrices();
+  await expect(page.getByText("Last 7 days")).toBeVisible();
 });
 
 test("price check works while the price service cannot be reached", async ({

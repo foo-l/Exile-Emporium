@@ -107,7 +107,7 @@ PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after 
 
 ## Open fork PRs (2026-12-10)
 
-None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 are based on `sync/upstream-dev`, so #48 must merge first.
+None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 and #59 are based on `sync/upstream-dev`, so #48 must merge first.
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
@@ -119,17 +119,19 @@ None is merged and no GitHub check has run on any of them, because Actions is di
 | #51 | `port/upstream-1080-hook-listener-errors` | Adapted from upstream PR 1080: input-hook listener errors are logged instead of aborting the process | main checks, 3 new tests |
 | #52 | `port/upstream-1078-linux-chat-focus` | Adapted from upstream PR 1078: wait for chat focus on Linux | main checks, new test; not run on Linux |
 | #53 | `fix/upstream-issue-audit-small-fixes` | Four small fixes from the upstream issue audit (382, 303, 451, 981) | renderer lint/build/tests |
-| #54 | `fix/ocr-tooltip-text-parsing` | OCR text is located, sectioned, and parsed with modifiers; plain copied text gets its modifiers; item class input removed | renderer lint/build, 585 tests (11 new); synthetic screenshot through the bundled Tesseract build |
+| #54 | `fix/ocr-tooltip-text-parsing` | OCR text is located, sectioned, and parsed with modifiers; plain copied text gets its modifiers; item class input removed | renderer lint/build, 595 tests (21 new, 8 mutations caught); text from a real window capture through the bundled Tesseract build; review step exercised in the built renderer. A second commit fixes the findings of an independent review, including a crash when building the trade request |
 | #55 | `fix/macos-start-after-permission-grant` | `app.whenReady()` so the app starts after the first-run Accessibility prompt | main checks; Electron 45.6.1 script |
 | #56 | `fix/local-server-origin-and-paths` | Same-origin check on the WebSocket, path containment, 404 for missing files | main checks, 7 new tests, probes against a running build |
 | #57 | `fix/game-window-detection-browser-tabs` | The game's name must be the whole window title for auto-detection | main checks, 577 tests, running build |
 | #58 | `docs/technical-assessment` | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | n/a |
+| #59 | `fix/about-page-fork-links` | About page links point at the fork; upstream's Discord contact removed | renderer lint/build |
+| #60 | `docs/gfn-start-order-and-listen-warning` | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | Not built; two paragraphs of Markdown |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
 Fork PRs #7–#11 were merged with passing checks. They were re-read and exercised without relying on their tests. Details and evidence are in `TECHNICAL_ASSESSMENT.md`, Part A.
 
-- **PR #7 did not deliver a usable OCR price check.** Tooltip-format text for a rare item parsed to zero modifiers; whole-window text, which is what the main process sends, failed with `item.unknown`. Its only parser test fed clipboard-format text and asserted the rarity. Addressed by #54. No real game frame has been tried; there is still no tooltip cropping or image preprocessing.
+- **PR #7 did not deliver a usable OCR price check.** Tooltip-format text for a rare item parsed to zero modifiers; whole-window text, which is what the main process sends, failed with `item.unknown`. Its only parser test fed clipboard-format text and asserted the rarity. Addressed by #54. No real game frame has been tried; there is still no tooltip cropping or image preprocessing. A capture of a plain window with clean tooltip-style text, taken with the app's own capture and recognition calls, already came back with two misread lines, so misreads on a real frame are expected and the review step is required, not optional.
 - **PR #10 detected a browser tab as the game.** On a running build with no game open, a tab titled after the game was logged as "Auto-detected Path of Exile 2". Addressed by #57. Detection also runs once per process, so a GeForce NOW window opened after EE2 starts is not picked up until restart. Not fixed.
 - **PR #2's first-run flow never started the app** after the Accessibility grant, because the `ready` listener was added after the awaited prompt. The late listener is upstream's; the fork's dialog lengthened the wait. Addressed by #55.
 - **PR #8's Italian model cannot affect a price check.** The game has no Italian client and the fork has no Italian item data. It is recognition-only, as documented. Left in place because Italian OCR is a stated requirement.

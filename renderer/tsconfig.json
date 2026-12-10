@@ -24,7 +24,9 @@
     "src/**/*.d.ts",
     "src/**/*.tsx",
     "src/**/*.vue",
-    "specs/**/*.ts"
+    "specs/**/*.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
   ],
   "references": [
     {

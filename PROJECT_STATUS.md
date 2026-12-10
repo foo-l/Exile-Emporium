@@ -105,28 +105,42 @@ Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly
 
 PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local `main`/`renderer`/`verify:ocr-models` checks and all 8 GitHub PR checks passed.
 
-## Open fork PRs (2026-12-10)
+## Fork PRs merged on 2026-12-10
 
-None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 and #59 are based on `sync/upstream-dev`, so #48 must merge first. #61 is based on #57.
+GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a merge commit after its final diff was read and every check on its head had passed. PRs #49–#57, #59 and #61 were retargeted to `master` after #48 merged.
+
+| PR | Scope | Merge commit | Local validation before the PR |
+|---|---|---|---|
+| #46 | Fork docs, templates, `SECURITY.md`, workflow hardening, this status record | `177c0092` | `actionlint`, `pre-commit run --all-files`, `npx vitepress build` |
+| #60 | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | `6b7faa61` | Markdown only |
+| #48 | Merge of 40 `upstream/dev` commits; config version renumbered to 40 | `8b71d73c` | main `check-types`/`lint`/`build`/`verify:ocr-models`; renderer lint/build, 576 tests; unsigned macOS package |
+| #58 | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | `334f8176` | n/a |
+| #49 | Port of upstream PR 1084 (unrevealed mods) | `7949e9b0` | renderer lint/build/tests |
+| #51 | Adapted from upstream PR 1080: input-hook listener errors are logged instead of aborting the process | `2a85d43a` | main checks, 3 new tests |
+| #50 | Port of upstream PR 1088 (empty augment sockets) | `ca4b8207` | renderer lint/build/tests |
+| #53 | Four small fixes from the upstream issue audit (382, 303, 451, 981) | `01b6e26e` | renderer lint/build/tests |
+| #54 | OCR text is located, sectioned, and parsed with modifiers; plain copied text gets its modifiers; item class input removed | `4525dcb9` | renderer lint/build, 595 tests (21 new); text from a real window capture through the bundled Tesseract build; review step exercised in the built renderer |
+| #57 | The game's name must be the whole window title for auto-detection | `ebf17ee1` | main checks, 577 tests, running build |
+| #52 | Adapted from upstream PR 1078: wait for chat focus on Linux | `5c3a6fe8` | main checks, new test; not run on Linux |
+| #55 | `app.whenReady()` so the app starts after the first-run Accessibility prompt | `cfd1e51c` | main checks; Electron 45.6.1 script |
+| #56 | Same-origin check on the WebSocket, path containment, 404 for missing files | `679a8685` | main checks, 7 new tests, probes against a running build |
+| #59 | About page links point at the fork; upstream's Discord contact removed | `1a04ee5a` | renderer lint/build |
+| #47 | `npm audit fix` in `main`, `renderer`, `docs`; vitest `^4.1.12`. `main` keeps 22 advisories (20 moderate, 2 high) that need breaking upgrades | `029cb5eb` | main and renderer lint/build, renderer tests |
+| #61 | When no game window is open at start-up, detection repeats every five seconds and the overlay attaches when one opens (not on Linux Wayland) | `a4c025bb` | main checks, 578 tests (1 new); running build with a stand-in window opened after EE2 |
+| #62 | Docs site build: empty image placeholders and two dead links removed from `docs/price-check.md` | `01936b43` | `npx vitepress build` |
+| #63 | Italian OCR model removed; config version 41 resets a saved Italian OCR language to automatic | `4445f9c1` | main `check-types`/`lint`/`build`/`verify:ocr-models` (9 models); renderer lint/build, 615 tests |
+
+Checks observed on `master` after the wave:
+
+- `a4c025bb`: Test, CodeQL, GitHub Actions Security (zizmor) and Scorecard passed. Build passed with `package (macos-15)`, `package (ubuntu-22.04)` and `package (windows-2025)` all green. This is packaging only: no packaged build was started on Windows or Linux.
+- `01936b43`: Docs passed, which confirms #62.
+- `4445f9c1`: Test, CodeQL, zizmor and Scorecard passed. The Docs run built the site, then its deploy step found no uploaded artifact while GitHub was returning HTTP 500 on other API calls; it was re-run.
+
+## Open fork PR
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #46 | `chore/fork-docs-and-setup` | Fork docs, templates, `SECURITY.md`, workflow hardening, this status record | `actionlint`, `pre-commit run --all-files`, `npx vitepress build` |
-| #47 | `chore/dependency-audit-fixes` | `npm audit fix` in `main`, `renderer`, `docs`; vitest `^4.1.12` | main and renderer lint/build, renderer tests |
-| #48 | `sync/upstream-dev` | Merge of 40 `upstream/dev` commits; config version renumbered to 40 | main `check-types`/`lint`/`build`/`verify:ocr-models`; renderer lint/build, 576 tests; unsigned macOS package with 10 models |
-| #49 | `port/upstream-1084-unrevealed-mods` | Port of upstream PR 1084 | renderer lint/build/tests |
-| #50 | `port/upstream-1088-empty-augment-sockets` | Port of upstream PR 1088 | renderer lint/build/tests |
-| #51 | `port/upstream-1080-hook-listener-errors` | Adapted from upstream PR 1080: input-hook listener errors are logged instead of aborting the process | main checks, 3 new tests |
-| #52 | `port/upstream-1078-linux-chat-focus` | Adapted from upstream PR 1078: wait for chat focus on Linux | main checks, new test; not run on Linux |
-| #53 | `fix/upstream-issue-audit-small-fixes` | Four small fixes from the upstream issue audit (382, 303, 451, 981) | renderer lint/build/tests |
-| #54 | `fix/ocr-tooltip-text-parsing` | OCR text is located, sectioned, and parsed with modifiers; plain copied text gets its modifiers; item class input removed | renderer lint/build, 595 tests (21 new, 8 mutations caught); text from a real window capture through the bundled Tesseract build; review step exercised in the built renderer. A second commit fixes the findings of an independent review, including a crash when building the trade request |
-| #55 | `fix/macos-start-after-permission-grant` | `app.whenReady()` so the app starts after the first-run Accessibility prompt | main checks; Electron 45.6.1 script |
-| #56 | `fix/local-server-origin-and-paths` | Same-origin check on the WebSocket, path containment, 404 for missing files | main checks, 7 new tests, probes against a running build |
-| #57 | `fix/game-window-detection-browser-tabs` | The game's name must be the whole window title for auto-detection | main checks, 577 tests, running build |
-| #58 | `docs/technical-assessment` | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | n/a |
-| #59 | `fix/about-page-fork-links` | About page links point at the fork; upstream's Discord contact removed | renderer lint/build |
-| #60 | `docs/gfn-start-order-and-listen-warning` | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | Not built; two paragraphs of Markdown |
-| #61 | `fix/game-window-detect-after-start` | When no game window is open at start-up, detection repeats every five seconds and the overlay attaches when one opens (not on Linux Wayland) | main checks, 578 tests (1 new); running build with a stand-in window opened after EE2, plain and GeForce NOW style titles |
+| #64 | `test/ui-playwright` | Interface tests: Playwright drives the built renderer against a fake host (config request, event socket, network proxy). Seven tests: rare price check with trade search and results, trade-site error, wrong game language, OCR review, item text typed into the widget menu, settings Save and Cancel. Runs in the Tests job | `npm run test:e2e` 7 passed on macOS; `vitest run` 615 passed, 2 skipped; `vue-tsc` clean with `e2e/` included; `pre-commit run --all-files` passed. Covers the renderer only: hotkeys, clipboard, window detection, capture and the OCR engine are not exercised |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -140,21 +154,19 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Held up:** OCR off by default and user-disableable; OCR only in the clipboard-failure branch of the existing hotkey; no capture prompt from macOS detection; only the resolved model plus English is loaded; OCR assets are checksum-verified at build.
 - **Inherited from upstream, found during the review:** the local server accepted any WebSocket client and allowed path traversal. Addressed in part by #56; a per-session token is still needed for clients that send no `Origin`.
 
-## Blocker (2026-12-10): GitHub Actions is disabled on the fork
+## Resolved (2026-12-10): GitHub Actions was disabled on the fork
 
-- Since 2026-12-07T22:18Z no workflow run has been created on `foo-l/Exiled-Exchange-2`. A push to PR #46 on 2026-12-10 created no runs, a re-run of Build run `47932176708` stays queued with no jobs, and `workflow_dispatch` returns `HTTP 422: Actions has been disabled for this repository`.
-- The repository setting still reports `enabled: true` (`GET /repos/foo-l/Exiled-Exchange-2/actions/permissions`); re-applying it and toggling it off/on changed nothing. Other repositories on the same account ran workflows on 2026-12-10, so the restriction is specific to this repository and was applied by GitHub, not by a repository setting.
-- **Owner action required:** open the fork's Actions tab and Settings → Actions for a banner or re-enable prompt, check email from GitHub, and contact GitHub Support if neither offers a fix.
-- **Effect:** no PR can satisfy "all required checks pass", so nothing is merged until Actions works. Branch protection and release validation also wait. Work continues as locally validated, unmerged PRs; each needs a fresh push or close/reopen to get checks once Actions is back.
-- Before that, only 2 of the 40 most recent Build runs on `master` succeeded. All seven failed runs inspected (`19537de1`, `bd38da20`, `a464eb92`, `06b16f5f`, `0e9c2ecc`, `6aa26395`, `91ff50d8`) failed the same way: the `package (macos-15)` job was cancelled with "The job was not acquired by Runner of type hosted even after multiple attempts". Windows and Linux packaging succeeded in those runs; macOS packaging succeeded in the two runs that got a runner (`23c6a329`, `9460b60c`).
+- From 2026-12-07T22:18Z until the owner re-enabled it on 2026-12-10, no workflow run was created on `foo-l/Exiled-Exchange-2`; `workflow_dispatch` returned `HTTP 422: Actions has been disabled for this repository` while the repository setting still reported `enabled: true`.
+- Before that, Build runs on `master` mostly failed because the `package (macos-15)` job never got a runner. The Build run on `a4c025bb` got one and passed on all three platforms.
 
-## Active phase — fork docs, Pages, security policy, and workflow hardening
+## Active phase: interface tests (fork PR #64)
 
-- **Branch:** `chore/fork-docs-and-setup`
-- **Scope:** restore fork README/issue-template/VitePress docs links (`foo-l/Exiled-Exchange-2` and `foo-l.github.io/Exiled-Exchange-2`), remove upstream Google site verification tag, fix release asset filename capitalization in `docs/download.md`, update `DEVELOPING.md` and `.github/agents/ee2-maintainer.agent.md`, add `SECURITY.md`, harden `.github/workflows/{test,pages,main}.yml` and `testUpdate.sh` (SHA-pinned actions, least-privilege permissions, `npm ci`), verify VitePress build, and configure branch protection on `master`.
-- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/46 (open). Head `192a8db4` passed Lint & Format, Tests, CodeQL, Dependency Review, and the zizmor workflow, but the zizmor code-scanning check failed on three `cache-poisoning` errors (`setup-node` caching in `main.yml` and `pages.yml`). The follow-up commit sets `package-manager-cache: false` there and states in README and `docs/download.md` that no fork release exists yet. No check has run on that commit (see blocker above).
-- **Local validation of the follow-up:** `actionlint`, `pre-commit run --all-files`, and `npx vitepress build` passed.
+- **Branch:** `test/ui-playwright`
+- **Scope:** Playwright tests of the renderer with a fake backend, wired into the Tests job. No product code changes.
+- **Next, in order:** review of every feature through these tests; the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each; then the performance pass.
+- **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
+- **Known gaps:** the Thai app language has no OCR model, so automatic OCR language fails for it; price data comes from upstream's `api.exiledexchange2.dev` service; no session with the real game or GeForce NOW has been run.
 
 ## Ordered remaining work
 

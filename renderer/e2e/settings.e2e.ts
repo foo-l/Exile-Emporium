@@ -1,0 +1,52 @@
+import { test, expect, type FakeHost, type Page } from "./fake-host";
+
+function lastPayload(host: FakeHost, name: string): Record<string, unknown> {
+  const event = host.received.findLast((received) => received.name === name);
+  return event?.payload as Record<string, unknown>;
+}
+
+async function openGeneralSettings(page: Page): Promise<void> {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "General", exact: true }).click();
+}
+
+const OCR_TOGGLE = "Experimental screen OCR fallback";
+
+test("screen OCR stays off until it is enabled and saved in settings", async ({
+  page,
+  host,
+}) => {
+  expect(lastPayload(host, "CLIENT->MAIN::update-host-config")).toMatchObject({
+    screenOcrEnabled: false,
+  });
+
+  await openGeneralSettings(page);
+  await expect(page.getByText("OCR language")).toBeHidden();
+  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await expect(page.getByText("OCR language")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // the config file is written when the overlay loses focus to the game
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+  await expect
+    .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
+    .toMatchObject({ screenOcrEnabled: true, screenOcrLanguage: "en" });
+  await expect
+    .poll(() => {
+      const saved = lastPayload(host, "CLIENT->MAIN::save-config");
+      return saved && JSON.parse(saved.contents as string).screenOcrEnabled;
+    })
+    .toBe(true);
+});
+
+test("cancelling settings discards the change", async ({ page, host }) => {
+  await openGeneralSettings(page);
+  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await openGeneralSettings(page);
+  await expect(page.getByText("OCR language")).toBeHidden();
+  expect(lastPayload(host, "CLIENT->MAIN::update-host-config")).toMatchObject({
+    screenOcrEnabled: false,
+  });
+});

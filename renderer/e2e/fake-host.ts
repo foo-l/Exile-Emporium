@@ -1,0 +1,214 @@
+import { readFileSync } from "node:fs";
+import {
+  test as base,
+  type Route,
+  type WebSocketRoute,
+} from "@playwright/test";
+import type { IpcEvent } from "../../ipc/types";
+
+/**
+ * Stands in for everything behind the renderer: the main process (config
+ * endpoint and event socket) and the sites reached through its proxy.
+ * Nothing leaves the machine and no game or Electron is needed.
+ */
+export class FakeHost {
+  /** events the page sent to the main process */
+  readonly received: IpcEvent[] = [];
+  /** every request the page made through the proxy */
+  readonly proxied: Array<{ method: string; url: string; body: unknown }> = [];
+  /** proxy requests no handler answered: a test fails if this is not empty */
+  readonly unexpected: string[] = [];
+  /** saved config returned by GET /config; null means first run */
+  config: string | null = null;
+  listings = [listing("r1", 5, "exalted"), listing("r2", 1, "divine")];
+
+  private socket?: WebSocketRoute;
+  private readonly handlers: Array<[RegExp, (route: Route) => unknown]> = [];
+
+  /** Sends an event to the page as the main process would. */
+  emit(event: IpcEvent) {
+    if (!this.socket) throw new Error("the page has not connected yet");
+    this.socket.send(JSON.stringify(event));
+  }
+
+  /** The item hotkey was pressed and the game put this text on the clipboard. */
+  copyItem(clipboard: string, extra: { ocrDraft?: boolean } = {}) {
+    this.emit({
+      name: "MAIN->CLIENT::item-text",
+      payload: {
+        target: "price-check",
+        clipboard,
+        position: { x: 800, y: 450 },
+        focusOverlay: true,
+        ...extra,
+      },
+    });
+  }
+
+  /** Answers proxied requests whose `host/path` matches; later calls win. */
+  onProxy(pattern: RegExp, handler: (route: Route) => unknown) {
+    this.handlers.unshift([pattern, handler]);
+  }
+
+  connect(socket: WebSocketRoute) {
+    this.socket = socket;
+    socket.onMessage((message) => {
+      this.received.push(JSON.parse(String(message)));
+    });
+  }
+
+  async handleProxy(route: Route) {
+    const request = route.request();
+    const target = new URL(request.url()).pathname.slice("/proxy/".length);
+    this.proxied.push({
+      method: request.method(),
+      url: target + new URL(request.url()).search,
+      body: request.postDataJSON(),
+    });
+    const handler = this.handlers.find(([pattern]) => pattern.test(target));
+    if (handler) return await handler[1](route);
+    this.unexpected.push(`${request.method()} ${target}`);
+    await route.fulfill({ status: 404, body: "" });
+  }
+
+  constructor() {
+    this.onProxy(/\/api\/trade2\/data\/leagues$/, (route) =>
+      route.fulfill({
+        json: {
+          result: [
+            { id: "Standard", realm: "poe2", text: "Standard" },
+            { id: "Hardcore", realm: "poe2", text: "Hardcore" },
+          ],
+        },
+      }),
+    );
+    this.onProxy(/\/api\/trade2\/data\/stats$/, (route) =>
+      route.fulfill({ json: tradeStats() }),
+    );
+    this.onProxy(/\/api\/trade2\/data\/items$/, (route) =>
+      route.fulfill({ json: tradeItems() }),
+    );
+    // price overview service: answered as unavailable, prices are then absent
+    this.onProxy(/^api\.exiledexchange2\.dev\//, (route) =>
+      route.fulfill({ status: 503, body: "" }),
+    );
+    this.onProxy(/\/api\/trade2\/search\//, (route) =>
+      route.fulfill({
+        json: {
+          id: "query1",
+          result: this.listings.map(({ id }) => id),
+          total: this.listings.length,
+        },
+      }),
+    );
+    this.onProxy(/\/api\/trade2\/fetch\//, (route) =>
+      route.fulfill({ json: { result: this.listings } }),
+    );
+  }
+}
+
+function ndjson<T>(file: string): T[] {
+  return readFileSync(`public/data/en/${file}`, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+// The trade site's stat list, rebuilt from the app's own data so that every
+// stat the parser knows is also known to the (fake) trade site.
+function tradeStats() {
+  const byType = new Map<string, Array<{ id: string; text: string }>>();
+  for (const stat of ndjson<{
+    ref: string;
+    trade?: { ids?: Record<string, string[]> };
+  }>("stats.ndjson")) {
+    for (const [type, ids] of Object.entries(stat.trade?.ids ?? {})) {
+      const entries = byType.get(type) ?? [];
+      byType.set(type, entries);
+      for (const id of ids) entries.push({ id, text: stat.ref });
+    }
+  }
+  return {
+    result: [...byType].map(([id, entries]) => ({ id, entries })),
+  };
+}
+
+function tradeItems() {
+  const entries = ndjson<{ refName: string }>("items.ndjson").map((item) => ({
+    type: item.refName,
+  }));
+  return { result: [{ id: "all", entries }] };
+}
+
+function listing(id: string, amount: number, currency: string) {
+  return {
+    id,
+    item: {
+      w: 2,
+      h: 4,
+      icon: "",
+      sockets: [],
+      name: "Listed Item",
+      typeLine: "Rider Bow",
+      baseType: "Rider Bow",
+      rarity: "Rare",
+      ilvl: 60,
+      identified: true,
+      explicitMods: ["+57 to Accuracy Rating"],
+    },
+    listing: {
+      indexed: new Date(Date.now() - 3_600_000).toISOString(),
+      price: { amount, currency, type: "~price" },
+      account: {
+        name: `seller_${id}`,
+        online: { league: "Standard" },
+        lastCharacterName: `char_${id}`,
+        current: true,
+      },
+    },
+  };
+}
+
+export const test = base.extend<{ host: FakeHost }>({
+  // auto: the app is loaded even for a test that only asks for `page`
+  host: [
+    async ({ page, baseURL }, use) => {
+      const host = new FakeHost();
+      const origin = new URL(baseURL!).origin;
+
+      // hermetic: item icons and anything else off this origin is not fetched
+      await page.route(
+        (url) => url.origin !== origin,
+        (route) => route.abort(),
+      );
+      await page.route("**/config", (route) =>
+        route.fulfill({
+          json: {
+            contents: host.config,
+            version: "0.0.0-test",
+            updater: { state: "initial" },
+          },
+        }),
+      );
+      await page.route("**/proxy/**", (route) => host.handleProxy(route));
+      await page.routeWebSocket(/\/events$/, (socket) => host.connect(socket));
+
+      await page.goto("/index.html");
+      // the renderer pushes its host config once it has started
+      await base.expect
+        .poll(() =>
+          host.received.some(
+            (event) => event.name === "CLIENT->MAIN::update-host-config",
+          ),
+        )
+        .toBe(true);
+
+      await use(host);
+
+      base.expect(host.unexpected, "unanswered proxy requests").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect, type Page } from "@playwright/test";

@@ -7,7 +7,7 @@ This document has two parts.
 - **Part A** is what was checked by running something: a test, a build, a script, or the app itself. Each finding says how it was checked and which fork PR addresses it.
 - **Part B** (appendices 1 to 3) is three source-reading reviews of `master`. Nothing in Part B was executed unless Part A says so. Treat its entries as leads to confirm, with file and line given for each.
 
-The audit of all open upstream pull requests and issues is in [`UPSTREAM_AUDIT.md`](UPSTREAM_AUDIT.md).
+The audit of all open upstream pull requests and issues is in [`upstream-audit-2026-12-10.md`](upstream-audit-2026-12-10.md).
 
 ## Part A. Verified findings
 

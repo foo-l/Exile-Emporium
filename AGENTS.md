@@ -1,11 +1,11 @@
 # Agent instructions
 
-Before changing this repository, read [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and [`FORK_ROADMAP.md`](FORK_ROADMAP.md). `PROJECT_STATUS.md` is the canonical record of product requirements, merged work, open work, and the current checkpoint. Update it when a PR is opened, checks change, a PR is merged, or the active phase changes.
+Before changing this repository, read [`maintainers/history.md`](maintainers/history.md) and [`maintainers/roadmap.md`](maintainers/roadmap.md). `maintainers/history.md` is the canonical record of product requirements, merged work, open work, and the current checkpoint. Update it when a PR is opened, checks change, a PR is merged, or the active phase changes.
 
 ## Repository and collaboration rules
 
 - This is the user's fork: `foo-l/Exiled-Exchange-2`. Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
-- Changes from upstream come in only through the procedure in [`UPSTREAM_SYNC.md`](UPSTREAM_SYNC.md).
+- Changes from upstream come in only through the procedure in [`maintainers/upstream-sync.md`](maintainers/upstream-sync.md).
 - Check the fork's open PRs before opening a PR; avoid duplicate fixes and overlapping work.
 - Work one roadmap phase at a time. Finish and merge the active phase before starting the next branch, based on the latest fork `master`.
 - The user authorized autonomous merges. Before merging, inspect the final diff and every required check; merge only if all required checks pass.
@@ -25,4 +25,4 @@ Before changing this repository, read [`PROJECT_STATUS.md`](PROJECT_STATUS.md) a
 ## Verification
 
 - Run relevant tests, type checks, lint, and builds for changes. Do not report a check as passing unless its output was observed.
-- For every PR, record local validation, live-platform validation limits, GitHub check results, and merge status in `PROJECT_STATUS.md`.
+- For every PR, record local validation, live-platform validation limits, GitHub check results, and merge status in `maintainers/history.md`.

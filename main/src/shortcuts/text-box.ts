@@ -14,23 +14,35 @@ const AUTO_CLEAR = [
   "/", // Command
 ];
 
+// Proton focuses the chat box late; keys sent right after Enter reach the game.
+const LINUX_CHAT_FOCUS_DELAY = 150;
+
 export function typeInChat(
   text: string,
   send: boolean,
   clipboard: HostClipboard,
   input: GameInputPort = uIOhook,
+  platform: string = process.platform,
 ) {
   clipboard.restoreShortly(async (clipboard) => {
-    const modifiers = process.platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
+    const modifiers = platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
+    const chatFocused = async () => {
+      if (platform !== "linux") return;
+      await new Promise((resolve) =>
+        setTimeout(resolve, LINUX_CHAT_FOCUS_DELAY),
+      );
+    };
 
     if (text.startsWith(PLACEHOLDER_LAST)) {
       text = text.slice(`${PLACEHOLDER_LAST} `.length);
       await clipboard.writeText(text);
       input.keyTap(Key.Enter, modifiers);
+      await chatFocused();
     } else if (text.endsWith(PLACEHOLDER_LAST)) {
       text = text.slice(0, -PLACEHOLDER_LAST.length);
       await clipboard.writeText(text);
       input.keyTap(Key.Enter, modifiers);
+      await chatFocused();
       input.keyTap(Key.Home);
       // press twice to focus input when using controller
       input.keyTap(Key.Home);
@@ -38,6 +50,7 @@ export function typeInChat(
     } else {
       await clipboard.writeText(text);
       input.keyTap(Key.Enter);
+      await chatFocused();
       if (!AUTO_CLEAR.includes(text[0])) {
         input.keyTap(Key.A, modifiers);
       }
@@ -47,6 +60,8 @@ export function typeInChat(
 
     if (send) {
       input.keyTap(Key.Enter);
+      // A command can change zone; reopening chat then types into the loading game.
+      if (platform === "linux" && text.startsWith("/")) return;
       // restore the last chat
       input.keyTap(Key.Enter);
       input.keyTap(Key.ArrowUp);

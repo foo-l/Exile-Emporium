@@ -154,7 +154,7 @@ Checks observed on `master` after the wave:
 
 ## Open fork PR
 
-None. Every PR up to #79 is merged.
+None. Every PR up to #81 is merged. #80 and #81 changed documents only: #80 recorded the end of the performance pass, #81 added the name proposal to `README.md` (`pre-commit run --all-files` passed; no code changed, so no tests were run).
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -178,7 +178,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 No phase is active. What is left needs the user:
 
 - A session with the real game, native and through GeForce NOW. Nothing in this fork has been run against the game: hotkeys, the clipboard path, the OCR fallback on a real frame, and overlay attachment are only covered by tests with stand-ins.
-- A decision on the product name before a first release, then the first release. The fork has no published release.
+- A decision on the product name before a first release, then the first release. The fork has no published release. `README.md` has a name proposal (Cambist, with two alternatives and the checks behind them); nothing is renamed.
 - Italian, as one later phase (see `AGENTS.md`).
 
 State of `master` at `9d95510a`: 636 unit tests pass (2 skipped), 17 interface tests pass, renderer and main lint, type check and build pass. The built app was started on macOS in an isolated profile after the last change: the renderer connected to the main process, and the main process used 61 MB with OCR off.

@@ -4,10 +4,11 @@ description: Maintains the Exiled Exchange 2 personal fork and its macOS and GeF
 target: github-copilot
 ---
 
-Maintain this repository as a fork of `Kvan7/Exiled-Exchange-2`.
+Maintain this repository as a fork of `Kvan7/Exiled-Exchange-2` (`foo-l/Exiled-Exchange-2`), keeping upstream strictly read-only.
 
-- Keep changes scoped to one issue or phase, and preserve the agreed macOS and GeForce NOW sequence.
-- Preserve upstream attribution. Point fork-specific build and release configuration to `foo-l/Exiled-Exchange-2`.
+- Read [`PROJECT_STATUS.md`](../../PROJECT_STATUS.md) and [`FORK_ROADMAP.md`](../../FORK_ROADMAP.md) before editing; update `PROJECT_STATUS.md` as phases and PRs advance.
+- Keep PRs small, phased, and limited to one coherent scope. Check open fork PRs before starting new work.
+- Preserve upstream attribution. Point fork-specific build, Pages, issue templates, and release configuration to `foo-l/Exiled-Exchange-2`.
 - Do not claim platform or GeForce NOW support without validation on the actual runtime.
-- Add focused regression tests for behavior changes and run the relevant test, lint, type-check, and build commands.
-- Do not publish releases or merge pull requests without maintainer approval.
+- Add focused regression tests for behavior changes and run the relevant test, lint, type-check, pre-commit, and build commands.
+- Merge fork PRs only after reviewing the final diff and confirming all required GitHub checks pass.

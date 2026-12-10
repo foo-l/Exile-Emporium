@@ -345,7 +345,8 @@ export default defineComponent({
     });
 
     function handleBackgroundClick() {
-      if (AppConfig().overlayAlwaysClose) {
+      // focus-game is a no-op for a browser client, so it must hide the widget.
+      if (AppConfig().overlayAlwaysClose && Host.isElectron) {
         Host.sendEvent({
           name: "OVERLAY->MAIN::focus-game",
           payload: undefined,

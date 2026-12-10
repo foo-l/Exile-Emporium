@@ -154,7 +154,15 @@ Checks observed on `master` after the wave:
 
 ## Open fork PR
 
-None. Every PR up to #82 is merged. #82 removed `AI_POLICY.md`, added the plans for phases 15 to 17 to `FORK_ROADMAP.md` and added `UPSTREAM_SYNC.md` (documents only; `pre-commit run --all-files` passed, no tests were run). #80 and #81 changed documents only: #80 recorded the end of the performance pass, #81 added the name proposal to `README.md` (`pre-commit run --all-files` passed; no code changed, so no tests were run).
+None. Every PR up to #82 is merged. From #83 on, each PR is listed in the next section and is merged before the next one starts.
+
+## Phases 15 to 17 (started 2026-12-10)
+
+Plans: `FORK_ROADMAP.md`, "Planned phases". Each row is written in the PR itself; the merge commit is in `git log`. "Full local checks" means `pre-commit run --all-files`, lint, type check and build of `main` and the renderer, the unit tests and the interface tests.
+
+| PR  | Phase, step | Change | Validation | Open alerts after |
+| --- | ----------- | ------ | ---------- | ----------------- |
+| #83 | 15, 1 | Dependabot waits 7 days before proposing a new release; the CodeQL action's version comments name the tag of the pinned commit (v4.39.5); the Build workflow can be started by hand on a branch | `pre-commit run --all-files`; workflow files only | Read after the merge: see the next row |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 

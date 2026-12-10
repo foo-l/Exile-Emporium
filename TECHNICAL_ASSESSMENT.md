@@ -66,7 +66,9 @@ Fork PR 55 switches to `app.whenReady()`. Not checked on a packaged build with t
 
 Inherited from upstream and unchanged in the fork. The WebSocket carried no origin check; events on it can enable key logging, read an arbitrary file through the client-log reader, and send input to the focused window. File routes allowed path traversal for raw clients, and requests for missing files were never answered.
 
-Fork PR 56 refuses cross-origin WebSocket handshakes, confines file reads to their directory, and answers 404. Checked on a running build: own page connects, foreign origin refused, traversal and missing files return 404. Still open: clients that send no `Origin` (local programs, and network hosts under `--listen=0.0.0.0`) are accepted, and the upload and proxy routes have no origin check. A per-session token would close this.
+Fork PR 56 refuses cross-origin WebSocket handshakes, confines file reads to their directory, and answers 404. Checked on a running build: own page connects, foreign origin refused, traversal and missing files return 404. At that point clients that send no `Origin` (local programs, and network hosts under `--listen=0.0.0.0`) were still accepted, and the upload and proxy routes had no origin check.
+
+Fork PR 87 adds a key made at every start. The overlay and the tray link carry it in the address of the page; the server answers with an `HttpOnly`, `SameSite=Strict` cookie and redirects to the address without the key. The WebSocket, `/config`, `/uploads` and `/proxy` ask for the cookie and for the same origin; the page itself answers 403 with a short explanation; scripts and images stay open. The proxy no longer forwards the page's `Cookie` header. Checked on a running build on macOS: without the key all of these are refused, the overlay page loads its settings and connects. Not done: a check of the `Host` header (the cookie already stops a foreign name that points at 127.0.0.1), and a way to open the page from another device.
 
 ### A6. Fork state against upstream
 

@@ -8,9 +8,12 @@ import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import {
-  isSameOriginRequest,
+  isAppRequest,
+  isSessionToken,
+  refuseOthers,
   resolveInside,
   serveFile,
+  sessionCookie,
 } from "./host-files/requestGuards";
 import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
@@ -30,7 +33,27 @@ if (!process.env.VITE_DEV_SERVER_URL) {
     )
       return;
 
+    if (isSessionToken(/[?&]token=([0-9a-f]+)/.exec(req.url ?? "")?.[1])) {
+      // the address without the token, so that it stays out of the history
+      res.writeHead(302, {
+        "set-cookie": sessionCookie(),
+        "location": "/index.html",
+      });
+      res.end();
+      return;
+    }
+
     const filePath = req.url === "/" ? "/index.html" : req.url!;
+    if (
+      path.extname(filePath.split("?")[0]) === ".html" &&
+      !isAppRequest(req)
+    ) {
+      res.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
+      res.end(
+        'Open this page from the tray icon of the app ("Open in Browser"). Its address holds a key that changes every time the app starts.',
+      );
+      return;
+    }
     switch (path.extname(filePath)) {
       case ".html":
         res.setHeader("content-type", "text/html");
@@ -83,11 +106,7 @@ export const eventPipe = {
 };
 
 server.on("upgrade", (req, socket, head) => {
-  if (
-    req.url !== "/events" ||
-    // the Vite dev server proxies the socket from its own origin
-    (!process.env.VITE_DEV_SERVER_URL && !isSameOriginRequest(req.headers))
-  ) {
+  if (req.url !== "/events" || !isAppRequest(req)) {
     return req.destroy();
   }
   websocketServer.handleUpgrade(req, socket, head, (ws) => {
@@ -126,6 +145,7 @@ export async function startServer(
 
   server.addListener("request", async (req, res) => {
     if (req.url === "/config") {
+      if (refuseOthers(req, res)) return;
       res.setHeader("content-type", "application/json");
       const resBody: HostState = {
         version: app.getVersion(),

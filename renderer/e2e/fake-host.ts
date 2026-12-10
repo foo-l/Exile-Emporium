@@ -88,9 +88,24 @@ export class FakeHost {
     this.onProxy(/\/api\/trade2\/data\/items$/, (route) =>
       route.fulfill({ json: tradeItems() }),
     );
-    // price overview service: answered as unavailable, prices are then absent
-    this.onProxy(/^api\.exiledexchange2\.dev\//, (route) =>
-      route.fulfill({ status: 503, body: "" }),
+    // price overview service, in the format of the real one
+    this.onProxy(
+      /^api\.exiledexchange2\.dev\/proxy\/data\/item-drop/,
+      (route) => route.fulfill({ path: "public/data/item-drop.json" }),
+    );
+    this.onProxy(
+      /^api\.exiledexchange2\.dev\/proxy\/data\/namespaceMap/,
+      (route) =>
+        route.fulfill({
+          json: {
+            schemaVersion: 1,
+            map: [{ ns: "ITEM", cx: true, url: "currency", type: "Currency" }],
+          },
+        }),
+    );
+    this.onProxy(
+      /^api\.exiledexchange2\.dev\/proxy\/.+\/overviewData/,
+      (route) => route.fulfill({ json: PRICE_OVERVIEW }),
     );
     this.onProxy(/\/api\/trade2\/search\//, (route) =>
       route.fulfill({
@@ -104,7 +119,68 @@ export class FakeHost {
     this.onProxy(/\/api\/trade2\/fetch\//, (route) =>
       route.fulfill({ json: { result: this.listings } }),
     );
+    // bulk exchange: one seller for each currency the page offers to pay with
+    this.onProxy(/\/api\/trade2\/exchange\//, (route) => {
+      const have: string[] = route.request().postDataJSON().query.have;
+      return route.fulfill({
+        json: {
+          id: "bulk1",
+          total: have.length,
+          result: Object.fromEntries(
+            have.map((currency) => [currency, bulkListing(currency)]),
+          ),
+        },
+      });
+    });
   }
+}
+
+// Prices are in divine orbs. The app finds an entry by searching this text, so
+// the key order of a line matters.
+const PRICE_OVERVIEW = {
+  core: {
+    rates: { exalted: 300, chaos: 40 },
+    primary: "divine",
+    secondary: "chaos",
+  },
+  itemOverviews: [
+    {
+      type: "Currency",
+      lines: [
+        {
+          name: "Orb of Alchemy",
+          primaryValue: 0.01,
+          detailsId: "orb-of-alchemy",
+          id: "alch",
+          volumePrimaryValue: 17,
+          maxVolumeCurrency: "chaos",
+          maxVolumeRate: 49,
+          sparkline: { totalChange: 12, data: [0, 3, 5, 4, 8, 10, 12] },
+        },
+      ],
+    },
+  ],
+};
+
+function bulkListing(currency: string) {
+  return {
+    id: currency,
+    listing: {
+      indexed: new Date(Date.now() - 3_600_000).toISOString(),
+      offers: [
+        {
+          exchange: { currency, amount: 7 },
+          item: { amount: 2, stock: 40 },
+        },
+      ],
+      account: {
+        name: `seller_${currency}`,
+        online: { league: "Standard" },
+        lastCharacterName: `char_${currency}`,
+        current: true,
+      },
+    },
+  };
 }
 
 function ndjson<T>(file: string): T[] {

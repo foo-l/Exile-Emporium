@@ -69,3 +69,14 @@ Adds 1(1-4) to 50(46-66) Lightning Damage
 { Suffix Modifier "of the Brute" (Tier: 8) — Attribute }
 +8(5-8) to Strength
 `;
+
+export const ALCHEMY_STACK = `Item Class: Stackable Currency
+Rarity: Currency
+Orb of Alchemy
+--------
+Stack Size: 5/20
+--------
+Upgrades a Normal item to a Rare item with 4 modifiers
+--------
+Right click this item then left click a normal item to apply it.
+`;

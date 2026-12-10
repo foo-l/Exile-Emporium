@@ -169,11 +169,22 @@ export const usePoeninja = createGlobalState(() => {
       isLoading.value = true;
       downloadController = new AbortController();
 
-      ITEM_DROP.value = JSON.parse(
-        await Host.proxy("api.exiledexchange2.dev/proxy/data/item-drop.json", {
-          signal: downloadController.signal,
-        }).then((r) => r.text()),
+      // requested together, then used in the same order as before
+      const { signal } = downloadController;
+      const fetchText = (path: string) =>
+        Host.proxy(`api.exiledexchange2.dev/proxy/${path}`, { signal }).then(
+          (r) => r.text(),
+        );
+      const itemDrop = fetchText("data/item-drop.json");
+      const namespaceMap = fetchText("data/namespaceMap.json");
+      const overview = fetchText(
+        `${selectedLeagueToUrl(true)}/overviewData.json`,
       );
+      // a failure is reported where the file is awaited, not as unhandled
+      namespaceMap.catch(() => {});
+      overview.catch(() => {});
+
+      ITEM_DROP.value = JSON.parse(await itemDrop);
 
       availableCoreCurrencies.value = getAvailableCoreCurrencies().map(
         (currency) => ({
@@ -188,21 +199,8 @@ export const usePoeninja = createGlobalState(() => {
         selectedCoreCurrencyId.value = "exalted";
       }
 
-      const ninjaSchema: NinjaSchema = JSON.parse(
-        await Host.proxy(
-          "api.exiledexchange2.dev/proxy/data/namespaceMap.json",
-          {
-            signal: downloadController.signal,
-          },
-        ).then((r) => r.text()),
-      );
-      const response = await Host.proxy(
-        `api.exiledexchange2.dev/proxy/${selectedLeagueToUrl(true)}/overviewData.json`,
-        {
-          signal: downloadController.signal,
-        },
-      );
-      const jsonBlob = await response.text();
+      const ninjaSchema: NinjaSchema = JSON.parse(await namespaceMap);
+      const jsonBlob = await overview;
 
       const ninjaXchg = parseXchg(jsonBlob);
 

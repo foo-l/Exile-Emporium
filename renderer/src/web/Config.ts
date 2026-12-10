@@ -154,6 +154,7 @@ export interface Config {
     hotkey: string | null;
     send: boolean;
   }>;
+  chatKey: string;
   clientLog: string | null;
   gameConfig: string | null;
   windowTitle: string;
@@ -175,7 +176,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 41,
+  configVersion: 42,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -218,6 +219,7 @@ export const defaultConfig = (): Config => ({
       send: true,
     },
   ],
+  chatKey: "Enter",
   clientLog: null,
   gameConfig: null,
   windowTitle: "",
@@ -758,6 +760,12 @@ function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 41;
   }
+
+  if (config.configVersion < 42) {
+    config.chatKey = "Enter";
+
+    config.configVersion = 42;
+  }
   /* eslint-enable */
 
   return config as unknown as Config;
@@ -925,5 +933,6 @@ function getConfigForHost(): HostConfig {
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
+    chatKey: config.chatKey,
   };
 }

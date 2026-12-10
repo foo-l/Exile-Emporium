@@ -1,5 +1,9 @@
 <template>
   <div class="max-w-md p-2">
+    <div class="mb-4 flex">
+      <label class="flex-1">{{ t("settings.chat_key") }}</label>
+      <hotkey-input v-model="chatKey" required no-mod-keys class="w-48" />
+    </div>
     <div class="mb-4 flex flex-col gap-y-4">
       <div
         class="flex flex-col gap-y-1"
@@ -34,7 +38,7 @@
 import { defineComponent, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import UiToggle from "@/web/ui/UiToggle.vue";
-import { configProp } from "./utils";
+import { configProp, configModelValue } from "./utils";
 import HotkeyInput from "./HotkeyInput.vue";
 
 export default defineComponent({
@@ -46,6 +50,7 @@ export default defineComponent({
 
     return {
       t,
+      chatKey: configModelValue(() => props.config, "chatKey"),
       commands: computed(() => props.config.commands),
       addComand() {
         props.config.commands.push({

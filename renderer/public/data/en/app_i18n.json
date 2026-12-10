@@ -392,6 +392,7 @@
     "last_char_name": "Last character name",
     "chat_cmd_add": "Add command",
     "chat_cmd_send": "press Enter",
+    "chat_key": "Key that opens chat in game",
     "no_key": "Not Set",
     "clear_hotkey": "You can clear hotkey by pressing Backspace",
     "overlay": "Overlay",

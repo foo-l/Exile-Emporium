@@ -18,6 +18,7 @@ export interface HostConfig {
   libraryOutputPath: string | null;
   initialDelay: number;
   hideOverlayOnBlur: boolean;
+  chatKey: string;
 }
 
 export type ItemCopyMode = "advanced" | "plain";

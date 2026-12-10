@@ -4,7 +4,7 @@ import {
   ITEM_NS_NAMES,
   UNIQUE_NS_NAMES,
 } from "@/assets/data";
-import { ItemCategory } from "./meta";
+import { ACCESSORY, ARMOUR, ItemCategory, WEAPON } from "./meta";
 import { ItemRarity } from "./ParsedItem";
 import { ModifierType } from "./modifiers";
 import { linesToStatStrings, tryParseTranslation } from "./stat-translations";
@@ -14,8 +14,32 @@ const SECTION_SEPARATOR = "--------";
 const ITEM_CLASS_PLACEHOLDER = "OCR";
 // "Physical Damage: 36-61", "Stack Size: 3/20"
 const PROPERTY_LINE = /^[^:]+: \S/;
-// Text after the tooltip belongs to the rest of the screen.
-const MAX_UNRECOGNIZED_RUN = 3;
+// A tooltip is shorter than this; the rest of the screen is not scanned.
+const MAX_TOOLTIP_LINES = 40;
+// Unrecognized lines in a row that end the tooltip. Flasks and charms have
+// several property lines without a colon, modifiers rarely miss twice.
+const MAX_UNRECOGNIZED_RUN = { properties: 6, modifiers: 3 };
+// A misread last modifier looks like the text below the tooltip, so this many
+// unrecognized lines are kept after the last recognized one.
+const KEPT_TRAILING_LINES = 2;
+// Every other category is copied by the game without a rarity.
+const HAS_RARITY = new Set<ItemCategory>([
+  ...WEAPON,
+  ...ARMOUR,
+  ...ACCESSORY,
+  ItemCategory.Quiver,
+  ItemCategory.Flask,
+  ItemCategory.Charm,
+  ItemCategory.Jewel,
+  ItemCategory.Map,
+  ItemCategory.Tablet,
+  ItemCategory.Relic,
+]);
+const STAT_TYPES = [
+  ModifierType.Explicit,
+  ModifierType.Implicit,
+  ModifierType.Sanctum,
+];
 
 export interface OcrItemDraft {
   /** Header and tooltip lines of the item, one modifier per line. */
@@ -32,7 +56,7 @@ interface Header {
 
 interface BodyLine {
   text: string;
-  section: "properties" | "own" | "modifiers";
+  section: "properties" | "own" | "modifiers" | "ignored";
   recognized: boolean;
 }
 
@@ -42,23 +66,47 @@ interface BodyLine {
  */
 export function findItemInOcrText(ocrText: string): OcrItemDraft | undefined {
   const lines = toLines(ocrText);
+  let best:
+    { header: Header; body: BodyLine[]; recognized: number } | undefined;
   for (const header of findHeaders(lines)) {
-    const body = classifyBody(lines.slice(header.start + header.lines.length));
+    const bodyStart = header.start + header.lines.length;
+    const body = classifyBody(
+      lines.slice(bodyStart, bodyStart + MAX_TOOLTIP_LINES),
+    );
     let end = 0;
-    for (let i = 0; i < body.length && i - end < MAX_UNRECOGNIZED_RUN; i += 1) {
-      if (body[i].recognized) end = i + 1;
+    let recognized = 0;
+    for (let i = 0; i < body.length; i += 1) {
+      if (body[i].recognized) {
+        end = i + 1;
+        recognized += 1;
+      } else if (i - end + 1 >= MAX_UNRECOGNIZED_RUN[phaseOf(body[i])]) {
+        break;
+      }
     }
     // a base type inside a longer line is only an item if a tooltip follows
-    if (!end && header.rarity === ItemRarity.Magic) continue;
-
-    return {
-      text: [...header.lines, ...body.slice(0, end).map((line) => line.text)]
-        .join("\n")
-        .trim(),
-      rarity: header.rarity,
-    };
+    if (!recognized && header.rarity === ItemRarity.Magic) continue;
+    // an item name can also appear in chat or a stash tab: the candidate
+    // followed by the most tooltip lines is the one under the cursor, and
+    // of two above the same lines the nearer one
+    if (
+      !best ||
+      recognized > best.recognized ||
+      (recognized === best.recognized &&
+        header.rarity !== ItemRarity.Magic &&
+        header.start > best.header.start)
+    ) {
+      const kept = recognized ? end + KEPT_TRAILING_LINES : 0;
+      best = { header, body: body.slice(0, kept), recognized };
+    }
   }
-  return undefined;
+  if (!best) return undefined;
+
+  return {
+    text: [...best.header.lines, ...best.body.map((line) => line.text)].join(
+      "\n",
+    ),
+    rarity: best.header.rarity,
+  };
 }
 
 /**
@@ -70,9 +118,17 @@ export function createClipboardFromOcr(
   itemText: string,
   rarity: ItemRarity | undefined,
 ): string | undefined {
-  const lines = toLines(itemText);
+  let lines = toLines(itemText);
   const headerLength =
     rarity === ItemRarity.Rare || rarity === ItemRarity.Unique ? 2 : 1;
+  if (headerLength === 1 && lines.length > 1) {
+    // a line of other text above a normal item was taken for a rare name
+    const bases = lowerCaseIndex(ITEM_NS_NAMES());
+    const base = bases.get(lines[1].toLowerCase());
+    if (base && !bases.has(lines[0].toLowerCase())) {
+      lines = [base, ...lines.slice(2)];
+    }
+  }
   if (lines.length < headerLength) return undefined;
 
   const rarityText = {
@@ -117,15 +173,15 @@ function lowerCaseIndex(names: Iterable<string>): Map<string, string> {
 function* findHeaders(lines: string[]): Generator<Header> {
   const bases = lowerCaseIndex(ITEM_NS_NAMES());
   const uniques = lowerCaseIndex(UNIQUE_NS_NAMES());
-  const isGear = (base: string) => {
+  const hasRarity = (base: string) => {
     const category = ITEM_BY_TRANSLATED("ITEM", base)?.[0].craftable?.category;
-    return category != null && category !== ItemCategory.Currency;
+    return category != null && HAS_RARITY.has(category);
   };
 
   for (const [i, line] of lines.entries()) {
     const base = bases.get(line.toLowerCase());
     if (!base) continue;
-    if (!isGear(base)) {
+    if (!hasRarity(base)) {
       yield { start: i, lines: [base] };
       continue;
     }
@@ -143,6 +199,7 @@ function* findHeaders(lines: string[]): Generator<Header> {
   }
 
   // magic items: "<prefix> <base type> <suffix>" on one line
+  // shortcut: needs spaces between words, so not Japanese or Chinese names.
   for (const [i, line] of lines.entries()) {
     const words = line.split(" ");
     for (let length = words.length - 1; length > 0; length -= 1) {
@@ -153,7 +210,7 @@ function* findHeaders(lines: string[]): Generator<Header> {
             .join(" ")
             .toLowerCase(),
         );
-        if (!base || !isGear(base)) continue;
+        if (!base || !hasRarity(base)) continue;
         const name = [
           ...words.slice(0, start),
           base,
@@ -165,9 +222,13 @@ function* findHeaders(lines: string[]): Generator<Header> {
   }
 }
 
+function phaseOf(line: BodyLine): "properties" | "modifiers" {
+  return line.section === "properties" ? "properties" : "modifiers";
+}
+
 function isOwnSection(line: string): boolean {
   return (
-    line.startsWith(_$.REQUIRES) ||
+    _$.REQUIRES_LINE.test(line) ||
     line.startsWith(_$.ITEM_LEVEL) ||
     line.startsWith(_$.GRANTS_SKILL) ||
     line === _$.CORRUPTED ||
@@ -180,12 +241,11 @@ function isOwnSection(line: string): boolean {
 
 function isStat(line: string): boolean {
   const stat = linesToStatStrings([line]).next();
-  return (
-    !stat.done &&
-    [ModifierType.Explicit, ModifierType.Implicit].some((type) =>
-      tryParseTranslation(stat.value, type),
-    )
-  );
+  if (stat.done) return false;
+  return STAT_TYPES.some((type) => {
+    const parsed = tryParseTranslation(stat.value, type);
+    return parsed != null && type in parsed.stat.trade.ids;
+  });
 }
 
 function classifyBody(lines: string[]): BodyLine[] {
@@ -198,20 +258,29 @@ function classifyBody(lines: string[]): BodyLine[] {
     if (isOwnSection(text)) {
       inProperties = false;
       body.push({ text, section: "own", recognized: true });
-    } else if (isStat(text)) {
-      inProperties = false;
-      body.push({ text, section: "modifiers", recognized: true });
-    } else if (inProperties) {
-      const recognized = PROPERTY_LINE.test(text);
-      body.push({ text, section: "properties", recognized });
-    } else if (next && !isOwnSection(next) && isStat(`${text} ${next}`)) {
+    } else if (text.startsWith(_$.REQUIRES)) {
+      // misread requirements would stop the parser; keep them out of its way
+      body.push({ text, section: "ignored", recognized: false });
+    } else if (
+      next &&
+      !isOwnSection(next) &&
+      !isStat(next) &&
+      isStat(`${text} ${next}`)
+    ) {
       // the tooltip wrapped a long modifier
+      inProperties = false;
       body.push({
         text: `${text} ${next}`,
         section: "modifiers",
         recognized: true,
       });
       i += 1;
+    } else if (isStat(text)) {
+      inProperties = false;
+      body.push({ text, section: "modifiers", recognized: true });
+    } else if (inProperties) {
+      const recognized = PROPERTY_LINE.test(text);
+      body.push({ text, section: "properties", recognized });
     } else {
       body.push({ text, section: "modifiers", recognized: false });
     }

@@ -11,7 +11,7 @@ This phase investigates GeForce NOW only. It does not add other cloud providers.
 1. The item-check shortcut first asks the local clipboard service for item text.
 2. If clipboard acquisition fails and experimental OCR is enabled, `Shortcuts.captureAndSendItemText` asks `GameWindow.captureScreenshot` for a frame.
 3. On startup, `GameWindow` enumerates host window sources where the OS allows it and resolves an automatic target. It selects a single visible PoE 1/PoE 2 title, or a single GFN client title when the streamed game title is not exposed. An explicit `windowTitle` remains a manual override. The same resolved title is used for overlay attachment and screenshot selection.
-4. The bundled Tesseract WASM worker recognizes text. The existing price-check window lets the user review the OCR draft and fill in item class and rarity.
+4. The bundled Tesseract WASM worker recognizes text. The price-check window finds the item in the recognized text, proposes its rarity, and lets the user correct both before the search.
 5. `OverlayController.attachByTitle` attaches the overlay to a host window title.
 
 Relevant code: `main/src/shortcuts/Shortcuts.ts`, `main/src/windowing/GameWindow.ts`, `main/src/windowing/OverlayWindow.ts`, `main/src/vision/link-main.ts`, and `main/src/vision/link-worker.ts`.

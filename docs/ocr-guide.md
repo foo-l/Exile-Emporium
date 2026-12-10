@@ -24,13 +24,15 @@ Before pressing the hotkey, keep both icons fully visible and ensure the text is
 
 Enable **Experimental screen OCR fallback** in General settings to opt in. It is off by default. The existing price-check hotkey first tries the normal clipboard path. If that fails and OCR is enabled, EE2 captures the configured game window, recognizes all text in it, and looks for an item whose name or base type is in its item data. There is no separate capture action.
 
-Before parsing, the price-check window shows the lines it attributes to the item and the rarity it inferred, and lets you correct both. If no known item is found, it shows all recognized text instead: put the item name on the first line and, for rare and unique items, the base type on the second line.
+Before parsing, the price-check window shows the lines it attributes to the item and the rarity it inferred, and lets you correct both. If no known item is found, or the corrected text cannot be parsed, it keeps the text and says so: put the item name on the first line and, for rare and unique items, the base type on the second line.
 
 Limits of the text conversion:
 
 - Gems are not located automatically.
 - The screen does not show which modifiers are implicit, enchanted, or from runes. Lines are searched as explicit modifiers first and as implicit modifiers second.
-- A normal item is reported as rare when other text sits directly above its name; change the rarity before continuing.
+- A normal item is reported as rare when other text sits directly above its name; change the rarity before continuing. Currency and other items without a rarity use the `—` entry.
+- Up to two lines below the last recognized line are kept, because a misread last modifier cannot be told apart from the text under the tooltip. Delete them if they do not belong to the item.
+- Magic items are found by spaces between words, so not in Japanese or Chinese.
 - Elemental damage per element is not read from the weapon properties, because the screen distinguishes elements by colour only.
 - Lines that match no known modifier are listed as unknown modifiers and are not searched.
 

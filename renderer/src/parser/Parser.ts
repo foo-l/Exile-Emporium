@@ -1321,6 +1321,29 @@ function parseModifiers(section: string[], item: ParsedItem) {
   return "SECTION_PARSED";
 }
 
+function plainModifierTypes(
+  modType: ModifierType,
+  item: ParsedItem,
+): ModifierType[] {
+  if (modType !== ModifierType.Explicit) return [modType];
+  if (item.category === ItemCategory.Relic) return [ModifierType.Sanctum];
+  // text read from the screen has no "(implicit)" tag
+  return [ModifierType.Explicit, ModifierType.Implicit];
+}
+
+// A stat can be found by its text and still have no trade id for this
+// modifier type; a filter built from it would break the trade request.
+export function isSearchableModifier(mod: ParsedModifier): boolean {
+  return (
+    mod.stats.length > 0 &&
+    mod.stats.every(
+      ({ stat }) =>
+        mod.info.type in stat.trade.ids ||
+        stat.ref.startsWith(_$REF.GRANTS_SKILL),
+    )
+  );
+}
+
 // Item text without "{ Prefix Modifier ... }" headers: copied without the
 // advanced description, or read from the screen by OCR.
 // shortcut: one modifier per line, upgrade if plain multi-line modifiers matter.
@@ -1342,12 +1365,7 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
   const unknown: ParsedItem["unknownModifiers"] = [];
   for (const line of section) {
     const { modType, lines } = parseModType([line]);
-    // text read from the screen has no "(implicit)" tag
-    const types =
-      modType === ModifierType.Explicit
-        ? [ModifierType.Explicit, ModifierType.Implicit]
-        : [modType];
-    const mod = types
+    const mod = plainModifierTypes(modType, item)
       .map((type) => {
         const candidate: ParsedModifier = {
           info: { type, tags: [] },
@@ -1360,7 +1378,7 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
         );
         return candidate;
       })
-      .find((candidate) => candidate.stats.length);
+      .find(isSearchableModifier);
     if (mod) {
       mods.push(mod);
     } else {

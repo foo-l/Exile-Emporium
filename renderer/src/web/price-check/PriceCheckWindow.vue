@@ -78,12 +78,14 @@
             <div v-if="!ocrItemFound" class="text-orange-300">
               {{ t("app.ocr_item_not_found") }}
             </div>
-            <label v-if="ocrItemRarity"
+            <label
               >{{ t("app.ocr_rarity") }}
               <select
                 v-model="ocrItemRarity"
                 class="w-full rounded bg-gray-900 p-1"
               >
+                <!-- currency and other items without a rarity -->
+                <option :value="undefined">—</option>
                 <option :value="ItemRarity.Normal">
                   {{ t("app.normal") }}
                 </option>
@@ -417,10 +419,15 @@ export default defineComponent({
         ocrDraft.value,
         ocrItemRarity.value,
       );
-      if (!clipboard) return;
+      const parsed = clipboard ? handleItemPaste({ clipboard }) : undefined;
+      if (!parsed?.isOk()) {
+        // keep the text so it can be corrected
+        ocrItemFound.value = false;
+        return;
+      }
       ocrDraft.value = null;
-      item.value = handleItemPaste({ clipboard });
-      if (item.value.isOk()) queuePricesFetch();
+      item.value = parsed;
+      queuePricesFetch();
     }
 
     function handleIdentification(identified: ParsedItem) {

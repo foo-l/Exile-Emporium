@@ -141,7 +141,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| (this PR) | `fix/thai-ocr-model` | Thai is an app language but had no OCR model, so OCR with "same as app language" failed with `Unsupported OCR language: th`. Adds the pinned `tha` model, the settings option, and an interface test that every app language is an OCR language | main `check-types`/`lint`/`build`; `verify:ocr-models` initialized all 10 languages including `tha+eng`; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips was not measured |
+| #65 | `fix/thai-ocr-model` | Thai is an app language but had no OCR model, so OCR with "same as app language" failed with `Unsupported OCR language: th`. Adds the pinned `tha` model, the settings option, and an interface test that every app language is an OCR language | main `check-types`/`lint`/`build`; `verify:ocr-models` initialized all 10 languages including `tha+eng`; renderer lint/build, 615 unit tests, 8 interface tests. Recognition accuracy on Thai tooltips was not measured |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -163,7 +163,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 ## Active phase: feature review through the interface tests
 
 - **Method:** every sample item of the unit tests (29) was price checked through the built renderer; every menu widget, every settings page, the OCR notices for each OS and GeForce NOW, both OCR errors, item check, the six hotkey actions and all nine non-English app languages were opened with console and page errors recorded.
-- **Found and fixed:** no OCR model for Thai (this PR).
+- **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
 - **Next, in order:** the remaining implementable items of `UPSTREAM_AUDIT.md`, one small PR each; then the performance pass.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).

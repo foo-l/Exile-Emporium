@@ -33,6 +33,10 @@
             class="mb-1 flex-1 rounded bg-gray-900 px-1"
           />
         </div>
+        <div v-if="customLeagueId" class="-mt-3 mb-4 text-gray-500">
+          <i class="fas fa-info-circle"></i>
+          {{ t("settings.private_league_sign_in") }}
+        </div>
       </template>
     </div>
     <ui-error-box v-else class="mb-4">

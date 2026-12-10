@@ -4,14 +4,14 @@ The price-check widget: it receives item text from main, parses it, and shows fi
 
 ## Key files
 
-- `PriceCheckWindow.vue`: the widget. Handles `MAIN->CLIENT::item-text` (OCR hint, OCR draft review, parse errors) and the built-in browser. Its `widget.initInstance` holds the default settings.
+- `PriceCheckWindow.vue`: the widget. Handles `MAIN->CLIENT::item-text` (OCR hints and notices, OCR draft review, parse errors) and the built-in browser. Its `widget.initInstance` holds the default settings.
 - `CheckedItem.vue`: builds the filter presets for a parsed item and picks the item search (`trade`) or bulk exchange (`bulk`) view.
 - `settings-price-check.vue`: the widget's settings page, listed in `renderer/src/web/settings/SettingsWindow.vue`.
 
 ## Rules
 
 - A new widget setting needs a field in `PriceCheckWidget` (`renderer/src/web/overlay/widgets.ts`), a default in `initInstance`, a control in `settings-price-check.vue`, and the migration described in [../AGENTS.md](../AGENTS.md).
-- OCR: main sends `ocrSuggestion` (show the enable hint) or `ocrDraft` (show recognized text for review). The widget never starts OCR; reviewed text goes through `createClipboardFromOcr` from `@/parser` before parsing.
+- OCR: main sends `ocrSuggestion` (show the enable hint), `ocrNotice` (`press-again` or `reading`) or `ocrDraft` (show recognized text for review). The widget never starts OCR; reviewed text goes through `createClipboardFromOcr` from `@/parser` before parsing.
 
 ## Tests
 

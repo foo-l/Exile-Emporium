@@ -1,6 +1,6 @@
 # maintainers/archive/
 
-Dated reviews of the fork, kept as written on their date. The current state is in `../history.md` and `../roadmap.md`.
+Dated reviews of the fork, kept as written on their date. The current state is in `../status.md`, the plan in `../roadmap.md`.
 
 ## Key files
 
@@ -9,8 +9,8 @@ Dated reviews of the fork, kept as written on their date. The current state is i
 
 ## Rules
 
-- Do not rewrite or correct earlier text, including file names that have moved since. Put corrections and new findings in `../history.md` or in a new file named `<topic>-<YYYY-MM-DD>.md`.
-- Exception: each upstream sync appends its record to `upstream-audit-2026-12-10.md` (`../upstream-sync.md`, step 5).
+- Do not rewrite or correct earlier text, including file names that have moved since. Put corrections and new findings in `../status.md` or `../roadmap.md`, or in a new file named `<topic>-<YYYY-MM-DD>.md`.
+- Each upstream sync is recorded in `../history.md`, "Upstream syncs"; `upstream-audit-2026-12-10.md` is only read, to find fixes already taken.
 - Issue and pull request numbers here are upstream numbers unless written as "fork PR"; write them as plain text, not links.
 
 ## Tests

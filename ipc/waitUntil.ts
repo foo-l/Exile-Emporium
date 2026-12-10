@@ -16,3 +16,17 @@ export async function waitUntil(
 
   return true;
 }
+
+/** Calls `probe` every `intervalMs` until it returns a value. */
+export async function pollFor<T>(
+  probe: () => Promise<T | undefined>,
+  intervalMs: number,
+): Promise<T> {
+  for (;;) {
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, intervalMs);
+    });
+    const value = await probe();
+    if (value !== undefined) return value;
+  }
+}

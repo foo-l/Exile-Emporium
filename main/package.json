@@ -56,6 +56,11 @@
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-promise": "^6.0.0"
   },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch@9": "^11.0.8",
+    "minimatch@10": "^11.0.8"
+  },
   "allowScripts": {
     "electron@45.6.1": true,
     "electron-winstaller@5.4.0": true,

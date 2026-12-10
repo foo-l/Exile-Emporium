@@ -66,7 +66,6 @@ function getOcrAssetsDir() {
     "spa.traineddata",
     "por.traineddata",
     "fra.traineddata",
-    "ita.traineddata",
     "heist-lock.bmp",
   ];
   if (

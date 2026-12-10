@@ -17,7 +17,7 @@ Before changing this repository, read [`PROJECT_STATUS.md`](PROJECT_STATUS.md) a
 - Users should need only basic platform actions. Automate setup and bundle required runtime/data where licensing and release size allow.
 - OCR is experimental, off by default, user-disableable, and invoked through the existing item hotkey only when normal clipboard acquisition fails and OCR is enabled. Never add a separate capture-text action or silently enable OCR.
 - When the normal clipboard path fails, inform the user that experimental OCR is available. Detect the host OS and detect GeForce NOW on a best-effort basis through reusable shared code; use this for accurate guidance. GFN detection must not itself trigger screen-capture permission prompts.
-- Multilingual OCR must include Italian. Keep OCR recognition-language support distinct from Italian parser, trade-site, and item-data localization.
+- Italian is out of scope for now. The game has no Italian client, so Italian (interface, OCR model, parser, trade site, item data) will be done together in a later phase; do not add parts of it piecemeal.
 - Current cloud investigation scope is GeForce NOW only. Explore alternative GFN architectures; do not add support for other cloud providers unless the user changes scope.
 - Preserve upstream attribution. Keep repository docs accurate for this fork and avoid AI-generated filler or session transcripts.
 

@@ -21,6 +21,17 @@ describe("Parse Item Properties", () => {
     await init("en");
   });
 
+  it("does not let performance marks pile up from one parse to the next", () => {
+    parseClipboard(RareItem.rawText);
+    const afterOne = performance.getEntriesByType("mark").length;
+
+    parseClipboard(RareItem.rawText);
+    parseClipboard(RareItem.rawText);
+
+    expect(afterOne).toBeGreaterThan(0);
+    expect(performance.getEntriesByType("mark")).toHaveLength(afterOne);
+  });
+
   it("parses bow dps", () => {
     const item = parseClipboard(RareItem.rawText);
 

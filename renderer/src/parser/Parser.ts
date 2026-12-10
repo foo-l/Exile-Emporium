@@ -188,6 +188,9 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
 
 export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
   try {
+    // Marks are only looked at in the devtools timeline, which keeps its own
+    // copy. Left alone, the 70 or so marks of every parse stay in memory.
+    performance.clearMarks();
     performance.mark("parse-start");
     let sections = itemTextToSections(clipboard);
 

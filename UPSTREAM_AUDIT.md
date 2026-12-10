@@ -35,13 +35,17 @@ Fork PRs 48 to 54 were merged on 2026-12-10 with all checks passing; merge commi
 | 68 | French modifier headers give the modifier's name, tier and prefix or suffix | Issue 811 (remaining defect) |
 | 69 | Setting for the key that opens chat in game | Issue 899 |
 | 70 | Adapted PR 1015: setting to open magic items on the "Base item" filter | PR 1015, issue 808 |
+| 64, 67, 73 | Tests of the trade request: unit tests of `createTradeRequest`, and interface tests that run a search, a fetch and a bulk exchange search against a fake trade site | Issue 554 |
+| 78 | Hint under the private league field that the trade site needs a sign-in through the built-in browser | Issue 832 |
 
 Not done, with the reason:
 
 | Upstream item | Why it is still open in the fork |
 |---|---|
 | Issue 471, second symptom (unique stats shown as "Roll is not variable" for text without roll ranges) | Needs the roll range of every unique modifier, which the bundled data does not have. |
-| Issue 832 (private-league sign-in hint) | Low priority text change. |
+| Issue 310 (chaos damage is not part of weapon DPS) | The parser needs the game's label of the "Chaos Damage" line in each of the ten languages. The bundled strings do not have it; it must be exported from the game files with `dataParser` (`ItemDisplayWeaponChaosDamage`). Whether the trade site's DPS filter counts chaos damage is also unverified. |
+| Issue 229 (mouse buttons as hotkeys) | Needs a new hotkey model: the hotkey field records key presses only, the shared key table has no mouse codes, and the main process would have to listen to mouse buttons globally. Not a small change, and it cannot be tried without the game. |
+| Issue 367 (`@last` anywhere in a chat command) | The app handles `@last` only at the start or the end of a message. Anywhere else it would have to find out the last whisper's sender itself, from the clipboard or the game's log file; upstream has not settled the design either. |
 | PRs 1003, 985, 964 | Rejected; reasons in the PR section. |
 
 ## Open upstream pull requests

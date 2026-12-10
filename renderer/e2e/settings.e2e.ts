@@ -109,3 +109,16 @@ test('a magic item opens on the "Base item" filter when that is the default', as
     /active/,
   );
 });
+
+test("entering a private league explains that the trade site needs a sign-in", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  const hint = page.getByText("Private leagues need you to sign in");
+  await expect(hint).toBeHidden();
+
+  await page.getByPlaceholder("My League (PL12345)").fill("My League (PL1)");
+
+  await expect(hint).toBeVisible();
+});

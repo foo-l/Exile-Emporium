@@ -11,6 +11,7 @@
     "lint": "eslint src",
     "fix": "eslint src --fix",
     "check-types": "tsc --noemit",
+    "test": "node --test build/unzip.test.mjs",
     "format": "prettier . --write "
   },
   "author": {
@@ -39,12 +40,12 @@
     "electron-updater": "^6.8.11",
     "esbuild": "^0.28.0",
     "eslint-config-prettier": "^9.1.0",
-    "extract-zip": "^2.0.1",
     "ini": "^6.0.0",
     "patch-package": "^8.0.1",
     "prettier": "3.4.2",
     "typescript": "5.9.x",
-    "ws": "^8.23.0"
+    "ws": "^8.23.0",
+    "yauzl": "^3.3.1"
   },
   "optionalDependencies": {
     "@typescript-eslint/eslint-plugin": "^5.0.0",
@@ -54,9 +55,6 @@
     "eslint-plugin-import": "^2.20.2",
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-promise": "^6.0.0"
-  },
-  "overrides": {
-    "yauzl": "^3.3.1"
   },
   "allowScripts": {
     "electron@45.6.1": true,

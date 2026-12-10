@@ -1,6 +1,6 @@
 # Exiled Exchange 2 fork: project status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 ## Purpose
 
@@ -39,7 +39,7 @@ To keep the work reviewable, the technical OCR work was split further: PR 7 is t
 
 ## Original assessment deliverables still required
 
-The first request was a comprehensive technical assessment before implementation. Implementation began after the user's steering, but the assessment still needs to be written as `TECHNICAL_ASSESSMENT.md` against the current fork. It must include:
+The first request was a comprehensive technical assessment before implementation. It is written as `TECHNICAL_ASSESSMENT.md` (fork PR #58, open). Part A holds findings checked by running something; Part B holds source-reading reviews that still need confirmation. The required contents were:
 
 - Architecture overview and data/input flow.
 - Bug inventory with reproduction status, severity/impact, source locations, and classification as confirmed bug, environment-specific limitation, or feature request.
@@ -68,7 +68,7 @@ Make this an evidence report, not marketing copy. Cite source paths, issue/PR UR
 | #8 | Multilingual OCR models, including Italian, and CI model initialization | Merged into fork `master` (`fd89561ebc206e4a50817f87bd9169c133bb4447`) |
 | #9 | GFN feasibility research | Merged into fork `master` (`0e9c2ecc906681dfc133353a197eb3a908f5c726`) |
 | #10 | Automatic PoE 1/2 and GFN host window targeting | Merged into fork `master` (`23c6a32951b06d10a267a41ea71ae413d90fc139`) |
-| #11 | Load the resolved OCR language plus English | Open; refreshed onto `master`; local main/renderer checks and sequential 10-locale pair verification passed |
+| #11 | Load the resolved OCR language plus English | Merged into fork `master` (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`); all 8 PR checks passed |
 | #13–#45 | Dependency and security automation (`#21`) plus Dependabot updates (`#13`–`#20`, `#22`–`#32`, `#34`–`#45` merged; `#12` and `#33` closed) | Merged into fork `master` |
 
 The user confirmed PRs #1 and #2 were merged. The remaining merged status is from the project work record; verify against fork GitHub if this table is edited.
@@ -99,11 +99,62 @@ The user confirmed PRs #1 and #2 were merged. The remaining merged status is fro
 
 ## Priority update: repository security automation
 
-The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180 to 7 (3 high `tar` in `/main`, 2 medium `minimatch` in `/renderer`, and 2 medium `@vitest/mocker` in `/renderer`). Counts change as alerts update.
+The user moved fork security automation and dependency maintenance ahead of PR #11. Dependabot vulnerability alerts and automated security fixes are enabled on the fork; secret scanning and push protection were already enabled. Dependabot coverage now includes `/main`, `/renderer`, `/docs`, and GitHub Actions. Fork PR #21 and Dependabot PRs #13–#45 (with `#12` and `#33` closed as superseded/replaced) reduced open Dependabot alerts from 180. The count of 7 recorded on 2026-12-07 was not accurate: on 2026-12-10 GitHub reports 59 open alerts (29 in `/main`, 4 in `/renderer`, 26 in `/docs`; 27 high, 28 moderate, 4 low), nearly all in transitive development dependencies. A lockfile-only fix is tracked as the next maintenance PR.
 
 Fork PR #21 merged as `06b16f5f3c910fd21cbe0672da399a4662a55904`. It adds weekly Dependabot updates for all three npm projects and GitHub Actions, Dependency Review, CodeQL, zizmor, Scorecard, and manual dispatch for the existing test workflow. Do not enable auto-merge. Keep dependency updates separate and test production and development changes deeply before approving or merging.
 
-PR #11 has been synced with current `master` (including the Electron 45, electron-builder/electron-updater, and Dependabot merges) and re-verified locally before checking CI and merging.
+PR #11 merged into `master` as `19537de1aefa6b3abdb9bf4512ee5fc06acef578` after local `main`/`renderer`/`verify:ocr-models` checks and all 8 GitHub PR checks passed.
+
+## Open fork PRs (2026-12-10)
+
+None is merged and no GitHub check has run on any of them, because Actions is disabled (next section). Each was validated locally on macOS arm64 only. PRs #49–#57 and #59 are based on `sync/upstream-dev`, so #48 must merge first. #61 is based on #57.
+
+| PR | Branch | Scope | Local validation |
+|---|---|---|---|
+| #46 | `chore/fork-docs-and-setup` | Fork docs, templates, `SECURITY.md`, workflow hardening, this status record | `actionlint`, `pre-commit run --all-files`, `npx vitepress build` |
+| #47 | `chore/dependency-audit-fixes` | `npm audit fix` in `main`, `renderer`, `docs`; vitest `^4.1.12` | main and renderer lint/build, renderer tests |
+| #48 | `sync/upstream-dev` | Merge of 40 `upstream/dev` commits; config version renumbered to 40 | main `check-types`/`lint`/`build`/`verify:ocr-models`; renderer lint/build, 576 tests; unsigned macOS package with 10 models |
+| #49 | `port/upstream-1084-unrevealed-mods` | Port of upstream PR 1084 | renderer lint/build/tests |
+| #50 | `port/upstream-1088-empty-augment-sockets` | Port of upstream PR 1088 | renderer lint/build/tests |
+| #51 | `port/upstream-1080-hook-listener-errors` | Adapted from upstream PR 1080: input-hook listener errors are logged instead of aborting the process | main checks, 3 new tests |
+| #52 | `port/upstream-1078-linux-chat-focus` | Adapted from upstream PR 1078: wait for chat focus on Linux | main checks, new test; not run on Linux |
+| #53 | `fix/upstream-issue-audit-small-fixes` | Four small fixes from the upstream issue audit (382, 303, 451, 981) | renderer lint/build/tests |
+| #54 | `fix/ocr-tooltip-text-parsing` | OCR text is located, sectioned, and parsed with modifiers; plain copied text gets its modifiers; item class input removed | renderer lint/build, 595 tests (21 new, 8 mutations caught); text from a real window capture through the bundled Tesseract build; review step exercised in the built renderer. A second commit fixes the findings of an independent review, including a crash when building the trade request |
+| #55 | `fix/macos-start-after-permission-grant` | `app.whenReady()` so the app starts after the first-run Accessibility prompt | main checks; Electron 45.6.1 script |
+| #56 | `fix/local-server-origin-and-paths` | Same-origin check on the WebSocket, path containment, 404 for missing files | main checks, 7 new tests, probes against a running build |
+| #57 | `fix/game-window-detection-browser-tabs` | The game's name must be the whole window title for auto-detection | main checks, 577 tests, running build |
+| #58 | `docs/technical-assessment` | `TECHNICAL_ASSESSMENT.md`, `UPSTREAM_AUDIT.md` | n/a |
+| #59 | `fix/about-page-fork-links` | About page links point at the fork; upstream's Discord contact removed | renderer lint/build |
+| #60 | `docs/gfn-start-order-and-listen-warning` | GeForce NOW checklist starts the stream before EE2; warning on `--listen=0.0.0.0` | Not built; two paragraphs of Markdown |
+| #61 | `fix/game-window-detect-after-start` | When no game window is open at start-up, detection repeats every five seconds and the overlay attaches when one opens (not on Linux Wayland) | main checks, 578 tests (1 new); running build with a stand-in window opened after EE2, plain and GeForce NOW style titles |
+
+## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
+
+Fork PRs #7–#11 were merged with passing checks. They were re-read and exercised without relying on their tests. Details and evidence are in `TECHNICAL_ASSESSMENT.md`, Part A.
+
+- **PR #7 did not deliver a usable OCR price check.** Tooltip-format text for a rare item parsed to zero modifiers; whole-window text, which is what the main process sends, failed with `item.unknown`. Its only parser test fed clipboard-format text and asserted the rarity. Addressed by #54. No real game frame has been tried; there is still no tooltip cropping or image preprocessing. A capture of a plain window with clean tooltip-style text, taken with the app's own capture and recognition calls, already came back with two misread lines, so misreads on a real frame are expected and the review step is required, not optional.
+- **PR #10 detected a browser tab as the game.** On a running build with no game open, a tab titled after the game was logged as "Auto-detected Path of Exile 2". Addressed by #57. Detection also ran once per process, so a GeForce NOW window opened after EE2 started was not picked up until restart. Addressed by #61; the real GeForce NOW window title is still unobserved.
+- **PR #2's first-run flow never started the app** after the Accessibility grant, because the `ready` listener was added after the awaited prompt. The late listener is upstream's; the fork's dialog lengthened the wait. Addressed by #55.
+- **PR #8's Italian model cannot affect a price check.** The game has no Italian client and the fork has no Italian item data. It is recognition-only, as documented. Left in place because Italian OCR is a stated requirement.
+- **OCR interface strings exist in English only.**
+- **Held up:** OCR off by default and user-disableable; OCR only in the clipboard-failure branch of the existing hotkey; no capture prompt from macOS detection; only the resolved model plus English is loaded; OCR assets are checksum-verified at build.
+- **Inherited from upstream, found during the review:** the local server accepted any WebSocket client and allowed path traversal. Addressed in part by #56; a per-session token is still needed for clients that send no `Origin`.
+
+## Blocker (2026-12-10): GitHub Actions is disabled on the fork
+
+- Since 2026-12-07T22:18Z no workflow run has been created on `foo-l/Exiled-Exchange-2`. A push to PR #46 on 2026-12-10 created no runs, a re-run of Build run `47932176708` stays queued with no jobs, and `workflow_dispatch` returns `HTTP 422: Actions has been disabled for this repository`.
+- The repository setting still reports `enabled: true` (`GET /repos/foo-l/Exiled-Exchange-2/actions/permissions`); re-applying it and toggling it off/on changed nothing. Other repositories on the same account ran workflows on 2026-12-10, so the restriction is specific to this repository and was applied by GitHub, not by a repository setting.
+- **Owner action required:** open the fork's Actions tab and Settings → Actions for a banner or re-enable prompt, check email from GitHub, and contact GitHub Support if neither offers a fix.
+- **Effect:** no PR can satisfy "all required checks pass", so nothing is merged until Actions works. Branch protection and release validation also wait. Work continues as locally validated, unmerged PRs; each needs a fresh push or close/reopen to get checks once Actions is back.
+- Before that, only 2 of the 40 most recent Build runs on `master` succeeded. All seven failed runs inspected (`19537de1`, `bd38da20`, `a464eb92`, `06b16f5f`, `0e9c2ecc`, `6aa26395`, `91ff50d8`) failed the same way: the `package (macos-15)` job was cancelled with "The job was not acquired by Runner of type hosted even after multiple attempts". Windows and Linux packaging succeeded in those runs; macOS packaging succeeded in the two runs that got a runner (`23c6a329`, `9460b60c`).
+
+## Active phase — fork docs, Pages, security policy, and workflow hardening
+
+- **Branch:** `chore/fork-docs-and-setup`
+- **Scope:** restore fork README/issue-template/VitePress docs links (`foo-l/Exiled-Exchange-2` and `foo-l.github.io/Exiled-Exchange-2`), remove upstream Google site verification tag, fix release asset filename capitalization in `docs/download.md`, update `DEVELOPING.md` and `.github/agents/ee2-maintainer.agent.md`, add `SECURITY.md`, harden `.github/workflows/{test,pages,main}.yml` and `testUpdate.sh` (SHA-pinned actions, least-privilege permissions, `npm ci`), verify VitePress build, and configure branch protection on `master`.
+- **Fork PR:** https://github.com/foo-l/Exiled-Exchange-2/pull/46 (open). Head `192a8db4` passed Lint & Format, Tests, CodeQL, Dependency Review, and the zizmor workflow, but the zizmor code-scanning check failed on three `cache-poisoning` errors (`setup-node` caching in `main.yml` and `pages.yml`). The follow-up commit sets `package-manager-cache: false` there and states in README and `docs/download.md` that no fork release exists yet. No check has run on that commit (see blocker above).
+- **Local validation of the follow-up:** `actionlint`, `pre-commit run --all-files`, and `npx vitepress build` passed.
+- **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.
 
 ## Ordered remaining work
 
@@ -146,7 +197,7 @@ PR #11 has been synced with current `master` (including the Electron 45, electro
 - [x] Finish review, inspect the final diff, and merge fork PR #10 after checks passed.
 - [ ] Ask the user to run the documented live GFN validation. Keep capture, overlay, hotkey, and OCR compatibility marked unverified until results are recorded.
 
-### Active OCR phase — resolved language plus English (fork PR #11)
+### Completed OCR phase — resolved language plus English (fork PR #11)
 
 - [x] Verify bundled Tesseract WASM accepts two languages together: local `Init(null, "ita+eng", ...)` returned success and `GetInitLanguagesAsString()` returned `ita+eng`.
 - [x] End the previous recognizer on language changes and initialize only the resolved language plus `eng`; for English, initialize only `eng`.
@@ -154,27 +205,28 @@ PR #11 has been synced with current `master` (including the Electron 45, electro
 - [x] Document that language resolution comes from app locale or OCR override, not image-language detection.
 - [x] Open a separate fork PR after the GFN implementation phase.
 - [x] Resolve the docs conflict against current master and validate locally (`pre-commit`, `main` typecheck/lint/build/`verify:ocr-models` all 10 locales, `renderer` lint/build/567 tests passed).
-- [ ] Inspect fresh PR #11 GitHub checks on the refreshed head before merging.
+- [x] Inspect fresh PR #11 GitHub checks on the refreshed head (`ff57c45`) and merge (`19537de1aefa6b3abdb9bf4512ee5fc06acef578`).
 
 ### Fork setup and docs
 
-- [ ] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
-- [ ] Verify Pages configuration/build and fork issue templates.
+- [x] Restore and review deferred README/fork link changes from the local stash; correct fork links and attribution and remove unnecessary manual setup steps.
+- [x] Verify Pages configuration/build and fork issue templates.
 - [x] Enable Dependabot for `/main`, `/renderer`, `/docs`, and GitHub Actions; merge and validate CodeQL, dependency review, zizmor, and Scorecard workflows on the fork.
-- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed); 7 remaining open alerts (`tar`, `minimatch`, `@vitest/mocker`) are tracked for follow-up.
-- [ ] Configure and validate branch protection after confirming the actual check names and successful workflow runs. Do not require checks that have not been observed.
-- [ ] Set up and validate repo agent instructions and checks on the fork.
-- [ ] Evaluate rebranding and migration/redirect impact before changing names or identifiers.
-- [ ] Review Awakened PoE Trade as the source lineage, compare inherited architecture and UX, and record attribution/rebranding implications.
-- [ ] Split documentation/setup work into its own fork PR if it is not small enough to include with another coherent phase.
+- [x] Resolve the initial Dependabot PR backlog (#13–#45 merged, #12 and #33 closed).
+- [ ] Clear the 59 Dependabot alerts still open on 2026-12-10. PR #47 applies the non-breaking fixes. Left after it: 22 in `main` (need major upgrades of electron-builder, eslint, or tar; `extract-zip` has no fix), 0 in `renderer`, 3 in `docs` (vite 5 and esbuild under VitePress 1.x).
+- [ ] Validate branch protection. Configured on `master` on 2026-12-10 (required checks `Lint & Format` and `Tests`, both observed passing on PR #11; no force pushes or deletions; admins not enforced). Not validated: no check can run while Actions is disabled.
+- [x] Set up and validate repo agent instructions, `SECURITY.md`, and workflow hardening on the fork.
+- [x] Evaluate rebranding and migration/redirect impact (`TECHNICAL_ASSESSMENT.md`, appendix 3). Recommendation: decide before the first fork release; the fork currently shares its package name, user-data directory, installer identity, and bundle id with upstream's build. No identifier has been changed.
+- [x] Review Awakened PoE Trade as the source lineage and record attribution/rebranding implications (`TECHNICAL_ASSESSMENT.md`, appendix 3). Open item from it: the in-app About page still points release notes and bug reports at upstream.
+- [x] Split documentation/setup work into its own fork PR (`chore/fork-docs-and-setup`).
 
 ### Upstream contribution audit
 
-- [ ] After current product phases and fork setup are complete, list every open upstream PR.
-- [ ] For each: inspect the reported problem, compare against fork code/open PRs, review code/tests/security, reproduce where feasible, and classify as accept/adapt/reject/defer.
-- [ ] Port useful fixes to fork branches only; never push, comment, or merge upstream.
-- [ ] Then inspect every open upstream issue using the same classification and reproduction process.
-- [ ] Resolve confirmed bugs and useful requests in small fork-only PRs; skip duplicates and unsupported reports with a documented reason.
+- [x] List every open upstream PR (8) and issue (174); dispositions are in `UPSTREAM_AUDIT.md` (PR #58).
+- [x] Classify each. PRs: 1 accept, 3 adapt, 1 defer, 3 reject. Issues: 14 fix, 20 already fixed on `upstream/dev`, 18 already addressed, 32 defer, 90 skip. Most were classified from source reading, not reproduced.
+- [x] Port useful fixes to fork branches only (PRs #48–#53). Nothing was pushed, commented, or merged upstream.
+- [x] Inspect every open upstream issue (see above).
+- [ ] Resolve the remaining "fix" items. Done in #53: 382, 303, 451, 981. Covered by #54: 900. Still open: 552/471, 728, 811, 899, 832.
 
 ### Release validation
 
@@ -186,14 +238,17 @@ PR #11 has been synced with current `master` (including the Electron 45, electro
 ### Final project completion criteria
 
 - [ ] Finish PRs 7–10, automatic game-window detection, and the fork docs/repository setup phases.
-- [ ] Write `TECHNICAL_ASSESSMENT.md` covering all original assessment deliverables above.
-- [ ] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item.
+- [x] Write `TECHNICAL_ASSESSMENT.md` (PR #58). Part B is unexecuted source reading.
+- [x] Complete the upstream open-PR audit, then open-issue audit, and record a disposition for every item (`UPSTREAM_AUDIT.md`).
 - [ ] Complete platform build/release validation and record what requires live macOS or GFN access.
 - [ ] Confirm every user-requested scope constraint is reflected in shipped behavior and repository docs.
 
 ## Working notes and limits
 
 - No live GFN test has been performed yet; do not describe GFN OCR as supported until it has.
+- Nothing has been run against the game on any platform, and nothing has been run on Windows or Linux. All 2026-12-10 validation is macOS arm64 with the dev Electron binary or an unsigned package.
+- After #47 and #48 are both merged, re-check `main/build/app-builder-lib+26.18.0.patch` against the installed app-builder-lib version, and remove `npm run make-index-files` from the `DEVELOPING.md` section added by #46 (the script is gone after #48).
+- Whether the default `advanced` copy chord still copies in the current game build is unverified; upstream now always sends plain Ctrl+C.
 - macOS screen recording consent and Linux compositor capture behavior cannot be validated by CI alone.
 - The project UI currently has no full Italian parser/trade-data localization; adding Italian OCR alone does not solve that separate requirement.
 - PR 7 bundled English/Russian baseline OCR data. PR 8 adds models for all current app locales plus Italian.

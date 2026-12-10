@@ -75,19 +75,17 @@
             {{ t(`app.ocr_${ocrError}`) }}
           </div>
           <template v-else>
-            <label
-              >{{ t("app.ocr_item_class") }}
-              <input
-                v-model="ocrItemClass"
-                class="w-full rounded bg-gray-900 p-1"
-              />
-            </label>
+            <div v-if="!ocrItemFound" class="text-orange-300">
+              {{ t("app.ocr_item_not_found") }}
+            </div>
             <label
               >{{ t("app.ocr_rarity") }}
               <select
                 v-model="ocrItemRarity"
                 class="w-full rounded bg-gray-900 p-1"
               >
+                <!-- currency and other items without a rarity -->
+                <option :value="undefined">—</option>
                 <option :value="ItemRarity.Normal">
                   {{ t("app.normal") }}
                 </option>
@@ -103,11 +101,7 @@
               rows="8"
               class="w-full rounded bg-gray-900 p-2"
             />
-            <button
-              class="btn self-end"
-              :disabled="!ocrItemClass.trim()"
-              @click="handleOcrDraft"
-            >
+            <button class="btn self-end" @click="handleOcrDraft">
               {{ t("app.price_check") }}
             </button>
           </template>
@@ -204,6 +198,7 @@ import { AppConfig } from "@/web/Config";
 import type { HostEnvironment } from "@ipc/HostEnvironment";
 import {
   createClipboardFromOcr,
+  findItemInOcrText,
   ItemCategory,
   ItemRarity,
   parseClipboard,
@@ -315,8 +310,8 @@ export default defineComponent({
 
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const ocrDraft = ref<string | null>(null);
-    const ocrItemClass = ref("");
-    const ocrItemRarity = ref(ItemRarity.Rare);
+    const ocrItemFound = ref(false);
+    const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
     const ocrSuggestion = ref(false);
     const hostEnvironment = ref<HostEnvironment | null>(null);
@@ -359,10 +354,11 @@ export default defineComponent({
       advancedCheck.value = e.focusOverlay;
       if (e.ocrDraft) {
         ocrSuggestion.value = false;
-        ocrDraft.value = e.clipboard;
+        const found = e.ocrError ? undefined : findItemInOcrText(e.clipboard);
+        ocrDraft.value = found?.text ?? e.clipboard;
         ocrError.value = e.ocrError ?? null;
-        ocrItemClass.value = "";
-        ocrItemRarity.value = ItemRarity.Rare;
+        ocrItemFound.value = found !== undefined;
+        ocrItemRarity.value = found ? found.rarity : ItemRarity.Rare;
         return;
       }
       ocrSuggestion.value = Boolean(e.ocrSuggestion);
@@ -421,13 +417,17 @@ export default defineComponent({
       if (ocrDraft.value === null) return;
       const clipboard = createClipboardFromOcr(
         ocrDraft.value,
-        ocrItemClass.value,
         ocrItemRarity.value,
       );
-      if (!clipboard) return;
+      const parsed = clipboard ? handleItemPaste({ clipboard }) : undefined;
+      if (!parsed?.isOk()) {
+        // keep the text so it can be corrected
+        ocrItemFound.value = false;
+        return;
+      }
       ocrDraft.value = null;
-      item.value = handleItemPaste({ clipboard });
-      if (item.value.isOk()) queuePricesFetch();
+      item.value = parsed;
+      queuePricesFetch();
     }
 
     function handleIdentification(identified: ParsedItem) {
@@ -540,7 +540,7 @@ export default defineComponent({
       handleIdentification,
       handleOcrDraft,
       ocrDraft,
-      ocrItemClass,
+      ocrItemFound,
       ocrItemRarity,
       ocrError,
       ocrSuggestion,

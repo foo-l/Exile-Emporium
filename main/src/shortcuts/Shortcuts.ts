@@ -26,6 +26,10 @@ import type {
 } from "../platform/GameServices";
 
 type UiohookKeyT = keyof typeof UiohookKey;
+type OcrPort = Pick<
+  OcrWorker,
+  "updateOptions" | "findHeistGems" | "recognizeText"
+>;
 const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
 );
@@ -51,9 +55,11 @@ export class Shortcuts {
     poeWindow: GameWindowPort,
     gameConfig: GameConfig,
     server: ServerEvents,
-    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> = {},
+    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> & {
+      ocr?: OcrPort;
+    } = {},
   ) {
-    const ocrWorker = new OcrWorker();
+    const ocrWorker = ports.ocr ?? new OcrWorker();
     const shortcuts = new Shortcuts(
       logger,
       overlay,
@@ -72,7 +78,7 @@ export class Shortcuts {
     private poeWindow: GameWindowPort,
     private gameConfig: GameConfig,
     private server: ServerEvents,
-    private ocrWorker: OcrWorker,
+    private ocrWorker: OcrPort,
     ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">>,
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay, logger);

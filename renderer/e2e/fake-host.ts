@@ -149,7 +149,7 @@ export class FakeHost {
 
 // Prices are in divine orbs. The app finds an entry by searching this text, so
 // the key order of a line matters.
-const PRICE_OVERVIEW = {
+export const PRICE_OVERVIEW = {
   core: {
     rates: { exalted: 300, chaos: 40 },
     primary: "divine",

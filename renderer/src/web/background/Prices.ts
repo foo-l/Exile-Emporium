@@ -148,7 +148,8 @@ export const usePoeninja = createGlobalState(() => {
   );
 
   const isLoading = shallowRef(false);
-  let PRICES_DB: PriceDatabase = [];
+  // a ref, so that a price shown before the download finished is filled in after it
+  const PRICES_DB = shallowRef<PriceDatabase>([]);
   let lastUpdateTime = 0;
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
@@ -204,7 +205,7 @@ export const usePoeninja = createGlobalState(() => {
 
       const ninjaXchg = parseXchg(jsonBlob);
 
-      PRICES_DB = splitJsonBlob(jsonBlob, ninjaSchema);
+      PRICES_DB.value = splitJsonBlob(jsonBlob, ninjaSchema);
 
       // TODO: update to search for requested currency instead of divine
       const divineRates = ninjaXchg.rates;
@@ -268,7 +269,7 @@ export const usePoeninja = createGlobalState(() => {
     }).replace(":0}", ":");
     const endSearchString = "}}";
 
-    for (const { ns, cx, url, lines } of PRICES_DB) {
+    for (const { ns, cx, url, lines } of PRICES_DB.value) {
       if (ns !== query.ns) continue;
 
       const startPos = lines.indexOf(searchString);
@@ -437,7 +438,7 @@ export const usePoeninja = createGlobalState(() => {
 
   watch(leagues.selectedId, () => {
     xchgRate.value = undefined;
-    PRICES_DB = [];
+    PRICES_DB.value = [];
     load(true);
   });
 
@@ -445,7 +446,7 @@ export const usePoeninja = createGlobalState(() => {
     if (curr === prev) return;
     xchgRateCurrency.value = curr ?? "exalted";
     xchgRate.value = undefined;
-    PRICES_DB = [];
+    PRICES_DB.value = [];
     load(true);
   });
 
@@ -456,7 +457,7 @@ export const usePoeninja = createGlobalState(() => {
     autoCurrency,
     queuePricesFetch,
     cachedCurrencyByQuery,
-    initialLoading: () => isLoading.value && !PRICES_DB.length,
+    initialLoading: () => isLoading.value && !PRICES_DB.value.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),
     ITEM_DROP,
     // math

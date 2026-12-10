@@ -9,6 +9,8 @@ on:
     paths-ignore:
       - 'docs/**'
       - README.md
+  # lets a branch be packaged on the three systems before it is merged
+  workflow_dispatch:
 
 permissions: {}
 

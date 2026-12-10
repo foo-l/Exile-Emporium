@@ -140,6 +140,7 @@ GitHub Actions came back on 2026-12-10 (see below). Each PR was merged with a me
 | #72 | The 900/800 ms display delay on trade results, bulk results, price trend and price prediction is removed: item copy to visible results about 1050 ms to about 190 ms against the fake host | `5e51abdf` | 630 unit tests, renderer lint/type check/build, 10 interface tests |
 | #73 | The three price files are requested together: 460 to 476 ms to 153 to 156 ms with 150 ms simulated latency per file. Fake host serves price data and bulk exchange answers | `d330da6c` | 630 unit tests, renderer lint/type check/build, 12 interface tests (2 new) |
 | #74 | The OCR worker starts with the first recognition, or at start when OCR is enabled: main process footprint on macOS 99 to 107 MB to 60 to 62 MB with OCR off | `e75da999` | 634 unit tests (4 new), main lint/type check/build, renderer lint; live on macOS for the OCR-off and OCR-enabled start |
+| #75 | The 7 day price graph was not drawn in built versions (the chart wrapper's export object was used as the component); fixed, and the chart library is loaded on demand: start bundle 1485.66 kB to 913.40 kB | `754ca1db` | 634 unit tests, renderer lint/type check/build, 12 interface tests (the currency test now requires the drawn graph) |
 
 Checks observed on `master` after the wave:
 
@@ -151,7 +152,7 @@ Checks observed on `master` after the wave:
 
 | PR | Branch | Scope | Local validation |
 |---|---|---|---|
-| #75 | `perf/lazy-chart` | Found while adding a test: in the built renderer the 7 day price graph was not drawn at all. The chart wrapper is a CommonJS package and the bundler handed the page its export object instead of the component, which renders as nothing. The component is now unwrapped, and the chart library is loaded when a graph is first shown instead of at start. Start bundle 1485.66 kB to 913.40 kB (gzip 452.84 to 297.32 kB); the chart is a separate 571.14 kB file | 634 unit tests; renderer lint, type check and build; 12 interface tests, the currency test now also requires the drawn graph (its container was empty before the fix). Not checked: the development server (`vite dev`), where the bundler resolves the package differently; the code accepts both shapes |
+| #76 | `perf/clear-marks` | Every parse left about 70 performance marks that nothing reads and nothing removed, so memory grew with every item checked. They are now cleared when a parse starts. In the built renderer: 79 more marks after each price check before (792 after ten), a constant 77 after. In Node, 2000 parses kept 138,000 marks and 13.1 MB of heap before; 69 marks and 0.3 MB after | 635 unit tests (1 new, fails without the fix: 209 marks instead of 71 after three parses); renderer lint and build; 12 interface tests |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 
@@ -176,7 +177,7 @@ Fork PRs #7–#11 were merged with passing checks. They were re-read and exercis
 - **Found and fixed:** no OCR model for Thai (#65).
 - **Found, not changed:** the translation strings `widget_menu.capture_*` are unused in every language; a saved config that is valid JSON but lacks `widgets` leaves the overlay blank; two sample items in `specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown against the bundled data.
 - **Upstream items done in this round:** #66 to #70. Left open with reasons in `UPSTREAM_AUDIT.md`: chaos damage in weapon DPS (needs a client string per language from the game files), mouse buttons as hotkeys, `@last` anywhere in a chat command, the private-league sign-in hint.
-- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn). Still to do, in order: duplicate start-up requests, performance marks never cleared, the clipboard poll interval.
+- **Performance pass:** one measured change per PR: #71 (augment search), #72 (display delay), #73 (price files), #74 (OCR worker), #75 (chart library, and the price graph that was not drawn), #76 (performance marks). Measured and left alone: `loadUltraLateItems()` runs twice at start, at 2.9 ms a run. Still to do: the clipboard poll interval.
 - **Found, not changed (#72):** the strings `trade_result.getting_price` and `getting_price_from` are now unused in every language.
 - **Italian:** out of scope as a whole since 2026-12-10 (see `AGENTS.md`).
 - **Not yet true:** the fork has zero published releases, so download links resolve only after release validation publishes one.

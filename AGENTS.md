@@ -11,6 +11,7 @@ Before changing this repository, read [`maintainers/status.md`](maintainers/stat
 - The user authorized autonomous merges. Before merging, inspect the final diff and every required check; merge only if all required checks pass.
 - Keep PRs small, coherent, and limited to their named phase or step. Do not mix unrelated work, such as a rename, repository setup, and a feature, in one PR.
 - Never claim platform or GeForce NOW compatibility without evidence from the relevant runtime. State what was tested and what remains unverified.
+- Every hand-maintained folder has a short `AGENTS.md` and a `CLAUDE.md` that only imports it (`@AGENTS.md`). When a change makes a folder's file wrong, fix it in the same PR; a new folder gets both files. Folders whose files ship in the app or hold generated data are covered by their parent's file.
 - Keep the dependency and security automation, the required CI checks, branch protection, Pages, agent guidance, and the setup and release documents working and accurate on the fork.
 
 ## Product requirements

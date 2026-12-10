@@ -2,12 +2,12 @@
 
 The current checkpoint of the fork, what comes next, what waits for the owner, and the last observed state. Product rules are in [`AGENTS.md`](../AGENTS.md); every merged PR is in [`history.md`](history.md); the plan is in [`roadmap.md`](roadmap.md).
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 ## Current checkpoint
 
 - **Phase 15, reports from GitHub: done** (#83 to #89). 2 of 44 reports are open and no code change closes them: Scorecard `Maintained` (alert 63) can close from 2027-03-07, when the repository is 90 days old, if Scorecard still finds recent activity; Scorecard `CII-Best-Practices` (alert 64) needs an OpenSSF Best Practices *Passing* badge (registration on bestpractices.dev and meeting the passing criteria); registration alone gives "in progress" and the alert stays open.
-- **Phase 16, repository and folder structure: active.** Step 1 (root commands) merged in #90. Step 8 (documents and scripts) was widened and is done first: #91 moved the maintainer records to `maintainers/` and is merged; #94 (this file, `history.md` as the record, `roadmap.md` with only what is ahead) is next.
+- **Phase 16, repository and folder structure: active.** Step 1 (root commands) merged in #90. Step 8 (documents and scripts) was widened and is done first: #91 moved the maintainer records to `maintainers/`; #94 split this file from `history.md` and left `roadmap.md` with only what is ahead; #95 gives every hand-maintained folder an `AGENTS.md`.
 
 - **GGG developer policy: decided.** On 2026-12-10 the owner decided that the screen read moves to the next press of the hotkey and that every feature follows GGG's Terms of Use and developer policy (#93, rule in `AGENTS.md`).
 
@@ -15,17 +15,16 @@ Last updated: 2026-12-10.
 
 In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution order".
 
-1. #94: `status.md`, `history.md`, `roadmap.md`.
-2. A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it, and a root `CLAUDE.md` (owner request, 2026-12-10).
-3. Many more tests (owner request, 2026-12-10). Coverage on 2026-12-10: 51% of renderer lines; main-process code outside 9 files is untested; the dataParser tests do not run in CI. Infrastructure comes first (main gets its own test runner, which is phase 16 step 2), then the riskiest behaviour.
-4. `CONTRIBUTING.md` from `DEVELOPING.md`, `CHANGELOG.md`, a root `scripts/` folder, a pull request template, a better bug form.
-5. A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
-6. The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players.
-7. `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`, needed before the first release.
-8. The code steps of phase 16: 2, 3, 4, 7a, 5, 6, 7b.
-9. Phase 17, refactoring.
-10. The first release, with release validation on Windows, macOS, and Linux.
-11. A pre-release, experimental phase: interface review, feature plan, pre-release plan.
+1. #95: a concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it, and a root `CLAUDE.md` (owner request, 2026-12-10).
+2. Many more tests (owner request, 2026-12-10). Coverage on 2026-12-10: 51% of renderer lines; main-process code outside 9 files is untested; the dataParser tests do not run in CI. Infrastructure comes first (main gets its own test runner, which is phase 16 step 2), then the riskiest behaviour.
+3. `CONTRIBUTING.md` from `DEVELOPING.md`, `CHANGELOG.md`, a root `scripts/` folder, a pull request template, a better bug form.
+4. A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
+5. The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players.
+6. `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`, needed before the first release.
+7. The code steps of phase 16: 2, 3, 4, 7a, 5, 6, 7b.
+8. Phase 17, refactoring.
+9. The first release, with release validation on Windows, macOS, and Linux.
+10. A pre-release, experimental phase: interface review, feature plan, pre-release plan.
 
 ## Waiting for the owner
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import {
   test as base,
+  type Page,
   type Route,
   type WebSocketRoute,
 } from "@playwright/test";
@@ -43,6 +44,17 @@ export class FakeHost {
         ...extra,
       },
     });
+  }
+
+  /** Loads the app again, as after a restart, and waits until it has started. */
+  async restart(page: Page) {
+    const starts = () =>
+      this.received.filter(
+        (event) => event.name === "CLIENT->MAIN::update-host-config",
+      ).length;
+    const before = starts();
+    await page.reload();
+    await base.expect.poll(starts).toBeGreaterThan(before);
   }
 
   /** Answers proxied requests whose `host/path` matches; later calls win. */

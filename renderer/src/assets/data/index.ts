@@ -366,8 +366,12 @@ export async function loadForLang(lang: string) {
   await loadItems(lang);
   await loadStats(lang);
   loadUltraLateItems();
-  await loadTradeData();
+  tradeDataLoaded = loadTradeData();
 }
+
+// Settles when the trade site's item and stat lists have arrived or failed to.
+// Start-up does not wait for it: the trade site can be slow or not answer.
+export let tradeDataLoaded: Promise<void> = Promise.resolve();
 
 export function loadUltraLateItems() {
   // Augments
@@ -562,12 +566,16 @@ function groupAugments(augmentList: BaseType[]): AugmentGroup<BaseType> {
 
 async function loadTradeData() {
   const trade = useTradeData();
+  // The lookups read the lists when they are called, so they are in place
+  // before the lists arrive and find nothing until then.
+  installTradeLookups(trade);
   await trade.load(true);
   if (trade.error.value) {
     console.error("Failed to load trade data:", trade.error.value);
-    return;
   }
+}
 
+function installTradeLookups(trade: ReturnType<typeof useTradeData>) {
   TRADE_ITEM_BY_REF = function (
     itemQuery: {
       baseType?: string;

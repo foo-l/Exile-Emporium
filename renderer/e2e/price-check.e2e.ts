@@ -61,19 +61,31 @@ test("price check works while the price service cannot be reached", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   host.onProxy(/^api\.exiledexchange2\.dev\//, (route) => route.abort());
-  const started = () =>
-    host.received.filter(
-      (event) => event.name === "CLIENT->MAIN::update-host-config",
-    ).length;
-  const before = started();
-  await page.reload();
-  await expect.poll(started).toBeGreaterThan(before);
+  await host.restart(page);
 
   host.copyItem(RARE_BOW);
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page.getByText("5 exalted")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("the overlay starts and checks an item while the trade site does not answer", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(
+    /\/api\/trade2\/data\/(stats|items)$/,
+    () => new Promise(() => {}),
+  );
+  await host.restart(page);
+
+  host.copyItem(RARE_BOW);
+
+  await expect(page.getByText("Category: Bow")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
 });
 
 test("an error from the trade site is shown instead of results", async ({

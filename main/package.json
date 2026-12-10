@@ -12,6 +12,7 @@
     "fix": "eslint src --fix",
     "check-types": "tsc --noemit",
     "test": "node --test build/unzip.test.mjs && vitest run",
+    "test:coverage": "node --test build/unzip.test.mjs && vitest run --coverage",
     "format": "prettier . --write "
   },
   "author": {
@@ -32,6 +33,7 @@
     "@types/node": "22.x.x",
     "@types/pngjs": "^6.0.5",
     "@types/ws": "^8.5.3",
+    "@vitest/coverage-v8": "4.1.12",
     "@wokwi/bmp-ts": "^3.0.0",
     "comlink": "^4.3.1",
     "electron": "^45.6.1",

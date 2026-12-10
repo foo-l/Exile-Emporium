@@ -22,5 +22,6 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 ## Tests
 
 - `npm test` runs `build/unzip.test.mjs` with `node --test`, then the vitest unit tests in `specs/`.
+- `npm run test:coverage` is what CI runs: the same tests with v8 coverage and the thresholds in `vitest.config.mts`, which fail the run when coverage drops. After adding tests, `COVERAGE_RATCHET=1 npm run test:coverage` rewrites the thresholds to the measured value minus one; commit that. Renaming or moving `src/host-files/requestGuards.ts` means renaming its threshold key: a glob that matches no file passes silently.
 - One file: `npx vitest run specs/<name>.test.ts` here.
 - `npm run verify:ocr-models` loads every OCR language in the built worker; run `npm run build` first. CI runs both.

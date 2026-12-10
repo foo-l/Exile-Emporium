@@ -34,6 +34,7 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -47,7 +48,7 @@ jobs:
       - run: npm run build
       - run: npm run verify:ocr-models
         working-directory: ./main
-      - run: npm test
+      - run: npm run test:coverage
       # without --with-deps: the runner image already has the libraries, the option
       # only adds fonts, and it fails the job when the package mirror is unreachable
       - run: npx playwright install chromium

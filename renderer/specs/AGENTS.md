@@ -18,3 +18,4 @@ Vitest unit tests. `Parser/` tests `src/parser` and `web/` tests `src/web`; top-
 ## Tests
 
 - All: `npm test --prefix renderer -- run`. One file: `npm test --prefix renderer -- run specs/manual-item-text.test.ts`; a folder path runs every file under it.
+- Coverage: `npm run test:coverage --prefix renderer`; the thresholds are in `vitest.config.ts`, and `COVERAGE_RATCHET=1` raises them. Rename a threshold key when its folder moves.

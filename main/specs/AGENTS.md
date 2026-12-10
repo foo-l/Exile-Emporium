@@ -13,3 +13,4 @@ Vitest unit tests of the main process (`../src`), run by `npm test` in `main` af
 ## Tests
 
 - All: `npm test` in `main`, or `npm test --prefix main` from the root. One file: `npx vitest run specs/host-clipboard.test.ts` in `main`.
+- Coverage: `npm run test:coverage` in `main` fails below the thresholds in `vitest.config.mts`; `COVERAGE_RATCHET=1` raises them. Keep the key `src/host-files/requestGuards.ts` in step with the file path.

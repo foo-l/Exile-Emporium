@@ -1,32 +1,23 @@
 ---
 title: Download
-# Set to true when the first fork release is published (maintainers/release.md, step 12).
-released: false
 ---
 
 <script setup>
 import { useData } from 'vitepress'
 
-const { theme, frontmatter } = useData()
+const { theme } = useData()
 </script>
 
 # Download
 
-<div v-if="!frontmatter.released">
+Download builds of this fork only from its <a :href="theme.github.releasesUrl">Releases page</a>. Do not use third-party mirrors. Current version: <a :href="`${theme.github.releasesUrl}/tag/v${theme.appVersion}`"><span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span></a>
 
-**This fork has no release yet.** Its <a :href="theme.github.releasesUrl">Releases page</a> is empty. Until the first release, the only way to run the app is to build it from source: see [CONTRIBUTING.md](https://github.com/foo-l/Exiled-Exchange-2/blob/master/.github/CONTRIBUTING.md). Do not use third-party mirrors.
-
-</div>
-<div v-else>
-
-Download builds of this fork only from its <a :href="theme.github.releasesUrl">Releases page</a>. Do not use third-party mirrors. Latest version: <span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span>
+<p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game, and its Windows and Linux packages have not been started. Each setup page says what has been tried on that system.</p>
 
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-Setup-${theme.appVersion}.exe`">Windows (installer)</a>
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}.exe`">Windows (portable)</a>
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}.AppImage`">Linux (AppImage)</a>
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}-universal.dmg`">macOS (dmg)</a>
-
-</div>
 
 ## Packages
 
@@ -39,7 +30,7 @@ A release contains these packages. None of them is signed with a paid developer 
 | Linux               | AppImage                                 | Yes               |
 | macOS 13 or later   | `.dmg`, for Apple Silicon and Intel Macs | Experimental      |
 
-Automatic updates download the new version and install it when you quit the app. They have not been tried from a release of this fork, because it has none.
+Automatic updates download the new version and install it when you quit the app. No update has been downloaded or installed from a release of this fork yet. The update check of the macOS package reaches the published release (tried on 2026-12-11 on an Apple silicon Mac).
 
 macOS automatic updates are experimental. The macOS app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip file of each release. One update has been tested, on an Apple silicon Mac, with a test build: an arm64 build with its own app identifier, hotkeys, window tracking and the Accessibility check turned off, and its data in a scratch folder. It downloaded the next version from a local server, installed it and restarted. Not tested yet: the universal build from the Releases page, Intel Macs, an update from a GitHub release, an update installed when you quit the app, the first start of a downloaded copy (macOS is expected to ask you to allow it under System Settings > Privacy & Security > Open Anyway), and whether macOS keeps the Accessibility and Screen Recording permissions after an update. If an update fails, download the new dmg from the Releases page.
 

@@ -63,7 +63,7 @@ npm run package
 
 It runs `npm run setup` (a clean `npm ci` in `main` and `renderer`), `npm run build`, then `npm run package --prefix main`. The installers are written to `main/dist`. To sign on macOS with a distribution certificate, so that other users can install without errors, set `CSC_NAME="Certificate name in Keychain"` before the command.
 
-The fork has no release yet. A `v*` tag runs the Build workflow, which packages on Windows, macOS and Linux and publishes to a draft release. The app version must be the same in `main/package.json`, `main/package-lock.json`, `README.md`, the version list of the bug form and `docs/.vitepress/config.js`; `python3 scripts/check-versions.py` checks it.
+The fork's first release is the pre-release v0.17.0-beta.1 of 2026-12-11; releases follow [`maintainers/release.md`](../maintainers/release.md). A `v*` tag runs the Build workflow, which packages on Windows, macOS and Linux and publishes to a draft release. The app version must be the same in `main/package.json`, `main/package-lock.json`, `README.md`, the version list of the bug form and `docs/.vitepress/config.js`; `python3 scripts/check-versions.py` checks it.
 
 ## Rules for features
 
@@ -87,7 +87,7 @@ These come from the product rules in [AGENTS.md](../AGENTS.md); read them before
 
 ## Changes from upstream
 
-Changes from upstream come in only through the weekly procedure in [`maintainers/upstream-sync.md`](../maintainers/upstream-sync.md). Upstream is read-only: nothing is pushed, opened or commented there. When this fork moves or removes an upstream file, add a row to the path table in that file.
+Changes from upstream come in only through the procedure in [`maintainers/upstream-sync.md`](../maintainers/upstream-sync.md). Upstream is read-only: nothing is pushed, opened or commented there. When this fork moves or removes an upstream file, add a row to the path table in that file.
 
 ## Dependency updates
 

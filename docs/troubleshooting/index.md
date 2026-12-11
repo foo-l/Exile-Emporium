@@ -125,7 +125,7 @@ In **About**:
 > You may have an outdated version\
 > Error while checking for updates
 
-**Cause:** the update check on GitHub, or the download of a new version, failed. Possible reasons: no internet connection, GitHub cannot be reached, or the fork has no published release to compare with. As of December 2026 the fork has published no release, so this message is expected. This has not been confirmed in a running build. On macOS, automatic updates are experimental (see [Download](/guide/download)); a failed macOS update also ends in this message.
+**Cause:** the update check on GitHub, or the download of a new version, failed. Possible reasons: no internet connection, GitHub cannot be reached, or GitHub has no update files for the version the app looks for. Since 2026-12-11 the fork has one published release, the pre-release 0.17.0-beta.1, and a copy of that version finds it: tried on 2026-12-11 with the macOS package on an Apple silicon Mac, not on Windows or Linux. A copy with a plain version number, such as one built from source before that date, looks for the latest normal release; the fork has none yet, so that copy is expected to show the message (not confirmed in a running build). On macOS, automatic updates are experimental (see [Download](/guide/download)); a failed macOS update also ends in this message.
 
 **Fix:** press **Open the Downloads page** and compare the newest release with the version shown in **About**.
 

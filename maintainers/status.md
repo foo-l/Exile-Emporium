@@ -10,14 +10,14 @@ Last updated: 2026-12-11.
 - **Phase 16, repository and folder structure: active.** Step 1 (root commands) merged in #90. Step 8 (documents and scripts) was widened and is done first: #91 moved the maintainer records to `maintainers/`; #94 split this file from `history.md` and left `roadmap.md` with only what is ahead; #95 gives every hand-maintained folder an `AGENTS.md`. Step 2 (main's own test runner) is done (#96). Tests, the owner's request of 2026-12-10: the dataParser tests run in CI (#97), CI has coverage floors (#98), main's unit tests run on Windows, macOS and Linux (#124), and #99 to #108, #110, #112, #128 to #130, #132 to #135 and #144 add tests: unit tests went from 656 to 1247 passing (main 185, renderer 1062). The 10 bugs first recorded as expected fails are fixed (#116 to #119, #138 to #143); the newer tests record 15 others. Step 8 is done for scripts and contributor files (#109, #111).
 
 - **GGG developer policy: done.** On 2026-12-10 the owner decided that the screen read moves to the next press of the hotkey and that every feature follows GGG's Terms of Use and developer policy (#93, rule in `AGENTS.md`). The item hotkey reads the clipboard once per press (#115) and the Heist gem hotkey reads the screen only with screen OCR on (#123).
-- **Name: decided.** On 2026-12-11 the owner chose "Lioneye Exile Trade". The rename is in progress: app id, package name and settings folder; the names shown in the app; then the documentation.
+- **Name: open.** On 2026-12-11 the owner chose "Lioneye Exile Trade" from a shortlist and turned it down the same day. Nothing is renamed. Two parked branches hold the parts that do not depend on the name: a one-time copy of the Exiled Exchange 2 settings into a settings folder of the fork's own, game detection that never picks the app's own window, and a credit with the GGG statement on the About page.
 - **Release preparation.** Release files are published only from `v*` tag builds (#121); the version check accepts pre-releases (#122); every package ships the licence texts (#145) and no longer the lint tools (#136); macOS automatic updates are an experiment with ad-hoc signing (#127).
 
 ## Next steps
 
 In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution order".
 
-1. The rename to Lioneye Exile Trade: app id, package name and a settings folder of its own, with a one-time copy of the Exiled Exchange 2 settings; the name in the app in every language; then the documentation and repository files. Before the first release.
+1. The rename, once the owner gives a name: app id, package name and a settings folder of its own, with a one-time copy of the Exiled Exchange 2 settings; the name in the app in every language; then the documentation and repository files. Before the first release.
 2. The documentation site: every page in the sidebar, a real home page, guides and troubleshooting per system and for GeForce NOW (in progress), and a shorter `README.md`.
 3. Fixes for the 15 bugs recorded as expected fails (`bug:` comments in `main/specs` and `renderer/specs`), the data writer's session-name path first. One fix PR each.
 4. The release rules: annotated tags, version and pre-release rules, a notes template, supported versions in `SECURITY.md`; a dry run on a test tag with a draft release on the fork.
@@ -31,6 +31,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 
 ## Waiting for the owner
 
+- **Product name.** Earlier feedback: no coined names; a Path of Exile name in the style of "Exiled Exchange" or "Awakened PoE Trade"; Wraeclast, Sekhema, Divine and Perandus Exchange were judged better than the first list; "Lioneye Exile Trade" was turned down. The rename has to land before the first release: afterwards it needs a migration ([assessment, appendix 3](archive/technical-assessment-2026-12-10.md)).
 - **Repository rename.** Whether `foo-l/Exiled-Exchange-2` becomes `foo-l/lioneye-exile-trade` or similar. A rename changes the update feed (`publish.repo`), the documentation address (GitHub does not redirect project Pages) and the cloud upstream-sync task; until then the repository keeps its name.
 - **`.github/FUNDING.yml`** still points to `patreon: awakened_poe_trade`, the Patreon of Awakened PoE Trade, the project upstream was derived from.
 - **Contact for code-of-conduct reports.** `CODE_OF_CONDUCT.md` is added only when the owner chooses one.

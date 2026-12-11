@@ -7,27 +7,26 @@ Last updated: 2026-12-11.
 ## Current checkpoint
 
 - **Phase 15, reports from GitHub: done** (#83 to #89). 2 of 44 reports are open and no code change closes them: Scorecard `Maintained` (alert 63) can close from 2027-03-07, when the repository is 90 days old, if Scorecard still finds recent activity; Scorecard `CII-Best-Practices` (alert 64) needs an OpenSSF Best Practices *Passing* badge (registration on bestpractices.dev and meeting the passing criteria); registration alone gives "in progress" and the alert stays open.
-- **Phase 16, repository and folder structure: active.** Step 1 (root commands) merged in #90. Step 8 (documents and scripts) was widened and is done first: #91 moved the maintainer records to `maintainers/`; #94 split this file from `history.md` and left `roadmap.md` with only what is ahead; #95 gives every hand-maintained folder an `AGENTS.md`. Step 2 (main's own test runner) is done (#96). Tests, the owner's request of 2026-12-10: the dataParser tests run in CI (#97), CI has coverage floors (#98), main's unit tests run on Windows, macOS and Linux (#124), and #99 to #108, #110, #112, #128 to #130, #132 to #135 and #144 add tests: unit tests went from 656 to 1247 passing (main 185, renderer 1062). The 10 bugs first recorded as expected fails are fixed (#116 to #119, #138 to #143); the newer tests record 15 others. Step 8 is done for scripts and contributor files (#109, #111).
+- **Phase 16, repository and folder structure: active.** Step 1 (root commands) merged in #90. Step 8 (documents and scripts) was widened and is done first: #91 moved the maintainer records to `maintainers/`; #94 split this file from `history.md` and left `roadmap.md` with only what is ahead; #95 gives every hand-maintained folder an `AGENTS.md`. Step 2 (main's own test runner) is done (#96). Tests, the owner's request of 2026-12-10: the dataParser tests run in CI (#97), CI has coverage floors (#98), main's unit tests run on Windows, macOS and Linux (#124), and #99 to #108, #110, #112, #128 to #130, #132 to #135 and #144 add tests: unit tests went from 656 to 1266 passing (main 195, renderer 1071). Every bug the tests recorded as an expected fail is fixed: the first 10 in #116 to #119 and #138 to #143, the 15 newer ones in #148 to #157 and #161. The documentation site is sorted and rewritten (#158 to #160, #162), and three code problems its review found are fixed (#163 to #165). Step 8 is done for scripts and contributor files (#109, #111).
 
 - **GGG developer policy: done.** On 2026-12-10 the owner decided that the screen read moves to the next press of the hotkey and that every feature follows GGG's Terms of Use and developer policy (#93, rule in `AGENTS.md`). The item hotkey reads the clipboard once per press (#115) and the Heist gem hotkey reads the screen only with screen OCR on (#123).
 - **Name: open.** On 2026-12-11 the owner chose "Lioneye Exile Trade" from a shortlist and turned it down the same day. Nothing is renamed. Two parked branches hold the parts that do not depend on the name: a one-time copy of the Exiled Exchange 2 settings into a settings folder of the fork's own, game detection that never picks the app's own window, and a credit with the GGG statement on the About page.
-- **Release preparation.** Release files are published only from `v*` tag builds (#121); the version check accepts pre-releases (#122); every package ships the licence texts (#145) and no longer the lint tools (#136); macOS automatic updates are an experiment with ad-hoc signing (#127).
+- **Release preparation.** Release files are published only from `v*` tag builds (#121); the version check accepts pre-releases (#122); the release policy is written (#147) and the one-time fork settings are done (immutable releases on, a ruleset for `v*` tags, 2026-12-11); every package ships the licence texts (#145) and no longer the lint tools (#136); macOS automatic updates are an experiment with ad-hoc signing (#127).
 
 ## Next steps
 
 In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution order".
 
 1. The rename, once the owner gives a name: app id, package name and a settings folder of its own, with a one-time copy of the Exiled Exchange 2 settings; the name in the app in every language; then the documentation and repository files. Before the first release.
-2. The documentation site: every page in the sidebar, a real home page, guides and troubleshooting per system and for GeForce NOW (in progress), and a shorter `README.md`.
-3. Fixes for the 15 bugs recorded as expected fails (`bug:` comments in `main/specs` and `renderer/specs`), the data writer's session-name path first. One fix PR each.
-4. The release rules: annotated tags, version and pre-release rules, a notes template, supported versions in `SECURITY.md`; a dry run on a test tag with a draft release on the fork.
-5. More tests: the e2e journeys.
-6. Fullscreen: Windows fullscreen measured before anything is promised; the download page says what is tested.
-7. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": libuiohook's LGPL terms; the fonts (owner).
-8. The code steps of phase 16: 3, 4, 7a, 5, 6, 7b.
-9. Phase 17, refactoring.
-10. The first release, v0.17.0, a normal release with notes from `CHANGELOG.md`, following [`release.md`](release.md) (owner decision of 2026-12-11: timing left to the maintainer), with release validation on Windows, macOS, and Linux.
-11. A pre-release, experimental phase: interface review, feature plan, pre-release plan.
+2. A shorter `README.md`, and the small code problems the documentation review found that are still open (listed in the descriptions of #159 and #160): the death event's name starts with `: `, a failed fallback-data download shows "No new data found", the Realm labels show raw translation keys, the complex-query hint names a removed setting, and three default map marks and the default Image Strip sheet are Path of Exile 1 content. Left as it is: files other than HTML are served without the session key, since they are the same files as in the public packages.
+3. The dry run of [`release.md`](release.md): a test tag with a draft release on the fork.
+4. More tests: the e2e journeys.
+5. Fullscreen: Windows fullscreen measured before anything is promised; the download page says what is tested.
+6. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": libuiohook's LGPL terms; the fonts (owner).
+7. The code steps of phase 16: 3, 4, 7a, 5, 6, 7b.
+8. Phase 17, refactoring.
+9. The first release, v0.17.0, a normal release with notes from `CHANGELOG.md`, following [`release.md`](release.md) (owner decision of 2026-12-11: timing left to the maintainer), with release validation on Windows, macOS, and Linux.
+10. A pre-release, experimental phase: interface review, feature plan, pre-release plan.
 
 ## Waiting for the owner
 
@@ -45,11 +44,11 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 
 Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exchange-2`), except the test counts (run locally).
 
-- **`master` at `020230c5`** (merge of #145).
+- **`master` at `ab034964`** (merge of #165).
 - **Build:** a manual Build of the #145 branch (run 48696090170) passed `renderer` and the packages on windows-2025, macos-15 and ubuntu-22.04, and published nothing. The `macos-15` jobs often wait a long time for a runner.
-- **Tests on `020230c5`:** main 20 files, 185 passed, 6 expected fails; build-script tests 5 passed, 1 skipped (it needs a renderer build); renderer 54 files, 1062 passed, 9 expected fails, 2 skipped. Both type checks pass.
+- **Tests on `ab034964`:** main 20 files, 195 passed, no expected fail; build-script tests 4 passed, 1 skipped (it needs a renderer build); renderer 54 files, 1071 passed, 2 skipped, no expected fail. Both type checks pass.
 - **Open reports:** 2 code scanning (Scorecard alerts 63 and 64), 0 Dependabot.
-- **Releases:** the fork has 0 releases.
+- **Releases:** the fork has 0 releases. Release immutability is on; the tag ruleset "Release tags" (id 29265735) restricts creating, updating and deleting `v*` tags to the admin role.
 - **Branch protection on `master`:** required checks `Lint & Format`, `Tests` and `Data parser tests`; force pushes and deletion blocked; not enforced for admins. `Main unit tests` (three systems) and `Docs build` run on pull requests but are not required.
 - **Upstream:** the fork is 0 commits behind `upstream/dev` (`d0cd3edf`).
 
@@ -65,5 +64,5 @@ Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exc
 - macOS Screen Recording consent and Linux compositor capture cannot be validated by CI.
 - On Linux Wayland, the overlay does not attach to a game window opened after start-up (#61).
 - Price data comes from upstream's `api.exiledexchange2.dev` service.
-- 15 known bugs are recorded as expected-fail tests (`bug:` comments in `main/specs` and `renderer/specs`; history rows #128 to #135 and #144).
+- The documentation pages were written from the code. Their statements about messages, defaults, paths and hosts have not been checked in the running app with the game, and no network capture was done.
 - The fork shares its package name, user-data directory, installer identity and bundle id with upstream's build until a rename ([assessment, appendix 3](archive/technical-assessment-2026-12-10.md)).

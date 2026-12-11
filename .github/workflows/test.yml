@@ -67,7 +67,7 @@ jobs:
       matrix:
         os: [windows-2025, macos-15, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
     defaults:
@@ -84,6 +84,52 @@ jobs:
           cache-dependency-path: main/package-lock.json
       - run: npm ci
       - run: npm test
+
+  # timeout-minutes does not count the time a job waits for a runner, and on
+  # 2026-12-11 GitHub gave up on a macOS job that no runner took only after 15
+  # minutes or more. This job ends that wait after WAIT_SECONDS. One job of a
+  # run cannot be cancelled alone, so it cancels the run, and only once every
+  # other job has finished. That day most late runners came about 5 or about
+  # 10 minutes after a job's creation: WAIT_SECONDS lets the first of the two
+  # pass.
+  macos-runner-watchdog:
+    name: macOS runner watchdog
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: write
+    steps:
+      - name: Cancel the run when no runner takes the macOS job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WATCHED_JOB: Main unit tests (macos-15)
+          SELF_JOB: macOS runner watchdog
+          WAIT_SECONDS: "360"
+          GIVE_UP_SECONDS: "600"
+        run: |
+          set -euo pipefail
+          while :; do
+            # A read that fails is tried again in the next round.
+            if jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100"); then
+              status=$(jq -r --arg job "$WATCHED_JOB" '[.jobs[] | select(.name == $job) | .status] | first // "missing"' <<<"$jobs")
+              if [ "$status" != "queued" ]; then
+                echo "\"$WATCHED_JOB\" is $status: nothing to do."
+                exit 0
+              fi
+              unfinished=$(jq --arg job "$WATCHED_JOB" --arg self "$SELF_JOB" '[.jobs[] | select(.name != $job and .name != $self and .status != "completed")] | length' <<<"$jobs")
+              if [ "$SECONDS" -ge "$WAIT_SECONDS" ] && [ "$unfinished" -eq 0 ]; then
+                echo "::warning::No runner took \"$WATCHED_JOB\" in $SECONDS seconds. Cancelling the run; re-run it when macOS runners are back."
+                # A pull request from a fork has a read-only token: the cancel fails and GitHub's own limit applies.
+                gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" || echo "::warning::Could not cancel the run."
+                exit 0
+              fi
+            fi
+            if [ "$SECONDS" -ge "$GIVE_UP_SECONDS" ]; then
+              echo "::notice::Gave up after $SECONDS seconds: other jobs still run, or the jobs could not be read. \"$WATCHED_JOB\" is left to GitHub's own limit."
+              exit 0
+            fi
+            sleep 20
+          done
 
   data-parser-tests:
     name: Data parser tests

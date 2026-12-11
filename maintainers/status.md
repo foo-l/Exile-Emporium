@@ -39,7 +39,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 - **An OpenSSF Best Practices Passing badge**: registration on bestpractices.dev and meeting the passing criteria. Only the Passing badge closes Scorecard alert 64; registration alone does not.
 - **A live game session on macOS**, native and through GeForce NOW, following [`gfn-feasibility.md`](gfn-feasibility.md).
 - **Italian**, as one later and complete phase (`AGENTS.md`).
-- **The cloud upstream-sync tasks.** Two scheduled agents follow [`upstream-sync.md`](upstream-sync.md): one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch; the second is disabled after that week. Open: whether to remove their default connectors. Their settings are not visible from the repository; on 2026-12-11, after the rename, both were changed to clone `foo-l/Exile-Emporium`, to name it in their instructions, and to keep the fork's name in a merge.
+- **The upstream sync.** The workflow `upstream-sync.yml` ([`upstream-sync.md`](upstream-sync.md)) replaces the two Claude scheduled tasks, which were disabled on 2026-12-11. It polls every 30 minutes, pushes `sync/upstream-<sha>` and opens an issue; a person opens the pull request. It has not run on GitHub yet. Open for the owner: delete the two disabled tasks at https://claude.ai/code/routines.
 
 ## Last observed state (2026-12-11)
 

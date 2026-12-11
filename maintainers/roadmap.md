@@ -4,7 +4,7 @@ What is ahead, in order. Product rules are in [`AGENTS.md`](../AGENTS.md); the c
 
 ## Current execution order (updated 2026-12-11)
 
-One PR at a time. Each PR has a row in `history.md`. The upstream sync runs every day next to the phases, and every 2 hours in the week of the game's launch, up to 2026-12-18 ([`upstream-sync.md`](upstream-sync.md)).
+One PR at a time. Each PR has a row in `history.md`. The upstream sync is prepared next to the phases by the workflow `upstream-sync.yml` every 30 minutes: it pushes a branch and opens an issue, and a person opens the pull request ([`upstream-sync.md`](upstream-sync.md)).
 
 1. **Phase 16, repository and folder structure: active.** Step 1 is merged (#90). Then, in this order:
    1. **Documents and scripts** (step 8, widened and done first):

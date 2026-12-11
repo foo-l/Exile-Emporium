@@ -56,6 +56,8 @@ export const RATE_LIMIT_RULES = {
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
 
+const loggedBadLimits = new Set<string>();
+
 export function adjustRateLimits(
   clientLimits: Set<RateLimiter>,
   headers: Headers,
@@ -99,7 +101,24 @@ function _adjustRateLimits(
       // the state header can be missing or shorter than the limit header
       state: limitRuleState[idx]?.[0],
       restriction: limitRuleState[idx]?.[2],
-    }));
+    }))
+    // a missing or malformed limit header cannot make a working limiter
+    .filter(
+      (limit) =>
+        Number.isSafeInteger(limit.max) &&
+        limit.max > 0 &&
+        Number.isFinite(limit.window) &&
+        limit.window > 0,
+    );
+  if (
+    limitRule.length < limitStr.split(",").length &&
+    !loggedBadLimits.has(limitStr)
+  ) {
+    loggedBadLimits.add(limitStr);
+    console.warn(`Skipping a missing or malformed rate limit in "${limitStr}"`);
+  }
+  // keep the limiters in use rather than send requests without any
+  if (!limitRule.length) return;
 
   // destroy
   for (const limit of clientLimits) {

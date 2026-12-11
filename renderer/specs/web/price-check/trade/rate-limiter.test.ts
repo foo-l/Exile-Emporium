@@ -121,6 +121,12 @@ describe("RateLimiter", () => {
       await limiter.wait();
       expect(RateLimiter.estimateTime(1, [limiter], true)).toBe(0);
     });
+
+    it("returns for a limiter with a NaN window or a max of 0", () => {
+      expect(RateLimiter.estimateTime(2, [new RateLimiter(1, NaN)])).toBe(0);
+      // without the guard this call never returns
+      expect(RateLimiter.estimateTime(1, [new RateLimiter(0, 5)])).toBe(0);
+    });
   });
 
   it("never borrows more than max slots within one window", async () => {

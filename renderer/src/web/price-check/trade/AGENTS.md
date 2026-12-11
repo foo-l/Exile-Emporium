@@ -11,7 +11,7 @@ Talks to the official trade site API and shows the results: item search with pag
 
 ## Rules
 
-- Every trade site request waits on `RateLimiter.waitMulti` with its `RATE_LIMIT_RULES` set, then passes the response headers to `adjustRateLimits`, which also holds every slot of a limiter until an active restriction (third field of `X-Rate-Limit-<rule>-State`) or `Retry-After` ends. Search and exchange call `preventQueueCreation` first; the search reserves one fetch too. A new endpoint follows the same pattern.
+- Every trade site request waits on `RateLimiter.waitMulti` with its `RATE_LIMIT_RULES` set, then passes the response headers to `adjustRateLimits`, which also holds every slot of a limiter until an active restriction (third field of `X-Rate-Limit-<rule>-State`) or `Retry-After` ends. It skips a missing or malformed limit (logged once) and keeps the current limiters when no limit is usable. Search and exchange call `preventQueueCreation` first; the search reserves one fetch too. A new endpoint follows the same pattern.
 - The host comes from `getTradeEndpoint()` (`poeWebApi()` in `renderer/src/web/Config.ts`, chosen by language, realm and preferred trade site). A new host must also be added to `PROXY_HOSTS` in `main/src/proxy.ts`.
 - `trade-api.ts` fetches result ids 10 at a time, up to `API_FETCH_LIMIT`. Search, fetch and exchange responses are cached for up to 300 s in `Cache.ts`.
 - A searchable `ItemCategory` needs its trade site id in `CATEGORY_TO_TRADE_ID`.
@@ -20,5 +20,5 @@ Talks to the official trade site API and shows the results: item search with pag
 ## Tests
 
 - `renderer/specs/web/price-check/trade/pathofexile-trade.test.ts` and `renderer/specs/web/useTradeApi.test.ts`: `npm test --prefix renderer -- run specs/web/price-check/trade specs/web/useTradeApi.test.ts`. `renderer/specs/Parser/ocr-text.test.ts` also calls `createTradeRequest`.
-- `rate-limiter.test.ts`, `cache.test.ts` and `rate-limit-headers.test.ts` in the same folder cover `RateLimiter.ts`, `Cache.ts` and `common.ts` with fake timers. The `it.fails` case in `rate-limit-headers.test.ts` is a known bug: a missing limit header. The request functions in `pathofexile-trade.ts` and bulk exchange have no unit tests.
+- `rate-limiter.test.ts`, `cache.test.ts` and `rate-limit-headers.test.ts` in the same folder cover `RateLimiter.ts`, `Cache.ts` and `common.ts` with fake timers. The request functions in `pathofexile-trade.ts` and bulk exchange have no unit tests.
 - `renderer/e2e/price-check.e2e.ts` checks the search, fetch and exchange requests against `renderer/e2e/fake-host.ts`.

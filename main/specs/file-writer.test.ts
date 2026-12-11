@@ -135,22 +135,31 @@ describe("FileWriter", () => {
     expect(logger.history).toContain("Channel client-log closed.");
   });
 
-  // bug: the client-log file is opened without awaiting, so the first events find no open file, are lost, and each opens it again
-  it.fails(
-    "writes the first client-log events to client-log.ndjson, opening it once",
-    async () => {
-      const { write } = await createWriter(true, dir);
-      await write(logEvent(1));
-      await write(logEvent(2));
+  it("writes the first client-log events to client-log.ndjson, opening it once", async () => {
+    const { write } = await createWriter(true, dir);
+    await write(logEvent(1));
+    await write(logEvent(2));
 
-      await expectFile(
-        path.join(dir, "client-log.ndjson"),
-        '{"type":"log","ts":1,"ms":0}\n{"type":"log","ts":2,"ms":0}\n',
-        300,
-      );
-      expect(open).toHaveBeenCalledOnce();
-    },
-  );
+    await expectFile(
+      path.join(dir, "client-log.ndjson"),
+      '{"type":"log","ts":1,"ms":0}\n{"type":"log","ts":2,"ms":0}\n',
+      300,
+    );
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  // The server does not wait for one event's handler before the next event.
+  it("writes client-log events that arrive together in order, opening the file once", async () => {
+    const { write } = await createWriter(true, dir);
+    await Promise.all([write(logEvent(1)), write(logEvent(2))]);
+
+    await expectFile(
+      path.join(dir, "client-log.ndjson"),
+      '{"type":"log","ts":1,"ms":0}\n{"type":"log","ts":2,"ms":0}\n',
+      300,
+    );
+    expect(open).toHaveBeenCalledOnce();
+  });
 
   it("keeps a session named ../../evil inside the output folder", async () => {
     const { write } = await createWriter(true, path.join(dir, "a", "b"));

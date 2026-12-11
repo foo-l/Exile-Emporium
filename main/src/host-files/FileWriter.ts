@@ -24,6 +24,8 @@ export class FileWriter {
     clientLogFile: fs.FileHandle | null;
   } = { itemFile: null, clientLogFile: null };
 
+  private _clientLogOpening: Promise<boolean> | null = null;
+
   private _enabled = false;
 
   private _currentDateTime = 0;
@@ -43,7 +45,15 @@ export class FileWriter {
       if (e.action === "client-log-event") {
         if (!this._state.clientLogFile) {
           const filePath = path.join(this.uploadsPath, "client-log.ndjson");
-          this.openChannel(filePath, FileChannel.ClientLog, true);
+          // Events do not wait for each other: those that come while the file opens share one open.
+          this._clientLogOpening ??= this.openChannel(
+            filePath,
+            FileChannel.ClientLog,
+            true,
+          ).finally(() => {
+            this._clientLogOpening = null;
+          });
+          await this._clientLogOpening;
         }
         if (e.data.ts < this._currentDateTime) {
           this.logger.write(

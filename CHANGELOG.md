@@ -4,7 +4,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
-Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
+Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 
 ### Added
 
@@ -37,7 +37,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - Unrevealed prefix and suffix counts are sent with the total (#67).
 - The Italian OCR model is removed; a saved Italian OCR language falls back to automatic. Italian comes later as one complete phase (#63).
 - The About page links to this fork (#59).
-- Upstream `dev` merged up to `d0cd3edf` (#48).
+- Upstream `dev` merged up to `42a2b79f`: the last merge adds the item classes Tower Shield, Targe and Crest Shield, and pictures on the price check page of the documentation (#48, #177).
 - The documentation site is sorted into Get started, Features, Troubleshooting and Reference, with new pages for Windows, Linux and GeForce NOW setup, every setting, and what the app reads, writes and contacts (#158 to #160, #162).
 
 ### Fixed

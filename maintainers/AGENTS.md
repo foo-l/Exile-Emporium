@@ -12,6 +12,7 @@ Records for running the fork: the current state, the record of every pull reques
 - `history.md` gets one row per pull request, in the table under "Phases 15 to 17". An upstream sync is also recorded under "Upstream syncs" (`upstream-sync.md`, step 5), a published release under "Releases".
 - `roadmap.md` holds what is ahead, in order. Finished work is in `history.md`.
 - `prerelease-plan.md` is the plan of the experimental pre-release line: the interface review, the feature research, the steps and the packaging. Its tables stay as written. A merged step gets its row in `history.md` with the step number in the phase column, and the next step is named in `status.md`.
+- `macos-problems.md` records the study of macOS problems reported for the upstream apps (2026-12-11) and the state of each in the fork. Update a row's state when a pull request or a test on a Mac changes it.
 - The dependency update policy is not here: it is in `.github/CONTRIBUTING.md`, "Dependency updates".
 
 ## Upstream sync

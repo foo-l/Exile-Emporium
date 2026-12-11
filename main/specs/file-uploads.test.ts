@@ -89,17 +89,12 @@ describe("file upload routes", () => {
     },
   );
 
-  // on Windows "?" cannot be in a file name: writeFileSync throws outside the test and fails the run
-  it.skipIf(process.platform === "win32").fails(
-    "keeps the query string out of the stored name",
-    async () => {
-      // bug: the name takes path.extname of the whole URL, so it ends in ".png?y=1"
-      const res = await rawRequest(server, "/uploads/x.png?y=1", {
-        method: "POST",
-        headers: cookie,
-        body: "query",
-      });
-      expect(JSON.parse(res.body.toString()).name).toBe(storedName("query"));
-    },
-  );
+  it("keeps the query string out of the stored name", async () => {
+    const res = await rawRequest(server, "/uploads/x.png?y=1", {
+      method: "POST",
+      headers: cookie,
+      body: "query",
+    });
+    expect(JSON.parse(res.body.toString()).name).toBe(storedName("query"));
+  });
 });

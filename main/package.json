@@ -16,7 +16,7 @@
     "format": "prettier . --write "
   },
   "author": {
-    "name": "Garrett Parker"
+    "name": "Exiled Exchange 2 fork contributors"
   },
   "repository": {
     "type": "git",

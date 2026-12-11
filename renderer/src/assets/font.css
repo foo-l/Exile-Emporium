@@ -16,17 +16,12 @@
   font-weight: bold;
   src: url("./font/Fontin-Bold-Hinted.ttf") format("truetype");
 }
-@font-face {
-  font-family: "FrizQuadrataC";
-  unicode-range: U+400-4FF; /* Cyrillic */
-  src: url("./font/FrizQuadrataITC-Hinted.ttf") format("truetype");
-}
 
 .font-poe {
-  font-family: Fontin, FrizQuadrataC;
+  font-family: Fontin, sans-serif;
 }
 .font-poe-sc {
-  font-family: FontinSmallCaps, FrizQuadrataC;
+  font-family: FontinSmallCaps, sans-serif;
 }
 
 @font-face {

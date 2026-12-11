@@ -21,7 +21,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 2. The one code problem the documentation review found that is still open: the default Image Strip sheet is Path of Exile 1 content (it needs a replacement image). Left as it is: files other than HTML are served without the session key, since they are the same files as in the public packages. Not a problem after a second look: the Realm labels (`Hotcool` is the name of the Garena realm, not a translation key).
 3. More e2e journeys. The price check, the settings and the item check with the map check are covered (#173), and so are the widget menu, the notepad, the stopwatch, the image strip, the item search, the stash search and the delve grid (`renderer/e2e/widgets.e2e.ts`).
 4. Fullscreen: Windows fullscreen measured before anything is promised; the download page says what is tested.
-5. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": libuiohook's LGPL terms; the fonts (owner).
+5. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": libuiohook's LGPL terms; the four Fontin font files (owner). Friz Quadrata is removed from the packages.
 6. The code steps of phase 16: 3, 4, 7a, 5, 6, 7b.
 7. Phase 17, refactoring.
 8. The first release, v0.17.0, a normal release with notes from `CHANGELOG.md`, following [`release.md`](release.md) (owner decision of 2026-12-11: timing left to the maintainer), with release validation on Windows, macOS, and Linux.
@@ -33,7 +33,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 - **Repository rename.** Whether `foo-l/Exiled-Exchange-2` takes the new name too. A rename changes the update feed (`publish.repo`), the documentation address (GitHub does not redirect project Pages) and the cloud upstream-sync task; until then the repository keeps its name.
 - **`.github/FUNDING.yml`** still points to `patreon: awakened_poe_trade`, the Patreon of Awakened PoE Trade, the project upstream was derived from.
 - **Contact for code-of-conduct reports.** `CODE_OF_CONDUCT.md` is added only when the owner chooses one.
-- **Right to redistribute two bundled fonts** in `renderer/src/assets/font`: `FrizQuadrataITC-Hinted.ttf` (its metadata names ParaType and the licence at `http://www.paratype.com/eula`, a commercial EULA) and the four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`), which have no licence file in the folder.
+- **Right to redistribute the bundled Fontin font** in `renderer/src/assets/font`: the four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`) have no licence file in the folder. Friz Quadrata is removed from the packages and needs no decision.
 - **An OpenSSF Best Practices Passing badge**: registration on bestpractices.dev and meeting the passing criteria. Only the Passing badge closes Scorecard alert 64; registration alone does not.
 - **A live game session on macOS**, native and through GeForce NOW, following [`gfn-feasibility.md`](gfn-feasibility.md).
 - **Italian**, as one later and complete phase (`AGENTS.md`).

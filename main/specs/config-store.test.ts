@@ -10,11 +10,14 @@ vi.mock("electron", () => ({
 
 import { app } from "electron";
 import { ConfigStore } from "../src/host-files/ConfigStore";
+import { Logger } from "../src/RemoteLogger";
 
 type SaveConfig = (cfg: { contents: string; isTemporary: boolean }) => void;
 
+let appData: string;
 let userData: string;
 let cfgPath: string;
+let legacyDir: string;
 const realPlatform = process.platform;
 
 function stubPlatform(platform: NodeJS.Platform) {
@@ -41,10 +44,11 @@ function createStore() {
     },
     sendEventTo,
   };
-  const store = new ConfigStore(server);
+  const logger = new Logger(server);
+  const store = new ConfigStore(server, logger);
   const save = (contents: string, isTemporary = false) =>
     saveConfig!({ contents, isTemporary });
-  return { store, save, sendEventTo };
+  return { store, save, sendEventTo, logger };
 }
 
 async function writeConfig(file: string, contents: string) {
@@ -58,11 +62,42 @@ async function waitForFile(file: string, contents: string) {
   });
 }
 
+// Every file under dir with its text, and the mtime of every file and folder.
+async function snapshot(dir: string, withTimes = true) {
+  const entries = await fs.readdir(dir, { recursive: true });
+  const all = await Promise.all(
+    ["", ...entries].map(async (entry) => {
+      const file = path.join(dir, entry);
+      const stat = await fs.stat(file);
+      return {
+        entry,
+        text: stat.isFile() ? await fs.readFile(file, "utf8") : null,
+        mtimeMs: withTimes ? stat.mtimeMs : null,
+      };
+    }),
+  );
+  return all.sort((a, b) => a.entry.localeCompare(b.entry));
+}
+
+async function writeLegacy() {
+  await writeConfig(
+    path.join(legacyDir, "config.json"),
+    '{"configVersion":36}',
+  );
+  await writeConfig(path.join(legacyDir, "files", "a.png"), "PNG");
+  await writeConfig(path.join(legacyDir, "cv-ocr", "eng.traineddata"), "OCR");
+}
+
 describe("ConfigStore", () => {
   beforeEach(async () => {
-    userData = await fs.mkdtemp(path.join(os.tmpdir(), "ee2-config-"));
+    appData = await fs.mkdtemp(path.join(os.tmpdir(), "ee2-config-"));
+    userData = path.join(appData, "the-fork");
+    await fs.mkdir(userData);
     cfgPath = path.join(userData, "apt-data", "config.json");
-    vi.mocked(app.getPath).mockReturnValue(userData);
+    legacyDir = path.join(appData, "exiled-exchange-2", "apt-data");
+    vi.mocked(app.getPath).mockImplementation((name) =>
+      name === "appData" ? appData : userData,
+    );
   });
 
   afterEach(async () => {
@@ -71,7 +106,7 @@ describe("ConfigStore", () => {
     vi.unstubAllEnvs();
     stubPlatform(realPlatform);
     vi.useRealTimers();
-    await fs.rm(userData, { recursive: true, force: true });
+    await fs.rm(appData, { recursive: true, force: true });
   });
 
   it("loads null when there is no config file", async () => {
@@ -83,6 +118,71 @@ describe("ConfigStore", () => {
     await expect(createStore().store.load()).resolves.toBe(
       '{"configVersion":39,"x":"é"}\n',
     );
+  });
+
+  describe("settings of Exiled Exchange 2", () => {
+    it("copies the old apt-data once when the new one is missing, and only reads the old one", async () => {
+      await writeLegacy();
+      const before = await snapshot(legacyDir);
+
+      await expect(createStore().store.load()).resolves.toBe(
+        '{"configVersion":36}',
+      );
+      expect(await snapshot(path.dirname(cfgPath), false)).toEqual(
+        await snapshot(legacyDir, false),
+      );
+      expect(await snapshot(legacyDir)).toEqual(before);
+      expect(await fs.readdir(userData)).toEqual(["apt-data"]);
+    });
+
+    it("ignores the old folder once the new apt-data exists, even without a config.json", async () => {
+      await writeLegacy();
+      await writeConfig(path.join(userData, "apt-data", "files", "b.png"), "B");
+
+      await expect(createStore().store.load()).resolves.toBeNull();
+      expect(await fs.readdir(path.dirname(cfgPath))).toEqual(["files"]);
+    });
+
+    it("does nothing while the app still uses the old folder as its own", async () => {
+      vi.mocked(app.getPath).mockImplementation((name) =>
+        name === "appData" ? appData : path.join(appData, "exiled-exchange-2"),
+      );
+      await writeLegacy();
+      const before = await snapshot(legacyDir);
+
+      await expect(createStore().store.load()).resolves.toBe(
+        '{"configVersion":36}',
+      );
+      expect(await snapshot(legacyDir)).toEqual(before);
+      expect(await fs.readdir(path.dirname(legacyDir))).toEqual(["apt-data"]);
+    });
+
+    it("copies nothing with VITE_DEV_SERVER_URL set", async () => {
+      vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
+      await writeLegacy();
+
+      await expect(createStore().store.load()).resolves.toBeNull();
+      expect(await fs.readdir(userData)).toEqual([]);
+    });
+
+    it("after a failed copy, logs it, starts with defaults, leaves no new folder and copies on the next start", async () => {
+      await writeLegacy();
+      const before = await snapshot(legacyDir);
+      vi.spyOn(fs, "cp").mockImplementationOnce(async (_src, dest) => {
+        await writeConfig(path.join(String(dest), "config.json"), "{");
+        throw fsError("ENOSPC");
+      });
+      const { store, logger } = createStore();
+
+      await expect(store.load()).resolves.toBeNull();
+      expect(logger.history).toContain("ENOSPC");
+      expect(await fs.readdir(userData)).toEqual([]);
+
+      await expect(createStore().store.load()).resolves.toBe(
+        '{"configVersion":36}',
+      );
+      expect(await snapshot(legacyDir)).toEqual(before);
+    });
   });
 
   it("creates apt-data, saves the config and broadcasts it", async () => {

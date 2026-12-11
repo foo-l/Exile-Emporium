@@ -1,4 +1,5 @@
 import type { ServerEvents } from "../server";
+import type { Logger } from "../RemoteLogger";
 import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
@@ -29,16 +30,30 @@ async function renameOver(from: string, to: string) {
   }
 }
 
+// The settings folder of upstream Exiled Exchange 2, under appData.
+const LEGACY_DATA_DIR = ["exiled-exchange-2", "apt-data"];
+
+async function exists(file: string) {
+  return await fs.access(file).then(
+    () => true,
+    () => false,
+  );
+}
+
 export class ConfigStore {
   private isTmpFile = false;
   private saving = Promise.resolve();
+  private importing?: Promise<void>;
   private cfgPath = path.join(
     app.getPath("userData"),
     "apt-data",
     "config.json",
   );
 
-  constructor(server: ServerEvents) {
+  constructor(
+    server: ServerEvents,
+    private logger: Logger,
+  ) {
     server.onEventAnyClient("CLIENT->MAIN::save-config", (cfg) => {
       this.save(cfg.contents, cfg.isTemporary);
       server.sendEventTo("broadcast", {
@@ -49,11 +64,38 @@ export class ConfigStore {
   }
 
   async load(): Promise<string | null> {
+    await (this.importing ??= this.importLegacy());
     let contents: string | null = null;
     try {
       contents = await fs.readFile(this.cfgPath, "utf8");
     } catch {}
     return contents;
+  }
+
+  // A one-time copy of upstream's settings folder, which is only read. It runs
+  // when apt-data is missing, not config.json, so a settings reset keeps the
+  // fork's defaults. Copied beside apt-data and renamed, so a failed copy
+  // leaves nothing and is tried again on the next start.
+  private async importLegacy() {
+    if (process.env.VITE_DEV_SERVER_URL) return;
+    const dir = path.dirname(this.cfgPath);
+    const legacy = path.join(app.getPath("appData"), ...LEGACY_DATA_DIR);
+    if ((await exists(dir)) || !(await exists(legacy))) return;
+
+    const part = `${dir}.importing`;
+    try {
+      await fs.rm(part, { recursive: true, force: true });
+      await fs.cp(legacy, part, { recursive: true });
+      await renameOver(part, dir);
+      this.logger.write(`info [Config] Copied the settings from ${legacy}`);
+    } catch (err) {
+      this.logger.write(
+        `error [Config] Could not copy the settings from ${legacy}, starting with the defaults: ${String(err)}`,
+      );
+      await fs
+        .rm(part, { recursive: true, force: true })
+        .catch(() => undefined);
+    }
   }
 
   private save(contents: string, tmp: boolean) {

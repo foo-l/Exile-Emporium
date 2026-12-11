@@ -20,4 +20,4 @@ Main-process code that touches files on the user's machine and guards the local 
 
 ## Tests
 
-- `main/specs/request-guards.test.ts` covers `requestGuards.ts`, `main/specs/file-uploads.test.ts` covers `file-uploads.ts` and `main/specs/config-store.test.ts` covers `ConfigStore.ts`: `npx vitest run specs/<name>.test.ts` in `main`. `main/specs/server-routes.test.ts` also checks that `ConfigStore` saves what a client sends. The other files have no unit tests.
+- `main/specs/<name>.test.ts` covers each file here: `request-guards`, `file-uploads`, `config-store`, `game-config` (with `utils.ts`), `game-log-watcher` and `file-writer`. Run one with `npx vitest run specs/<name>.test.ts` in `main`. `main/specs/server-routes.test.ts` also checks that `ConfigStore` saves what a client sends. The `it.fails` cases in `game-log-watcher` and `file-writer` are known bugs.

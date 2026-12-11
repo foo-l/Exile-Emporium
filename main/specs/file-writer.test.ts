@@ -1,0 +1,166 @@
+import { existsSync } from "fs";
+import fs from "fs/promises";
+import os from "os";
+import path from "path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MockInstance } from "vitest";
+import type { IpcEventPayload } from "../../ipc/types";
+import { createFakeServer } from "./fake-server";
+
+const paths = vi.hoisted(() => ({ userData: "" }));
+vi.mock("electron", () => ({ app: { getPath: () => paths.userData } }));
+
+import { FileWriter } from "../src/host-files/FileWriter";
+
+type WriteData = IpcEventPayload<"CLIENT->MAIN::write-data">;
+
+let dir: string;
+let open: MockInstance<typeof fs.open>;
+
+async function createWriter(enabled: boolean, outputPath: string | null) {
+  const fake = createFakeServer();
+  const writer = new FileWriter(fake.server, fake.logger);
+  await writer.restart(enabled, outputPath);
+  const write = (data: WriteData) =>
+    fake.emit("CLIENT->MAIN::write-data", data);
+  return { ...fake, writer, write };
+}
+
+// Lines are written without awaiting; wait until the file holds them.
+async function expectFile(file: string, contents: string, timeout = 1000) {
+  await vi.waitFor(
+    async () => expect(await fs.readFile(file, "utf8")).toBe(contents),
+    { timeout },
+  );
+}
+
+const start = (name: string, header: string): WriteData => ({
+  action: "session",
+  start: true,
+  name,
+  header,
+});
+const end: WriteData = { action: "session", start: false };
+const item = (text: string): WriteData => ({ action: "log-item", text });
+const logEvent = (ts: number, close = false): WriteData => ({
+  action: "client-log-event",
+  data: { type: "log", ts, ms: 0 },
+  close,
+});
+
+beforeEach(async () => {
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "ee2-file-writer-"));
+  paths.userData = dir;
+  open = vi.spyOn(fs, "open");
+});
+
+afterEach(async () => {
+  // Close every file FileWriter opened, also those it lost track of: Node
+  // fails the run when a FileHandle is closed by garbage collection.
+  for (const { value } of open.mock.results) await (await value).close();
+  vi.restoreAllMocks();
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+describe("FileWriter", () => {
+  it("writes nothing while disabled", async () => {
+    const { write } = await createWriter(false, null);
+    await write(start("s1", "a,b"));
+    await write(item("x"));
+
+    expect(existsSync(path.join(dir, "apt-data"))).toBe(false);
+  });
+
+  it("writes a session to <output>/<name>.csv: header, items, then closes", async () => {
+    const out = path.join(dir, "out");
+    const file = path.join(out, "s1.csv");
+    const { write, logger } = await createWriter(true, out);
+    await write(start("s1", "a,b"));
+    await expectFile(file, "a,b\n");
+    await write(item("x"));
+    await write(end);
+
+    await expectFile(file, "a,b\nx\n");
+    expect(logger.history).toContain("info [FileWriter] Channel item closed.");
+  });
+
+  it("appends to an existing session file without a second header", async () => {
+    const file = path.join(dir, "s1.csv");
+    await fs.writeFile(file, "a,b\nold\n");
+    const { write } = await createWriter(true, dir);
+    await write(start("s1", "a,b"));
+    await write(item("new"));
+    await write(end);
+
+    await expectFile(file, "a,b\nold\nnew\n");
+  });
+
+  it.each([null, ""])(
+    "output path %j writes to apt-data/csv-data",
+    async (outputPath) => {
+      const { write } = await createWriter(true, outputPath);
+      await write(start("s1", "a,b"));
+      await write(end);
+
+      await expectFile(
+        path.join(dir, "apt-data", "csv-data", "s1.csv"),
+        "a,b\n",
+      );
+    },
+  );
+
+  it("logs a session start without a name and writes with no open session", async () => {
+    const { write, logger } = await createWriter(true, dir);
+    await write({ action: "session", start: true, header: "a,b" });
+    await write(item("x"));
+    await write(end);
+
+    expect(logger.history).toContain("Invalid session start event.");
+    expect(logger.history).toContain("Unable to write to channel item");
+    expect(logger.history).toContain("Channel item already closed.");
+    expect(await fs.readdir(dir)).toEqual([]);
+  });
+
+  it("writes client-log events once the file is open, warns when time goes back and closes on request", async () => {
+    const file = path.join(dir, "client-log.ndjson");
+    const { write, logger } = await createWriter(true, dir);
+    await write(logEvent(5));
+    await open.mock.results[0].value;
+    await write(logEvent(3, true));
+
+    await vi.waitFor(async () =>
+      expect(await fs.readFile(file, "utf8")).toContain('"ts":3'),
+    );
+    expect(logger.history).toContain("time just went backwards: 3 < 5");
+    expect(logger.history).toContain("Channel client-log closed.");
+  });
+
+  // bug: the client-log file is opened without awaiting, so the first events find no open file, are lost, and each opens it again
+  it.fails(
+    "writes the first client-log events to client-log.ndjson, opening it once",
+    async () => {
+      const { write } = await createWriter(true, dir);
+      await write(logEvent(1));
+      await write(logEvent(2));
+
+      await expectFile(
+        path.join(dir, "client-log.ndjson"),
+        '{"type":"log","ts":1,"ms":0}\n{"type":"log","ts":2,"ms":0}\n',
+        300,
+      );
+      expect(open).toHaveBeenCalledOnce();
+    },
+  );
+
+  // bug: the session name is joined into the path as given, so "../" leaves the output folder
+  it.fails(
+    "keeps a session named ../../evil inside the output folder",
+    async () => {
+      const { write } = await createWriter(true, path.join(dir, "a", "b"));
+      await write(start("../../evil", "a,b"));
+      await write(end);
+
+      expect(existsSync(path.join(dir, "evil.csv"))).toBe(false);
+    },
+  );
+});

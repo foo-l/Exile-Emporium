@@ -121,7 +121,9 @@
     <p v-if="error && errorFix">{{ errorFix }}</p>
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
-      <button class="btn" @click="openTradeLink">{{ t("Open in browser") }}</button>
+      <button class="btn" @click="openTradeLink">
+        {{ t("Open in browser") }}
+      </button>
     </template>
   </ui-error-box>
 </template>

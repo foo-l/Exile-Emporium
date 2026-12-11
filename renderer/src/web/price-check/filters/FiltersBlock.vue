@@ -450,9 +450,7 @@ export default defineComponent({
       selectPreset(id: string) {
         ctx.emit("preset", id);
       },
-      hiddenCount: computed(
-        () => props.stats.filter((s) => s.hidden).length,
-      ),
+      hiddenCount: computed(() => props.stats.filter((s) => s.hidden).length),
       hiddenTitle: computed(() =>
         isExplicitToggle.value
           ? "filters.hidden_explicit_toggle_title"

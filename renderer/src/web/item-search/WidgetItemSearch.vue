@@ -119,10 +119,7 @@
           <div v-if="tooShort" class="max-w-xs p-8 text-center">
             <i class="fas fa-search" /> {{ t(":too_short") }}
           </div>
-          <div
-            v-else-if="results === false"
-            class="max-w-xs p-8 text-center"
-          >
+          <div v-else-if="results === false" class="max-w-xs p-8 text-center">
             <i class="fas fa-search" /> {{ t(":too_many_") }}
           </div>
           <div v-else-if="!results.length" class="max-w-xs p-8 text-center">
@@ -437,7 +434,6 @@ function starredItemClick(e: MouseEvent, item: SelectedItem) {
     @apply text-gray-400;
     @apply bg-gray-700;
   }
-
 }
 
 .starredItem {

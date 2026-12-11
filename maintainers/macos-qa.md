@@ -1,5 +1,7 @@
 # macOS compatibility checklist
 
+The problems these checks come from, and their state in the fork, are in [`macos-problems.md`](macos-problems.md).
+
 Run this checklist on both Apple Silicon and Intel Macs where available. Record the macOS version, Exile Emporium architecture, CrossOver or Whisky version, PoE2 version, locale, and display mode with each result.
 
 ## Accessibility permission

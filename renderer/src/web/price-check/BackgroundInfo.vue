@@ -4,7 +4,7 @@
     <p class="text-gray-500">{{ updateInfo.str2 }}</p>
   </div>
   <div v-if="leagues.isLoading.value" class="px-4 pt-2">
-    <i class="fas fa-info-circle text-gray-600"></i>
+    <i class="fas fa-dna fa-spin text-gray-600"></i>
     {{ t("app.leagues_loading") }}
   </div>
   <ui-error-box class="mx-4 mt-4" v-else-if="leagues.error.value">

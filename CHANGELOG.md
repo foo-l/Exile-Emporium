@@ -4,6 +4,15 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Changed
+
+- A search with no result now says what to change, and running searches and league loading show a spinner (#203).
+- The status dot, the ? after a price and the seller count of a listing have hover titles, and an offline seller is shown as a hollow ring (#203).
+
+### Fixed
+
+- The "Gone" badge now shows on sold listings when the seller column is on (#203).
+
 ## [0.17.0-beta.2] - 2026-12-11
 
 The first release under the name Exile Emporium.

@@ -3,7 +3,7 @@
     <div class="mb-2 flex pl-2">
       <div class="mr-2 flex items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
-        <span v-if="!list" class="text-gray-600">...</span>
+        <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
         <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
       </div>
       <online-filter v-if="list" :filters="filters" api="trade" />
@@ -54,7 +54,14 @@
         <tbody style="overflow: scroll">
           <template v-for="(result, idx) in groupedResults">
             <tr v-if="!result" :key="idx">
-              <td colspan="100" class="text-transparent">***</td>
+              <td
+                v-if="idx === 0 && list?.total === 0"
+                colspan="100"
+                class="text-center text-gray-500"
+              >
+                {{ t(":no_results") }}
+              </td>
+              <td v-else colspan="100" class="text-transparent">***</td>
             </tr>
             <trade-item
               v-else
@@ -312,7 +319,7 @@ export default defineComponent({
   }
 
   &.offline {
-    @apply bg-red-600;
+    @apply border border-red-600;
   }
 
   &.afk {

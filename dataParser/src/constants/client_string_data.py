@@ -371,6 +371,8 @@ CLIENT_STRING_REGEX: list[RegexClientString] = [
             "IntelligenceShort",
         ],
         format="{0}\\s*(?:{1}[^\\d,]*(?<level>\\d+))?\\D*(?:(?<str>\\d+)[^\\d,]*({2}|{3}))?\\D*(?:(?<dex>\\d+)[^\\d,]*({4}|{5}))?\\D*(?:(?<int>\\d+)[^\\d,]*({6}|{7}))?",
+        # de's game strings are "Geschick " and "Ges "; a trailing space would stop the match at the line end or before a comma
+        substring=[None, None, *[(0, lambda word: len(word.rstrip()))] * 6],
     ),
     CapturePlaceholderClientString(
         "UNIDENTIFIED",

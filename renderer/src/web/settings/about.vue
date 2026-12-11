@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-full flex-col items-center p-2">
     <div class="mb-4 flex flex-col items-center p-2">
-      <img class="h-12 w-12" src="/images/jeweler.png" />
+      <img class="h-12 w-12" src="/images/divine.png" />
       <p class="text-base">Exile Emporium</p>
       <p class="">{{ t("app.version", [version]) }}</p>
       <div class="flex gap-2">

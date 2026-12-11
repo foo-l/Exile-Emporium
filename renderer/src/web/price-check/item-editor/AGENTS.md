@@ -16,4 +16,5 @@ The item editor in the filter panel: the user puts augments (runes, soul cores a
 
 ## Tests
 
-- `renderer/specs/Parser/augment.test.ts` covers `augment.ts` and saved augments: `npm test --prefix renderer -- run specs/Parser/augment.test.ts`. No tests cover the components or `applyCatalyst`.
+- `renderer/specs/Parser/augment.test.ts` covers `augment.ts` and saved augments; `renderer/specs/web/price-check/item-editor/item-editor.test.ts` covers `getItemEditorType` and `applyCatalyst`; `renderer/specs/Parser/calc-base.test.ts` covers the armour recalculation. No tests cover the components.
+- Run them: `npm test --prefix renderer -- run specs/Parser/augment.test.ts specs/Parser/calc-base.test.ts specs/web/price-check/item-editor`.

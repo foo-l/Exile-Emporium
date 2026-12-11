@@ -4,17 +4,19 @@ title: Stash Search
 
 Save text to use for searching in the stash or vendors. You can also bind keybinds to these. While not affiliated, [poe2.re](https://poe2.re/waystone) is extremely useful for generating regexes for various things you want to search for. Check out the [PoE Wiki](https://www.poewiki.net/wiki/Guide:Regex) for more information on PoE's version of Regex.
 
-To open the widget, press `Shift + Space` and then click either "Dump sorting" or "Map rolling" in the overlay. These are two Preset widgets but they can be customized to your liking. You can add as many of these widgets as you want, so do not feel limited by the presets.
+Two stash search widgets come with the app: "Map rolling" and "Dump sorting". To open one, press the overlay key (`Shift + Space` by default) and click its name in the overlay menu. To add another, click the three dots in the overlay menu and choose "Stash search". You can have as many as you want.
 
 ![Add search](/images/StashSearchAdd.png)
 
+Clicking a button presses `Ctrl + F` in the game, pastes the text and presses `Enter`. The text goes through the clipboard, so it replaces what you had copied.
+
 ## Map Rolling
 
-Map(waystone) rolling is a preset widget that helps to match maps with certain mods on them.
+Map (waystone) rolling helps to find waystones with certain mods. It starts with these searches: `"Increased Pack Size"`, `"Additional Packs"`, `"Burning Ground"` and `"Less Recovery Rate"`.
 
 ![Map rolling](/images/StashSearchMapRolling.png)
 
-Clicking any of these buttons will paste the text into the search bar in the stash or vendor window. For example, clicking "Burning Ground" will paste the text `"Burning Ground"` in the stash search bar. This will then highlight any map(waystone) that has that mod on it.
+For example, clicking "Burning Ground" pastes `"Burning Ground"` into the search bar of the stash or vendor window. The game then highlights every waystone that has that mod.
 
 ![Stash Search burning ground](/images/MapRollingBurning.png)
 
@@ -24,24 +26,26 @@ Here is what this looks like in settings for the widget.
 
 ## Dump Sorting
 
-Dump sorting is a preset widget that helps to highlight certain items, particularly useful when going through a dump tab after mapping.
+Dump sorting helps to highlight certain items, particularly useful when going through a dump tab after mapping. It starts with these searches: `Currency`, `"Martial Weapon"`, `Jewel`, `"Waystone Tier"`, `"Rarity: Normal"` and `Trials:`.
 
 ![Dump sorting](/images/DumpSortWidget.png)
 
-Clicking any of these buttons will paste the text into the search bar in the stash or vendor window. Example of searching for currency in a dump tab. This will then highlight any item that contains "currency" in it's description.
+Example of searching for currency in a dump tab: the game highlights every item that contains "currency" in its description.
 
 ![Dump search currency](/images/DumpSortCurrency.png)
 
-## Aliases and Hotkeys
+## Friendly names and hotkeys
 
-The bottom one ("Default") has been assigned a hotkey for convenience, `F2`. When in the stash, just pressing `F2` will automatically perform that search without even opening the overlay. The hotkey is also visible in the overlay when it is opened, and can toggle all the hotkeys for the widget on and off with the switch in the top right of the widget.
+No search has a hotkey or a friendly name at first. The two images below show a widget that a user changed: its searches have friendly names, and the last one has the hotkey `F2`.
+
+When at least one search of a widget has a hotkey, the widget shows a "Keys" switch in its top right corner. The switch turns all hotkeys of that widget on or off. Each hotkey is shown next to its button while the switch is on. Pressing it runs the search without opening the overlay.
 
 ![Stash search example hotkey](/images/RollingMain.png)
 
-In these settings, the actual regex is shown. It is quite unreadable and thus all of these use "Friendly Names", basically flavor text that is displayed in place of the actual used text.
+A friendly name is shown on the button in place of the search text. This helps when the text is a long regex.
 
 ![Stash search example settings](/images/StashSearchSettings2.png)
 
 ## Settings
 
-Inside the settings of the widget, each saved search can be edited, deleted, moved around, be given an alias, and have hotkeys assigned to them.
+Hover the widget and click Edit. You can change the widget title, and for each search its text, friendly name and hotkey. Drag the handle on the left to reorder searches, click `x` to delete one, and click "Add" for a new one. The text field turns red above 250 characters.

@@ -4,21 +4,45 @@ title: Command-line options
 
 # Command-line options
 
+Add these options to the command that starts the app.
 
-- `--no-overlay`
-Disables the creation of the Overlay Window completely.
-Can be useful for Linux users using APT in the browser.
+## `--no-overlay`
 
-- `--listen=[host][:port]`
-Changes the listening address for the built-in server.
-Can be useful for people with buggy VPN clients that won't let connect to a local address.
-Use `--listen=0.0.0.0` in that case.
-The page only works in a browser that opened it from the tray menu ("Open in Browser"): that address holds a key that changes every time the app starts. Other programs and other devices on the network can reach the port, but without the key the server refuses them. The page cannot be opened from another device.
-By default, the server gets a random port, so bookmarking the page in the browser is useless.
-You can change that as well. A bookmark works after the page was opened once from the tray menu since the app started.
+The app creates no overlay window. It opens its page in your default web browser instead.
 
-- `--no-updates` Disables automatic downloading of updates and, consequently,
-their installation.
+## `--listen=[host][:port]`
 
-Since this tool is built on top of Electron/Chromium,
-it also inherits all [their command-line options](https://www.electronjs.org/docs/latest/api/command-line-switches).
+Sets the address and port of the app's built-in server. By default the server listens on `127.0.0.1` only, on a random port that changes at every start.
+
+- `--listen=:8584` keeps the port fixed, so a bookmark of the page keeps the same address.
+- `--listen=0.0.0.0` listens on every network interface. It can help with VPN clients that block connections to local addresses.
+
+Do not set one specific address other than `127.0.0.1`: the overlay and "Open in Browser" always open the page at `localhost`, which a server listening only on another address does not answer.
+
+Always write the `=`. With `--listen` alone, the server does not start and the app's page never loads.
+
+### What the key protects
+
+The server holds a key that changes every time the app starts. "Open in Browser" in the tray menu opens an address that contains the key; the server then stores it in a browser cookie. A bookmark of the page works only after the page was opened once from the tray menu since the app started.
+
+These parts of the server refuse requests without the key:
+
+- the app's HTML pages,
+- `/config` (your settings),
+- `/uploads` (images you added to Image Strip widgets),
+- `/proxy` (the app's requests to the trade site and the price services),
+- `/events` (the live connection between the page and the app).
+
+Every other file in the app's own folder is served to anyone who can reach the port, without the key: the app's scripts, its JSON data files and its images. The OCR models are stored outside that folder and are not served.
+
+::: warning
+With `--listen=0.0.0.0`, or any address other than `127.0.0.1`, every device on your network can reach the port and download those files. Another device can also open the app's page if it gets the address with the key. Use it only on a network you trust.
+:::
+
+## `--no-updates`
+
+The app still checks for updates at start and every 16 hours, and shows when one is available. It does not download or install it. This option only matters where the app downloads updates itself: the Windows installer build, the Linux AppImage and, as an experiment, macOS. The portable Windows build never downloads updates.
+
+## Electron options
+
+The app is built on Electron, so it also accepts [Electron's command-line options](https://www.electronjs.org/docs/latest/api/command-line-switches).

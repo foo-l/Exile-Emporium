@@ -6,7 +6,9 @@ Helps to collect data on crafting results of items.
 
 ![Single Item Rolling UI](/images/SingleItemRollingUI.png)
 
-The name shown will be the csv file name, above it would be `mySession.csv`. Pressing the play button will start the session, creating the file, if it doesn't exist yet. Data will be written to the file for each roll, stopping the "session" doesn't really do much. The count of rolls is shown along with the latest modifiers name.
+The name shown will be the csv file name, above it would be `mySession.csv`. Pressing the play button starts the session and opens the file: a new file gets the header line, an existing one is appended to. Each press of the "Log item to csv" hotkey during a session copies the item under the cursor and writes one line. The stop button ends the session and closes the file. The count of rolls is shown along with the latest modifiers name.
+
+While a session runs, the widget stays on screen when the overlay is closed.
 
 ## Activation
 
@@ -26,7 +28,11 @@ Settings can be accessed via clicking edit on the side of the widget
 
 ![Single Item Rolling Settings](/images/LibrarySettings.png)
 
-The key used to log the item is configurable & the folder the csv files are saved to.
+- **Log item to csv**: the hotkey that logs the item. It is unbound by default.
+- **Output Folder**: where the csv files are saved. Leave it empty to use the `csv-data` folder inside the config folder.
+- **keep explicit / implicit / enchant / augment mods**: which kinds of modifiers are written. Only explicit mods are kept by default.
+
+The output folder also receives `client-log.ndjson` when reading `Client.txt` is on; see [Client Log Parser](/features/client-log).
 
 **Note:** It is recommended to use a keybind that includes the `Shift` key to allow continuous use of crafting currency.
 
@@ -34,29 +40,36 @@ The key used to log the item is configurable & the folder the csv files are save
 
 The csv file is a comma separated file with the following columns:
 
-| Column Name   | Description                                             |
-| ------------- | ------------------------------------------------------- |
-| `base`        | Item base type                                          |
-| `ilvl`        | Item level                                              |
-| `rarity`      | Item rarity                                             |
-| `sockets`     | Sockets on the item                                     |
-| `mods`        | List of all modifiers on the item                       |
-| `addedMods`   | List of modifiers added from the previous item stored   |
-| `removedMods` | List of modifiers removed from the previous item stored |
+| Column Name   | Description                                                                         |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `base`        | Item base type in English; for a unique, the unique's English name                  |
+| `ilvl`        | Item level                                                                          |
+| `rarity`      | Item rarity                                                                         |
+| `sockets`     | Number of augment sockets on the item                                               |
+| `mods`        | The item's modifiers, of the kinds kept in the settings                             |
+| `addedMods`   | Prefixes and suffixes that the previous logged item did not have, of the kinds kept |
+| `removedMods` | Prefixes and suffixes of the previous logged item that are gone, of the kinds kept  |
 
-### Modifier JSON Format
+For the first item of a session, `addedMods` lists all its prefixes and suffixes and `removedMods` is empty.
 
-Lists of modifiers will all be lists of json objects of the following interface:
+### Modifier Format
+
+Each modifier cell holds a list of objects with these fields:
 
 ```ts
 interface Mod {
-  name: string;
-  tier: number;
-  roll: number[];
-  ref: string[];
+  name?: string; // the affix name, when the item text shows it
+  tier?: number; // when the item text shows it
+  roll: number[]; // one value per stat; -999 when a stat has no roll
+  ref: string[]; // one stat text per stat
   type: string;
+  generation?: string; // "prefix", "suffix", ...
 }
 ```
+
+The cell is not valid JSON: double quotes are replaced by single quotes, and single quotes inside values are escaped with a backslash. Replace them back before parsing the cell as JSON.
+
+The samples below were written before the `generation` field was added.
 
 ## Example Data
 
@@ -107,5 +120,3 @@ Precursor Tablet,80,Rare,0,"[{'name':'Collector\'s','tier':1,'roll':[25],'ref':[
 Precursor Tablet,80,Rare,0,"[{'name':'Collector\'s','tier':1,'roll':[25],'ref':['#% increased Rarity of Items found in your Maps'],'type':'explicit'}]","[]","[]"
 Precursor Tablet,80,Rare,0,"[{'name':'Collector\'s','tier':1,'roll':[25],'ref':['#% increased Rarity of Items found in your Maps'],'type':'explicit'}]","[]","[]"
 ```
-
-A larger scale sample(1k) can be found in [LargeDemo.csv](https://raw.githubusercontent.com/Kvan7/Exiled-Exchange-2/refs/heads/master/docs/.vitepress/LargeDemo.csv)

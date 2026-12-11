@@ -25,11 +25,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Stat Filters](#stat-filters)
   - [Basic Structure](#basic-structure)
   - [Tags](#tags)
-  - [Pseudos](#pseudos)
-    - [Properties](#properties)
-      - [Elemental Damage Type](#elemental-damage-type)
-  - [Uniques](#uniques)
-  - [Modified Number Notice](#modified-number-notice)
+  - [Hidden Filters](#hidden-filters)
 - [Additional Filters/Info](#additional-filters-info)
 - [Online Filters](#online-filters)
 - [Trade Link](#trade-link)
@@ -38,14 +34,15 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 
 ## Overview
 
-<!-- Image should have below numerical items highlighted with numbered boxes -->
+The screenshot is from an older version: the "Rune" tag is now called "Augment".
+
 ![Example rare price check](/images/RareCheck.png)
 
 <!-- no toc -->
-1. [Overview](#overview)
-   - This header appears on many widgets when opened. It includes the current div/currency ratio, selected league and button to close the UI
+1. [Window Header](#window-header)
+   - It includes the selected league, the Divine Orb exchange rate and a button to close the window
 2. [Name Block](#name-block)
-   - Includes the a toggle for the name of the BaseType & the item class, and the corrupted state of the item
+   - The item class or base type (or the unique's name), and the corrupted state of the item
 3. [Item Properties](#item-properties)
    - Various filters (see below) for the item's properties, such as sockets, item level, and quality. These are typically the filters on the left side of the trade site
 4. [Item Editor](#item-editor)
@@ -65,17 +62,15 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 
 ## Window Header
 
-<!-- TODO: add image -->
+Shows the selected trade league, the price of a Divine Orb in your primary base currency, and a close button. Click the league name to open the price check settings and change the league. Click the exchange rate to see what 0.1 to 0.9 Divine Orbs are worth.
 
-Basically just shows the current exchange rate of your selected core currency & divines using [poe.ninja](https://poe.ninja), the currently selected trade league, and a close button nobody has ever clicked.
-
-NOTE: You can change the core currency between exalts & chaos in settings
+The rate comes from the price data the app loads from upstream's price service, `api.exiledexchange2.dev`, which serves poe.ninja data. Change the primary base currency in the price check settings.
 
 ## Name Block
 
-<!-- TODO: add image -->
+Displays the item class or the base type on the left and the corruption status on the right. Clicking the left part switches between searching by item class and by base type. Clicking the right part switches between corrupted and not corrupted.
 
-Displays the item's class or basetype on the left and the corruption status on the right. Clicking either will cycle between class & basetype or corrupted/not corrupted.
+For a unique, the left part shows the unique's name, and clicking it does nothing.
 
 ## Item Properties
 
@@ -84,31 +79,33 @@ Displays the item's class or basetype on the left and the corruption status on t
 Almost all the various filters on the left panel of the trade site. Basically any that are not dependent 100% on the stat filters like DPS & defense stats.
 They can be enabled/disabled by clicking on them, and any that display a number can be changed via clicking the number and entering a new value or clicking a scrolling.
 
-Current filters:
+Current filters, as labelled in the window:
 
-- Gem Socket Count
+- Sockets (gem sockets)
 - Map Tier
-- Awarded Ascendancy Points
+- Points (awarded ascendancy points)
 - Area Level
-- Item Rarity
+- Rarity (magic and normal items)
 - Item Level
-- Stack Size
-- Rune Socket Count (available)
-- Gem Level
+- Req. Level
+- Stock
+- Sockets (augment sockets)
+- Level (gem level)
 - Quality
-- Unidentified Tier
-- Unidentified
-- Desecrated
+- Unidentified Tier, or Unidentified
+- Veiled
 - Foil Unique
-- Mirrored
-- Sanctified
-- Ultimatum Hint (which Fate is the reward)
+- Mirrored or Not Mirrored
+- Sanctified or Not Sanctified
+- Victorious, Cowardly or Deadly (the Ultimatum reward hint)
 
 ## Item Editor
 
 <!-- TODO: add image -->
 
-Allows adding socketables into equipment or applying catalysts to rings, amulets, and jewels. The **main purpose** of this, is to check if it is worth adding some socketable or catalyst to an item **before** spending the currency on it. With that in mind, it will also display the estimated cost of adding the crafting currency at the top & below the results.
+Allows adding augments into the sockets of weapons and armour, or applying catalysts to rings, amulets, and jewels. It is not available for uniques. Hover the socket or catalyst icon to the right of the stats toggle to open it.
+
+The **main purpose** of this is to check if it is worth adding some augment or catalyst to an item **before** spending the currency on it. The editor shows the estimated cost of the augments or catalysts at its top. The cost is shown only inside the editor.
 
 ### Augments
 
@@ -118,15 +115,17 @@ Augments can be viewed in a couple different categories, then able to be applied
 
 #### Auto-Apply
 
-For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most marital weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
+For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most martial weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
 
 <!-- TODO: add image -->
 
-At the bottom of the item editor is the section for saving currently applied augments. The dropdown can select when category of items these socketables should be applied on, with more narrow ones taking precedence over broader ones (ie, if Marital Weapons has augment A setup, and class Swords has another, when checking Swords, augment B will be applied instead of augment A).
+At the bottom of the item editor is the section for saving currently applied augments. The "Save for:" dropdown selects which items these augments are applied to: the item's class, Caster Weapons (wands and staves), Martial Weapons, Armours, or Default (all items). Narrower choices take precedence over broader ones (for example, if Martial Weapons has augment A saved and the class Swords has augment B, checking a sword applies augment B).
 
-Clear button will remove the currently saved auto-apply for the category in the dropdown & does not clear the augments in the current editor.
+Nothing is saved on a new install. Saved augments are applied only to non-unique items whose sockets are all empty.
 
-For quickly clearing augments without price checking the specific item, go to the bottom of the price check settings (in the "advanced dropdown") and remove any saved auto-apply entries for the socketables you want to clear.
+"Save" stores the augments now in the sockets for the selected choice. "Clear Saved" removes the saved augments of the selected choice, removes the augments you added in the editor, and applies whatever saved set still matches the item.
+
+To clear saved augments without price checking an item, open the price check settings, expand "Advanced settings" at the bottom, and click the `x` next to an entry under "Saved Augments".
 
 <!-- TODO: add image -->
 
@@ -158,24 +157,32 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 
 <!-- TODO: add image -->
 
-Tags will be underneath some filters denoting what type of modifier is contributing to that stat. Filters without any will most of the time be explicit stats.
+A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
-### Pseudos
+### Hidden Filters
 
-#### Properties
-
-##### Elemental Damage Type
-
-### Uniques
-
-### Modified Number Notice
+Some filters are hidden by default because they rarely help the search, such as a roll that cannot vary. A hidden filter shows a crossed-out eye; hover it to see why it is hidden.
 
 ## Additional Filters/Info
 
+Below the stat filters:
+
+- **Collapse** hides the stat filters.
+- **Hidden** (or **Explicit**) appears when some filters are hidden. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
+- **Mods** shows which modifiers of the item add to each filter.
+
 ## Online Filters
+
+After a search, the button next to "Matched" shows the listing type (Instant, Online or Offline). Hover it to change the listing type and the other options of the "online" section of the trade site.
 
 ## Trade Link
 
+The "Trade" button opens the search on the trade site in your default browser. Right-click it to copy the link. With the built-in browser on, "Trade" opens the search in the built-in browser and the arrow button next to it opens your default browser.
+
 ## Search Results
 
+The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
+
 ## Rate Limit
+
+The trade site limits how many searches you can make. Click the "Rate limiting" button to see the current limits and queues. It turns red when searches have to wait.

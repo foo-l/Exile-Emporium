@@ -55,6 +55,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines.
 - Input-hook listener errors are logged instead of stopping the app (#51).
 - On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
+- After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load.
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window (#116).

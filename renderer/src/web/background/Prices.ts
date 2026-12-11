@@ -423,18 +423,20 @@ export const usePoeninja = createGlobalState(() => {
     load();
   }, RETRY_INTERVAL_MS);
 
-  watch(leagues.selectedId, () => {
+  // the cache is computed from the prices and the rate, so it goes with them
+  function reload() {
     xchgRate.value = undefined;
     PRICES_DB.value = [];
+    priceCache = new Map<string, CurrencyValue>();
     load(true);
-  });
+  }
+
+  watch(leagues.selectedId, reload);
 
   watch(selectedCoreCurrencyId, (curr, prev) => {
     if (curr === prev) return;
     xchgRateCurrency.value = curr ?? "exalted";
-    xchgRate.value = undefined;
-    PRICES_DB.value = [];
-    load(true);
+    reload();
   });
 
   return {

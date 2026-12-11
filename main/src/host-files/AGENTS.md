@@ -5,7 +5,7 @@ Main-process code that touches files on the user's machine and guards the local 
 ## Key files
 
 - `requestGuards.ts`: the per-start `SESSION_TOKEN`, the `ee2-session` cookie, `refuseOthers`, and path-safe file serving (`resolveInside`, `serveFile`).
-- `ConfigStore.ts`: loads and saves the app config at `<userData>/apt-data/config.json`.
+- `ConfigStore.ts`: loads and saves the app config at `<userData>/apt-data/config.json`; saves are written one at a time, in the order they arrive.
 - `file-uploads.ts`: `GET` and `POST /uploads/`, stored under `<userData>/apt-data/files` with an MD5 name.
 - `GameConfig.ts`: reads the show-advanced-item-descriptions key from the game's `poe2_production_Config.ini`.
 - `GameLogWatcher.ts`: follows the game's `Client.txt` and broadcasts `MAIN->CLIENT::game-log`.

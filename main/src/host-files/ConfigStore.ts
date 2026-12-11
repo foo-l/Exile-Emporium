@@ -5,6 +5,7 @@ import path from "path";
 
 export class ConfigStore {
   private isTmpFile = false;
+  private saving = Promise.resolve();
   private cfgPath = path.join(
     app.getPath("userData"),
     "apt-data",
@@ -29,9 +30,17 @@ export class ConfigStore {
     return contents;
   }
 
-  private async save(contents: string, tmp: boolean) {
+  private save(contents: string, tmp: boolean) {
     if (process.env.VITE_DEV_SERVER_URL) return;
 
+    // One write at a time, in the order the saves came, so an older save that
+    // finishes late never overwrites a newer one. write() never rejects.
+    this.saving = this.saving.then(async () => {
+      await this.write(contents, tmp);
+    });
+  }
+
+  private async write(contents: string, tmp: boolean) {
     if (tmp && !this.isTmpFile) {
       this.cfgPath += ".tmp";
       this.isTmpFile = true;

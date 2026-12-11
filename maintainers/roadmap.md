@@ -11,7 +11,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
       - #91, merged: the maintainer records moved to `maintainers/`.
       - #94: `status.md` for the current state, `history.md` as the record, this roadmap with only what is ahead.
       - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
-      - A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
+      - Done: a shorter `README.md`; the name proposal moved to `maintainers/name-proposal.md`.
       - The documentation site, merged (#158 to #160, #162): every page in the sidebar, a real home page, setup pages per system and for GeForce NOW with the research moved to `maintainers/`, troubleshooting, and corrections.
       - Before the first release: the "Needs a decision" items of `THIRD_PARTY_NOTICES.md` (licence texts and lint tools done in #145 and #136; libuiohook and the fonts remain); the dry run of `maintainers/release.md` (its one-time fork settings were done on 2026-12-11).
    2. **Tests** (owner request, 2026-12-10): a plan per area, then small PRs. Code step 2 (main gets its own test runner) comes first, then coverage measurement in CI with a ratchet, the dataParser tests in CI, and tests for the riskiest behaviour: trade requests and rate limits, config migration, the local server guards, the hotkey and OCR decisions, the parser.

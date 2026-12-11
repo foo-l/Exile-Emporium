@@ -106,22 +106,38 @@ describe("ConfigStore", () => {
     await vi.waitFor(() => expect(app.exit).toHaveBeenCalledWith(1));
   });
 
-  it("writes nothing with VITE_DEV_SERVER_URL set", () => {
+  it("still writes the next save after one that fails", async () => {
+    vi.spyOn(fs, "writeFile").mockRejectedValueOnce(
+      Object.assign(new Error("EACCES: permission denied"), {
+        code: "EACCES",
+      }),
+    );
+    const { save } = createStore();
+
+    save("A");
+    save("B");
+
+    await waitForFile(cfgPath, "B");
+    expect(app.exit).toHaveBeenCalledTimes(1);
+    expect(app.exit).toHaveBeenCalledWith(1);
+  });
+
+  it("writes nothing with VITE_DEV_SERVER_URL set", async () => {
     vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
     const mkdir = vi.spyOn(fs, "mkdir");
     const writeFile = vi.spyOn(fs, "writeFile");
     const { save, sendEventTo } = createStore();
 
     save("A");
+    // A queued write would call mkdir within this tick's microtasks.
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    // save() returns before its first await, so nothing can follow later.
     expect(mkdir).not.toHaveBeenCalled();
     expect(writeFile).not.toHaveBeenCalled();
     expect(sendEventTo).toHaveBeenCalledTimes(1);
   });
 
-  // bug: saves are not serialized, so an older save that finishes late overwrites a newer one
-  it.fails("keeps the last of two saves sent in the same tick", async () => {
+  it("keeps the last of two saves sent in the same tick", async () => {
     const realWriteFile = fs.writeFile;
     let releaseA!: () => void;
     const holdA = new Promise<void>((resolve) => {

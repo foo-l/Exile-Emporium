@@ -11,7 +11,6 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
       - #91, merged: the maintainer records moved to `maintainers/`.
       - #94: `status.md` for the current state, `history.md` as the record, this roadmap with only what is ahead.
       - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
-      - `CONTRIBUTING.md` from `DEVELOPING.md` (with the security and dependency policy below), `CHANGELOG.md`, a pull request template, and a better bug form.
       - A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
       - The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players with the research moved to `maintainers/`, and corrections.
       - Before the first release: `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`.
@@ -33,16 +32,16 @@ What is wrong today (read on 2026-12-10, after #91):
 - `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
 - `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
-- The root holds `DEVELOPING.md`. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` or pull request template. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
+- There is no `CODE_OF_CONDUCT.md` or `THIRD_PARTY_NOTICES.md`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
 
 Target:
 
 ```text
-package.json          root commands (#90): setup, lint, check-types, format, build, test, test:e2e, package
+package.json          root commands (#90): setup, lint, check-types, format, build, test, test:coverage, test:e2e, package
 .editorconfig  .nvmrc
-README.md  LICENSE  CONTRIBUTING.md  CODE_OF_CONDUCT.md (if the owner chooses a contact)
-SECURITY.md  CHANGELOG.md  AGENTS.md  THIRD_PARTY_NOTICES.md
-.github/              workflows, issue and pull request templates, dependabot
+README.md  LICENSE  CHANGELOG.md  AGENTS.md  CLAUDE.md  THIRD_PARTY_NOTICES.md
+.github/              workflows, issue and pull request templates, dependabot, CONTRIBUTING.md,
+                      SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md (if the owner chooses a contact)
 maintainers/          status.md, history.md, roadmap.md, upstream-sync.md, macos-qa.md,
                       release.md, name-proposal.md, the GeForce NOW research, archive/
 scripts/              check-versions.py
@@ -186,10 +185,4 @@ Already planned elsewhere, so not listed: tests for the config migrations (phase
 
 ## Security and dependency update policy
 
-Moves to `CONTRIBUTING.md` in the next documents PR.
-
-- Dependabot may propose major updates. Keep major framework/runtime/tooling updates isolated; inspect migration notes and validate the app behavior, packaging, and supported Node/Electron targets before merging.
-- For each update, inspect changelogs and lockfile scope; run pre-commit, main and renderer lint/typecheck/build, renderer tests, OCR model verification, and relevant packaging checks. Add platform build checks when runtime or Electron packaging dependencies change.
-- Check the GitHub alert again after each merge. Do not approve/merge dependency PRs based on CI alone when the change affects Electron, native modules, packaging, OCR, capture, input, or platform integration.
-- Dismiss an alert only with a written reason in the PR row in `history.md`; never dismiss to reach zero.
-- Do not enable auto-merge.
+In [`.github/CONTRIBUTING.md`](../.github/CONTRIBUTING.md), "Dependency updates".

@@ -1,10 +1,10 @@
 # .github/workflows/
 
-CI for the fork. Branch protection on `master` requires two checks, `Lint & Format` and `Tests`, both jobs of `test.yml`.
+CI for the fork. Branch protection on `master` requires three checks, `Lint & Format`, `Tests` and `Data parser tests`, all jobs of `test.yml`.
 
 ## Key files
 
-- `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit and e2e tests.
+- `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit tests with the coverage gate and the e2e tests; `Data parser tests` runs `python -m pytest` in `dataParser`.
 - `main.yml` (Build): push to `master` unless only `docs/` or `README.md` changed, `v*` tags, manual. Lints and builds the renderer, then packages on Windows, Ubuntu and macOS and publishes with `-p onTagOrDraft`.
 - `pages.yml` (Docs): push to `master` that changes `docs/**`. Builds VitePress and deploys GitHub Pages.
 - `codeql.yml` (CodeQL): push and pull requests to `master`, weekly, manual; JavaScript/TypeScript and Python.
@@ -14,7 +14,7 @@ CI for the fork. Branch protection on `master` requires two checks, `Lint & Form
 
 ## Rules
 
-- The job names `Lint & Format` and `Tests` are the required check names. Renaming either blocks every merge until branch protection is updated.
+- The job names `Lint & Format`, `Tests` and `Data parser tests` are the required check names. Renaming any of them blocks every merge until branch protection is updated.
 - `Tests` calls the root `package.json` scripts `setup`, `build`, `test` and `test:e2e`, and `verify:ocr-models` in `main`; renaming them breaks CI.
 - Pin each action to a full commit SHA with a version comment, set `permissions: {}` at the top (`scorecard.yml` uses `contents: read`) and grant permissions per job, and check out with `persist-credentials: false`. Dependabot updates the pins.
 - Jobs that use Node read the version from `.nvmrc`.

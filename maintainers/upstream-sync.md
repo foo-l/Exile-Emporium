@@ -52,7 +52,7 @@ Check for duplicates before taking a fix: search [`maintainers/archive/upstream-
 Always keep the fork's side for:
 
 - `.github/` (workflows, issue templates, funding, dependabot)
-- `README.md`, `AGENTS.md`, `SECURITY.md`, and the documentation site's links and names
+- `README.md`, `AGENTS.md`, `CHANGELOG.md`, and the documentation site's links and names
 - the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
 - `AI_POLICY.md`, which this fork removed
 - release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
@@ -103,6 +103,7 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | `renderer/src/web/price-check/trade/artificial-slowdown.ts` | removed (#72: results are shown without the 900/800 ms delay) | 2026-12-10 |
 | `versionCheck.py` | `scripts/check-versions.py` | 2026-12-11 |
 | `testUpdate.sh` | removed (root `npm run package`) | 2026-12-11 |
+| `DEVELOPING.md` | `.github/CONTRIBUTING.md` (rewritten) | 2026-12-11 |
 | `exiled-exchange-2.code-workspace` | removed | 2026-12-11 |
 | `dataParser/ee2-data-builder.code-workspace` | removed | 2026-12-11 |
 | `dataParser/copymain.sh` | removed (copied into the original maintainer's folders) | 2026-12-11 |

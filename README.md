@@ -6,7 +6,7 @@
 
 Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and will be published on its [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
 
-> **No fork release has been published yet.** Until the first one is, the download links below and on the documentation site do not resolve; build from source with [DEVELOPING.md](./DEVELOPING.md).
+> **No fork release has been published yet.** Until the first one is, the download links below and on the documentation site do not resolve; build from source with [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
 
 ## About this fork
 
@@ -79,7 +79,9 @@ Hotkeys, item copying, manual item text entry, and experimental screen OCR are a
 
 ## Development
 
-See [DEVELOPING.md](./DEVELOPING.md). The build fetches a pinned OCR runtime archive, verifies its checksum, and includes the required OCR files in release packages.
+See [CONTRIBUTING.md](./.github/CONTRIBUTING.md). The build fetches a pinned OCR runtime archive, verifies its checksum, and includes the required OCR files in release packages.
+
+Help: [SUPPORT.md](./.github/SUPPORT.md). Security reports: [SECURITY.md](./.github/SECURITY.md). Changes: [CHANGELOG.md](./CHANGELOG.md).
 
 ## Acknowledgments
 

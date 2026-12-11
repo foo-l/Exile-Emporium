@@ -45,6 +45,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written (#143).
 - The 7-day price graph was not drawn in built versions (#75).
 - The price trend stayed empty when the price files arrived after the item was shown (#84).
+- A library session name with `../` or a folder in it wrote the CSV file outside the output folder; such a name is now refused, with a message in the log.
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
 - A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file (#138).
 - A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off (#139).

@@ -1,6 +1,6 @@
 # Changelog
 
-User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The fork has no release yet. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
+User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork has no release yet. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
 
 ## [Unreleased]
 

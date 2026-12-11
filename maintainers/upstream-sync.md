@@ -21,11 +21,11 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 git remote add upstream https://github.com/Kvan7/Exiled-Exchange-2.git 2>/dev/null
 git remote set-url --push upstream no-push
 git fetch origin master
-git fetch upstream dev
+git fetch --no-tags upstream dev
 git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/master..upstream/dev
 ```
 
-The fork follows `upstream/dev`, the branch it already contains.
+The fork follows `upstream/dev`, the branch it already contains. `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
 
 - No commits listed: stop. Open nothing and change nothing.
 - An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exiled-Exchange-2 --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits.

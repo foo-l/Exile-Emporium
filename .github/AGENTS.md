@@ -5,7 +5,7 @@ GitHub settings and community files for the fork: contributing guide, security p
 ## Key files
 
 - `CONTRIBUTING.md`: setup, commands, tests per package, rules for features and pull requests, upstream changes, dependency updates.
-- `SECURITY.md`: private vulnerability reports. `SUPPORT.md`: where to get help.
+- `SECURITY.md`: supported versions (the latest release only) and private vulnerability reports. `SUPPORT.md`: where to get help.
 - `pull_request_template.md`: summary, roadmap step, validation, platforms, checklist.
 - `ISSUE_TEMPLATE/bug-report.yml`: bug form; its version dropdown is checked against the app version.
 - `ISSUE_TEMPLATE/feature-request.yml`: feature form with a required check that the feature sends no automated input to the game.

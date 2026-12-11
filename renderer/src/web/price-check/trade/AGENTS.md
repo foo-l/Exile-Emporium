@@ -21,5 +21,6 @@ Talks to the official trade site API and shows the results: item search with pag
 
 - `renderer/specs/web/price-check/trade/pathofexile-trade.test.ts` (tooltips and `createTradeRequest`) and `renderer/specs/web/useTradeApi.test.ts` (paging and grouping, with the request functions mocked): `npm test --prefix renderer -- run specs/web/price-check/trade specs/web/useTradeApi.test.ts`. `renderer/specs/Parser/ocr-text.test.ts` also calls `createTradeRequest`.
 - `trade-requests.test.ts` in the same folder sends search and fetch requests through the mocked `Host.proxy` with fake timers. Its two `it.fails` cases are known bugs in `requestResults`.
-- `rate-limiter.test.ts`, `cache.test.ts` and `rate-limit-headers.test.ts` in the same folder cover `RateLimiter.ts`, `Cache.ts` and `common.ts` with fake timers. Bulk exchange has no unit tests.
+- `rate-limiter.test.ts`, `cache.test.ts` and `rate-limit-headers.test.ts` in the same folder cover `RateLimiter.ts`, `Cache.ts` and `common.ts` with fake timers.
+- `pathofexile-bulk.test.ts` and `bulk-api.test.ts` in the same folder cover bulk exchange and its lazy currency tabs the same way. The `it.fails` case in `bulk-api.test.ts` is a known bug.
 - `renderer/e2e/price-check.e2e.ts` checks the search, fetch and exchange requests against `renderer/e2e/fake-host.ts`.

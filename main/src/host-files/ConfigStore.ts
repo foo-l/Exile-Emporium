@@ -2,6 +2,32 @@ import type { ServerEvents } from "../server";
 import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
+import { setTimeout as sleep } from "timers/promises";
+
+// Windows refuses to replace a file that another process (an antivirus scan,
+// an indexer) has open. VS Code's pfs.rename retries the same codes this way.
+const RENAME_RETRY_CODES = ["EACCES", "EPERM", "EBUSY"];
+const RENAME_RETRY_MS = 60_000;
+
+async function renameOver(from: string, to: string) {
+  const start = Date.now();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await fs.rename(from, to);
+      return;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? "";
+      if (
+        process.platform !== "win32" ||
+        !RENAME_RETRY_CODES.includes(code) ||
+        Date.now() - start >= RENAME_RETRY_MS
+      ) {
+        throw err;
+      }
+      await sleep(Math.min(100, attempt * 10));
+    }
+  }
+}
 
 export class ConfigStore {
   private isTmpFile = false;
@@ -45,10 +71,16 @@ export class ConfigStore {
       this.cfgPath += ".tmp";
       this.isTmpFile = true;
     }
+    // Written beside the target, flushed, then renamed over it, so a failed
+    // or interrupted save never leaves the config cut short.
+    const part = `${this.cfgPath}.saving`;
     try {
       await fs.mkdir(path.dirname(this.cfgPath), { recursive: true });
-      await fs.writeFile(this.cfgPath, contents);
+      await fs.writeFile(part, contents, { flush: true });
+      await renameOver(part, this.cfgPath);
     } catch {
+      // The app exits next; a leftover part file is replaced by the next save.
+      await fs.rm(part, { force: true }).catch(() => undefined);
       app.exit(1);
     }
   }

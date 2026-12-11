@@ -1,6 +1,6 @@
 # renderer/specs/web/background/
 
-Tests of `src/web/background`: the league list (`leagues.test.ts`), when poe.ninja prices are downloaded and the exchange rate they give (`poeninja.test.ts`), and the overview parsing helpers (`prices.test.ts`).
+Tests of `src/web/background`: the league list (`leagues.test.ts`), poe.ninja price downloads, lookups and currency math (`poeninja.test.ts`), and the pure price helpers (`prices.test.ts`).
 
 ## Rules
 

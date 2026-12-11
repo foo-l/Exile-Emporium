@@ -915,7 +915,8 @@ function getConfigForHost(): HostConfig {
       }
     } else if (widget.wmType === "item-search") {
       const itemSearch = widget as ItemSearchWidget;
-      if (itemSearch.ocrGemsKey) {
+      // Reads the screen, so only with the experimental OCR setting on.
+      if (itemSearch.ocrGemsKey && config.screenOcrEnabled) {
         actions.push({
           shortcut: itemSearch.ocrGemsKey,
           keepModKeys: true,

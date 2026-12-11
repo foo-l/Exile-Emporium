@@ -537,13 +537,13 @@ describe("Shortcuts item hotkey", () => {
     );
   });
 
-  // Today's behaviour, not a decision: heist gem OCR ignores screenOcrEnabled.
-  it("a heist-gems press captures the screen even with OCR off", async () => {
-    const h = await setup({
-      actions: [
-        { shortcut: "F7", action: { type: "ocr-text", target: "heist-gems" } },
-      ],
-    });
+  const heistGems: ShortcutAction = {
+    shortcut: "F7",
+    action: { type: "ocr-text", target: "heist-gems" },
+  };
+
+  it("a heist-gems press with OCR on captures the screen and sends the gem names", async () => {
+    const h = await setup({ ocrOn: true, actions: [heistGems] });
     h.ocr.findHeistGems.mockResolvedValueOnce({
       elapsed: 5,
       recognized: [{ text: "Gem", confidence: 90 }],
@@ -563,5 +563,20 @@ describe("Shortcuts item hotkey", () => {
         error: undefined,
       },
     });
+  });
+
+  // The renderer sends this hotkey only with OCR on; main checks again.
+  it.each([
+    ["OCR off", false],
+    ["OCR switched off", true],
+  ])("a heist-gems press with %s reads nothing", async (_, ocrOn) => {
+    const h = await setup({ ocrOn, actions: [heistGems] });
+    h.configure(false);
+
+    await h.press("F7");
+
+    expect(h.captureScreenshot).not.toHaveBeenCalled();
+    expect(h.ocr.findHeistGems).not.toHaveBeenCalled();
+    expect(h.sendEventTo).not.toHaveBeenCalled();
   });
 });

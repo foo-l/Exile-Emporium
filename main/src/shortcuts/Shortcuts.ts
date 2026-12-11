@@ -200,8 +200,8 @@ export class Shortcuts {
     this.screenOcrLanguage = screenOcrLanguage;
     this.clipboard.updateOptions(logKeys);
     // Heist gem recognition remains tied to the app language. Item OCR may use
-    // its independent language override. With OCR off the worker is not
-    // started here; a recognition starts it and loads its language itself.
+    // its independent language override. With OCR off nothing is recognized,
+    // so the worker is not started.
     if (screenOcrEnabled) this.ocrWorker.updateOptions(this.appOcrLanguage);
 
     // Upstream dropped this reservation when it stopped sending the show-mods
@@ -431,7 +431,9 @@ export class Shortcuts {
               });
           } else if (
             entry.action.type === "ocr-text" &&
-            entry.action.target === "heist-gems"
+            entry.action.target === "heist-gems" &&
+            // The renderer sends this hotkey only with OCR on; check again.
+            this.screenOcrEnabled
           ) {
             const { action } = entry;
             const pressTime = Date.now();

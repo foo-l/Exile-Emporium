@@ -1,0 +1,272 @@
+import type { BrowserWindow, DesktopCapturerSource } from "electron";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Only the two APIs GameWindow may use. Any other Electron capture or
+// permission call (askForMediaAccess, a capture stream) is undefined here and
+// fails the test.
+vi.mock("electron", () => ({
+  desktopCapturer: { getSources: vi.fn() },
+  systemPreferences: { getMediaAccessStatus: vi.fn() },
+}));
+
+vi.mock("electron-overlay-window", async () => {
+  const { EventEmitter } = await import("events");
+  return {
+    OverlayController: {
+      events: new EventEmitter(),
+      attachByTitle: vi.fn(),
+      targetBounds: { x: 0, y: 0, width: 800, height: 600 },
+    },
+  };
+});
+
+import { desktopCapturer, systemPreferences } from "electron";
+import { OverlayController } from "electron-overlay-window";
+import { GameWindow } from "../src/windowing/GameWindow";
+
+const WIN = { id: 1 } as unknown as BrowserWindow;
+const DEFAULT_TITLE = "Path of Exile 2";
+const OPTIONS = { hasTitleBarOnMac: true };
+// A zero thumbnail size lists window titles without capturing their contents.
+const TITLES_ONLY = {
+  types: ["window"],
+  thumbnailSize: { width: 0, height: 0 },
+};
+const realPlatform = process.platform;
+const getSources = vi.mocked(desktopCapturer.getSources);
+const attachByTitle = vi.mocked(OverlayController.attachByTitle);
+
+function setPlatform(platform: NodeJS.Platform) {
+  Object.defineProperty(process, "platform", { value: platform });
+}
+
+function source(name: string, png = name, isEmpty = false) {
+  return {
+    name,
+    thumbnail: { isEmpty: () => isEmpty, toPNG: () => Buffer.from(png) },
+  } as unknown as DesktopCapturerSource;
+}
+
+async function attached(title: string) {
+  const game = new GameWindow();
+  await game.attach(WIN, title, false);
+  return game;
+}
+
+beforeEach(() => {
+  setPlatform("win32");
+  vi.stubEnv("XDG_SESSION_TYPE", "");
+  vi.stubEnv("WAYLAND_DISPLAY", "");
+  vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue("granted");
+  getSources.mockResolvedValue([]);
+  OverlayController.events.removeAllListeners();
+});
+
+afterEach(() => {
+  setPlatform(realPlatform);
+  vi.unstubAllEnvs();
+  vi.clearAllMocks();
+  vi.useRealTimers();
+});
+
+describe("GameWindow detection never prompts for screen capture", () => {
+  it.each(["not-determined", "denied"] as const)(
+    "macOS with screen access %s lists no windows and attaches to the default title",
+    async (status) => {
+      setPlatform("darwin");
+      vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue(status);
+      const game = new GameWindow();
+
+      await expect(game.attach(WIN, "", true)).resolves.toMatchObject({
+        resolution: "permission-required",
+      });
+      await expect(game.detectHostEnvironment(true)).resolves.toEqual({
+        platform: "macos",
+      });
+      expect(getSources).not.toHaveBeenCalled();
+      expect(attachByTitle).toHaveBeenCalledWith(WIN, DEFAULT_TITLE, OPTIONS);
+    },
+  );
+
+  it("host detection without enumeration lists no windows", async () => {
+    await expect(
+      new GameWindow().detectHostEnvironment(false),
+    ).resolves.toEqual({ platform: "windows" });
+    expect(getSources).not.toHaveBeenCalled();
+  });
+
+  it("host detection with enumeration reads window titles only", async () => {
+    getSources.mockResolvedValue([source("GeForce NOW")]);
+    await expect(new GameWindow().detectHostEnvironment(true)).resolves.toEqual(
+      { platform: "windows", cloudProvider: "geforce-now" },
+    );
+    expect(getSources).toHaveBeenCalledWith(TITLES_ONLY);
+  });
+
+  it("Linux Wayland without window discovery lists no windows", async () => {
+    setPlatform("linux");
+    vi.stubEnv("XDG_SESSION_TYPE", "wayland");
+    await expect(
+      new GameWindow().attach(WIN, "", false),
+    ).resolves.toMatchObject({ resolution: "unavailable" });
+    expect(getSources).not.toHaveBeenCalled();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, DEFAULT_TITLE, OPTIONS);
+  });
+
+  it("Linux Wayland with discovery lists windows once and never polls", async () => {
+    vi.useFakeTimers();
+    setPlatform("linux");
+    vi.stubEnv("WAYLAND_DISPLAY", "wayland-0");
+    await expect(new GameWindow().attach(WIN, "", true)).resolves.toMatchObject(
+      { resolution: "fallback" },
+    );
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(getSources).toHaveBeenCalledOnce();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, DEFAULT_TITLE, OPTIONS);
+  });
+
+  it("a configured title attaches to it without listing windows", async () => {
+    await expect(
+      new GameWindow().attach(WIN, "Path of Exile 2", true),
+    ).resolves.toMatchObject({
+      title: "Path of Exile 2",
+      resolution: "manual",
+    });
+    expect(getSources).not.toHaveBeenCalled();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, "Path of Exile 2", OPTIONS);
+  });
+
+  it("detects the game window once for concurrent and later attach calls", async () => {
+    getSources.mockResolvedValue([
+      source("Path of Exile 2"),
+      source("Google Chrome"),
+    ]);
+    const game = new GameWindow();
+    const [first, second] = await Promise.all([
+      game.attach(WIN, "", true),
+      game.attach(WIN, "", true),
+    ]);
+    await game.attach(WIN, "", true);
+
+    expect(first).toEqual(second);
+    expect(first).toMatchObject({
+      title: "Path of Exile 2",
+      gameVersion: "poe2",
+      resolution: "detected",
+    });
+    expect(getSources).toHaveBeenCalledOnce();
+    expect(getSources).toHaveBeenCalledWith(TITLES_ONLY);
+    expect(attachByTitle).toHaveBeenCalledOnce();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, "Path of Exile 2", OPTIONS);
+  });
+
+  it("a failing window list resolves 'unavailable' and attaches to the default title", async () => {
+    getSources.mockRejectedValue(new Error("no access"));
+    await expect(new GameWindow().attach(WIN, "", true)).resolves.toMatchObject(
+      { resolution: "unavailable" },
+    );
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, DEFAULT_TITLE, OPTIONS);
+  });
+
+  it("with no game window, re-detects every 5 s and attaches once it appears", async () => {
+    vi.useFakeTimers();
+    const game = new GameWindow();
+    const onTarget = vi.fn();
+    game.on("target-change", onTarget);
+
+    await expect(game.attach(WIN, "", true)).resolves.toMatchObject({
+      resolution: "fallback",
+    });
+    expect(game.isTracking).toBe(false);
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(getSources).toHaveBeenCalledOnce();
+    getSources.mockResolvedValue([source("Path of Exile 2")]);
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(onTarget).toHaveBeenCalledOnce();
+    expect(onTarget).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Path of Exile 2",
+        resolution: "detected",
+      }),
+    );
+    expect(attachByTitle).toHaveBeenCalledOnce();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, "Path of Exile 2", OPTIONS);
+    expect(game.isTracking).toBe(true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(getSources).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GameWindow.captureScreenshot", () => {
+  it("returns the window whose title contains the configured title, sized to the game", async () => {
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([
+      source("Google Chrome"),
+      source("Path of Exile 2", "game"),
+    ]);
+    expect((await game.captureScreenshot()).toString()).toBe("game");
+    expect(getSources).toHaveBeenCalledWith({
+      types: ["window"],
+      thumbnailSize: { width: 800, height: 600 },
+    });
+  });
+
+  it("throws on Windows when no window matches", async () => {
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([source("Google Chrome")]);
+    await expect(game.captureScreenshot()).rejects.toThrow(
+      "Could not capture the configured game window",
+    );
+  });
+
+  it("uses the only window on Linux when none matches", async () => {
+    setPlatform("linux");
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([source("Portal selection", "picked")]);
+    expect((await game.captureScreenshot()).toString()).toBe("picked");
+  });
+
+  it("throws when the matching window has an empty thumbnail", async () => {
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([source("Path of Exile 2", "", true)]);
+    await expect(game.captureScreenshot()).rejects.toThrow(
+      "Could not capture the configured game window",
+    );
+  });
+
+  // bug: the first source whose title contains the game title wins, so OCR can read a browser tab
+  it.fails("returns the game, not a browser tab named after it", async () => {
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([
+      source("Path of Exile 2 - Trade - Google Chrome", "chrome"),
+      source("Path of Exile 2", "game"),
+    ]);
+    expect((await game.captureScreenshot()).toString()).toBe("game");
+  });
+});
+
+describe("GameWindow overlay events", () => {
+  it("follows focus and blur, emitting active-change once per change", async () => {
+    const game = await attached("Path of Exile 2");
+    const onActive = vi.fn();
+    game.on("active-change", onActive);
+
+    OverlayController.events.emit("focus");
+    OverlayController.events.emit("focus");
+    OverlayController.events.emit("blur");
+
+    expect(onActive.mock.calls).toEqual([[true], [false]]);
+    expect(game.isActive).toBe(false);
+  });
+
+  it("passes hasAccess from attach events and scales the sidebar to the game height", () => {
+    const game = new GameWindow();
+    const onAttach = vi.fn();
+    game.onAttach(onAttach);
+    OverlayController.events.emit("attach", { hasAccess: false });
+
+    expect(onAttach).toHaveBeenCalledWith(false);
+    expect(game.uiSidebarWidth).toBe(370);
+  });
+});

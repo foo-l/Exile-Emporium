@@ -96,8 +96,9 @@ function _adjustRateLimits(
     .map((rule, idx) => ({
       max: Number(rule[0]),
       window: Number(rule[1]) + DESYNC_FIX,
-      state: limitRuleState[idx][0],
-      restriction: limitRuleState[idx][2],
+      // the state header can be missing or shorter than the limit header
+      state: limitRuleState[idx]?.[0],
+      restriction: limitRuleState[idx]?.[2],
     }));
 
   // destroy

@@ -99,6 +99,30 @@ describe("adjustRateLimits", () => {
     ]);
   });
 
+  it("counts no hits for a limit without a state entry", () => {
+    const limitHeaders = {
+      "x-rate-limit-rules": "Ip",
+      "x-rate-limit-ip": "3:5:60,5:15:60",
+    };
+    const shortState = new Set([new RateLimiter(1, 5)]);
+    const noState = new Set([new RateLimiter(1, 5)]);
+
+    adjustRateLimits(
+      shortState,
+      new Headers({ ...limitHeaders, "x-rate-limit-ip-state": "1:5:0" }),
+    );
+    adjustRateLimits(noState, new Headers(limitHeaders));
+
+    expect(describeLimits(shortState)).toEqual([
+      { max: 3, window: 7, stack: 1 },
+      { max: 5, window: 17, stack: 0 },
+    ]);
+    expect(describeLimits(noState)).toEqual([
+      { max: 3, window: 7, stack: 0 },
+      { max: 5, window: 17, stack: 0 },
+    ]);
+  });
+
   it("borrows slots when the server counts more requests", async () => {
     const limiter = await borrowed(7, 17, 1);
     const limiters = new Set([limiter]);

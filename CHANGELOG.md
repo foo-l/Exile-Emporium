@@ -49,6 +49,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window.
 - When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit.
 - A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit.
+- On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip.
 
 ### Security
 

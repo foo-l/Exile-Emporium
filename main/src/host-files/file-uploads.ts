@@ -31,7 +31,8 @@ export function addFileUploadRoutes(server: Server) {
     });
     req.once("end", () => {
       const hash = crypto.createHash("md5").update(contents).digest("hex");
-      const filename = `${hash}${path.extname(req.url!)}`;
+      // the query and fragment are not part of the name, as in resolveInside
+      const filename = `${hash}${path.extname(req.url!.split(/[?#]/)[0])}`;
 
       fs.mkdirSync(uploadsPath, { recursive: true });
       fs.writeFileSync(path.join(uploadsPath, filename), contents);

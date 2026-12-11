@@ -55,7 +55,7 @@ Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exc
 - **Releases:** two pre-releases, v0.17.0-beta.2 and v0.17.0-beta.3, both published on 2026-12-11 with 11 files each; no release is marked latest. v0.17.0-beta.1 (published on 2026-12-11, old name) was deleted the same day; its tag is kept. The drafts, tags and branches of both dry runs are deleted. Release immutability is on; the tag ruleset "Release tags" (id 29265735) restricts creating, updating and deleting `v*` tags to the admin role.
 - **Pages deployments:** on 2026-12-11, at the owner's request, the 15 deployment records of the `github-pages` environment whose last state was `failure` were deleted. None was unfinished. In the one failed run that was read (48816724472), the deploy step found no `github-pages` artifact. 44 records stay: the live one and 43 inactive ones.
 - **Branch protection on `master`:** required checks `Lint & Format`, `Tests` and `Data parser tests`; force pushes and deletion blocked; not enforced for admins. `Main unit tests` (three systems) and `Docs build` run on pull requests but are not required.
-- **Upstream:** the fork is 0 commits behind `upstream/dev` once the sync PR (`65c27c1a`, game data for 1.0) is merged; before it, `42a2b79f` (#177).
+- **Upstream:** the fork is 0 commits behind `upstream/dev` (`b955c3d1`) and, once #217 is merged, 0 behind `upstream/master` (`ea5ef6ea`, housekeeping that is on `master` only). The last sync with game data was `65c27c1a` (#209); before it, `42a2b79f` (#177).
 
 ## Known limits that still hold
 

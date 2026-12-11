@@ -4,7 +4,7 @@ title: Linux Setup
 
 # Linux Setup
 
-**What has been tried:** nothing. The project's automatic builds make the AppImage, but no one has started this fork on Linux yet. This page describes what the code does.
+**What has been tried:** only an automatic start. Each automatic build starts the app on an Ubuntu 22.04 machine with a virtual X11 display, from the unpacked build folder (not from the AppImage) and without the game, and checks that the overlay page loads and that the log has no unexpected error. No one has used this fork on Linux yet. This page describes what the code does.
 
 **Not tried:** starting the AppImage, a price check in the game under Steam/Proton or Wine, the overlay on X11 or Wayland, hotkeys, chat commands, OCR and automatic updates.
 

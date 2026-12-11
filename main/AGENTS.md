@@ -54,6 +54,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - macOS packages are signed ad hoc. `build/mac-requirement.mjs` (`afterSign`) re-signs the app bundle with the designated requirement `identifier "<appId>"`, so that Squirrel.Mac accepts the next ad-hoc build as an update. macOS updates install from the zip target and `latest-mac.yml`.
 - Do not set `mac.requirements`: electron-builder applies it to every nested binary, which then fails its own requirement, and `codesign --verify` stops the build.
 - For a local macOS package, set `CSC_KEYCHAIN` to an empty or missing keychain path. With `identity: "-"`, electron-builder first looks in the keychain for a signing identity whose name contains `-`. If it finds one, it signs nested code with it; `mac-requirement.mjs` then re-signs only the app bundle, which leaves mixed signatures. CI runners have no identities.
+- `build/start-test.mjs` starts the unpacked app in `dist` (`win-unpacked`, `linux-unpacked`, `mac-universal`) with a temporary settings folder. It fails unless the overlay page renders, the log has the line with the system and the version, and no `error` line outside `ALLOWED_ERRORS`. The Build workflow runs it on Windows and Ubuntu after packaging. It does not start the installer, the portable exe, the AppImage or the dmg. On macOS it needs a terminal with the Accessibility permission. A new log line that starts with `error` on a machine without the game goes into `ALLOWED_ERRORS`, or the Build fails.
 
 ## Services and events (`src/`)
 

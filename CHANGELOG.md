@@ -15,6 +15,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The repository is now `foo-l/Exile-Emporium`, and the documentation is at <https://foo-l.github.io/Exile-Emporium/> (#190).
 - Every release file has one name style, `Exile-Emporium-<version>...`. The block map of the macOS zip no longer has dots in its name (#191).
 - The app icon is the game's Divine Orb, in place of the Perfect Jeweller's Orb that upstream's app uses (#198).
+- macOS: when the Accessibility permission is still missing after a minute, the dialog at start now says what to do if the switch is already on: remove Exile Emporium from the list and add it again. The dialog also gives the name the list has on macOS 27 (#199).
 
 ## [0.17.0-beta.1] - 2026-12-11
 

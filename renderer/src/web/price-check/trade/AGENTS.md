@@ -20,5 +20,5 @@ Talks to the official trade site API and shows the results: item search with pag
 ## Tests
 
 - `renderer/specs/web/price-check/trade/pathofexile-trade.test.ts` and `renderer/specs/web/useTradeApi.test.ts`: `npm test --prefix renderer -- run specs/web/price-check/trade specs/web/useTradeApi.test.ts`. `renderer/specs/Parser/ocr-text.test.ts` also calls `createTradeRequest`.
-- `rate-limiter.test.ts` and `cache.test.ts` in the same folder cover `RateLimiter.ts` and `Cache.ts` with fake timers. `common.ts`, the request functions in `pathofexile-trade.ts` and bulk exchange have no unit tests.
+- `rate-limiter.test.ts`, `cache.test.ts` and `rate-limit-headers.test.ts` in the same folder cover `RateLimiter.ts`, `Cache.ts` and `common.ts` with fake timers. The three `it.fails` cases in `rate-limit-headers.test.ts` are known bugs. The request functions in `pathofexile-trade.ts` and bulk exchange have no unit tests.
 - `renderer/e2e/price-check.e2e.ts` checks the search, fetch and exchange requests against `renderer/e2e/fake-host.ts`.

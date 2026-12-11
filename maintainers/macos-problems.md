@@ -33,7 +33,7 @@ In this file, `#123` is a pull request of this fork. Upstream issues are written
 **The test that proves it** (on the owner's Mac, about 10 minutes):
 
 1. Note the macOS version. In System Settings > Privacy & Security, open the list and remove any "Exile Emporium" row.
-2. Download the [published 0.17.0-beta.2 dmg](https://github.com/foo-l/Exile-Emporium/releases/download/v0.17.0-beta.2/Exile-Emporium-0.17.0-beta.2-universal.dmg) with a browser, drag Exile Emporium into Applications, eject the dmg.
+2. Download the [published 0.17.0-beta.3 dmg](https://github.com/foo-l/Exile-Emporium/releases/download/v0.17.0-beta.3/Exile-Emporium-0.17.0-beta.3-universal.dmg) with a browser, drag Exile Emporium into Applications, eject the dmg.
 3. Start the app from Finder, never from Terminal: a terminal that already has the permission would pass the test for the wrong reason.
 4. In the dialog press "Open Accessibility Settings". Note whether a row "Exile Emporium" appeared by itself, then turn the switch on for Exile Emporium itself. Do not open the package.
 5. Pass: the app starts within a minute, its icon appears in the menu bar, no program inside the bundle was added and no Terminal window opened.
@@ -120,7 +120,7 @@ Items that need the game and cannot be closed by code first: M-12, M-19, M-20, M
 - Whether old rows for upstream's app or for the fork's 0.17.0-beta.1 (bundle id `com.electron.exiled-exchange-2`) matter for the new id.
 - Whether Input Monitoring is needed; one upstream user lists it.
 - A downloaded, quarantined copy: the Gatekeeper dialog, "Open Anyway", and a copy run from the dmg or Downloads.
-- A macOS package built by CI for the renamed app: none exists yet. The published beta.2 macOS files were built locally and inspected; the beta.1 package built by CI was inspected under the old id.
+- A macOS package built by CI for the renamed app: none exists yet. The published beta.2 and beta.3 macOS files were built locally and inspected; the beta.1 package built by CI was inspected under the old id.
 - macOS 27.3 (sources describe betas and the release candidate) and any Intel Mac.
 - The game itself: item copy, the overlay over the game, full screen, other displays, GeForce NOW, the native Path of Exile 2 client (no user report with either upstream tool was found), its window title and file paths.
 - Why the contributor's older 3.23 build of Awakened PoE Trade works for 3 users where the official build fails; whether the bug is limited to Apple silicon.

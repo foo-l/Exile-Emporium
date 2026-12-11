@@ -142,8 +142,7 @@ describe("GameLogWatcher", () => {
     expect(watcher.actualPath).toBeNull();
   });
 
-  // bug: each 64 KB read is split into lines alone, so a line across the boundary arrives in two pieces
-  it.fails("sends every line of a 70 KB file whole, once", async () => {
+  it("sends every line of a 70 KB file whole, once", async () => {
     const lines = Array.from({ length: 1000 }, (_, i) =>
       `line ${i} `.padEnd(69, "x"),
     );
@@ -156,8 +155,7 @@ describe("GameLogWatcher", () => {
     expect(received()).toEqual(lines);
   });
 
-  // bug: each 64 KB read is decoded alone, so a character across the boundary becomes U+FFFD
-  it.fails("decodes a Cyrillic line across the 64 KB boundary", async () => {
+  it("decodes a Cyrillic line across the 64 KB boundary", async () => {
     await fs.writeFile(logFile, "x".repeat(65530) + "\nПривет мир\n");
     const { watcher, emit, received } = createWatcher();
     await watcher.restart(logFile, true);
@@ -167,8 +165,7 @@ describe("GameLogWatcher", () => {
     expect(received().join("")).not.toContain("�");
   });
 
-  // bug: the read offset is never reset, so after the file shrinks nothing is read until it outgrows the old size
-  it.fails("sends a line appended after the file was truncated", async () => {
+  it("sends a line appended after the file was truncated", async () => {
     await fs.writeFile(logFile, "a long line written before the truncation\n");
     const { watcher, received } = createWatcher();
     await watcher.restart(logFile, true);

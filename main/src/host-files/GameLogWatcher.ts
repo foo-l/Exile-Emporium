@@ -44,6 +44,8 @@ export class GameLogWatcher {
     file: fs.FileHandle;
     isReading: boolean;
     readBuff: Buffer;
+    decoder: TextDecoder;
+    partialLine: string;
   } | null = null;
 
   constructor(
@@ -56,7 +58,7 @@ export class GameLogWatcher {
         // so have file and user set allow client-log to true
         if (!this._state.isReading) {
           this.fileWriter.flushClientLogFile();
-          this._state.offset = 0;
+          this.rewind();
           this._state.isReading = true;
           this.readToEOF();
         } else {
@@ -119,6 +121,8 @@ export class GameLogWatcher {
         offset: stats.size,
         isReading: false,
         readBuff: Buffer.allocUnsafe(64 * 1024),
+        decoder: new TextDecoder(),
+        partialLine: "",
       };
     } catch {
       this.logger.write("error [GameLogWatcher] Failed to watch file.");
@@ -139,22 +143,35 @@ export class GameLogWatcher {
     const { bytesRead } = await file.read(readBuff, 0, readBuff.length, offset);
 
     if (bytesRead) {
-      const str = readBuff.toString("utf8", 0, bytesRead);
-      const lines = str
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line.length);
+      // A line or a character can span two reads: decode one stream and keep the unfinished line.
+      const str =
+        this._state.partialLine +
+        this._state.decoder.decode(readBuff.subarray(0, bytesRead), {
+          stream: true,
+        });
+      const lines = str.split("\n");
+      this._state.partialLine = lines.pop()!;
       this.server.sendEventTo("broadcast", {
         name: "MAIN->CLIENT::game-log",
-        payload: { lines },
+        payload: {
+          lines: lines.map((line) => line.trim()).filter((line) => line.length),
+        },
       });
-    }
-
-    if (bytesRead) {
       this._state.offset += bytesRead;
+      this.readToEOF();
+    } else if ((await file.stat()).size < offset) {
+      // The file was truncated: read it again from the start.
+      this.rewind();
       this.readToEOF();
     } else {
       this._state.isReading = false;
     }
+  }
+
+  private rewind() {
+    if (!this._state) return;
+    this._state.offset = 0;
+    this._state.decoder = new TextDecoder();
+    this._state.partialLine = "";
   }
 }

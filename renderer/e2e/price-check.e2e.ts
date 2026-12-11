@@ -233,7 +233,11 @@ test("the OCR review box fills the free height and keeps the button in view at a
   });
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
 
-  await expect(page.getByLabel("Recognized text")).toBeVisible();
+  const draft = page.getByLabel("Recognized text");
+  await expect(draft).toBeVisible();
+  // eight rows at 30px are about 400px with padding; the box now takes the free height
+  const box = await draft.boundingBox();
+  expect(box?.height).toBeGreaterThan(450);
   await expect(
     page.getByRole("button", { name: "Continue to price check" }),
   ).toBeInViewport();

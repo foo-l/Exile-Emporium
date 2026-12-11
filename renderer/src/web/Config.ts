@@ -3,6 +3,7 @@ import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
 import { HostConfig, ItemCopyMode, ShortcutAction } from "@ipc/types";
 import { getItemCopyMode } from "@ipc/itemCopyMode";
+import { clampFontSize } from "@ipc/FontSize";
 import {
   CLIPBOARD_READ_DELAY,
   clampClipboardReadDelay,
@@ -32,7 +33,7 @@ export function AppConfig(type?: string) {
 
 export function updateConfig(updates: Config) {
   _config.value = deepReactive(JSON.parse(JSON.stringify(updates)));
-  document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
+  document.documentElement.style.fontSize = `${clampFontSize(_config.value!.fontSize)}px`;
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {

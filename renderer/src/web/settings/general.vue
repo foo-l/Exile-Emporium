@@ -40,7 +40,7 @@
           v-model.number="fontSize"
           class="font-poe block w-16 rounded bg-gray-900 px-1 text-center"
         />
-        <span>px</span>
+        <span>px ({{ FONT_SIZE.min }} – {{ FONT_SIZE.max }})</span>
       </div>
     </div>
     <div class="mb-1">
@@ -174,6 +174,7 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp } from "./utils";
 import { AppConfig } from "@/web/Config";
+import { FONT_SIZE, clampFontSize } from "@ipc/FontSize";
 import {
   CLIPBOARD_READ_DELAY,
   clampClipboardReadDelay,
@@ -221,7 +222,15 @@ export default defineComponent({
 
     return {
       t,
-      fontSize: configModelValue(() => props.config, "fontSize"),
+      FONT_SIZE,
+      fontSize: computed<number>({
+        get() {
+          return props.config.fontSize;
+        },
+        set(value) {
+          props.config.fontSize = clampFontSize(value);
+        },
+      }),
       overlayBackgroundClose: configModelValue(
         () => props.config,
         "overlayBackgroundClose",

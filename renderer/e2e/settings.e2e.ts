@@ -100,6 +100,27 @@ test("the clipboard read delay is kept within its bounds and sent to the host", 
     .toMatchObject({ clipboardReadDelay: 300 });
 });
 
+test("a font size of 0 is kept within 10 to 30 px and the app stays usable", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("0");
+  await size.blur();
+  await expect(size).toHaveValue("10");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.style.fontSize),
+    )
+    .toBe("10px");
+  await openGeneralSettings(page);
+  await expect(page.getByText("Font size", { exact: true })).toBeVisible();
+});
+
 test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async ({
   page,
 }) => {

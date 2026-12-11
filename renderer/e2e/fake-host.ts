@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { extname } from "node:path";
 import {
   test as base,
   type Page,
@@ -19,6 +21,8 @@ export class FakeHost {
   readonly proxied: Array<{ method: string; url: string; body: unknown }> = [];
   /** proxy requests no handler answered: a test fails if this is not empty */
   readonly unexpected: string[] = [];
+  /** files the page uploaded, by the name the host stored them under */
+  readonly uploads = new Map<string, Buffer>();
   /** saved config returned by GET /config; null means first run */
   config: string | null = null;
   listings = [listing("r1", 5, "exalted"), listing("r2", 1, "divine")];
@@ -77,6 +81,20 @@ export class FakeHost {
     socket.onMessage((message) => {
       this.received.push(JSON.parse(String(message)));
     });
+  }
+
+  /** Stores an uploaded file under the hash of its contents, as the host does, and serves it back. */
+  async handleUpload(route: Route) {
+    const request = route.request();
+    const name = new URL(request.url()).pathname.slice("/uploads/".length);
+    if (request.method() !== "POST") {
+      const body = this.uploads.get(name);
+      return await route.fulfill(body ? { body } : { status: 404 });
+    }
+    const body = request.postDataBuffer()!;
+    const stored = createHash("md5").update(body).digest("hex") + extname(name);
+    this.uploads.set(stored, body);
+    await route.fulfill({ json: { name: stored } });
   }
 
   async handleProxy(route: Route) {
@@ -289,6 +307,11 @@ export const test = base.extend<{ host: FakeHost }>({
         }),
       );
       await page.route("**/proxy/**", (route) => host.handleProxy(route));
+      // by its path on this origin only: a proxied address may have /uploads/ in it too
+      await page.route(
+        (url) => url.origin === origin && url.pathname.startsWith("/uploads/"),
+        (route) => host.handleUpload(route),
+      );
       await page.routeWebSocket(/\/events$/, (socket) => host.connect(socket));
 
       await page.goto("/index.html");
@@ -309,4 +332,4 @@ export const test = base.extend<{ host: FakeHost }>({
   ],
 });
 
-export { expect, type Page } from "@playwright/test";
+export { expect, type Locator, type Page } from "@playwright/test";

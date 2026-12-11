@@ -16,4 +16,4 @@ The stopwatch widget (widget type `timer`): a start, stop and reset timer with o
 
 ## Tests
 
-- No automated tests.
+- `renderer/e2e/widgets.e2e.ts`: start, pause and reset with the buttons, and start and stop with the hotkey.

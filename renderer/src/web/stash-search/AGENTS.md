@@ -17,4 +17,4 @@ The stash search widget (`stash-search`): buttons, and optional hotkeys, that pa
 
 ## Tests
 
-- No automated tests.
+- `renderer/e2e/widgets.e2e.ts`: a click on an entry, the settings page, and the hotkeys while "Keys" is on and off.

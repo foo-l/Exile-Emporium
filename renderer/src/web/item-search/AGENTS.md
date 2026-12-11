@@ -17,4 +17,4 @@ The item search widget (`item-search`): type an item, gem or unique name to see 
 
 ## Tests
 
-- `renderer/specs/web/config/host-config.test.ts`: when `ocrGemsKey` is sent to main. `main/specs/shortcuts-item-hotkey.test.ts`: what a heist gem press reads. `renderer/e2e/settings.e2e.ts`: the settings note.
+- `renderer/specs/web/config/host-config.test.ts`: when `ocrGemsKey` is sent to main. `main/specs/shortcuts-item-hotkey.test.ts`: what a heist gem press reads. `renderer/e2e/settings.e2e.ts`: the settings note. `renderer/e2e/widgets.e2e.ts`: the name search, the price of a picked item and its price check.

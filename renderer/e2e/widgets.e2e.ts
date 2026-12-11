@@ -1,0 +1,410 @@
+import {
+  test,
+  expect,
+  type FakeHost,
+  type Locator,
+  type Page,
+} from "./fake-host";
+
+/** The widgets in the config the page last sent to the host to be saved. */
+function savedWidgets(host: FakeHost): Array<Record<string, unknown>> {
+  const saved = host.received.findLast(
+    (event) => event.name === "CLIENT->MAIN::save-config",
+  );
+  if (saved?.name !== "CLIENT->MAIN::save-config") return [];
+  return JSON.parse(saved.payload.contents).widgets;
+}
+
+/** The shortcuts the page last asked the host to register. */
+function shortcuts(host: FakeHost) {
+  const pushed = host.received.findLast(
+    (event) => event.name === "CLIENT->MAIN::update-host-config",
+  );
+  if (pushed?.name !== "CLIENT->MAIN::update-host-config") return [];
+  return pushed.payload.shortcuts;
+}
+
+/** What the page asked the host to do in the game: a stash search for each click on an entry. */
+const userActions = (host: FakeHost) =>
+  host.received
+    .filter((event) => event.name === "CLIENT->MAIN::user-action")
+    .map((event) => event.payload);
+
+/** The overlay window loses the focus to the game, which is when the config is saved. */
+const loseFocus = (page: Page) =>
+  page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+/** The widget that is or holds `part`, found again by its id: it stays the same widget while its content changes. */
+async function widgetOf(part: Locator) {
+  const id = await part
+    .locator('xpath=ancestor-or-self::*[starts-with(@id, "widget-")]')
+    .getAttribute("id");
+  return part.page().locator(`[id="${id}"]`);
+}
+
+/** Moves the pointer over a widget, which shows its hide, edit, move and delete buttons. */
+const pointAt = (widget: Locator) =>
+  widget.locator(":scope > div").first().hover();
+
+const action = (widget: Locator, name: "hide" | "edit" | "delete") =>
+  widget.getByRole("button", { name, exact: true });
+
+const inMenu = (page: Page, title: string) =>
+  page.getByRole("button", { name: title, exact: true });
+
+/** Adds a widget from the "add widget…" list behind the last button of the menu. */
+async function addWidget(page: Page, name: string) {
+  // the list opens under the pointer and closes when the pointer leaves it
+  await page.locator("button:has(i.fa-ellipsis-h)").hover();
+  await page.getByRole("button", { name, exact: true }).click();
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("add widget…")).toBeHidden();
+  return await widgetOf(page.locator('[id^="widget-"]').last());
+}
+
+/** Opens the stash search "Map rolling", which the default config has, and gives the widget. */
+async function showMapRolling(page: Page) {
+  await inMenu(page, "Map rolling").click();
+  return await widgetOf(page.getByText('"Increased Pack Size"'));
+}
+
+test("a widget shown from the menu leaves the menu until it is hidden, and both are saved", async ({
+  page,
+  host,
+}) => {
+  const entry = page.getByRole("button", { name: '"Increased Pack Size"' });
+  const wants = () =>
+    savedWidgets(host).find((widget) => widget.wmTitle === "Map rolling")
+      ?.wmWants;
+  await expect(entry).toBeHidden();
+
+  const widget = await showMapRolling(page);
+  await expect(entry).toBeVisible();
+  // the menu lists only the widgets that are hidden
+  await expect(inMenu(page, "Map rolling")).toBeHidden();
+  await loseFocus(page);
+  await expect.poll(wants).toBe("show");
+
+  await pointAt(widget);
+  await action(widget, "hide").click();
+  await expect(entry).toBeHidden();
+  await expect(inMenu(page, "Map rolling")).toBeVisible();
+  await loseFocus(page);
+  await expect.poll(wants).toBe("hide");
+});
+
+test('with "Show button for active widgets" on, the menu button of a shown widget hides it', async ({
+  page,
+  host,
+}) => {
+  const menu = await widgetOf(page.getByPlaceholder("Price check (Ctrl + V)"));
+  await pointAt(menu);
+  await action(menu, "edit").click();
+  await page
+    .getByRole("button", { name: "Show button for active widgets" })
+    .click();
+  await action(menu, "edit").click();
+
+  const entry = page.getByRole("button", { name: '"Increased Pack Size"' });
+  await inMenu(page, "Map rolling").click();
+  await expect(entry).toBeVisible();
+  await expect(inMenu(page, "Map rolling")).toBeVisible();
+
+  await inMenu(page, "Map rolling").click();
+  await expect(entry).toBeHidden();
+  await loseFocus(page);
+  await expect
+    .poll(() => savedWidgets(host).find((widget) => widget.wmType === "menu"))
+    .toMatchObject({ alwaysShow: true });
+});
+
+test("a notepad added from the menu keeps its text, and a one second press on delete removes it", async ({
+  page,
+  host,
+}) => {
+  const savedNotepads = () =>
+    savedWidgets(host).filter((widget) => widget.wmType === "notepad");
+
+  const notepad = await addWidget(page, "Notepad");
+  const notes = notepad.getByPlaceholder("Type your notes here…");
+  await notes.fill("a made-up note");
+  await loseFocus(page);
+  await expect.poll(savedNotepads).toMatchObject([
+    {
+      wmTitle: "Notepad",
+      wmWants: "show",
+      notepadBody: "a made-up note",
+    },
+  ]);
+
+  // the clock is stopped for timers started from here on: time passes only with runFor
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
+  await pointAt(notepad);
+  await action(notepad, "delete").hover();
+  // a short press does not delete
+  await page.mouse.down();
+  await page.clock.runFor(900);
+  await page.mouse.up();
+  await page.clock.runFor(900);
+  await expect(notes).toBeVisible();
+
+  await page.mouse.down();
+  await page.clock.runFor(1000);
+  await expect(notepad).toHaveCount(0);
+  await page.mouse.up();
+  await loseFocus(page);
+  await expect.poll(savedNotepads).toEqual([]);
+});
+
+test("the stopwatch counts while it runs, keeps its time while paused and resets to zero", async ({
+  page,
+  host,
+}) => {
+  await page.clock.install();
+  const stopwatch = await addWidget(page, "Stopwatch");
+  const face = stopwatch.getByText(/^\d\d:\d\d:\d\d$/);
+  const paused = stopwatch.getByText("paused");
+  // the buttons show while the pointer is over the stopwatch
+  const press = async (icon: "play" | "pause" | "redo") => {
+    await pointAt(stopwatch);
+    await stopwatch.locator(`button:has(i.fa-${icon})`).click();
+  };
+  await expect(face).toHaveText("00:00:00");
+  await expect(paused).toBeVisible();
+  await page.clock.pauseAt(Date.now() + 1000);
+
+  await press("play");
+  await expect(paused).toBeHidden();
+  await page.clock.runFor(65_000);
+  // the display follows once a second, so it shows this second or the one before
+  await expect(face).toHaveText(/^00:01:0[45]$/);
+  await press("pause");
+  await expect(face).toHaveText("00:01:05");
+  await page.clock.runFor(30_000);
+  await expect(face).toHaveText("00:01:05");
+
+  // pausing reads the clock: two half seconds make a second, though the display's tick comes in only one of them
+  await press("play");
+  await page.clock.runFor(500);
+  await press("pause");
+  await press("play");
+  await page.clock.runFor(500);
+  await press("pause");
+  await expect(face).toHaveText("00:01:06");
+
+  // its hotkey, as the host reports the press
+  const wmId = (await stopwatch.getAttribute("id"))!.slice("widget-".length);
+  const pressHotkey = () =>
+    host.emit({
+      name: "MAIN->CLIENT::widget-action",
+      payload: { target: `stopwatch-start-stop:${wmId}` },
+    });
+  pressHotkey();
+  await expect(paused).toBeHidden();
+  await page.clock.runFor(3_600_000);
+  pressHotkey();
+  await expect(paused).toBeVisible();
+  await expect(face).toHaveText("01:01:06");
+
+  await press("redo");
+  await expect(face).toHaveText("00:00:00");
+});
+
+test("the image strip shows an image full size under the pointer; an added image is uploaded and saved", async ({
+  page,
+  host,
+}) => {
+  const sheet = page.locator('img[src$="/images/syndicate.jpg"]');
+  const strip = await widgetOf(sheet);
+  const added = strip.locator('img[src^="/uploads/"]');
+  const onePixelPng = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+
+  await inMenu(page, "Cheat sheets").click();
+  await expect(sheet).toHaveCount(1);
+  await strip.locator("img").hover();
+  // a second, full size copy is drawn over the overlay
+  await expect(sheet).toHaveCount(2);
+
+  await action(strip, "edit").click();
+  await expect(sheet).toHaveCount(1);
+  await strip.getByPlaceholder("widget title").fill("Boss notes");
+  await strip.locator('input[type="file"]').setInputFiles({
+    name: "notes.png",
+    mimeType: "image/png",
+    buffer: onePixelPng,
+  });
+  await expect(added).toHaveJSProperty("naturalWidth", 1);
+  // the first image has the remove button of the default cheat sheet
+  await strip.locator("button:has(i.fa-times)").first().click();
+  await expect(strip.locator("img")).toHaveCount(1);
+  await pointAt(strip);
+  await action(strip, "edit").click();
+  await expect(strip.getByText("Boss notes")).toBeVisible();
+
+  // the config names the image as the host stored it
+  const [stored] = host.uploads.keys();
+  await loseFocus(page);
+  await expect
+    .poll(() =>
+      savedWidgets(host).find((widget) => widget.wmType === "image-strip"),
+    )
+    .toMatchObject({ wmTitle: "Boss notes", images: [{ id: 2, url: stored }] });
+});
+
+test("an item found by name in the item search shows its price and is price checked with a click", async ({
+  page,
+}) => {
+  // the item search has only a search icon in the menu
+  await page.locator("button:has(i.fa-search):not([title])").click();
+  const search = page.getByPlaceholder("Search by name…");
+  await search.fill("nothing has this name");
+  await expect(page.getByText("No items found.")).toBeVisible();
+
+  const picked = page.getByRole("button", { name: /Orb of Alchemy/ });
+  // an item keeps the price it had when it was picked, and has none before the prices arrived: pick it again until it has one
+  await expect(async () => {
+    await page.getByRole("button", { name: "Reset items" }).click();
+    await search.fill("orb of alch");
+    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await expect(search).toHaveValue("");
+    // the price service lists it at 0.01 divine, with 300 exalted to a divine
+    await expect(picked).toContainText("3 exalted", { timeout: 1000 });
+  }).toPass();
+
+  await picked.click();
+  await expect(page.getByText("Last 7 days")).toBeVisible();
+  await expect(page.getByText("7 / 2")).toBeVisible();
+});
+
+test("a stash search entry sends its text to the host, once for each click", async ({
+  page,
+  host,
+}) => {
+  await inMenu(page, "Dump sorting").click();
+  await page.getByRole("button", { name: '"Waystone Tier"' }).click();
+  await page.getByRole("button", { name: "Currency", exact: true }).click();
+
+  await expect
+    .poll(() => userActions(host))
+    .toEqual([
+      { action: "stash-search", text: '"Waystone Tier"' },
+      { action: "stash-search", text: "Currency" },
+    ]);
+});
+
+test("a stash search edited in its settings shows the new entries and is saved", async ({
+  page,
+  host,
+}) => {
+  const widget = await showMapRolling(page);
+  await pointAt(widget);
+  await action(widget, "edit").click();
+  await page.getByPlaceholder("widget title").fill("Waystones");
+  await page.getByPlaceholder("friendly name").first().fill("Packs");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page
+    .getByPlaceholder("search text or regex")
+    .last()
+    .fill('"A made-up modifier"');
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(widget.getByText("Waystones")).toBeVisible();
+  await expect(
+    widget.getByRole("button", { name: '"A made-up modifier"' }),
+  ).toBeVisible();
+  // the friendly name is only a label: the search text is what is sent
+  await widget.getByRole("button", { name: "Packs", exact: true }).click();
+  await expect
+    .poll(() => userActions(host))
+    .toEqual([{ action: "stash-search", text: '"Increased Pack Size"' }]);
+
+  await loseFocus(page);
+  await expect
+    .poll(() =>
+      savedWidgets(host).find((saved) => saved.wmTitle === "Waystones"),
+    )
+    .toMatchObject({
+      entries: [
+        { id: 1, name: "Packs", text: '"Increased Pack Size"' },
+        { id: 2, text: '"Additional Packs"' },
+        { id: 3, text: '"Burning Ground"' },
+        { id: 4, text: '"Less Recovery Rate"' },
+        { id: 5, name: "", text: '"A made-up modifier"', hotkey: null },
+      ],
+    });
+});
+
+test('a stash search hotkey is registered with the host only while "Keys" is on', async ({
+  page,
+  host,
+}) => {
+  // F8 is free in the default config: the host drops a hotkey that two actions share
+  const hotkey = {
+    shortcut: "F8",
+    action: { type: "stash-search", text: '"Increased Pack Size"' },
+  };
+  const widget = await showMapRolling(page);
+  const keys = widget.getByRole("button", { name: "Keys" });
+  await expect(keys).toBeHidden();
+  expect(shortcuts(host)).not.toContainEqual(hotkey);
+
+  await pointAt(widget);
+  await action(widget, "edit").click();
+  await page.getByPlaceholder("Not Set").first().click();
+  await page.keyboard.press("F8");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(widget.getByText("F8", { exact: true })).toBeVisible();
+  await expect.poll(() => shortcuts(host)).toContainEqual(hotkey);
+
+  await keys.click();
+  await expect(widget.getByText("F8", { exact: true })).toBeHidden();
+  await expect.poll(() => shortcuts(host)).not.toContainEqual(hotkey);
+});
+
+test.describe("in the overlay window", () => {
+  // by this user agent the page takes itself for the overlay window; only then it obeys MAIN->OVERLAY::* events
+  test.use({ userAgent: "Mozilla/5.0 Chrome/130.0.0.0 Electron/33.0.0" });
+
+  test("the delve grid hotkey draws the grid over the game, and opening the overlay hides it", async ({
+    page,
+    host,
+  }) => {
+    const cells = page.locator("div.border.border-gray-600:visible");
+    const pressHotkey = () =>
+      host.emit({
+        name: "MAIN->CLIENT::widget-action",
+        payload: { target: "delve-grid" },
+      });
+    // what the page last told the host about drawing the overlay window
+    const windowShown = () =>
+      host.received.findLast(
+        (event) => event.name === "OVERLAY->MAIN::render-state",
+      )?.payload;
+
+    await expect(cells).toHaveCount(0);
+    pressHotkey();
+    // 9 rows of 11 cells
+    await expect(cells).toHaveCount(99);
+    // a cell is 97 px in a 1080 px high game window; the test window is 900 px high
+    await expect(cells.first()).toHaveCSS("width", "81px");
+    await expect.poll(windowShown).toEqual({ shouldShow: true });
+
+    pressHotkey();
+    await expect(cells).toHaveCount(0);
+    await expect.poll(windowShown).toEqual({ shouldShow: false });
+
+    pressHotkey();
+    await expect(cells).toHaveCount(99);
+    host.emit({
+      name: "MAIN->OVERLAY::focus-change",
+      payload: { overlay: true, game: false, usingHotkey: true },
+    });
+    await expect(cells).toHaveCount(0);
+    await expect(page.getByPlaceholder("Price check (Ctrl + V)")).toBeVisible();
+  });
+});

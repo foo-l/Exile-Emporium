@@ -12,9 +12,9 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A bundled OCR model for every app language, Thai included; only the chosen language plus English is loaded (#8, #11, #65).
 - OCR text is split into sections and parsed with its modifiers (#54).
 - Manual entry of item text, and a choice of item copy modes with diagnostics (#1, #5).
-- Automatic targeting of Path of Exile 1, Path of Exile 2 and GeForce NOW windows (#10).
+- Automatic targeting of Path of Exile 1, Path of Exile 2 and GeForce NOW windows; not yet tried in a live GeForce NOW session (#10).
 - When no game window is open at start-up, the app looks again every five seconds and attaches when one opens; not on Linux Wayland (#61).
-- A hint when the clipboard path fails that experimental OCR is available, with guidance for the detected system and GeForce NOW (#7).
+- A hint when the clipboard path fails that experimental OCR is available, with guidance for the detected system and GeForce NOW; the GeForce NOW guidance is not yet tried in a live GeForce NOW session (#7).
 - macOS Accessibility and setup guidance (#2).
 - A setting for the key that opens chat in the game (#69).
 - A setting to open magic items on the "Base item" filter (#70).
@@ -41,7 +41,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
 - On macOS the app now starts after the first-run Accessibility prompt (#55).
 - Input-hook listener errors are logged instead of stopping the app (#51).
-- On Linux, the app waits for chat focus before typing a chat command (#52).
+- On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
 

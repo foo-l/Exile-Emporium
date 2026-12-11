@@ -53,7 +53,7 @@ npm run package        # setup, build, then the electron-builder package of main
 - `renderer` unit tests: `npx vitest run` in `renderer/`, or one file with `npx vitest run specs/<path>`.
 - `renderer` interface tests: `npm run build --prefix renderer`, then `npm run test:e2e`. They drive the built interface against a fake host with Playwright.
 - `dataParser`: pytest from `dataParser/` in a Python 3.12 venv; see [dataParser/AGENTS.md](../dataParser/AGENTS.md). CI runs them in the `Data parser tests` job.
-- `docs`: `npx vitepress build` in `docs/`.
+- `docs`: `npm ci`, then `npx vitepress build` in `docs/`. The root `npm run setup` does not install `docs`.
 
 ## Building a package
 
@@ -80,7 +80,7 @@ These come from the product rules in [AGENTS.md](../AGENTS.md); read them before
 - Check the open pull requests first, so work is not done twice.
 - One small pull request per roadmap phase or step ([`maintainers/roadmap.md`](../maintainers/roadmap.md)). Do not mix a rename, repository setup and a feature in one pull request.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`, `refactor:`, `perf:`.
-- The checks `Lint & Format` and `Tests` must pass before a merge.
+- The checks `Lint & Format`, `Tests` and `Data parser tests` must pass before a merge.
 - Say in the description which commands you ran and on which platforms you tried the change. Do not claim a platform or GeForce NOW works without having run it there.
 - When a change makes a folder's `AGENTS.md` wrong, fix it in the same pull request.
 - The maintainer adds a row for every merged pull request to [`maintainers/history.md`](../maintainers/history.md).

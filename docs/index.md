@@ -22,7 +22,7 @@ Item parsing and pricing work for Path of Exile 2 only. The app also finds a Pat
 - **Screen OCR, experimental and off by default.** When copying the item text fails and you have turned OCR on, the next press of the price-check hotkey reads the item from the screen. You check the text before it is priced. See [OCR](/features/ocr).
 - **Window detection.** The app looks for a Path of Exile 2, Path of Exile 1 or GeForce NOW window by its title. You can still set the title yourself, as in Kvan7's version.
 - **Manual item text, changed.** Kvan7's Exiled Exchange 2 already has a text box in the overlay menu for item text; it starts a price check on every change to the text. In this fork the text box waits until you press `Ctrl + Enter` or click the button, so you can paste or type the whole item first.
-- **macOS Accessibility prompt, changed.** Kvan7's Exiled Exchange 2 already asks for the Accessibility permission at start, and quits if it is not granted within 15 seconds. In this fork a dialog explains the step and offers to open System Settings. It comes back until you grant the permission or choose Quit.
+- **macOS Accessibility prompt, changed.** Kvan7's Exiled Exchange 2 already asks for the Accessibility permission at start, and quits if it is not granted within 15 seconds. In this fork a dialog explains the step and offers to open System Settings. It comes back after each minute of waiting, with advice for an entry that does not match, until you grant the permission or choose Quit.
 - **GeForce NOW, untested.** The app tries to recognize a GeForce NOW window and then suggests OCR when the copy fails. No one has tried it in a real GeForce NOW session.
 
 ## What has been tested

@@ -26,6 +26,13 @@ describe("app identity", () => {
     expect(builder).toContain("repo: Exile-Emporium");
   });
 
+  // An upstream sync can bring `identity: null` back; then macOS cannot match the Accessibility permission to the app.
+  it("signs the macOS app as a whole bundle and re-signs it with its requirement", () => {
+    const builder = read("main/electron-builder.yml");
+    expect(builder).toContain('identity: "-"');
+    expect(builder).toContain('afterSign: "build/mac-requirement.mjs"');
+  });
+
   it("names every release file itself, without a space", () => {
     const names = [
       ...read("main/electron-builder.yml").matchAll(/artifactName: "([^"]+)"/g),

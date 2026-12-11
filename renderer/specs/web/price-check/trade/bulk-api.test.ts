@@ -128,20 +128,16 @@ describe("useBulkApi", () => {
     expect(sent()[1]).toMatchObject({ have: ["exalted"], want: ["exalted"] });
   });
 
-  // bug: the lazy exalted tab subtracts its total from the divine tab, which a Divine Orb never loads; the TypeError hides the bulk panel
-  it.fails(
-    "opens the deferred exalted tab of a Divine Orb without an error",
-    async () => {
-      proxy()
-        .mockResolvedValueOnce(exchangeResponse([["chaos", 30]], 150))
-        .mockResolvedValueOnce(exchangeResponse([["exalted", 5]], 40));
-      const { search, result, error } = useBulkApi();
-      await search(currency("Divine Orb", "divine"), filters);
-      expect(result.value!.xchgExalted.listed.value).toBeNull();
+  it("opens the deferred exalted tab of a Divine Orb without an error", async () => {
+    proxy()
+      .mockResolvedValueOnce(exchangeResponse([["chaos", 30]], 150))
+      .mockResolvedValueOnce(exchangeResponse([["exalted", 5]], 40));
+    const { search, result, error } = useBulkApi();
+    await search(currency("Divine Orb", "divine"), filters);
+    expect(result.value!.xchgExalted.listed.value).toBeNull();
 
-      await openTab(result.value!, "xchgExalted", 2);
+    await openTab(result.value!, "xchgExalted", 2);
 
-      expect(error.value).toBeNull();
-    },
-  );
+    expect(error.value).toBeNull();
+  });
 });

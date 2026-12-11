@@ -22,4 +22,4 @@ TypeScript source of the Electron main process. Interface code belongs in `rende
 
 ## Tests
 
-- Unit tests live in `../specs` (see [../specs/AGENTS.md](../specs/AGENTS.md)). They pass fakes through constructors or mock packages by name. Run one with `npx vitest run specs/request-guards.test.ts` in `main`. The files directly in this folder have none.
+- Unit tests live in `../specs` (see [../specs/AGENTS.md](../specs/AGENTS.md)). They pass fakes through constructors or mock packages by name. Run one with `npx vitest run specs/request-guards.test.ts` in `main`. `proxy.ts` is covered by `../specs/proxy.test.ts`; the other files directly in this folder have none.

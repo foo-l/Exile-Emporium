@@ -179,9 +179,20 @@ test("an item copied in another game language names both languages and opens Gen
       "The game is in Deutsch, the app in English. Choose the same language in Settings > General.",
     ),
   ).toBeVisible();
+  // reloading item data cannot fix a language mismatch, so the box offers only Settings
+  const errorBox = page
+    .getByRole("heading", {
+      name: "The game and the app use different languages",
+    })
+    .locator("..");
   await expect(
-    page.getByRole("button", { name: "Update item data" }),
-  ).toBeHidden();
+    errorBox.getByRole("button", {
+      name: /Reload fallback data|Update item data/,
+    }),
+  ).toHaveCount(0);
+  await expect(
+    errorBox.getByRole("button", { name: "Settings", exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.locator('select:has(option[value="de"])')).toBeVisible();

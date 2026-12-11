@@ -10,7 +10,8 @@ GitHub settings and community files of the fork: the contributing guide, the sec
 ## Required checks
 
 - Branch protection on `master` requires `Lint & Format`, `Tests` and `Data parser tests`. These are job names in `workflows/test.yml`: renaming one blocks every merge until branch protection is changed.
-- `Main unit tests` (three systems, `test.yml`) and `Docs build` (`docs-build.yml`) run on pull requests and are not required.
+- `Main unit tests` (three systems, `test.yml`) and `Docs build` (`docs-build.yml`) run on pull requests and are not required. Look at them before a merge all the same: #206 was merged with a failed Windows job that nobody had read.
+- The repository allows auto-merge. After reading the final diff, `gh pr merge <number> --auto --merge` merges the pull request by itself once the three required checks pass; a later push needs the diff read again.
 - CI calls scripts by name; renaming one breaks it. `Lint & Format` runs `setup` and the root pre-commit hooks. `Tests` runs the root scripts `setup`, `build`, `test:coverage` and `test:e2e`, and `verify:ocr-models` in `main`. `Main unit tests` runs `test` in `main`.
 
 ## Workflows

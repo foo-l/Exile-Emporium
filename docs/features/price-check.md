@@ -168,7 +168,7 @@ Some filters are hidden by default because they rarely help the search, such as 
 Below the stat filters:
 
 - **Collapse** hides the stat filters.
-- **Hidden** (or **Explicit**) appears when some filters are hidden, and shows them.
+- **Hidden** (or **Explicit**) appears when some filters are hidden. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
 - **Mods** shows which modifiers of the item add to each filter.
 
 ## Online Filters

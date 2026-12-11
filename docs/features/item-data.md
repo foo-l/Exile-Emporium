@@ -42,7 +42,7 @@ The csv file is a comma separated file with the following columns:
 
 | Column Name   | Description                                                                         |
 | ------------- | ----------------------------------------------------------------------------------- |
-| `base`        | Item base type, in English                                                          |
+| `base`        | Item base type in English; for a unique, the unique's English name                  |
 | `ilvl`        | Item level                                                                          |
 | `rarity`      | Item rarity                                                                         |
 | `sockets`     | Number of augment sockets on the item                                               |

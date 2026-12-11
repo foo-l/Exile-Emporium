@@ -6,7 +6,7 @@ title: OCR Guide
 
 OCR reads text from an image of the game window. It is experimental. The OCR runtime and its language models come with the app; you do not install anything.
 
-Two features use OCR: the item-text fallback of the price check, and the Heist gem lookup of the Item search widget. Both are off until you turn on **Experimental screen OCR fallback** in General settings.
+Two features use OCR: the item-text fallback of the price check, and the Heist gem lookup of the Item search widget. Both work only with **Experimental screen OCR fallback** turned on in General settings.
 
 ## Item-text fallback
 
@@ -45,7 +45,9 @@ OCR may misread item names, values, or modifiers. Always review the recognized t
 
 The Item search widget (the magnifier button in the overlay menu) has a hotkey named **Perform an OCR for a Skill Gem**. To set it, hover the widget, click Edit, and choose a key. It is unbound by default.
 
-The key works only while **Experimental screen OCR fallback** is on in General settings. With it off, the app does not register the key and never reads the screen. With it on, each press captures the game window in the same way, looks for two lock icons on one line, one on each side of a Heist gem name, recognizes the text between them, and adds the gems it finds to the widget. It does not read the clipboard.
+The key works only with **Experimental screen OCR fallback** turned on. While the setting is off, the app does not register the key, and the widget's settings page says so.
+
+With the setting on, each press of that key reads the screen. The press captures the game window in the same way, looks for two lock icons on one line, one on each side of a Heist gem name, recognizes the text between them, and adds the gems it finds to the widget. It does not read the clipboard.
 
 Heist is Path of Exile 1 content, and this app parses and prices Path of Exile 2 items. The gem names are recognized in Russian when the app language is Russian, and in English otherwise.
 
@@ -53,12 +55,18 @@ Heist is Path of Exile 1 content, and this app parses and prices Path of Exile 2
 
 The OCR language follows the app language unless you choose a separate **OCR language** in General settings. The app does not inspect the image to guess a language. The bundled models cover English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Portuguese, French, and Thai.
 
-Each language loads its own model plus English; English loads alone. The app releases the previous language set before switching. When the item-text fallback is on, the app loads the Heist gem language (English, or Russian with Russian as the app language) as soon as settings are applied, and switches when a screen read needs another language.
+Each language loads its own model plus English; English loads alone. The app releases the previous language set before switching. When **Experimental screen OCR fallback** is on, the app loads the Heist gem language (English, or Russian with Russian as the app language) as soon as settings are applied, and switches when a screen read needs another language.
 
 Model data comes from a pinned [`tessdata_fast` revision](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd) and is checksum-verified during the build; model names and checksums are recorded in `main/ocr-languages.json`.
 
 ## Permissions and what has been tried
 
-Screen capture can require permission from the operating system. Detecting GeForce NOW only lists window titles: on macOS only when Screen Recording permission was already granted, and on Linux only when OCR is on. It never asks for screen access by itself.
+Screen capture can require permission from the operating system.
 
-The OCR fallback has not been tried against the game on any platform. It is covered only by automated tests with stand-in images, and its recognition accuracy on game tooltips has not been measured for any language. Nothing has been tried through GeForce NOW.
+To find the game window and to detect GeForce NOW, the app lists the titles of the open windows, without their contents. Unless a window title is set in General settings, it does this at start and when settings change, and on Windows, macOS and Linux X11 also every 5 seconds while no game window is found. After a failed copy with OCR off, it lists them again to choose the right hint, except on Linux.
+
+- macOS: only when Screen Recording permission was already granted, so detection never asks for it.
+- Windows, and Linux in an X11 session: whether or not OCR is on.
+- Linux in a Wayland session: only when OCR is on, and never every 5 seconds. The code expects each listing there to open the desktop's screen-sharing dialog. This has not been tried.
+
+The item-text fallback has not been tried against the game on any platform. It is covered only by automated tests with stand-in images, and its recognition accuracy on game tooltips has not been measured for any language. The Heist gem lookup has not been tried against the game either. Nothing has been tried through GeForce NOW.

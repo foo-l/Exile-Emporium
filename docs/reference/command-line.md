@@ -17,6 +17,8 @@ Sets the address and port of the app's built-in server. By default the server li
 - `--listen=:8584` keeps the port fixed, so a bookmark of the page keeps the same address.
 - `--listen=0.0.0.0` listens on every network interface. It can help with VPN clients that block connections to local addresses.
 
+Do not set one specific address other than `127.0.0.1`: the overlay and "Open in Browser" always open the page at `localhost`, which a server listening only on another address does not answer.
+
 Always write the `=`. With `--listen` alone, the server does not start and the app's page never loads.
 
 ### What the key protects
@@ -31,7 +33,7 @@ These parts of the server refuse requests without the key:
 - `/proxy` (the app's requests to the trade site and the price services),
 - `/events` (the live connection between the page and the app).
 
-Every other file the app ships with is served to anyone who can reach the port, without the key: the app's scripts, its JSON data files and its images.
+Every other file in the app's own folder is served to anyone who can reach the port, without the key: the app's scripts, its JSON data files and its images. The OCR models are stored outside that folder and are not served.
 
 ::: warning
 With `--listen=0.0.0.0`, or any address other than `127.0.0.1`, every device on your network can reach the port and download those files. Another device can also open the app's page if it gets the address with the key. Use it only on a network you trust.
@@ -39,7 +41,7 @@ With `--listen=0.0.0.0`, or any address other than `127.0.0.1`, every device on 
 
 ## `--no-updates`
 
-The app still checks for updates at start and every 16 hours, and shows when one is available. It does not download or install it. This option only matters where the app downloads updates itself: the Windows installer build and the Linux AppImage. The portable Windows build and macOS never download updates.
+The app still checks for updates at start and every 16 hours, and shows when one is available. It does not download or install it. This option only matters where the app downloads updates itself: the Windows installer build, the Linux AppImage and, as an experiment, macOS. The portable Windows build never downloads updates.
 
 ## Electron options
 

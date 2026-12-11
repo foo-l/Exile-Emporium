@@ -9,8 +9,9 @@ Widgets are shown in the overlay, which opens with the overlay key (`Shift + Spa
 | Stash search, Image strip, Notepad | yes | yes | yes | yes |
 | Item search, XP tracker, Item data | yes | yes | yes | no |
 | Stopwatch | no | yes | yes | yes |
+| Item info and Map check | yes | yes | no | no |
 
-Price check, Item info and Map check follow different rules and have none of these buttons.
+The Price check window has none of these buttons.
 
 To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad.
 

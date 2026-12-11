@@ -115,6 +115,21 @@ server.on("upgrade", (req, socket, head) => {
   });
 });
 
+/** `--listen=[host][:port]`; a missing or unreadable part keeps its default. */
+export function parseListenOption(argv: string[]): {
+  host: string;
+  port: number;
+} {
+  const listenOpt = argv.find((arg) => arg.startsWith("--listen"));
+  const [hostArg, portArg] = (listenOpt?.split("=")[1] ?? "").split(":");
+  const port = parseInt(portArg, 10);
+  const defaultPort = process.env.VITE_DEV_SERVER_URL ? 8584 : 0;
+  return {
+    host: hostArg || "127.0.0.1",
+    port: Number.isNaN(port) ? defaultPort : port,
+  };
+}
+
 export async function startServer(
   appUpdater: AppUpdater,
   logger: Logger,
@@ -157,15 +172,7 @@ export async function startServer(
     }
   });
 
-  let port = process.env.VITE_DEV_SERVER_URL ? 8584 : 0;
-  let host = "127.0.0.1";
-  // --listen=[host][:port]
-  const listenOpt = process.argv.find((arg) => arg.startsWith("--listen"));
-  if (listenOpt) {
-    const [hostArg, portArg] = listenOpt.split("=")[1].split(":");
-    if (hostArg) host = hostArg;
-    if (portArg) port = parseInt(portArg, 10);
-  }
+  const { host, port } = parseListenOption(process.argv);
 
   return await new Promise((resolve, reject) => {
     server

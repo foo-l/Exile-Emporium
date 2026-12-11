@@ -19,7 +19,7 @@ Sets the address and port of the app's built-in server. By default the server li
 
 Do not set one specific address other than `127.0.0.1`: the overlay and "Open in Browser" always open the page at `localhost`, which a server listening only on another address does not answer.
 
-Always write the `=`. With `--listen` alone, the server does not start and the app's page never loads.
+`--listen` without a value, or with a port that is not a number, keeps the defaults.
 
 ### What the key protects
 

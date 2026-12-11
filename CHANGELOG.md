@@ -63,6 +63,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window (#116).
 - When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit (#117).
 - On a Divine Orb, opening the Exalted Orb tab of the bulk results showed an error instead of the offers.
+- Starting the app with `--listen` and no value stopped the built-in server, so the overlay never loaded; the flag now keeps the default address.
 - A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit (#118).
 - On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip (#141).
 - Some rolls were shown one step too low, for example 2.06 attacks per second for a weapon with 2.07.

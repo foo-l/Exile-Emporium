@@ -26,6 +26,9 @@ export class FileWriter {
 
   private _clientLogOpening: Promise<boolean> | null = null;
 
+  // Node does not keep the order of writes to one file that overlap, so each write and close waits for the one before.
+  private _queue: Promise<unknown> = Promise.resolve();
+
   private _enabled = false;
 
   private _currentDateTime = 0;
@@ -118,6 +121,17 @@ export class FileWriter {
     }
   }
 
+  private enqueue(
+    file: fs.FileHandle,
+    operation: (file: fs.FileHandle) => Promise<unknown>,
+  ) {
+    this._queue = this._queue
+      .then(async () => await operation(file))
+      .catch((e) => {
+        this.logger.write(`error [FileWriter] ${e}`);
+      });
+  }
+
   private closeChannel(channel: FileChannel) {
     switch (channel) {
       case FileChannel.Item:
@@ -126,7 +140,9 @@ export class FileWriter {
           return;
         }
         this.logger.write("info [FileWriter] Channel item closed.");
-        this._state.itemFile.close();
+        this.enqueue(this._state.itemFile, async (file) => {
+          await file.close();
+        });
         this._state.itemFile = null;
         break;
       case FileChannel.ClientLog:
@@ -137,7 +153,9 @@ export class FileWriter {
           return;
         }
         this.logger.write("info [FileWriter] Channel client-log closed.");
-        this._state.clientLogFile.close();
+        this.enqueue(this._state.clientLogFile, async (file) => {
+          await file.close();
+        });
         this._state.clientLogFile = null;
         break;
 
@@ -156,7 +174,10 @@ export class FileWriter {
           );
           return;
         }
-        this._state.itemFile.write(line + "\n");
+        this.enqueue(
+          this._state.itemFile,
+          async (file) => await file.write(line + "\n"),
+        );
         break;
       case FileChannel.ClientLog:
         if (!this._state.clientLogFile) {
@@ -165,7 +186,10 @@ export class FileWriter {
           );
           return;
         }
-        this._state.clientLogFile.write(line + "\n");
+        this.enqueue(
+          this._state.clientLogFile,
+          async (file) => await file.write(line + "\n"),
+        );
         break;
 
       default:
@@ -188,6 +212,8 @@ export class FileWriter {
   ): Promise<boolean> {
     const mode = overwrite || !existsSync(filePath) ? "w" : "a";
 
+    // A file that is opened again must not be truncated under the writes still queued for it.
+    await this._queue;
     // The client-log file can be the first thing written to a new output folder.
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     const file = await fs.open(filePath, mode);

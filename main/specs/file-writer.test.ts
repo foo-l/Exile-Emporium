@@ -173,6 +173,30 @@ describe("FileWriter", () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
+  // Node does not keep the order of writes to one FileHandle that overlap.
+  it("starts a write only after the write before it has finished", async () => {
+    const { write } = await createWriter(true, dir);
+    await write(start("s1", "a,b"));
+    const file = await open.mock.results[0].value;
+    const realWrite = file.write.bind(file) as (
+      line: string,
+    ) => Promise<unknown>;
+    let running = 0;
+    let overlapped = false;
+    vi.spyOn(file, "write").mockImplementation((async (line: string) => {
+      overlapped ||= running > 0;
+      running++;
+      await realWrite(line);
+      running--;
+    }) as never);
+
+    await Promise.all([write(item("1")), write(item("2")), write(item("3"))]);
+    await write(end);
+
+    await expectFile(path.join(dir, "s1.csv"), "a,b\n1\n2\n3\n");
+    expect(overlapped).toBe(false);
+  });
+
   it("keeps a session named ../../evil inside the output folder", async () => {
     const { write } = await createWriter(true, path.join(dir, "a", "b"));
     await write(start("../../evil", "a,b"));

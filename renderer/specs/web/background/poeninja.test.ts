@@ -337,3 +337,63 @@ describe("rates and league switches", () => {
     expect(prices.cachedCurrencyByQuery(alch, 1)).toBeUndefined();
   });
 });
+
+describe("noPriceData", () => {
+  // what the service sends on a league's first day: no price lines at all
+  const EMPTY = JSON.stringify({
+    core: { rates: { chaos: null, exalted: null }, primary: "divine" },
+    itemOverviews: [{ type: "Currency", lines: [] }],
+  });
+
+  it.each([
+    ["a 404 page", true, async () => reply("<html>Not Found</html>", 404)],
+    ["a file without price lines", true, async () => reply(EMPTY)],
+    ["a file with price lines", false, ok(RATES)],
+  ])("after %s it is %s", async (_, expected, answer) => {
+    answerOverview = answer;
+    const { prices } = await loaded();
+    expect(prices.noPriceData.value).toBe(expected);
+  });
+
+  it("stays false when a refresh fails while older prices are held", async () => {
+    const { prices } = await loaded();
+    answerOverview = () => Promise.reject(new Error("offline"));
+    await vi.advanceTimersByTimeAsync(32 * MIN);
+    prices.queuePricesFetch();
+    await settle();
+    expect(prices.noPriceData.value).toBe(false);
+  });
+
+  it("goes back to false while a league switch loads", async () => {
+    answerOverview = async () => reply("<html>Not Found</html>", 404);
+    const { prices, leagues } = await loaded();
+    expect(prices.noPriceData.value).toBe(true);
+    let release = () => {};
+    answerOverview = () =>
+      new Promise(
+        (resolve) => (release = () => resolve(reply(overview(RATES)))),
+      );
+    leagues.selectedId.value = "Hardcore";
+    await settle();
+    expect(prices.noPriceData.value).toBe(false);
+    release();
+    await settle();
+    expect(prices.noPriceData.value).toBe(false);
+  });
+
+  it("stays false when a pending load ends after a switch to a league without prices", async () => {
+    let release = () => {};
+    answerOverview = () =>
+      new Promise(
+        (resolve) =>
+          (release = () => resolve(reply("<html>Not Found</html>", 404))),
+      );
+    const { prices, leagues } = await loaded();
+    // a private league: no prices are loaded for it
+    leagues.selectedId.value = "Mine (PL123)";
+    await settle();
+    release();
+    await settle();
+    expect(prices.noPriceData.value).toBe(false);
+  });
+});

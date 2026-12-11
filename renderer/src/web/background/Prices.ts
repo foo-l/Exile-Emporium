@@ -148,6 +148,8 @@ export const usePoeninja = createGlobalState(() => {
   );
 
   const isLoading = shallowRef(false);
+  // a load ended and no price is held: the service has none yet, or it did not answer
+  const noPriceData = shallowRef(false);
   // a ref, so that a price shown before the download finished is filled in after it
   const PRICES_DB = shallowRef<PriceDatabase>([]);
   let lastUpdateTime = 0;
@@ -166,15 +168,17 @@ export const usePoeninja = createGlobalState(() => {
     )
       return;
     if (downloadController) downloadController.abort();
+    const { signal } = (downloadController = new AbortController());
     try {
       isLoading.value = true;
-      downloadController = new AbortController();
 
       // requested together, then used in the same order as before
-      const { signal } = downloadController;
       const fetchText = (path: string) =>
         Host.proxy(`api.exiledexchange2.dev/proxy/${path}`, { signal }).then(
-          (r) => r.text(),
+          (r) => {
+            if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+            return r.text();
+          },
         );
       const itemDrop = fetchText("data/item-drop.json");
       const namespaceMap = fetchText("data/namespaceMap.json");
@@ -233,6 +237,10 @@ export const usePoeninja = createGlobalState(() => {
       console.warn(e);
     } finally {
       isLoading.value = false;
+      // an aborted load is followed by a newer one, which decides
+      if (!signal.aborted) {
+        noPriceData.value = !hasPriceLine(PRICES_DB.value);
+      }
     }
   }
 
@@ -427,7 +435,10 @@ export const usePoeninja = createGlobalState(() => {
   function reload() {
     xchgRate.value = undefined;
     PRICES_DB.value = [];
+    noPriceData.value = false;
     priceCache = new Map<string, CurrencyValue>();
+    // also when load() returns early: a pending load must not report for the old league
+    downloadController?.abort();
     load(true);
   }
 
@@ -450,6 +461,7 @@ export const usePoeninja = createGlobalState(() => {
     autoCurrency,
     queuePricesFetch,
     cachedCurrencyByQuery,
+    noPriceData: readonly(noPriceData),
     initialLoading: () => isLoading.value && !PRICES_DB.value.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),
     ITEM_DROP,
@@ -466,6 +478,11 @@ function parseXchg(jsonBlob: string): NinjaXchgRates {
   const startPos = jsonBlob.indexOf(RATES);
   const endPos = jsonBlob.indexOf(END_RATES, startPos) + END_RATES.length;
   return JSON.parse(jsonBlob.slice(startPos, endPos));
+}
+
+// A price line starts with {"name":" (the key order is fixed, see findPriceByQuery)
+function hasPriceLine(database: PriceDatabase): boolean {
+  return database.some(({ lines }) => lines.includes('{"name":"'));
 }
 
 function splitJsonBlob(jsonBlob: string, schema: NinjaSchema): PriceDatabase {
@@ -563,4 +580,5 @@ export function displayRounding(
 export const __testExports = {
   parseXchg,
   splitJsonBlob,
+  hasPriceLine,
 };

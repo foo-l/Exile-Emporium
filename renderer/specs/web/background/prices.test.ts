@@ -31,6 +31,30 @@ describe("useTradeApi", () => {
     expect(result).toEqual(expected);
   });
 
+  describe("hasPriceLine", () => {
+    // the 543 byte file the service sends on a league's first day
+    const EMPTY_OVERVIEW =
+      '{"core":{"rates":{"chaos":null,"exalted":null},"primary":"divine","secondary":"exalted"},"itemOverviews":[{"type":"Currency","lines":[]},{"type":"Ritual","lines":[]},{"type":"Fragments","lines":[]},{"type":"Abyss","lines":[]},{"type":"UncutGems","lines":[]},{"type":"LineageSupportGems","lines":[]},{"type":"Essences","lines":[]},{"type":"Ultimatum","lines":[]},{"type":"Idols","lines":[]},{"type":"Runes","lines":[]},{"type":"Expedition","lines":[]},{"type":"Delirium","lines":[]},{"type":"Breach","lines":[]},{"type":"Verisium","lines":[]}]}';
+    const schema: NinjaSchema = {
+      schemaVersion: 1,
+      map: [{ ns: "ITEM", cx: true, url: "currency", type: "Currency" }],
+    };
+
+    it("is false for a file without prices", () => {
+      const db = __testExports.splitJsonBlob(EMPTY_OVERVIEW, schema);
+      expect(db).toHaveLength(1);
+      expect(__testExports.hasPriceLine(db)).toBe(false);
+      expect(__testExports.hasPriceLine([])).toBe(false);
+    });
+
+    it("is true for a file with one price line", () => {
+      const blob =
+        '{"itemOverviews":[{"type":"Currency","lines":[{"name":"Orb of Alchemy","primaryValue":0.1}]}]}';
+      const db = __testExports.splitJsonBlob(blob, schema);
+      expect(__testExports.hasPriceLine(db)).toBe(true);
+    });
+  });
+
   it("splitJsonBlob", () => {
     const blobSchema: NinjaSchema = {
       schemaVersion: 1,

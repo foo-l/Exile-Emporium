@@ -5,6 +5,8 @@
   "reopen_settings": "Appuyez sur {0} pour continuer l'édition.",
   "seconds": "secondes",
   "league": "Ligue",
+  "no_price_data": "Pas de données de prix",
+  "no_price_data_hint": "Aucun prix n'a pu être chargé pour cette ligue. C'est habituel le premier jour d'une ligue. Les recherches sur le site d'échange ne sont pas concernées.",
   "realm": "Région",
   "realm_intl": "International",
   "app": {

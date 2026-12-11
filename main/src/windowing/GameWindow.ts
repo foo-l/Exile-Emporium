@@ -1,5 +1,4 @@
-import { desktopCapturer, systemPreferences } from "electron";
-import type { BrowserWindow } from "electron";
+import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
 import type { GameWindowPort } from "../platform/GameServices";
@@ -11,6 +10,30 @@ import type { GameWindowTarget } from "@ipc/HostEnvironment";
 import { pollFor } from "@ipc/waitUntil";
 
 const REDETECT_INTERVAL_MS = 5_000;
+
+// A source id is window:<native id>:<n>; n is 1 for this process in
+// desktopCapturer and 0 in getMediaSourceId, so compare the native ids.
+function nativeWindowId(mediaSourceId: string) {
+  return mediaSourceId.split(":")[1];
+}
+
+// The windows desktopCapturer lists, without this app's own: with a manual
+// title such as "Exile" the overlay would otherwise match the game.
+async function listOtherWindows(thumbnailSize: {
+  width: number;
+  height: number;
+}) {
+  const own = new Set(
+    BrowserWindow.getAllWindows().map((window) =>
+      nativeWindowId(window.getMediaSourceId()),
+    ),
+  );
+  const sources = await desktopCapturer.getSources({
+    types: ["window"],
+    thumbnailSize,
+  });
+  return sources.filter((source) => !own.has(nativeWindowId(source.id)));
+}
 
 function isLinuxWayland() {
   return (
@@ -158,10 +181,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     }
 
     try {
-      const sources = await desktopCapturer.getSources({
-        types: ["window"],
-        thumbnailSize: { width: 0, height: 0 },
-      });
+      const sources = await listOtherWindows({ width: 0, height: 0 });
       return {
         sourceTitles: sources.map((source) => source.name),
         status: "available",
@@ -178,12 +198,9 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
   }
 
   async captureScreenshot() {
-    const sources = await desktopCapturer.getSources({
-      types: ["window"],
-      thumbnailSize: {
-        width: Math.max(1, this.bounds.width),
-        height: Math.max(1, this.bounds.height),
-      },
+    const sources = await listOtherWindows({
+      width: Math.max(1, this.bounds.width),
+      height: Math.max(1, this.bounds.height),
     });
     const configuredTitle = this.windowTitle.trim().toLocaleLowerCase();
     const matches = configuredTitle
@@ -213,11 +230,8 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       (process.platform !== "darwin" ||
         systemPreferences.getMediaAccessStatus("screen") === "granted");
     const sources = mayEnumerate
-      ? await desktopCapturer.getSources({
-          types: ["window"],
-          // Titles only: a zero size skips capturing window contents.
-          thumbnailSize: { width: 0, height: 0 },
-        })
+      ? // Titles only: a zero size skips capturing window contents.
+        await listOtherWindows({ width: 0, height: 0 })
       : [];
     return detectHostEnvironmentFromSources(
       process.platform,

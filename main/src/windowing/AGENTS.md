@@ -12,6 +12,7 @@ Finding and tracking the game window, and the transparent overlay window on top 
 ## Rules
 
 - Title matching and GeForce NOW detection are pure functions in `ipc/HostEnvironment.ts`; change them there.
+- `desktopCapturer.getSources` is called only through `listOtherWindows`, which drops the app's own windows by the native id in `BrowserWindow#getMediaSourceId()`, never by title.
 - Window enumeration for detection must not prompt: on macOS check `systemPreferences.getMediaAccessStatus("screen") === "granted"` before `desktopCapturer.getSources`; on Wayland enumerate only when OCR is enabled and never poll, since each enumeration opens the portal picker. `captureScreenshot` does not check, so call it only from OCR actions.
 - `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` re-detects every 5 seconds instead of attaching to a guessed title; on Wayland, and when detection cannot run, it attaches to the default title.
 - Wrap `uIOhook` listeners with `shortcuts/guardHookListener.ts`. A listener that is removed later must be the same wrapped function, kept in a field as in `WidgetAreaTracker`.

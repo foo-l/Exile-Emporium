@@ -1,10 +1,11 @@
-import type { BrowserWindow, DesktopCapturerSource } from "electron";
+import type { DesktopCapturerSource } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Only the two APIs GameWindow may use. Any other Electron capture or
-// permission call (askForMediaAccess, a capture stream) is undefined here and
-// fails the test.
+// Only the APIs GameWindow may use. Any other Electron capture or permission
+// call (askForMediaAccess, a capture stream) is undefined here and fails the
+// test.
 vi.mock("electron", () => ({
+  BrowserWindow: { getAllWindows: vi.fn() },
   desktopCapturer: { getSources: vi.fn() },
   systemPreferences: { getMediaAccessStatus: vi.fn() },
 }));
@@ -20,7 +21,7 @@ vi.mock("electron-overlay-window", async () => {
   };
 });
 
-import { desktopCapturer, systemPreferences } from "electron";
+import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { OverlayController } from "electron-overlay-window";
 import { GameWindow } from "../src/windowing/GameWindow";
 
@@ -40,8 +41,10 @@ function setPlatform(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
 }
 
+let nextHandle = 100;
 function source(name: string, png = name, isEmpty = false) {
   return {
+    id: `window:${nextHandle++}:0`,
     name,
     thumbnail: { isEmpty: () => isEmpty, toPNG: () => Buffer.from(png) },
   } as unknown as DesktopCapturerSource;
@@ -58,6 +61,7 @@ beforeEach(() => {
   vi.stubEnv("XDG_SESSION_TYPE", "");
   vi.stubEnv("WAYLAND_DISPLAY", "");
   vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue("granted");
+  vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([]);
   getSources.mockResolvedValue([]);
   OverlayController.events.removeAllListeners();
 });
@@ -195,6 +199,48 @@ describe("GameWindow detection never prompts for screen capture", () => {
     expect(game.isTracking).toBe(true);
     await vi.advanceTimersByTimeAsync(30_000);
     expect(getSources).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GameWindow never picks the app's own windows", () => {
+  // desktopCapturer ends the id of a window of this process with :1,
+  // getMediaSourceId with :0; the native window id in the middle is the same.
+  const overlay = {
+    getMediaSourceId: () => "window:42:0",
+  } as unknown as BrowserWindow;
+  const own = (name: string) => ({
+    ...source(name, "overlay"),
+    id: "window:42:1",
+  });
+
+  beforeEach(() => {
+    vi.mocked(BrowserWindow.getAllWindows).mockReturnValue([overlay]);
+  });
+
+  it("OCR with the manual title 'Exile' reads the game, not the overlay named after the app", async () => {
+    const game = await attached("Exile");
+    getSources.mockResolvedValue([
+      own("Exiled Exchange 2"),
+      source("Path of Exile 2", "game"),
+    ]);
+    expect((await game.captureScreenshot()).toString()).toBe("game");
+  });
+
+  it("detection does not count an own window titled like the game", async () => {
+    getSources.mockResolvedValue([
+      own("Path of Exile 2"),
+      source("Path of Exile 2"),
+    ]);
+    await expect(new GameWindow().attach(WIN, "", true)).resolves.toMatchObject(
+      { title: "Path of Exile 2", resolution: "detected" },
+    );
+  });
+
+  it("host detection does not read own window titles", async () => {
+    getSources.mockResolvedValue([own("GeForce NOW")]);
+    await expect(new GameWindow().detectHostEnvironment(true)).resolves.toEqual(
+      { platform: "windows" },
+    );
   });
 });
 

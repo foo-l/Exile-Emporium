@@ -16,12 +16,12 @@
 - Package name: `exile-emporium` (`name` in `main/package.json` and `renderer/package.json`).
 - App id: `io.github.foo-l.exile-emporium`.
 - Settings folder: `<appData>/exile-emporium/apt-data` (Windows `%APPDATA%\exile-emporium\apt-data`, macOS `~/Library/Application Support/exile-emporium/apt-data`, Linux `~/.config/exile-emporium/apt-data`). The `apt-data` subfolder keeps its name. When this folder is missing at start, the app copies `<appData>/exiled-exchange-2/apt-data`, the settings folder of Exiled Exchange 2, into it once and never changes the original (#179).
-- Package file names, from the next release on: `Exile-Emporium-Setup-<version>.exe`, `Exile-Emporium-<version>.exe` (portable), `Exile-Emporium-<version>.AppImage`, `Exile-Emporium-<version>-universal.dmg`, `Exile-Emporium-<version>-universal-mac.zip`.
+- Package file names, from v0.17.0-beta.2 on: `Exile-Emporium-Setup-<version>.exe`, `Exile-Emporium-<version>.exe` (portable), `Exile-Emporium-<version>.AppImage`, `Exile-Emporium-<version>-universal.dmg`, `Exile-Emporium-<version>-universal-mac.zip`.
 - The name in the app, in every language. It is not translated.
 - The repository: `foo-l/Exile-Emporium`.
 - The documentation address: <https://foo-l.github.io/Exile-Emporium/>.
 
-The only published release, the pre-release v0.17.0-beta.1 of 2026-12-11, went out under the old name: its files are `Exiled-Exchange-2-...`, the app shows "Exiled Exchange 2", its app id is `com.electron.exiled-exchange-2` and its settings folder is `<appData>/exiled-exchange-2`, the folder Kvan7's app uses. A copy of it is expected not to update in place across the change of app id on macOS and Windows (inferred, not tested); it then needs a new install.
+The first release, the pre-release v0.17.0-beta.1 of 2026-12-11, went out under the old name: its files were `Exiled-Exchange-2-...`, the app showed "Exiled Exchange 2", its app id was `com.electron.exiled-exchange-2` and its settings folder was `<appData>/exiled-exchange-2`, the folder Kvan7's app uses. It was deleted on 2026-12-11, after v0.17.0-beta.2, the first release under the new name, was published. A copy of it is expected not to update in place across the change of app id on macOS and Windows (inferred, not tested); it then needs a new install.
 
 ## What keeps the old name
 

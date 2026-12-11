@@ -452,9 +452,7 @@ export default defineComponent({
     );
 
     const leagues = useLeagues();
-    const title = computed(
-      () => leagues.selectedId.value || "Exiled Exchange 2",
-    );
+    const title = computed(() => leagues.selectedId.value || "Exile Emporium");
     const stableOrbCost = computed(() =>
       xchgRate.value ? Math.round(xchgRate.value) : null,
     );

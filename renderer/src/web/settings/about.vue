@@ -2,18 +2,18 @@
   <div class="flex h-full flex-col items-center p-2">
     <div class="mb-4 flex flex-col items-center p-2">
       <img class="h-12 w-12" src="/images/jeweler.png" />
-      <p class="text-base">Exiled Exchange 2</p>
+      <p class="text-base">Exile Emporium</p>
       <p class="">{{ t("app.version", [version]) }}</p>
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/foo-l/Exiled-Exchange-2/releases"
+          href="https://github.com/foo-l/Exile-Emporium/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
         <a
           class="border-b"
-          href="https://github.com/foo-l/Exiled-Exchange-2/issues"
+          href="https://github.com/foo-l/Exile-Emporium/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
@@ -27,6 +27,23 @@
       <button v-if="info.action" @click="info.action" class="btn mt-1 w-full">
         {{ info.actionText }}
       </button>
+    </div>
+    <div class="mt-4 max-w-md text-center text-gray-400">
+      <i18n-t keypath="app.based_on" tag="p">
+        <a
+          class="border-b"
+          href="https://github.com/Kvan7/Exiled-Exchange-2"
+          target="_blank"
+          >Exiled Exchange 2</a
+        >
+        <a
+          class="border-b"
+          href="https://github.com/SnosMe/awakened-poe-trade"
+          target="_blank"
+          >Awakened PoE Trade</a
+        >
+      </i18n-t>
+      <p>{{ t("app.not_affiliated") }}</p>
     </div>
     <div class="mt-auto py-8 text-center">
       <ul class="flex gap-4">
@@ -67,7 +84,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/foo-l/Exiled-Exchange-2/releases");
+  window.open("https://github.com/foo-l/Exile-Emporium/releases");
 }
 
 function quitAndInstall() {

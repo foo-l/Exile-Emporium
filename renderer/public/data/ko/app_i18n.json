@@ -1,7 +1,7 @@
 {
   "please_wait": "잠시만 기다려주세요…",
   "choose_file": "파일을 선택해주세요",
-  "app_is_ready": "가 준비되었고 실행 중입니다.",
+  "app_is_ready": "이 준비되었고 실행 중입니다.",
   "reopen_settings": "{0}을 눌러서 편집을 계속하세요.",
   "seconds": "초",
   "league": "리그",
@@ -295,7 +295,7 @@
     "stack": "스택"
   },
   "settings": {
-    "title": "세팅 - Exiled Exchange 2",
+    "title": "세팅 - Exile Emporium",
     "language": "언어",
     "private_league": "개인리그",
     "account_name": "계정명",

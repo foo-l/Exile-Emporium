@@ -2,16 +2,22 @@
 title: Private Leagues
 ---
 
-1. Select Private League in settings
+# Private leagues
 
-![private league](/images/private-league-setting.png)
+Searching a private league needs you to be signed in to the trade site. You sign in through the app's built-in browser; the app's trade requests use that browser's cookies. This flow has not been tried in the fork.
 
-2. Enable the builtin browser
+1. Open the settings and go to **Price check**. Type the league name in the field **or Private League** (example: `My League (PL12345)`). The app then shows a reminder to sign in.
 
-![builtin browser setting](/images/builtin-browser.png)
+   ![private league](/images/private-league-setting.png)
 
-3. Open the builtin browser and sign in
+2. On the same page, turn on **Enable builtin browser**. The settings then show the warning "I am aware that future releases can potentially contain malicious code that can steal my POESESSID." POESESSID is your trade site session, which the built-in browser keeps after you sign in.
 
-![browser open](/images/builtin-browser-button.png)
+   ![builtin browser setting](/images/builtin-browser.png)
 
-![sign in](/images/sign-in.png)
+3. Price check an item and press the **Trade** part of the trade button. The trade site opens in the built-in browser. Sign in there.
+
+   ![browser open](/images/builtin-browser-button.png)
+
+   ![sign in](/images/sign-in.png)
+
+Price trends and currency rates are not available in a private league: the app downloads price data only for the leagues the trade site lists.

@@ -2,16 +2,20 @@
 title: Too Complex Query
 ---
 
-This is the standard error message you will see for this error:
+# Query is too complex
+
+The trade site refused the search because it has too many filters:
 
 ![complex](/images/complex.png)
 
-Either you have to log in using the built-in browser to raise the limit, reduce the query(remove total ele res), or open the query in your default browser.
+Below the error, the app also shows "Disable "Use pseudo mods" in settings or log in with builtin browser". The first half is outdated: that setting no longer exists.
 
-Hitting "Browser" from the error message will open in the built-in browser.
+The trade site's message says that signing in raises the limit. You can also make the search smaller, or open it on the trade site in your normal browser.
 
-To open in your default browser, hit the arrow to the right of "trade" before searching the item. Selecting "Trade" will open the trade page in the built-in browser.
+- **Sign in.** Press **Browser** in the error box. The trade site opens in the app's built-in browser. Sign in, then press **Retry**. The app sends its trade requests with the built-in browser's cookies.
+- **Use fewer filters.** Uncheck some stats, then press **Search** again.
+- **Use your normal browser.** Right-click the **Trade** button to copy the search link, then paste it into your browser. Or open the link directly:
+  - With **Enable builtin browser** off (the default), the **Trade** button opens your default browser.
+  - With it on, the button is split: **Trade** opens the built-in browser and the arrow next to it opens your default browser.
 
 ![tradeButton](/images/tradeButton.png)
-
-If there are further issues, or you don't want to use the builtin browser for auth, disable the "Use Pseudo" option in settings. (under Price Check)

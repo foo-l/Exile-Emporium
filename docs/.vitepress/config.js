@@ -68,12 +68,15 @@ export default defineConfig({
           { text: "Failed to load leagues", link: "/troubleshooting/leagues" },
           { text: "Private Leagues", link: "/troubleshooting/private-leagues" },
           { text: "Too Complex Query", link: "/troubleshooting/complex-query" },
+          { text: "Settings reset on start", link: "/troubleshooting/invalid-config" },
           { text: "FAQ", link: "/troubleshooting/faq" },
         ],
       },
       {
         text: "Reference",
         items: [
+          { text: "Settings", link: "/reference/settings" },
+          { text: "What the app reads", link: "/reference/what-the-app-reads" },
           { text: "Command-line options", link: "/reference/command-line" },
         ],
       },

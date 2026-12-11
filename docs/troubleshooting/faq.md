@@ -2,73 +2,63 @@
 title: FAQ
 ---
 
-- **Where can I change settings, league?**
+# FAQ
 
-  Open Path of Exile 2 and press overlay key `Shift + Space`. Click on the button with cog icon there.
+- **Where can I change settings and the league?**
+
+  Open Path of Exile 2 and press the overlay key, `Shift + Space` by default. Click the button with the cog icon. The tray menu item "Settings/League" only shows these steps. Every setting is listed in [Settings](/reference/settings).
   ![overlay](/images/overlay-keybind.png)
 
 - **Where can I find the logs?**
 
-  In the settings under the "Debug" tab.
-  ![logs](/images/logs.png)
+  In the settings, under **Debug**. **Copy log** copies the whole log. The log is kept in memory only and starts empty each time the app starts.
 
 - **Is this app approved by GGG? Can I get banned for using it?**
 
-  There are no approved apps created by community. If app complies with the [game ToS](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy), does one server action per button press
-  and doesn't interact with the game client itself (injecting into the process, changing the process memory aka cheats)
-  it can be considered safe.
+  Grinding Gear Games does not approve community tools. Its [Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) and the "API Policies and Third-Party Requirements" in its [developer docs](https://www.pathofexile.com/developer/docs) set the rules. This fork is written to follow them: a hotkey press is one manual action, the app never reads game memory or network traffic, and it never changes game files. [What the app reads](/reference/what-the-app-reads) lists what it reads and which sites it contacts. This is not a guarantee.
 
-  If you get banned, the first action is to [Contact Support](https://www.pathofexile.com/support)
+  If you get banned, [contact GGG support](https://www.pathofexile.com/support).
 
 - **I want to `Ctrl + Scroll` stash tabs without zooming my character.**
 
-  You can disable "Mousewheel Zoom" in PoE settings (Options -> UI -> 3-rd check mark starting from the bottom)
+  Turn off "Mousewheel Zoom" in the game's options.
   ![mousewheel zoom](/images/mousewheel-zoom.png)
 
-  Don't worry, you still can use keys
+  You can still zoom with keys:
   ![zoom keybinds](/images/zoom-keybinds.png)
 
-- **Do Private Leagues work?**
+- **Do private leagues work?**
 
-  Yes, but you will need to sign in via the builtin browser. See [here](/troubleshooting/private-leagues) for more info
+  You need to sign in through the built-in browser. See [Private leagues](/troubleshooting/private-leagues). This has not been tried in the fork.
 
 - **Will my language be supported?**
 
-  Maybe, would need the app_i18n file to be translated to your language
+  The interface languages are the ones under **Language** in **General**. The fork has no translation platform. Each language's texts are in `renderer/public/data/<language>/app_i18n.json` in the repository; changes go through a pull request on [GitHub](https://github.com/foo-l/Exiled-Exchange-2). Italian is planned for a later phase.
 
 - **I downloaded a zip with a bunch of files, but no .exe inside?**
 
-  You have downloaded the source code, download [here](/guide/download)
+  You downloaded the source code. See [Download](/guide/download).
 
-- **I can't price check items in Divination Card stash tab.**\
-  **I can't price check rewards in Curio Display room (Heist Blueprints).**\
-  **I can't check modifiers of the maps proposed by Kirac.**
+- **Some items cannot be price checked.**
 
-  Yes, you can't. The game doesn't copy anything to clipboard when pressing `Ctrl + C` in these places.
-  And as mentioned in the [Quick Start](/guide/quick-start), the whole thing how
-  app works based on text of item in clipboard.
+  The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The other ways are the [experimental OCR fallback](/features/ocr), or typing the item text into the **Price check (Ctrl + V)** box in the overlay's widget menu.
 
-  Regarding Divination Card stash tab, you can use another 3rd-party apps that
-  price check your stash tabs (e.g. [poestack](https://poestack.com/))
+- **What does the coloured dot next to a listing's time mean?**
 
-- **What does the orange/red circle (next to the item's listed time) mean?**
+  It is the seller's status: pink is online, orange is AFK, red is offline. Listings with no dot are instant buyouts.
 
-  It shows player's status: AFK/Offline respectively.
+- **What does the question mark next to a price mean?**
 
-- **What does question mark (next to the item's price) mean?**
+  The item has no price note of its own: it is priced by the name of its stash tab. The price may not be real; the item may sit in a dump tab.
 
-  It's shown when item is priced using stash tab name instead of being individually priced.
+- **How do I turn off automatic updates?**
 
-  The intention here is to make you aware that price is likely not real and is only so high because the item has been thrown in dump tab.
-
-- **How do I disable auto-updates?**
-
-  This is possible by using the [command line flag](/reference/command-line).
+  Start the app with `--no-updates` (see [Command-line options](/reference/command-line)). This stops the download only: the app still checks for updates. The portable Windows build never downloads updates. macOS updates are experimental; see [Download](/guide/download).
 
 - **Why does a sound play when I price check an item?**
 
-  Discord :( Change the default key for saving clips. By default it is `Alt + c` which is pressed by EE2 every time a price check happens.
+  Another program reacts to the keys the app presses. The app presses `Ctrl` + the game's show-mods key + `C`, which is `Ctrl + Alt + C` for most players. Players reported this with Discord's clip key. Change that key in the other program.
 
 - **Where are the releases for this fork?**
 
-  This fork's releases and documentation are at <https://github.com/foo-l/Exiled-Exchange-2/releases> and <https://foo-l.github.io/Exiled-Exchange-2/>. The original project remains at <https://github.com/Kvan7/Exiled-Exchange-2/>.
+  This fork's releases and documentation are at <https://github.com/foo-l/Exiled-Exchange-2/releases> and <https://foo-l.github.io/Exiled-Exchange-2/>. The original project is Kvan7's Exiled Exchange 2 at <https://github.com/Kvan7/Exiled-Exchange-2/>, which builds on SnosMe's Awakened PoE Trade.

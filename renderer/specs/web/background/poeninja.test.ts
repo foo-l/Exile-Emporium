@@ -1,5 +1,6 @@
 /**
- * usePoeninja: when prices are downloaded, and the exchange rate they give.
+ * usePoeninja: when prices are downloaded, the exchange rate, price lookups
+ * and the price math.
  */
 import {
   afterEach,
@@ -12,6 +13,7 @@ import {
 } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { Host } from "@/web/background/IPC";
+import type { CurrencyValue } from "@/web/background/Prices";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 
 // Leagues.ts calls poeWebApi(), which the shared Config mock does not export.
@@ -119,6 +121,11 @@ const ninjaCalls = () =>
     .filter(([url]) => url.startsWith(NINJA));
 const overviewCalls = () =>
   ninjaCalls().filter(([url]) => url.endsWith("/overviewData.json"));
+const value = (min: number, max: number, currency: string) => ({
+  min,
+  max,
+  currency,
+});
 
 beforeAll(async () => {
   setupTests();
@@ -229,5 +236,106 @@ describe("downloads", () => {
       true,
       false,
     ]);
+  });
+});
+
+describe("findPriceByQuery", () => {
+  it("finds a name and variant exactly, in its namespace", async () => {
+    const { prices } = await loaded();
+    const find = prices.findPriceByQuery;
+    expect(find({ ns: "ITEM", name: "Exalted Orb" })?.primaryValue).toBe(0.004);
+    expect(find({ ns: "GEM", name: "Exalted Orb" })).toBeNull();
+    const ring = { ns: "UNIQUE", name: "Ventor's Gamble" };
+    expect(find({ ...ring, variant: "Ruby Ring" })?.primaryValue).toBe(1);
+    expect(find({ ...ring, variant: "Gold Ring" })?.primaryValue).toBe(2);
+    expect(find(ring)).toBeNull();
+  });
+
+  it("links to the league's page on poe.ninja", async () => {
+    const { prices } = await loaded({ leagueId: "HC Dawn of the Hunt" });
+    expect(overviewCalls()[0][0]).toBe(
+      `${NINJA}HC Dawn of the Hunt/overviewData.json`,
+    );
+    expect(
+      prices.findPriceByQuery({ ns: "ITEM", name: "Exalted Orb" }),
+    ).toMatchObject({
+      cx: true,
+      url: "https://poe.ninja/poe2/economy/dawnofthehunthc/currency/exalted-orb",
+    });
+  });
+});
+
+describe("currency math at 300 exalted to the divine", () => {
+  it("autoCurrency shows divines from 0.94 divine up", async () => {
+    const { prices } = await loaded();
+    const auto = prices.autoCurrency;
+    expect(auto(0.5)).toEqual(value(150, 150, "exalted"));
+    expect(auto(0.97)).toEqual(value(1, 1, "div"));
+    expect(auto(2)).toEqual(value(2, 2, "div"));
+    expect(auto(2, true)).toEqual(value(600, 600, "exalted"));
+    expect(auto([0.5, 2])).toEqual(value(150, 600, "exalted"));
+    expect(auto([1.5, 2])).toEqual(value(1.5, 2, "div"));
+  });
+
+  it("adds, subtracts and compares in divines", async () => {
+    const { prices } = await loaded();
+    const ex = (n: number) => value(n, n, "exalted") as CurrencyValue;
+    const div = (min: number, max = min) =>
+      value(min, max, "div") as CurrencyValue;
+    expect(prices.addPrice(ex(150), div(1))).toEqual(div(1.5));
+    expect(prices.subtractPrice(div(1, 2), div(0.25, 0.5))).toEqual(
+      value(150, 525, "exalted"),
+    );
+    expect(prices.comparePrice(div(2, 3), ">", div(1, 2))).toBe(false);
+    expect(prices.comparePrice(div(2, 3), ">", div(1, 1.5))).toBe(true);
+    expect(() =>
+      prices.comparePrice(value(40, 40, "chaos") as CurrencyValue, ">", div(1)),
+    ).toThrow("Cannot convert chaos to div");
+  });
+
+  it("cachedCurrencyByQuery multiplies by count and is cleared by a reload", async () => {
+    const { prices } = await loaded();
+    const alch = { ns: "ITEM", name: "Orb of Alchemy" };
+    const first = prices.cachedCurrencyByQuery(alch, 2);
+    expect(first).toEqual(value(150, 150, "exalted"));
+    expect(prices.cachedCurrencyByQuery(alch, 2)).toBe(first);
+
+    answerOverview = ok({ exalted: 200, chaos: 40 });
+    await vi.advanceTimersByTimeAsync(32 * MIN);
+    prices.queuePricesFetch();
+    await settle();
+    expect(prices.cachedCurrencyByQuery(alch, 2)).toEqual(
+      value(100, 100, "exalted"),
+    );
+  });
+});
+
+describe("known bugs", () => {
+  // bug: with coreCurrency chaos and no chaos rate, exalted amounts are labelled chaos
+  it.fails("labels a value with the currency of the rate used", async () => {
+    answerOverview = ok({ exalted: 300 });
+    const { prices } = await loaded({}, "chaos");
+    const price = prices.autoCurrency(0.1);
+    expect(price).toEqual(value(30, 30, "exalted"));
+    expect(() => prices.addPrice(price, price)).not.toThrow();
+  });
+
+  // bug: with no rate of 10 or more, a made-up rate of 9999 is used
+  it.fails("keeps a value in divines when no rate is usable", async () => {
+    answerOverview = ok({ exalted: 8, chaos: 2 });
+    const { prices } = await loaded();
+    expect(prices.autoCurrency(0.5)).toEqual(value(0.5, 0.5, "div"));
+  });
+
+  // bug: the price cache survives a league switch whose download fails
+  it.fails("has no cached price after a failed league switch", async () => {
+    const { prices, leagues } = await loaded();
+    const alch = { ns: "ITEM", name: "Orb of Alchemy" };
+    expect(prices.cachedCurrencyByQuery(alch, 1)).toBeDefined();
+    answerOverview = () => Promise.reject(new Error("offline"));
+    leagues.selectedId.value = "Hardcore";
+    await settle();
+    expect(prices.findPriceByQuery(alch)).toBeNull();
+    expect(prices.cachedCurrencyByQuery(alch, 1)).toBeUndefined();
   });
 });

@@ -15,4 +15,5 @@ The price trend at the top of a price check: price, 7-day graph and trade volume
 
 ## Tests
 
-- No unit tests. `renderer/e2e/price-check.e2e.ts` covers the trend, including prices that arrive after the item is shown.
+- `npm test --prefix renderer -- run specs/web/price-check/trends`: `getDetailsId` and `getCurrencyDetailsId`, the currency keys in every language.
+- `renderer/e2e/price-check.e2e.ts` covers the trend, including prices that arrive after the item is shown.

@@ -27,29 +27,20 @@ jobs:
       issues: write # open the "ready" issue or report a conflict that needs a person
       pull-requests: read # list open sync pull requests
     steps:
-      # before any checkout: master...Kvan7:<branch> counts the commits of that upstream branch that master lacks.
-      # dev first, the branch the fork follows; then master, which GitHub's "commits behind" counts and which
-      # gets housekeeping commits (a version bump) that never reach dev
+      # before any checkout: master...Kvan7:master counts the commits of upstream master that master lacks,
+      # the number GitHub shows as "commits behind". Upstream merges its dev branch into master at each release
       - name: Is upstream ahead, and is a sync already waiting?
         id: compare
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          ref=""
-          for candidate in dev master; do
-            ahead=$(gh api "repos/${REPO}/compare/master...Kvan7:${candidate}" --jq .ahead_by)
-            if [ "${ahead}" != "0" ]; then
-              ref="${candidate}"
-              break
-            fi
-          done
-          if [ -z "${ref}" ]; then
+          ahead=$(gh api "repos/${REPO}/compare/master...Kvan7:master" --jq .ahead_by)
+          if [ "${ahead}" = "0" ]; then
             echo "nothing to sync"
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
           # same rule as decide_wait in scripts/upstream_sync.py, built from the fork's own branches:
           # a branch waits when a pull request from this repository's owner has its name, an issue
           # written by the workflow ("ready") names it, or an own "needs a person" issue is open
@@ -67,10 +58,10 @@ jobs:
             done
           fi
           if [ -n "${refs}" ] && [ "${stray}" = "0" ]; then
-            echo "upstream ${ref} is ${ahead} commits ahead; a sync is already waiting"
+            echo "upstream master is ${ahead} commits ahead; a sync is already waiting"
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
-            echo "upstream ${ref} is ${ahead} commits ahead"
+            echo "upstream master is ${ahead} commits ahead"
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.compare.outputs.run == 'true'
@@ -85,5 +76,4 @@ jobs:
       - if: steps.compare.outputs.run == 'true'
         env:
           SYNC_TOKEN: ${{ github.token }}
-          UPSTREAM_REF: ${{ steps.compare.outputs.ref }}
-        run: python3 scripts/upstream_sync.py --upstream-ref "${UPSTREAM_REF}"
+        run: python3 scripts/upstream_sync.py

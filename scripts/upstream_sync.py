@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge an upstream branch (dev unless --upstream-ref names another) into a sync branch, push it and open an issue.
+"""Merge an upstream branch (master unless --upstream-ref names another) into a sync branch, push it and open an issue.
 
 Automates maintainers/upstream-sync.md. Standard library only. The merged tree
 is never run: no npm, no tests. The script opens no pull request and merges
@@ -538,7 +538,7 @@ def git_push(wd, branch, token, delete=False):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true", help="local steps in a temporary worktree; push and write nothing")
-    ap.add_argument("--upstream-ref", default="dev")
+    ap.add_argument("--upstream-ref", default="master")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9._/-]+", args.upstream_ref) or args.upstream_ref.startswith("-"):

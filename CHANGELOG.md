@@ -1,36 +1,37 @@
 # Changelog
 
-User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork's first release, the pre-release 0.17.0-beta.1, was deleted on 2026-12-11; its only release is the pre-release 0.17.0-beta.2. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
+User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork's first release, the pre-release 0.17.0-beta.1, was deleted on 2026-12-11; the releases since then are listed below. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
 
 ## [Unreleased]
 
 ### Changed
 
-- When no prices could be loaded for the selected league (usual on the first day of a league, when the price service has none yet), the price check window shows "No price data" with a tooltip, instead of nothing. Searches on the trade site are not affected.
-- An item copied in another game language now says "The game and the app use different languages", names both languages, and a Settings button opens Settings > General.
-- Text that is not an item now says "This text could not be read as an item" and tells you to press the item hotkey again, in all ten languages. "Reload fallback data" is now "Update item data", and it shows once for the list of unrecognized modifiers, not on every line.
-- Trade site errors no longer start with "Error:", show their advice as plain text, and the "Browser" button now reads "Open in browser".
-- The OCR review shows the recognized text in the monospace face under a "Recognized text" label, in a box that fills the free height, so the Continue button stays in view at large font sizes.
-- The price check's Hidden toggle shows how many stats it holds, for example "Hidden (2)". The Hidden and Mods toggles explain themselves in a tooltip, and maps and waystones get their own tooltip for the Explicit toggle.
-- Item search: an empty or too short field now says "Type at least 3 letters of an item name." instead of "Too many items found", and the Select buttons no longer look disabled until you hover.
-- The General settings are grouped under four headings (Interface, Item reading, Game files, Overlay window), the language and trade site lists show their full text, the Thai entry reads ภาษาไทย, and the Client.txt checkbox sits next to the log file path.
-- In the Hotkeys settings a field waiting for a key has a border and says "Press a key", only keys that cannot be cleared are red when empty, and Map check and Item info share one row.
-- The buttons over a widget (hide, edit, move, delete) are easier to read on a bright game scene, and the inactive move handles have a light edge. The Move button reads "done" while a widget is being moved, and the delete button says "hold to delete".
-- Every button of the overlay menu has a name for screen readers and a tooltip. A widget without a title is named by its type and number, for example "Stopwatch #12". The "..." button is called "More widgets".
-- The paste box in the overlay menu says "Paste the item text here (Ctrl + V)" and the button under it says "Price check". The "ready" notice names the overlay key and the price-check key (left out when not set) and stays for 4 seconds instead of 2.5.
-- Stopwatch: the "paused" badge no longer covers the seconds, and the play/pause and reset buttons have a hover title.
-- XP tracker: the Exp and Over values are lighter red and green and easier to read. The "Exp" and "Over" labels can be translated, and the help text says "In short" instead of "TLDR".
-- Map check: a "Modifiers: N" row above the list shows how many modifiers the map has.
-- German uses "du" everywhere, and the German label of the "log item to CSV" hotkey now says what it does. The item level column header of the trade results is short in German, French and Spanish (iLvl, Niv. obj., Nv. obj.).
-- The documentation site fits phone screens: the sidebar sits above the page and wide code blocks scroll.
+- Changes of Exiled Exchange 2 now come from its `master` branch, the one it releases from, and no longer from its unreleased `dev` branch. The fork holds everything of both branches up to 2026-12-11 (#217, #219).
+- When no prices could be loaded for the selected league (usual on the first day of a league, when the price service has none yet), the price check window shows "No price data" with a tooltip, instead of nothing. Searches on the trade site are not affected (#216).
+- An item copied in another game language now says "The game and the app use different languages", names both languages, and a Settings button opens Settings > General (#213).
+- Text that is not an item now says "This text could not be read as an item" and tells you to press the item hotkey again, in all ten languages. "Reload fallback data" is now "Update item data", and it shows once for the list of unrecognized modifiers, not on every line (#213).
+- Trade site errors no longer start with "Error:", show their advice as plain text, and the "Browser" button now reads "Open in browser" (#213).
+- The OCR review shows the recognized text in the monospace face under a "Recognized text" label, in a box that fills the free height, so the Continue button stays in view at large font sizes (#213).
+- The price check's Hidden toggle shows how many stats it holds, for example "Hidden (2)". The Hidden and Mods toggles explain themselves in a tooltip, and maps and waystones get their own tooltip for the Explicit toggle (#213).
+- Item search: an empty or too short field now says "Type at least 3 letters of an item name." instead of "Too many items found", and the Select buttons no longer look disabled until you hover (#213).
+- The General settings are grouped under four headings (Interface, Item reading, Game files, Overlay window), the language and trade site lists show their full text, the Thai entry reads ภาษาไทย, and the Client.txt checkbox sits next to the log file path (#213).
+- In the Hotkeys settings a field waiting for a key has a border and says "Press a key", only keys that cannot be cleared are red when empty, and Map check and Item info share one row (#213).
+- The buttons over a widget (hide, edit, move, delete) are easier to read on a bright game scene, and the inactive move handles have a light edge. The Move button reads "done" while a widget is being moved, and the delete button says "hold to delete" (#213).
+- Every button of the overlay menu has a name for screen readers and a tooltip. A widget without a title is named by its type and number, for example "Stopwatch #12". The "..." button is called "More widgets" (#213).
+- The paste box in the overlay menu says "Paste the item text here (Ctrl + V)" and the button under it says "Price check". The "ready" notice names the overlay key and the price-check key (left out when not set) and stays for 4 seconds instead of 2.5 (#213).
+- Stopwatch: the "paused" badge no longer covers the seconds, and the play/pause and reset buttons have a hover title (#213).
+- XP tracker: the Exp and Over values are lighter red and green and easier to read. The "Exp" and "Over" labels can be translated, and the help text says "In short" instead of "TLDR" (#213).
+- Map check: a "Modifiers: N" row above the list shows how many modifiers the map has (#213).
+- German uses "du" everywhere, and the German label of the "log item to CSV" hotkey now says what it does. The item level column header of the trade results is short in German, French and Spanish (iLvl, Niv. obj., Nv. obj.) (#213).
+- The documentation site fits phone screens: the sidebar sits above the page and wide code blocks scroll (#213).
 
 ### Removed
 
-- The "Show price prediction" checkbox in the price check settings is hidden, because the feature does nothing in this version.
+- The "Show price prediction" checkbox in the price check settings is hidden, because the feature does nothing in this version (#213).
 
 ### Fixed
 
-- The font size setting is kept between 10 and 30 px; typing 0 or leaving it empty no longer makes the interface unusable, also for a setting saved by an earlier version. You can type a size such as 14 digit by digit.
+- The font size setting is kept between 10 and 30 px; typing 0 or leaving it empty no longer makes the interface unusable, also for a setting saved by an earlier version. You can type a size such as 14 digit by digit (#213).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

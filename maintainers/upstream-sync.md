@@ -1,18 +1,18 @@
 # Upstream sync
 
-How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. The workflow [`upstream-sync.yml`](../.github/workflows/upstream-sync.yml) prepares each sync with [`scripts/upstream_sync.py`](../scripts/upstream_sync.py): it merges all of upstream `dev` (step 2's limit does not apply), settles the mechanical part of step 3, writes the records of step 5, pushes the branch and opens an issue. A person or an agent then opens the pull request and does the rest. The workflow starts every 30 minutes (minutes 17 and 47, a poll, because GitHub has no event for a push to a repository one does not own) or by hand (`gh workflow run upstream-sync.yml --repo foo-l/Exile-Emporium`). GitHub disables scheduled workflows of a public repository after 60 days without repository activity, and can delay or drop a scheduled run under load. A person or an agent can follow this file by hand at any time.
+How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. The workflow [`upstream-sync.yml`](../.github/workflows/upstream-sync.yml) prepares each sync with [`scripts/upstream_sync.py`](../scripts/upstream_sync.py): it merges all of upstream `master` (step 2's limit does not apply), settles the mechanical part of step 3, writes the records of step 5, pushes the branch and opens an issue. A person or an agent then opens the pull request and does the rest. The workflow starts every 30 minutes (minutes 17 and 47, a poll, because GitHub has no event for a push to a repository one does not own) or by hand (`gh workflow run upstream-sync.yml --repo foo-l/Exile-Emporium`). GitHub disables scheduled workflows of a public repository after 60 days without repository activity, and can delay or drop a scheduled run under load. A person or an agent can follow this file by hand at any time.
 
 ## Who does what
 
 The workflow:
 
-- asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and if not, whether upstream `master` has (upstream puts a version bump and other housekeeping on its `master` only, and GitHub's "commits behind" on the fork's page counts against that branch). It ends in seconds when neither has, or when a sync is already waiting;
+- asks the compare endpoint whether upstream `master` has commits that the fork's `master` lacks, the number GitHub shows as "commits behind" on the fork's page. It ends in seconds when there are none, or when a sync is already waiting;
 - looks at the fork's own `sync/upstream-*` branches. With none, the way is free, whatever issues or pull requests exist. A branch waits for a person when an open pull request from this repository has its name, when an open issue "Upstream sync ready" written by the workflow names it, or when an open "needs a person" issue written by the workflow exists. Then it stops quietly. Pull requests from other forks and issues opened by other people count for nothing;
 - reports a branch with none of these as "left behind" through one "needs a person" issue. While that issue is open, every branch waits, so it is reported once and syncs are held back;
 - stops, with a "needs a person" issue, when an upstream commit changes a file under `.github/workflows/`: a push with the workflow token is rejected for those, so the sync is done by hand;
 - merges that branch into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the issue, with the new path from the path table below);
 - on any other conflict pushes nothing and opens one "needs a person" issue (or comments on the open one);
-- otherwise pushes the branch with two commits (the merge, then the row in `history.md` and the `Upstream` line in `status.md`) and opens the issue "Upstream sync ready: dev through <short sha>" with its text (commits, changed files, kept files, old names, dependencies, new host names). If the issue cannot be opened, it deletes the branch again and fails.
+- otherwise pushes the branch with two commits (the merge, then the row in `history.md` and the `Upstream` line in `status.md`) and opens the issue "Upstream sync ready: master through <short sha>" with its text (commits, changed files, kept files, old names, dependencies, new host names). If the issue cannot be opened, it deletes the branch again and fails.
 
 The workflow opens no pull request, merges nothing and never runs the merged code. Only the owner, or an agent working for the owner in a session, merges a pull request. A person, or a local agent on the owner's request, does what is left:
 
@@ -45,11 +45,11 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 git remote add upstream https://github.com/Kvan7/Exiled-Exchange-2.git 2>/dev/null
 git remote set-url --push upstream no-push
 git fetch origin master
-git fetch --no-tags upstream dev
-git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/master..upstream/dev
+git fetch --no-tags upstream master
+git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/master..upstream/master
 ```
 
-The fork follows `upstream/dev`, the branch it already contains. When `dev` brings nothing, do the same for `upstream/master`: its housekeeping commits (a version bump, upstream's own workflow) change only files of which the fork keeps its side, so the merge usually changes no file, and it brings the fork back to 0 commits behind on GitHub (#217 was the first). `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
+The fork follows `upstream/master` only (the owner's decision, 2026-12-11). It is the branch upstream releases from and the one GitHub's "commits behind" counts against. Upstream writes on its `dev` branch and merges it into `master` at each release (most recently in June 2026, in September 2026 and on 2026-12-11), so the fork gets upstream's work when upstream releases it, in one sync, and never its unreleased work. Upstream also puts housekeeping on `master` only (a version bump, its own workflow): those commits change only files of which the fork keeps its side, so that part of a merge changes no file (#217). Until #217 the fork followed `upstream/dev`. `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
 
 - No commits listed: stop. Open nothing and change nothing.
 - An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exile-Emporium --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits. The same goes for an open issue "Upstream sync ready": open the pull request from its branch.
@@ -109,7 +109,7 @@ Add a test for every adapted change that alters behaviour. If a check cannot be 
 
 Commit the merge, then record the sync in the same branch: one row per sync in [`maintainers/history.md`](history.md), "Upstream syncs", with the upstream commit merged up to, the checks that were run, and what was not checked. Update the `Upstream` line of [`status.md`](status.md), "Last observed state". After opening the pull request, put its number in the row's PR column and push that commit (the workflow writes `#?` there).
 
-Title: `chore: sync with upstream dev through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group (each change that was adapted or left out, with the reason), the checks that were run, and what could not be checked.
+Title: `chore: sync with upstream master through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group (each change that was adapted or left out, with the reason), the checks that were run, and what could not be checked.
 
 The archived upstream audit is no longer appended to. It stays the reference for the duplicate search in step 3.
 
@@ -165,4 +165,4 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 
 ## Not covered
 
-Open pull requests and issues of the upstream project are not read by this procedure, only commits on `upstream/dev`. `maintainers/archive/upstream-audit-2026-12-10.md` holds the last review of those.
+Open pull requests and issues of the upstream project are not read by this procedure, only commits on `upstream/master`. `maintainers/archive/upstream-audit-2026-12-10.md` holds the last review of those.

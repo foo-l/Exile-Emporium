@@ -45,4 +45,5 @@ Before changing a part (`main/`, `renderer/`, `docs/`, `dataParser/`, `maintaine
 ## Verification
 
 - Run relevant tests, type checks, lint, and builds for changes. Do not report a check as passing unless its output was observed.
+- A PR that changes what users see or get (the app, its data, its documentation site, where upstream's changes come from) adds a line that ends with its number to `## [Unreleased]` of `CHANGELOG.md`, in the same PR.
 - Record each PR's local validation, live-platform limits, GitHub check results, and merge status as a row in `maintainers/history.md`, and update `maintainers/status.md` when the checkpoint changes.

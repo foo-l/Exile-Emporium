@@ -4,7 +4,7 @@ title: Item Data
 
 Helps to collect data on crafting results of items.
 
-![Single Item Rolling UI](/reference-images/SingleItemRollingUI.png)
+![Single Item Rolling UI](/images/SingleItemRollingUI.png)
 
 The name shown will be the csv file name, above it would be `mySession.csv`. Pressing the play button will start the session, creating the file, if it doesn't exist yet. Data will be written to the file for each roll, stopping the "session" doesn't really do much. The count of rolls is shown along with the latest modifiers name.
 
@@ -12,19 +12,19 @@ The name shown will be the csv file name, above it would be `mySession.csv`. Pre
 
 To enable, Experimental features must be enabled in the "General" tab of the settings then enable "Item Data Collection"
 
-![Experimental features](/reference-images/expFeatures.png)
+![Experimental features](/images/expFeatures.png)
 
 The widget will then appear on the main overlay UI as a book icon. Clicking it will open the widget.
 
-![widget icon](/reference-images/libraryWidgetIcon.png)
+![widget icon](/images/libraryWidgetIcon.png)
 
 ## Settings
 
 Settings can be accessed via clicking edit on the side of the widget
 
-![edit widget](/reference-images/editWidget.png)
+![edit widget](/images/editWidget.png)
 
-![Single Item Rolling Settings](/reference-images/LibrarySettings.png)
+![Single Item Rolling Settings](/images/LibrarySettings.png)
 
 The key used to log the item is configurable & the folder the csv files are saved to.
 

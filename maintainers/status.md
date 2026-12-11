@@ -37,7 +37,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 - **Contact for code-of-conduct reports.** `CODE_OF_CONDUCT.md` is added only when the owner chooses one.
 - **Right to redistribute two bundled fonts** in `renderer/src/assets/font`: `FrizQuadrataITC-Hinted.ttf` (its metadata names ParaType and the licence at `http://www.paratype.com/eula`, a commercial EULA) and the four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`), which have no licence file in the folder.
 - **An OpenSSF Best Practices Passing badge**: registration on bestpractices.dev and meeting the passing criteria. Only the Passing badge closes Scorecard alert 64; registration alone does not.
-- **A live game session on macOS**, native and through GeForce NOW, following [`docs/gfn-feasibility.md`](../docs/gfn-feasibility.md).
+- **A live game session on macOS**, native and through GeForce NOW, following [`gfn-feasibility.md`](gfn-feasibility.md).
 - **Italian**, as one later and complete phase (`AGENTS.md`).
 - **The cloud upstream-sync task** (the weekly scheduled agent that follows [`upstream-sync.md`](upstream-sync.md)): whether to remove its two default connectors. Its settings are not visible from the repository.
 
@@ -56,7 +56,7 @@ Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exc
 ## Known limits that still hold
 
 - Nothing in the fork has been run against the game on any platform. Hotkeys, the clipboard path, the OCR fallback on a real frame and overlay attachment are covered only by tests with stand-ins (`history.md`, feature review).
-- No live GeForce NOW session has been run. The real GeForce NOW window title is unobserved, and capture, overlay, hotkeys and OCR through GeForce NOW are unverified (#9, #10, #61). The full list of what to measure is in [`docs/gfn-feasibility.md`](../docs/gfn-feasibility.md).
+- No live GeForce NOW session has been run. The real GeForce NOW window title is unobserved, and capture, overlay, hotkeys and OCR through GeForce NOW are unverified (#9, #10, #61). The full list of what to measure is in [`gfn-feasibility.md`](gfn-feasibility.md).
 - No packaged build has been started on Windows or Linux; CI only builds the packages. Validation so far is macOS arm64 with the development Electron binary or an unsigned package; no macOS signing identity is configured (#8).
 - macOS automatic updates (#127) were tried once with a local test build on Apple silicon, not yet from a GitHub release.
 - OCR has no tooltip cropping or image preprocessing; misreads on a real frame are expected and the review step is required. Recognition accuracy on game tooltips has not been measured for any language (#8, #54, #65).

@@ -4,11 +4,11 @@ title: Item Info
 
 Shows brief information about items, and provides a few actions related to them.
 
-![Item Info](/reference-images/ItemInfo2.png)
+![Item Info](/images/ItemInfo2.png)
 
 For weapons, the DPS is shown.
 
-![Item Info](/reference-images/ItemInfo.png)
+![Item Info](/images/ItemInfo.png)
 
 ## Buttons
 
@@ -30,4 +30,4 @@ Links for the above 2 items' buttons.
 
 Each of the buttons on item info can be bound to a hotkey. These are unbound by default.
 
-![Item Info Settings](/reference-images/ItemInfoSettings.png)
+![Item Info Settings](/images/ItemInfoSettings.png)

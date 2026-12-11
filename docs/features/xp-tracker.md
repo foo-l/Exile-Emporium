@@ -20,7 +20,7 @@ In PoE2 you gain experience by killing monsters. The experience gained is based 
 
 The player gains 100% of the experience for killing a monster given they have close enough player level to the monster's level. This area can be considered the "safe zone". The safe zone formula is the same [as in PoE1](https://www.poewiki.net/wiki/Experience#Experience_penalties), but it is set to 0 if the player level is greater than the monster's level.
 
-![Safe Zone Formula](/reference-images/safeZoneFormula.svg)
+![Safe Zone Formula](/images/safeZoneFormula.svg)
 
 ```tex
 SafeZone = \begin{cases}
@@ -35,23 +35,23 @@ When the player is outside of the "safe zone" the experience gained is reduced b
 
 To use this widget you must allow reading of the game log file, as mentioned above. This is in the settings tab labeled "Leveling":
 
-![Leveling Settings](/reference-images/LevelingSettings1.png)
+![Leveling Settings](/images/LevelingSettings1.png)
 
 If the widget doesn't automatically start working after changing this setting, check the "Debug" section in settings for any errors. The most common problem will be not finding the log file, in which case the log path may need to be manually set.
 
 The other setting will hide the XP multiplier if that is too much information.
 
-![Leveling Settings 2](/reference-images/LevelingSettings2.png)
+![Leveling Settings 2](/images/LevelingSettings2.png)
 
 ## Usage
 
 To open, click the "XP" button on the main overlay window.
 
-![Main Overlay](/reference-images/mainWidget.png)
+![Main Overlay](/images/mainWidget.png)
 
-This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. This widget is pinned, so it will stay visible even when the main overlay is closed, just like the [stopwatch widget](/extra-widgets.html#stopwatch).
+This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. This widget is pinned, so it will stay visible even when the main overlay is closed, just like the [stopwatch widget](/features/widgets#stopwatch).
 
-![XP Widget](/reference-images/XpWidget.png)
+![XP Widget](/images/XpWidget.png)
 
 - Left most number is the current player level
   - This will auto update when leveling up

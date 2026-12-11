@@ -9,7 +9,7 @@ Generally the main feature people use EE2 for, this allows you to search the [Tr
 
 This page itself is not describing **how** to price check, and is instead attempting to describe what all the various elements of the price check UI do & how to use them.
 
-For a shorter description, see [Quick Start](/quick-start)
+For a shorter description, see [Quick Start](/guide/quick-start)
 
 <!-- omit in toc -->
 ## Table of Contents
@@ -30,7 +30,7 @@ For a shorter description, see [Quick Start](/quick-start)
       - [Elemental Damage Type](#elemental-damage-type)
   - [Uniques](#uniques)
   - [Modified Number Notice](#modified-number-notice)
-- [Additional Filters/Info](#additional-filtersinfo)
+- [Additional Filters/Info](#additional-filters-info)
 - [Online Filters](#online-filters)
 - [Trade Link](#trade-link)
 - [Search Results](#search-results)
@@ -39,7 +39,7 @@ For a shorter description, see [Quick Start](/quick-start)
 ## Overview
 
 <!-- Image should have below numerical items highlighted with numbered boxes -->
-![Example rare price check](/reference-images/RareCheck.png)
+![Example rare price check](/images/RareCheck.png)
 
 <!-- no toc -->
 1. [Overview](#overview)
@@ -52,7 +52,7 @@ For a shorter description, see [Quick Start](/quick-start)
    - Appears on certain items, allows adding socketables & changing catalyst type
 5. [Stat Filters](#stat-filters)
    - All the various stat filters
-6. [Additional Filters/Info](#additional-filtersinfo)
+6. [Additional Filters/Info](#additional-filters-info)
    - Some switches for hidden stat filters & information on what modifiers contribute to stat filters
 7. [Online Filters](#online-filters)
    - Available after searching, filters from the "online" section of the trade site

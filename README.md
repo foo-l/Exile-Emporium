@@ -65,17 +65,17 @@ It would not change the licence file and its copyright notice, the credit to Exi
 1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases) (current package version `0.16.3`, e.g., `Exiled-Exchange-2-Setup-0.16.3.exe` on Windows, `Exiled-Exchange-2-0.16.3-universal.dmg` on macOS, or `Exiled-Exchange-2-0.16.3.AppImage` on Linux).
 2. Install or launch Exiled Exchange 2.
 3. Start Path of Exile 2. Follow any operating system permission prompts shown by the app.
-4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exiled-Exchange-2/quick-start).
+4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exiled-Exchange-2/guide/quick-start).
 
 A fresh install creates its configuration automatically. Copying an `apt-data` folder is only needed when migrating settings from an older Awakened PoE Trade installation; it is not part of a normal setup. OCR assets are bundled into builds, so they do not need a separate download.
 
-Hotkeys, item copying, manual item text entry, and experimental screen OCR are available through the same app flow across supported platforms. macOS may require Accessibility and Screen Recording permissions. See the [setup guide](https://foo-l.github.io/Exiled-Exchange-2/download) and [OCR guide](https://foo-l.github.io/Exiled-Exchange-2/ocr-guide) for platform details and current limitations.
+Hotkeys, item copying, manual item text entry, and experimental screen OCR are available through the same app flow across supported platforms. macOS may require Accessibility and Screen Recording permissions. See the [setup guide](https://foo-l.github.io/Exiled-Exchange-2/guide/download) and [OCR guide](https://foo-l.github.io/Exiled-Exchange-2/features/ocr) for platform details and current limitations.
 
 ## Screenshots
 
-| Gems                                               | Rare items                                                | Unique items                                                  | Currency                                                     |
-| -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Gem check](./docs/reference-images/GemCheck.png) | ![Rare item check](./docs/reference-images/RareCheck.png) | ![Unique item check](./docs/reference-images/UniqueCheck.png) | ![Currency check](./docs/reference-images/CurrencyCheck.png) |
+| Gems                                     | Rare items                                      | Unique items                                        | Currency                                           |
+| ---------------------------------------- | ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| ![Gem check](./docs/images/GemCheck.png) | ![Rare item check](./docs/images/RareCheck.png) | ![Unique item check](./docs/images/UniqueCheck.png) | ![Currency check](./docs/images/CurrencyCheck.png) |
 
 ## Development
 

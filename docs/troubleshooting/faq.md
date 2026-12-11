@@ -5,12 +5,12 @@ title: FAQ
 - **Where can I change settings, league?**
 
   Open Path of Exile 2 and press overlay key `Shift + Space`. Click on the button with cog icon there.
-  ![overlay](/reference-images/overlay-keybind.png)
+  ![overlay](/images/overlay-keybind.png)
 
 - **Where can I find the logs?**
 
   In the settings under the "Debug" tab.
-  ![logs](/reference-images/logs.png)
+  ![logs](/images/logs.png)
 
 - **Is this app approved by GGG? Can I get banned for using it?**
 
@@ -23,14 +23,14 @@ title: FAQ
 - **I want to `Ctrl + Scroll` stash tabs without zooming my character.**
 
   You can disable "Mousewheel Zoom" in PoE settings (Options -> UI -> 3-rd check mark starting from the bottom)
-  ![mousewheel zoom](/reference-images/mousewheel-zoom.png)
+  ![mousewheel zoom](/images/mousewheel-zoom.png)
 
   Don't worry, you still can use keys
-  ![zoom keybinds](/reference-images/zoom-keybinds.png)
+  ![zoom keybinds](/images/zoom-keybinds.png)
 
 - **Do Private Leagues work?**
 
-  Yes, but you will need to sign in via the builtin browser. See [here](/private-leagues) for more info
+  Yes, but you will need to sign in via the builtin browser. See [here](/troubleshooting/private-leagues) for more info
 
 - **Will my language be supported?**
 
@@ -38,14 +38,14 @@ title: FAQ
 
 - **I downloaded a zip with a bunch of files, but no .exe inside?**
 
-  You have downloaded the source code, download [here](/download)
+  You have downloaded the source code, download [here](/guide/download)
 
 - **I can't price check items in Divination Card stash tab.**\
   **I can't price check rewards in Curio Display room (Heist Blueprints).**\
   **I can't check modifiers of the maps proposed by Kirac.**
 
   Yes, you can't. The game doesn't copy anything to clipboard when pressing `Ctrl + C` in these places.
-  And as mentioned in the [Quick Start](/quick-start), the whole thing how
+  And as mentioned in the [Quick Start](/guide/quick-start), the whole thing how
   app works based on text of item in clipboard.
 
   Regarding Divination Card stash tab, you can use another 3rd-party apps that
@@ -63,7 +63,7 @@ title: FAQ
 
 - **How do I disable auto-updates?**
 
-  This is possible by using the [command line flag](/cmd-flags).
+  This is possible by using the [command line flag](/reference/command-line).
 
 - **Why does a sound play when I price check an item?**
 
@@ -72,5 +72,3 @@ title: FAQ
 - **Where are the releases for this fork?**
 
   This fork's releases and documentation are at <https://github.com/foo-l/Exiled-Exchange-2/releases> and <https://foo-l.github.io/Exiled-Exchange-2/>. The original project remains at <https://github.com/Kvan7/Exiled-Exchange-2/>.
-
-- [Index Page](/index-page.md)

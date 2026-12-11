@@ -7,7 +7,7 @@ title: Quick Start
 When you press `Ctrl + C` Path of Exile 2 copies the item's text (under cursor, if any) to the clipboard.
 All that remains is to parse text in Exiled Exchange 2 and show to you in a fancy way.
 
-If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. After a failed copy, press the normal price-check hotkey once more to read the item from the screen; you review the OCR output before continuing. See the [OCR guide](/ocr-guide).
+If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. After a failed copy, press the normal price-check hotkey once more to read the item from the screen; you review the OCR output before continuing. See the [OCR guide](/features/ocr).
 
 ### Usage
 
@@ -28,15 +28,15 @@ If copying item text fails, you can opt in to **Experimental screen OCR fallback
 ---
 
 Some functions don't have hotkeys assigned by default to avoid conflicts on your system.
-You can set them and change default hotkeys in the [Settings](/faq).
+You can set them and change default hotkeys in the [Settings](/troubleshooting/faq).
 
 ### Price Check Window
 
 When Price checking this item:
-![Item Example](/reference-images/example-item-2.png)
+![Item Example](/images/example-item-2.png)
 
 the following window will appear:
-![Pricing Example](/reference-images/example-item-2-window.png)
+![Pricing Example](/images/example-item-2-window.png)
 
 The app does not magically check the price of your item. You tick the checkboxes and relevant filters for the item yourself. Choose stats that synergize well, **this knowledge only comes from playing different build archetypes**.
 

@@ -37,47 +37,44 @@ export default defineConfig({
     ],
     sidebar: [
       {
+        text: "Get started",
         items: [
-          {
-            text: "Download",
-            link: "/download",
-          },
-          {
-            text: "Quick Start",
-            link: "/quick-start",
-          },
-          {
-            text: "macOS Setup",
-            link: "/macos-setup",
-          },
+          { text: "Download", link: "/guide/download" },
+          { text: "Quick Start", link: "/guide/quick-start" },
+          { text: "macOS Setup", link: "/guide/macos" },
         ],
       },
       {
+        text: "Features",
         items: [
-          {
-            text: "Chat commands",
-            link: "/chat-commands",
-          },
-          {
-            text: "OCR Guide",
-            link: "/ocr-guide",
-          },
-          {
-            text: "GeForce NOW Feasibility",
-            link: "/gfn-feasibility",
-          },
+          { text: "Price Check", link: "/features/price-check" },
+          { text: "Item Info", link: "/features/item-info" },
+          { text: "Map Check", link: "/features/map-check" },
+          { text: "Stash Search", link: "/features/stash-search" },
+          { text: "Chat commands", link: "/features/chat-commands" },
+          { text: "OCR Guide", link: "/features/ocr" },
+          { text: "Widgets", link: "/features/widgets" },
+          { text: "XP Tracker", link: "/features/xp-tracker" },
+          { text: "Item Data", link: "/features/item-data" },
+          { text: "Client Log Parser", link: "/features/client-log" },
         ],
       },
       {
+        text: "Troubleshooting",
         items: [
-          {
-            text: "Common issues",
-            link: "/issues",
-          },
-          {
-            text: "FAQ",
-            link: "/faq",
-          },
+          { text: "Common issues", link: "/troubleshooting/" },
+          { text: "Nothing happens", link: "/troubleshooting/nothing-happens" },
+          { text: "No stats to select", link: "/troubleshooting/no-stats" },
+          { text: "Failed to load leagues", link: "/troubleshooting/leagues" },
+          { text: "Private Leagues", link: "/troubleshooting/private-leagues" },
+          { text: "Too Complex Query", link: "/troubleshooting/complex-query" },
+          { text: "FAQ", link: "/troubleshooting/faq" },
+        ],
+      },
+      {
+        text: "Reference",
+        items: [
+          { text: "Command-line options", link: "/reference/command-line" },
         ],
       },
     ],

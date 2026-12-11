@@ -1,8 +1,11 @@
 <script setup>
-import { useData, withBase, useRoute } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 
-const { site, theme } = useData()
-const route = useRoute()
+const { site, theme, page } = useData()
+
+// Same rule as VitePress's default theme: `a/b.md` matches `/a/b`, `a/index.md` matches `/a/`.
+const toPath = (p) => p.replace(/(?:(^|\/)index)?\.(?:md|html)$/, '$1')
+const isActive = (link) => toPath(`/${page.value.relativePath}`) === toPath(link)
 </script>
 
 <template>
@@ -21,8 +24,10 @@ const route = useRoute()
     <div class="flex mb-4 items-start">
       <nav class="w-1/4 border shadow-sm rounded p-2 text-sm flex flex-col flex-shrink-0">
         <template v-for="group, i in theme.sidebar">
+          <div v-if="group.text"
+            class="px-2 pt-1 pb-0.5 font-semibold text-gray-500">{{ group.text }}</div>
           <template v-for="item in group.items">
-            <a v-if="route.path === withBase(`${item.link}.html`)"
+            <a v-if="isActive(item.link)"
               class="px-2 py-1 rounded m-px bg-gray-800 text-white"
               :href="withBase(item.link)">{{ item.text }}</a>
             <a v-else

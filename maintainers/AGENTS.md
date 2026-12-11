@@ -1,6 +1,6 @@
 # maintainers/
 
-Records for running the fork: the current state, every merged PR, the plan, the upstream sync procedure, the release policy and procedure, and a macOS release checklist. Nothing here is built or published.
+Records for running the fork: the current state, every merged PR, the plan, the upstream sync procedure, the release policy and procedure, a macOS release checklist and the GeForce NOW feasibility notes. Nothing here is built or published.
 
 ## Key files
 
@@ -10,6 +10,7 @@ Records for running the fork: the current state, every merged PR, the plan, the 
 - `upstream-sync.md`: the procedure for taking upstream changes, and the path table of files this fork moved.
 - `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the owner's decisions for the first release, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
 - `macos-qa.md`: manual macOS checklist for a release.
+- `gfn-feasibility.md`: what is known and unverified about running the app with GeForce NOW, and what a live session must measure. Moved here from `docs/`; it is not a player page.
 - `archive/`: dated reviews; see [archive/AGENTS.md](archive/AGENTS.md).
 
 ## Rules

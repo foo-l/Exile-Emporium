@@ -13,7 +13,7 @@ Turns lines of the game's `Client.txt` into typed events and tracks player level
 - `ClientLogInfoType` values must match the `type` literals of `ClientLogEvent` in `ipc/types.ts`; change both together.
 - Level-up and zone patterns come from `CLIENT_STRINGS` (`renderer/public/data/<lang>/client_strings.js`, typed in `renderer/src/assets/data/interfaces.ts`); the other patterns in the parser are hard-coded English.
 - For a new log format, add a version in `getClientLogParseVersion` and a branch in `parseClientLogText`.
-- Main appends the events to `client-log.ndjson`, only while the library alpha is on. The format is documented in `docs/client-log-parser.md`; document new event types and fields there.
+- Main appends the events to `client-log.ndjson`, only while the library alpha is on. The format is documented in `docs/features/client-log.md`; document new event types and fields there.
 
 ## Tests
 

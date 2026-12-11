@@ -14,7 +14,7 @@ The item info widget (`item-check`), opened by its hotkey for the hovered item: 
 - `menuByType` in `renderer/src/web/settings/SettingsWindow.vue` gives this widget this page and the map check page. Its own hotkey (`hotkey`) is edited in `renderer/src/web/settings/hotkeys.vue`.
 - A new hotkeyed action touches, as `filterBladeKey` did: `widget.ts`, the default in `initInstance`, an `upgradeConfig` step and a `getConfigForHost` shortcut in `renderer/src/web/Config.ts`, the target list in `registerActions`, and an input in `settings-item-check.vue`.
 - `POEDB_LANGS` needs an entry for every app language.
-- Strings use `item.*` keys in `app_i18n.json`. User docs: `docs/item-info.md`.
+- Strings use `item.*` keys in `app_i18n.json`. User docs: `docs/features/item-info.md`.
 
 ## Tests
 

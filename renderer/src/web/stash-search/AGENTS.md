@@ -13,7 +13,7 @@ The stash search widget (`stash-search`): buttons, and optional hotkeys, that pa
 - A button sends `CLIENT->MAIN::user-action` with `action: "stash-search"`; main pastes the text after Ctrl+F (`stashSearch` in `main/src/shortcuts/text-box.ts`).
 - `getConfigForHost` in `renderer/src/web/Config.ts` turns entry hotkeys into `stash-search` shortcuts only while `enableHotkeys` is on; toggling it calls `pushHostConfig()`.
 - A new config field needs values in `defaultInstances` and in the `uninitialized` branch, as well as a migration for saved instances.
-- Strings use `stash_search.*` keys in `app_i18n.json`. User docs: `docs/stash-search.md`.
+- Strings use `stash_search.*` keys in `app_i18n.json`. User docs: `docs/features/stash-search.md`.
 
 ## Tests
 

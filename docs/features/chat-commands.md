@@ -4,7 +4,7 @@ title: Chat commands
 
 Allows you to send arbitrary text to the chat.
 
-![Chat Commands](/reference-images/ChatMacros.png)
+![Chat Commands](/images/ChatMacros.png)
 
 #### List of available commands ####
 

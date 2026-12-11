@@ -4,9 +4,9 @@ title: Windows Setup
 
 # Windows Setup
 
-**What has been tried:** nothing. The project's automatic builds make the Windows packages, but no one has started this fork on Windows yet. This page describes what the code does.
+**What has been tried:** only an automatic start. Each automatic build starts the app on a Windows Server 2025 machine, from the unpacked build folder and without the game, and checks that the overlay page loads and that the log has no unexpected error. No one has installed or used this fork on Windows yet. This page describes what the code does.
 
-**Not tried:** installing or starting the app, a price check in the game, the overlay, hotkeys, OCR, automatic updates and the administrator dialog.
+**Not tried:** the installer and the portable `.exe`, a price check in the game, the overlay, hotkeys, OCR, automatic updates and the administrator dialog.
 
 ## Install
 

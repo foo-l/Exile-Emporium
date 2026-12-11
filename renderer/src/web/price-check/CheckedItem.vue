@@ -28,7 +28,11 @@
     />
     <div v-if="!doSearch" class="flex items-center justify-between">
       <div class="flex w-40" @mouseenter="handleSearchMouseenter">
-        <button class="btn" @click="doSearch = true" style="min-width: 5rem">
+        <button
+          class="btn btn-primary"
+          @click="doSearch = true"
+          style="min-width: 5rem"
+        >
           {{ t("Search") }}
         </button>
       </div>

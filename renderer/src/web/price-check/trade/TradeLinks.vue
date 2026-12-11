@@ -4,14 +4,14 @@
       <button
         @click="open(false)"
         @contextmenu.prevent="copy"
-        class="rounded-l bg-gray-700 px-2 text-gray-400"
+        class="rounded-l bg-gray-700 px-2 text-gray-400 hover:bg-gray-600 hover:text-gray-100 active:bg-gray-800"
       >
         {{ t(text) }}
       </button>
       <button
         @click="open(true)"
         @contextmenu.prevent="copy"
-        class="rounded-r bg-gray-700 px-2 text-gray-400"
+        class="rounded-r bg-gray-700 px-2 text-gray-400 hover:bg-gray-600 hover:text-gray-100 active:bg-gray-800"
       >
         <i class="fas fa-external-link-alt text-xs" />
       </button>
@@ -20,7 +20,7 @@
       v-else
       @click="open(true)"
       @contextmenu.prevent="copy"
-      class="rounded bg-gray-700 px-2 text-gray-400"
+      class="rounded bg-gray-700 px-2 text-gray-400 hover:bg-gray-600 hover:text-gray-100 active:bg-gray-800"
     >
       {{ t(text) }} <i class="fas fa-external-link-alt text-xs" />
     </button>

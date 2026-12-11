@@ -298,28 +298,27 @@ export const usePoeninja = createGlobalState(() => {
     value: number | [number, number],
     coreOnly: boolean = false,
   ): CurrencyValue {
+    const rate = xchgRate.value;
+    const currency = xchgRateCurrency.value;
+    // without a loaded rate, the value stays in divines
+    if (!rate || !currency) {
+      const [min, max] = Array.isArray(value) ? value : [value, value];
+      return { min, max, currency: "div" };
+    }
     if (Array.isArray(value)) {
-      const coreValue = value.map(divineToCore);
-      if (coreValue[0] > (xchgRate.value || 9999) && !coreOnly) {
+      const coreValue = value.map((count) => count * rate);
+      if (coreValue[0] > rate && !coreOnly) {
         return {
           min: value[0],
           max: value[1],
           currency: "div",
         };
       }
-      if (selectedCoreCurrency.value?.id) {
-        return {
-          min: coreValue[0],
-          max: coreValue[1],
-          currency: selectedCoreCurrency.value.id,
-        };
-      }
-      // this should never run, assuming we have loaded a currency
-      return { min: value[0], max: value[1], currency: "div" };
+      return { min: coreValue[0], max: coreValue[1], currency };
     }
-    const coreValue = divineToCore(value);
-    if (coreValue > (xchgRate.value || 9999) * 0.94 && !coreOnly) {
-      if (coreValue < (xchgRate.value || 9999) * 1.06) {
+    const coreValue = value * rate;
+    if (coreValue > rate * 0.94 && !coreOnly) {
+      if (coreValue < rate * 1.06) {
         return { min: 1, max: 1, currency: "div" };
       } else {
         return {
@@ -329,19 +328,7 @@ export const usePoeninja = createGlobalState(() => {
         };
       }
     }
-    if (selectedCoreCurrency.value?.id) {
-      return {
-        min: coreValue,
-        max: coreValue,
-        currency: selectedCoreCurrency.value.id,
-      };
-    }
-    // this should never run, assuming we have loaded a currency
-    return { min: value, max: value, currency: "div" };
-  }
-
-  function divineToCore(count: number) {
-    return count * (xchgRate.value || 9999);
+    return { min: coreValue, max: coreValue, currency };
   }
 
   function cachedCurrencyByQuery(query: DbQuery, count: number) {
@@ -452,7 +439,11 @@ export const usePoeninja = createGlobalState(() => {
 
   return {
     xchgRate: readonly(xchgRate),
-    xchgRateCurrency: readonly(selectedCoreCurrency),
+    xchgRateCurrency: computed(() =>
+      availableCoreCurrencies.value.find(
+        (currency) => currency.id === xchgRateCurrency.value,
+      ),
+    ),
     findPriceByQuery,
     autoCurrency,
     queuePricesFetch,

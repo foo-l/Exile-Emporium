@@ -243,3 +243,32 @@ test("a checkbox reports its state and a focused button shows an outline", async
   await expect(save).toBeFocused();
   await expect(save).toHaveCSS("outline-style", "solid");
 });
+
+async function runningAnimations(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.getAnimations().filter((a) => a.playState === "running").length,
+  );
+}
+
+test.describe("with the system set to reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the settings window has no running animation", async ({ page }) => {
+    await openGeneralSettings(page);
+    await expect(page.getByText("OCR language")).toBeHidden();
+    expect(await runningAnimations(page)).toBe(0);
+  });
+});
+
+test("the settings window slides in for 0.2 s", async ({ page }) => {
+  await openGeneralSettings(page);
+  const durations = await page.evaluate(() =>
+    [...document.querySelectorAll("*")]
+      .map((el) => getComputedStyle(el))
+      .filter((style) => style.animationName === "slideInDown")
+      .map((style) => style.animationDuration),
+  );
+  expect(durations.length).toBeGreaterThan(0);
+  expect(durations.every((d) => d === "0.2s")).toBe(true);
+});

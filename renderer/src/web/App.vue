@@ -89,6 +89,14 @@ input[type="number"]::-webkit-outer-spin-button {
   @apply border border-gray-500 text-gray-100;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+}
+
 .btn-icon {
   @apply text-xs text-gray-600;
 }

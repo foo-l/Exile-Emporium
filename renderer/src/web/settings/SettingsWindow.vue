@@ -385,7 +385,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 
   &:global {
     animation-name: slideInDown;
-    animation-duration: 1s;
+    animation-duration: 0.2s;
   }
 }
 
@@ -429,7 +429,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 
   &:global {
     animation-name: slideInDown;
-    animation-duration: 1s;
+    animation-duration: 0.2s;
   }
 }
 

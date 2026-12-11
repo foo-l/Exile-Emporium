@@ -242,7 +242,9 @@
     "hide": "ocultar",
     "edit": "editar",
     "move": "mover",
-    "delete": "excluir"
+    "delete": "excluir",
+    "done": "concluído",
+    "hold_to_delete": "segure para excluir"
   },
   "updates": {
     "maybe_outdated": "Você pode estar usando uma versão desatualizada",

@@ -224,7 +224,9 @@
     "hide": "非表示",
     "edit": "編集",
     "move": "移動",
-    "delete": "削除"
+    "delete": "削除",
+    "done": "完了",
+    "hold_to_delete": "長押しで削除"
   },
   "updates": {
     "maybe_outdated": "バージョンが古い可能性があります",

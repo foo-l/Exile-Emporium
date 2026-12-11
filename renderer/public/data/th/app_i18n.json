@@ -274,7 +274,9 @@
     "hide": "hide",
     "edit": "edit",
     "move": "move",
-    "delete": "delete"
+    "delete": "delete",
+    "done": "done",
+    "hold_to_delete": "hold to delete"
   },
   "image_strip": {
     "name": "Image strip"

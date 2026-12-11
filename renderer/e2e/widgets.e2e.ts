@@ -46,8 +46,10 @@ async function widgetOf(part: Locator) {
 const pointAt = (widget: Locator) =>
   widget.locator(":scope > div").first().hover();
 
-const action = (widget: Locator, name: "hide" | "edit" | "delete") =>
-  widget.getByRole("button", { name, exact: true });
+const action = (
+  widget: Locator,
+  name: "hide" | "edit" | "move" | "done" | "hold to delete",
+) => widget.getByRole("button", { name, exact: true });
 
 const inMenu = (page: Page, title: string) =>
   page.getByRole("button", { name: title, exact: true });
@@ -118,6 +120,21 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
     .toMatchObject({ alwaysShow: true });
 });
 
+test("the buttons over a widget say that delete needs a hold, and move says done while moving", async ({
+  page,
+}) => {
+  const widget = await showMapRolling(page);
+  await pointAt(widget);
+  await expect(action(widget, "hold to delete")).toBeVisible();
+  await expect(action(widget, "done")).toBeHidden();
+
+  await action(widget, "move").click();
+  await expect(action(widget, "done")).toBeVisible();
+  await expect(action(widget, "move")).toBeHidden();
+  await action(widget, "done").click();
+  await expect(action(widget, "move")).toBeVisible();
+});
+
 test("a new notepad does not overlap the menu", async ({ page }) => {
   const menu = await widgetOf(page.locator("button:has(i.fa-ellipsis-h)"));
   const notepad = await addWidget(page, "Notepad");
@@ -158,7 +175,7 @@ test("a notepad added from the menu keeps its text, and a one second press on de
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
   await pointAt(notepad);
-  await action(notepad, "delete").hover();
+  await action(notepad, "hold to delete").hover();
   // a short press does not delete
   await page.mouse.down();
   await page.clock.runFor(900);

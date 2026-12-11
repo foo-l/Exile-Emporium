@@ -218,7 +218,9 @@
     "hide": "숨기기",
     "edit": "수정하기",
     "move": "이동하기",
-    "delete": "지우기"
+    "delete": "지우기",
+    "done": "완료",
+    "hold_to_delete": "길게 눌러 지우기"
   },
   "updates": {
     "maybe_outdated": "지난 버전을 사용 중입니다.",

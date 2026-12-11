@@ -252,7 +252,9 @@
     "hide": "隱藏",
     "edit": "編輯",
     "move": "移動",
-    "delete": "刪除"
+    "delete": "刪除",
+    "done": "完成",
+    "hold_to_delete": "按住刪除"
   },
   "updates": {
     "maybe_outdated": "您的版本可能已過時",

@@ -3,6 +3,7 @@
  * of upstream, loads with the user's settings kept, missing keys filled and
  * screen OCR off unless the user had turned it on.
  */
+import fc from "fast-check";
 import fs from "fs";
 import path from "path";
 import {
@@ -28,6 +29,7 @@ type Saved = Record<string, any>;
 const readSaved = (name: string): Saved =>
   JSON.parse(fs.readFileSync(path.join(__dirname, name), "utf8"));
 const upstreamV35 = readSaved("upstream-v35.json");
+const v22 = readSaved("v22.json");
 
 /** upstream-v35.json as if saved at `version`. A field set to undefined is left out. */
 function savedAt(
@@ -297,4 +299,137 @@ describe("upgrading a saved config", () => {
       expect(config.screenOcrLanguage).toBe(expected);
     },
   );
+});
+
+describe("upgrading an old config", () => {
+  const SINGLE_WIDGETS = [
+    "settings",
+    "price-check",
+    "item-check",
+    "delve-grid",
+    "library",
+  ];
+
+  /** Every widget id is unique and each single-instance widget is there once. */
+  function expectWidgetsValid(config: Config) {
+    const ids = config.widgets.map((w) => w.wmId);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const type of SINGLE_WIDGETS) {
+      expect(config.widgets.filter((w) => w.wmType === type)).toHaveLength(1);
+    }
+  }
+
+  it("v22 (v0.7.0) loses the filter generator and gains one XP tracker and one library", async () => {
+    const config = await upgrade(v22);
+    expectWidgetsValid(config);
+    const types = config.widgets.map((w) => w.wmType);
+    expect(types).not.toContain("filter-generator");
+    expect(types.filter((t) => t === "experience-tracker")).toHaveLength(1);
+    // v23 puts the settings icon first in the widget menu
+    expect(types[0]).toBe("settings");
+  });
+
+  it("v22 keeps the user's price check hotkey, gets every missing key and leaves OCR off", async () => {
+    const config = await upgrade(v22);
+    const { TipsFrequency } = await import("@/web/Config");
+    expect(config).toMatchObject({
+      configVersion: 42,
+      itemCopyMode: "advanced",
+      screenOcrEnabled: false,
+      screenOcrLanguage: "auto",
+      chatKey: "Enter",
+      windowTitle: "",
+      hideOverlayOnBlur: false,
+      readClientLog: false,
+      // v29 turned tips off for everyone who upgraded
+      tipsFrequency: TipsFrequency.Never,
+    });
+    expect(Object.keys(config)).toEqual(
+      expect.arrayContaining(Object.keys(await defaults())),
+    );
+    expect(widget(config, "price-check")).toMatchObject({
+      hotkey: "C",
+      hotkeyHold: "Ctrl",
+      listingType: "securable",
+      defaultCurrency: null,
+      coreCurrency: "exalted",
+      initialDelay: 48,
+      savedAugments: {},
+    });
+    expect(widget(config, "library")).toMatchObject({
+      selectedProfile: "chaos",
+      profiles: { chaos: { modOpts: { generation: true } } },
+    });
+  });
+
+  it("v32 (v0.15.5) gets the library profile, saved augments and hideOverlayOnBlur", async () => {
+    const config = await upgrade(
+      savedAt(
+        32,
+        { hideOverlayOnBlur: undefined },
+        {
+          "library": {
+            selectedProfile: undefined,
+            profiles: { chaos: { modOpts: { name: true } } },
+          },
+          "price-check": { savedAugments: undefined },
+        },
+      ),
+    );
+    expect(widget(config, "library")).toMatchObject({
+      selectedProfile: "chaos",
+      profiles: { chaos: { modOpts: { name: true, generation: true } } },
+    });
+    expect(widget(config, "price-check")).toHaveProperty("savedAugments", {});
+    expect(config.hideOverlayOnBlur).toBe(false);
+  });
+
+  it("a config saved at any version from 16 to 36 upgrades to 42 with valid widgets and OCR off", async () => {
+    const saved = fc.oneof(
+      // 16 is the version of the first release, v0.0.1
+      fc.record({
+        base: fc.constant(v22),
+        version: fc.integer({ min: 16, max: 29 }),
+      }),
+      // from 30 the config has a library widget, so start from upstream v35
+      fc.record({
+        base: fc.constant(upstreamV35),
+        version: fc.integer({ min: 30, max: 36 }),
+      }),
+    );
+    const windowTitle = fc.oneof(
+      fc.constantFrom("", "Path of Exile", "Path of Exile 2"),
+      fc.string(),
+    );
+    const itemCopyMode = fc.option(
+      fc.oneof(fc.constantFrom("plain", "advanced"), fc.string()),
+    );
+
+    await fc.assert(
+      fc.asyncProperty(
+        saved,
+        windowTitle,
+        itemCopyMode,
+        async ({ base, version }, title, mode) => {
+          const config = await upgrade({
+            ...base,
+            configVersion: version,
+            windowTitle: title,
+            itemCopyMode: mode ?? undefined,
+          });
+          expectWidgetsValid(config);
+          expect(config.configVersion).toBe(42);
+          expect(config.screenOcrEnabled).toBe(false);
+          expect(config.chatKey).toBe("Enter");
+          expect(config.windowTitle).toBe(
+            ["Path of Exile", "Path of Exile 2"].includes(title) ? "" : title,
+          );
+          expect(config.itemCopyMode).toBe(
+            version === 36 && mode === "plain" ? "plain" : "advanced",
+          );
+        },
+      ),
+      { numRuns: 25 },
+    );
+  }, 30_000);
 });

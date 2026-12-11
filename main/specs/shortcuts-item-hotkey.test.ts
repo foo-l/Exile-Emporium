@@ -7,6 +7,7 @@ import type { ServerEvents } from "../src/server";
 
 const hotkeys = vi.hoisted(() => ({
   registered: new Map<string, () => void>(),
+  unregisterAllCalls: 0,
 }));
 
 // Only what Shortcuts uses; registered callbacks are kept so a test can press them.
@@ -21,7 +22,10 @@ vi.mock("electron", () => ({
     unregister: (accelerator: string) => {
       hotkeys.registered.delete(accelerator);
     },
-    unregisterAll: () => hotkeys.registered.clear(),
+    unregisterAll: () => {
+      hotkeys.registered.clear();
+      hotkeys.unregisterAllCalls += 1;
+    },
   },
 }));
 
@@ -33,7 +37,11 @@ vi.mock("uiohook-napi", () => ({
     Alt: 56,
     C: 46,
     D: 32,
+    T: 20,
     Enter: 28,
+    F5: 63,
+    F6: 64,
+    F7: 65,
   },
 }));
 
@@ -63,7 +71,11 @@ const itemCheck: ShortcutAction = {
   action: { type: "copy-item", target: "item-check" },
 };
 
-async function setup({ ocrOn = false, actions = [priceCheck()] } = {}) {
+async function setup({
+  ocrOn = false,
+  actions = [priceCheck()],
+  chatKey = "Enter",
+} = {}) {
   const input = { keyTap: vi.fn(), keyToggle: vi.fn() };
   const readItemText = vi
     .fn<() => Promise<string>>()
@@ -80,7 +92,11 @@ async function setup({ ocrOn = false, actions = [priceCheck()] } = {}) {
   };
   const sendEventTo = vi.fn<ServerEvents["sendEventTo"]>();
   const write = vi.fn<(message: string) => void>();
-  const overlay = { assertOverlayActive: vi.fn(), wasUsedRecently: true };
+  const overlay = {
+    toggleActiveState: vi.fn(),
+    assertOverlayActive: vi.fn(),
+    wasUsedRecently: true,
+  };
   const activeListeners: Array<(isActive: boolean) => void> = [];
   const gameWindow: GameWindowPort = {
     bounds: { x: 0, y: 0, width: 1920, height: 1080 },
@@ -114,12 +130,18 @@ async function setup({ ocrOn = false, actions = [priceCheck()] } = {}) {
       "advanced",
       ocrEnabled,
       "de",
-      "Enter",
+      chatKey,
     );
+  const emitActive = (isActive: boolean) => {
+    for (const listener of activeListeners) listener(isActive);
+  };
+  const setActive = async (isActive: boolean) => {
+    gameWindow.isActive = isActive;
+    emitActive(isActive);
+    await new Promise<void>((resolve) => process.nextTick(resolve));
+  };
   configure(ocrOn);
-  gameWindow.isActive = true;
-  for (const listener of activeListeners) listener(true);
-  await new Promise<void>((resolve) => process.nextTick(resolve));
+  await setActive(true);
 
   const press = async (accelerator = PRICE_CHECK) => {
     const callback = hotkeys.registered.get(accelerator);
@@ -144,7 +166,10 @@ async function setup({ ocrOn = false, actions = [priceCheck()] } = {}) {
     sendEventTo,
     write,
     overlay,
+    gameWindow,
     configure,
+    emitActive,
+    setActive,
     press,
     itemTexts,
     copyChordSent,
@@ -159,12 +184,28 @@ describe("Shortcuts item hotkey", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     hotkeys.registered.clear();
+    hotkeys.unregisterAllCalls = 0;
     setPlatform("win32");
   });
 
   afterEach(() => {
     vi.useRealTimers();
     setPlatform(realPlatform);
+  });
+
+  it("registers hotkeys only while the game window stays active", async () => {
+    const h = await setup();
+    expect([...hotkeys.registered.keys()]).toEqual([PRICE_CHECK]);
+
+    await h.setActive(false);
+    expect(hotkeys.unregisterAllCalls).toBe(1);
+    expect(hotkeys.registered.size).toBe(0);
+
+    // The window lost focus again before the next tick: nothing is registered.
+    h.emitActive(true);
+    h.gameWindow.isActive = false;
+    await new Promise<void>((resolve) => process.nextTick(resolve));
+    expect(hotkeys.registered.size).toBe(0);
   });
 
   it("with OCR off, a failed copy suggests OCR and never reads the screen", async () => {
@@ -348,6 +389,23 @@ describe("Shortcuts item hotkey", () => {
     expect(h.captureScreenshot).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [true, true, 1],
+    [true, false, 0],
+    [false, true, 0],
+  ])(
+    "focusOverlay %s with the overlay used recently %s focuses it %i times",
+    async (focusOverlay, usedRecently, focused) => {
+      const h = await setup({ actions: [priceCheck(focusOverlay)] });
+      h.overlay.wasUsedRecently = usedRecently;
+      h.readItemText.mockResolvedValue("Rarity: Rare");
+
+      await h.press();
+
+      expect(h.overlay.assertOverlayActive).toHaveBeenCalledTimes(focused);
+    },
+  );
+
   it("a successful item-check copy cancels the pending screen read", async () => {
     const h = await setup({ ocrOn: true, actions: [priceCheck(), itemCheck] });
     await h.press();
@@ -384,5 +442,73 @@ describe("Shortcuts item hotkey", () => {
       pressAgain,
       { ...suggestion, hostEnvironment: HOST },
     ]);
+  });
+
+  it("never registers hotkeys the game reserves", async () => {
+    const reserved = ["Ctrl + Alt + C", "Ctrl + C", "Enter", "T", "Ctrl + T"];
+    const h = await setup({
+      actions: reserved.map((shortcut) => ({
+        shortcut,
+        action: { type: "trigger-event", target: "x" },
+      })),
+      chatKey: "T",
+    });
+
+    expect(hotkeys.registered.size).toBe(0);
+    for (const shortcut of reserved) {
+      expect(h.write).toHaveBeenCalledWith(
+        `error [Shortcuts] Hotkey "${shortcut}" reserved by the game will not be registered.`,
+      );
+    }
+  });
+
+  it("drops a duplicated hotkey unless one of its actions toggles the overlay", async () => {
+    const h = await setup({
+      actions: [
+        {
+          shortcut: "F5",
+          action: { type: "copy-item", target: "price-check" },
+        },
+        { shortcut: "F5", action: { type: "toggle-overlay" } },
+        { shortcut: "F6", action: { type: "trigger-event", target: "x" } },
+        { shortcut: "F6", action: { type: "stash-search", text: "x" } },
+      ],
+    });
+
+    expect([...hotkeys.registered.keys()]).toEqual(["F5"]);
+    await h.press("F5");
+    expect(h.overlay.toggleActiveState).toHaveBeenCalledTimes(1);
+    expect(h.readItemText).not.toHaveBeenCalled();
+    expect(h.write).toHaveBeenCalledWith(
+      'error [Shortcuts] It is not possible to use the same hotkey "F6" for multiple actions.',
+    );
+  });
+
+  // Today's behaviour, not a decision: heist gem OCR ignores screenOcrEnabled.
+  it("a heist-gems press captures the screen even with OCR off", async () => {
+    const h = await setup({
+      actions: [
+        { shortcut: "F7", action: { type: "ocr-text", target: "heist-gems" } },
+      ],
+    });
+    h.ocr.findHeistGems.mockResolvedValueOnce({
+      elapsed: 5,
+      recognized: [{ text: "Gem", confidence: 90 }],
+    });
+
+    await h.press("F7");
+
+    expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+    expect(h.ocr.findHeistGems).toHaveBeenCalledExactlyOnceWith(PNG, "en");
+    expect(h.sendEventTo).toHaveBeenCalledExactlyOnceWith("last-active", {
+      name: "MAIN->CLIENT::ocr-text",
+      payload: {
+        target: "heist-gems",
+        pressTime: Date.now(),
+        ocrTime: 5,
+        paragraphs: ["Gem"],
+        error: undefined,
+      },
+    });
   });
 });

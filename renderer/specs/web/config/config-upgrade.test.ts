@@ -1,0 +1,435 @@
+/**
+ * Config upgrades: a config.json saved by an earlier version, of this fork or
+ * of upstream, loads with the user's settings kept, missing keys filled and
+ * screen OCR off unless the user had turned it on.
+ */
+import fc from "fast-check";
+import fs from "fs";
+import path from "path";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { Host } from "@/web/background/IPC";
+import type { Config } from "@/web/Config";
+
+// vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
+vi.unmock("@/web/Config");
+
+/** A saved file: untyped JSON. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Saved = Record<string, any>;
+
+const readSaved = (name: string): Saved =>
+  JSON.parse(fs.readFileSync(path.join(__dirname, name), "utf8"));
+const upstreamV35 = readSaved("upstream-v35.json");
+const v22 = readSaved("v22.json");
+
+/** upstream-v35.json as if saved at `version`. A field set to undefined is left out. */
+function savedAt(
+  version: number,
+  changes: Saved = {},
+  widgetChanges: Record<string, Saved> = {},
+): Saved {
+  return {
+    ...upstreamV35,
+    ...changes,
+    configVersion: version,
+    widgets: upstreamV35.widgets.map((w: Saved) => ({
+      ...w,
+      ...widgetChanges[w.wmType],
+    })),
+  };
+}
+
+// Upstream used 36 for its FilterBlade key; the fork had used 36-41 for its own steps.
+const upstreamV36 = savedAt(
+  36,
+  {},
+  { "item-check": { filterBladeKey: "Alt + F" } },
+);
+const forkV41 = savedAt(
+  41,
+  {
+    itemCopyMode: "plain",
+    screenOcrEnabled: true,
+    screenOcrLanguage: "de",
+    windowTitle: "Path of Exile 2",
+  },
+  { "item-check": { filterBladeKey: "Alt + F" } },
+);
+
+/** Starts Config.ts afresh, as the app does, with `saved` as the text of config.json. */
+async function boot(saved: string | null) {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+  vi.mocked(Host.getConfig).mockResolvedValueOnce(saved);
+  // The registry first: Config.ts and help/tips.ts import each other through it.
+  await import("@/web/overlay/widget-registry");
+  const config = await import("@/web/Config");
+  // updateConfig sets the page font size. Stubbed after the imports: vue uses `document` when it loads.
+  vi.stubGlobal("document", { documentElement: { style: {} } });
+  await config.initConfig();
+  return config;
+}
+
+/** The config `saved` upgrades to. Fails if the upgrade gave up and used the defaults. */
+async function upgrade(saved: Saved): Promise<Config> {
+  const { AppConfig } = await boot(JSON.stringify(saved));
+  expect(console.warn).not.toHaveBeenCalled();
+  return JSON.parse(JSON.stringify(AppConfig()));
+}
+
+const defaults = async () => (await import("@/web/Config")).defaultConfig();
+const widget = (config: Config, type: string) =>
+  config.widgets.find((w) => w.wmType === type);
+
+/** isTemporary true sends the save to another file, so config.json is kept. */
+const saveEvent = (
+  isTemporary: boolean,
+  contents: unknown = expect.any(String),
+) => ({
+  name: "CLIENT->MAIN::save-config",
+  payload: { contents, isTemporary },
+});
+
+// The first import of Config.ts loads every widget and takes about 10 s.
+beforeAll(async () => {
+  await boot(null);
+}, 60_000);
+
+beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.mocked(Host.sendEvent).mockClear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("loading config.json", () => {
+  it("with no config.json the app starts on the defaults and saves to config.json", async () => {
+    const { AppConfig, defaultConfig, saveConfig } = await boot(null);
+    expect(AppConfig()).toEqual(defaultConfig());
+
+    saveConfig();
+    expect(Host.sendEvent).toHaveBeenLastCalledWith(saveEvent(false));
+  });
+
+  it.each(["{}", "[]", "null", '{"configVersion":41,"widg'])(
+    "saved text %s gives the defaults and keeps config.json",
+    async (text) => {
+      const { AppConfig, defaultConfig, saveConfig } = await boot(text);
+      expect(AppConfig()).toEqual(defaultConfig());
+      expect(console.warn).toHaveBeenCalled();
+
+      saveConfig();
+      expect(Host.sendEvent).toHaveBeenLastCalledWith(saveEvent(true));
+    },
+  );
+
+  // bug: a config without configVersion skips every upgrade step and is saved over config.json
+  it.fails(
+    "a config without configVersion gives the defaults and keeps config.json",
+    async () => {
+      const { AppConfig, defaultConfig, saveConfig } = await boot(
+        JSON.stringify({ ...upstreamV35, configVersion: undefined }),
+      );
+      expect(AppConfig()).toEqual(defaultConfig());
+
+      saveConfig();
+      expect(Host.sendEvent).toHaveBeenLastCalledWith(saveEvent(true));
+    },
+  );
+
+  it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
+    const saved = {
+      ...forkV41,
+      configVersion: 43,
+      chatKey: "Enter",
+      futureFlag: 7,
+    };
+    const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
+    expect(AppConfig()).toEqual(saved);
+
+    saveConfig();
+    expect(Host.sendEvent).toHaveBeenLastCalledWith(
+      saveEvent(false, expect.stringContaining('"futureFlag":7')),
+    );
+  });
+});
+
+describe("upgrading a saved config", () => {
+  it("the current default config upgrades to itself", async () => {
+    expect(await upgrade(await defaults())).toEqual(await defaults());
+  });
+
+  it.each([
+    ["upstream v35", upstreamV35],
+    ["upstream v36", upstreamV36],
+    ["fork v41", forkV41],
+  ])("upgrading %s twice gives the same config as once", async (_, saved) => {
+    const once = await upgrade(saved);
+    expect(await upgrade(once)).toEqual(once);
+  });
+
+  it("upstream v35 keeps the user's settings, gains the fork's keys and leaves OCR off", async () => {
+    const config = await upgrade(upstreamV35);
+    expect(config).toEqual({
+      ...upstreamV35,
+      configVersion: 42,
+      itemCopyMode: "advanced",
+      screenOcrEnabled: false,
+      screenOcrLanguage: "auto",
+      chatKey: "Enter",
+      // upstream's default title; empty means find the game window
+      windowTitle: "",
+      widgets: upstreamV35.widgets.map((w: Saved) =>
+        w.wmType === "item-check" ? { ...w, filterBladeKey: null } : w,
+      ),
+    });
+    expect(Object.keys(config)).toEqual(
+      expect.arrayContaining(Object.keys(await defaults())),
+    );
+  });
+
+  it("upstream v35 gives the host Ctrl + D for price check, OCR off and Enter for chat", async () => {
+    const { pushHostConfig } = await boot(JSON.stringify(upstreamV35));
+    pushHostConfig();
+    expect(Host.sendEvent).toHaveBeenLastCalledWith({
+      name: "CLIENT->MAIN::update-host-config",
+      payload: expect.objectContaining({
+        shortcuts: expect.arrayContaining([
+          {
+            shortcut: "Ctrl + D",
+            action: {
+              type: "copy-item",
+              target: "price-check",
+              focusOverlay: false,
+            },
+            keepModKeys: true,
+          },
+        ]),
+        itemCopyMode: "advanced",
+        screenOcrEnabled: false,
+        screenOcrLanguage: "de",
+        chatKey: "Enter",
+        windowTitle: "",
+      }),
+    });
+  });
+
+  it("upstream v36 keeps its FilterBlade key and leaves OCR off", async () => {
+    const config = await upgrade(upstreamV36);
+    expect(widget(config, "item-check")).toHaveProperty(
+      "filterBladeKey",
+      "Alt + F",
+    );
+    expect(config.screenOcrEnabled).toBe(false);
+  });
+
+  it("an upstream config numbered 37 does not turn OCR on and gets Enter for chat", async () => {
+    const config = await upgrade(savedAt(37));
+    expect(config.screenOcrEnabled).not.toBe(true);
+    expect(config.chatKey).toBe("Enter");
+    expect(config.itemCopyMode).toBe("advanced");
+    expect(config.windowTitle).toBe("");
+  });
+
+  // bug: an upstream config at 37 or later skips the fork's step 37, so screenOcrEnabled stays missing
+  it.fails(
+    "an upstream config numbered 37 gets every missing key, with OCR off",
+    async () => {
+      const config = await upgrade(savedAt(37));
+      expect(config.screenOcrEnabled).toBe(false);
+      expect(Object.keys(config)).toEqual(
+        expect.arrayContaining(Object.keys(await defaults())),
+      );
+    },
+  );
+
+  it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
+    expect(await upgrade(forkV41)).toEqual({
+      ...forkV41,
+      configVersion: 42,
+      chatKey: "Enter",
+    });
+  });
+
+  it.each([
+    [35, "plain", "advanced"],
+    [36, "plain", "plain"],
+    [40, "foo", "advanced"],
+  ])("v%i itemCopyMode %j becomes %j", async (version, mode, expected) => {
+    const config = await upgrade(savedAt(version, { itemCopyMode: mode }));
+    expect(config.itemCopyMode).toBe(expected);
+  });
+
+  // Before v39 the game's default titles were saved; v39 empties them to find the window automatically.
+  it.each([
+    [38, "Path of Exile", ""],
+    [38, "Path of Exile 2", ""],
+    [38, "Path of Exile 2 (GFN)", "Path of Exile 2 (GFN)"],
+    [39, "Path of Exile", "Path of Exile"],
+    [39, "Path of Exile 2", "Path of Exile 2"],
+  ])("v%i windowTitle %j becomes %j", async (version, title, expected) => {
+    const config = await upgrade(savedAt(version, { windowTitle: title }));
+    expect(config.windowTitle).toBe(expected);
+  });
+
+  it.each([
+    [40, "it", "auto"],
+    [40, "de", "de"],
+  ])(
+    "v%i screenOcrLanguage %j becomes %j",
+    async (version, language, expected) => {
+      const config = await upgrade(
+        savedAt(version, { screenOcrLanguage: language }),
+      );
+      expect(config.screenOcrLanguage).toBe(expected);
+    },
+  );
+});
+
+describe("upgrading an old config", () => {
+  const SINGLE_WIDGETS = [
+    "settings",
+    "price-check",
+    "item-check",
+    "delve-grid",
+    "library",
+  ];
+
+  /** Every widget id is unique and each single-instance widget is there once. */
+  function expectWidgetsValid(config: Config) {
+    const ids = config.widgets.map((w) => w.wmId);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const type of SINGLE_WIDGETS) {
+      expect(config.widgets.filter((w) => w.wmType === type)).toHaveLength(1);
+    }
+  }
+
+  it("v22 (v0.7.0) loses the filter generator and gains one XP tracker and one library", async () => {
+    const config = await upgrade(v22);
+    expectWidgetsValid(config);
+    const types = config.widgets.map((w) => w.wmType);
+    expect(types).not.toContain("filter-generator");
+    expect(types.filter((t) => t === "experience-tracker")).toHaveLength(1);
+    // v23 puts the settings icon first in the widget menu
+    expect(types[0]).toBe("settings");
+  });
+
+  it("v22 keeps the user's price check hotkey, gets every missing key and leaves OCR off", async () => {
+    const config = await upgrade(v22);
+    const { TipsFrequency } = await import("@/web/Config");
+    expect(config).toMatchObject({
+      configVersion: 42,
+      itemCopyMode: "advanced",
+      screenOcrEnabled: false,
+      screenOcrLanguage: "auto",
+      chatKey: "Enter",
+      windowTitle: "",
+      hideOverlayOnBlur: false,
+      readClientLog: false,
+      // v29 turned tips off for everyone who upgraded
+      tipsFrequency: TipsFrequency.Never,
+    });
+    expect(Object.keys(config)).toEqual(
+      expect.arrayContaining(Object.keys(await defaults())),
+    );
+    expect(widget(config, "price-check")).toMatchObject({
+      hotkey: "C",
+      hotkeyHold: "Ctrl",
+      listingType: "securable",
+      defaultCurrency: null,
+      coreCurrency: "exalted",
+      initialDelay: 48,
+      savedAugments: {},
+    });
+    expect(widget(config, "library")).toMatchObject({
+      selectedProfile: "chaos",
+      profiles: { chaos: { modOpts: { generation: true } } },
+    });
+  });
+
+  it("v32 (v0.15.5) gets the library profile, saved augments and hideOverlayOnBlur", async () => {
+    const config = await upgrade(
+      savedAt(
+        32,
+        { hideOverlayOnBlur: undefined },
+        {
+          "library": {
+            selectedProfile: undefined,
+            profiles: { chaos: { modOpts: { name: true } } },
+          },
+          "price-check": { savedAugments: undefined },
+        },
+      ),
+    );
+    expect(widget(config, "library")).toMatchObject({
+      selectedProfile: "chaos",
+      profiles: { chaos: { modOpts: { name: true, generation: true } } },
+    });
+    expect(widget(config, "price-check")).toHaveProperty("savedAugments", {});
+    expect(config.hideOverlayOnBlur).toBe(false);
+  });
+
+  it("a config saved at any version from 16 to 36 upgrades to 42 with valid widgets and OCR off", async () => {
+    const saved = fc.oneof(
+      // 16 is the version of the first release, v0.0.1
+      fc.record({
+        base: fc.constant(v22),
+        version: fc.integer({ min: 16, max: 29 }),
+      }),
+      // from 30 the config has a library widget, so start from upstream v35
+      fc.record({
+        base: fc.constant(upstreamV35),
+        version: fc.integer({ min: 30, max: 36 }),
+      }),
+    );
+    const windowTitle = fc.oneof(
+      fc.constantFrom("", "Path of Exile", "Path of Exile 2"),
+      fc.string(),
+    );
+    const itemCopyMode = fc.option(
+      fc.oneof(fc.constantFrom("plain", "advanced"), fc.string()),
+    );
+
+    await fc.assert(
+      fc.asyncProperty(
+        saved,
+        windowTitle,
+        itemCopyMode,
+        async ({ base, version }, title, mode) => {
+          const config = await upgrade({
+            ...base,
+            configVersion: version,
+            windowTitle: title,
+            itemCopyMode: mode ?? undefined,
+          });
+          expectWidgetsValid(config);
+          expect(config.configVersion).toBe(42);
+          expect(config.screenOcrEnabled).toBe(false);
+          expect(config.chatKey).toBe("Enter");
+          expect(config.windowTitle).toBe(
+            ["Path of Exile", "Path of Exile 2"].includes(title) ? "" : title,
+          );
+          expect(config.itemCopyMode).toBe(
+            version === 36 && mode === "plain" ? "plain" : "advanced",
+          );
+        },
+      ),
+      { numRuns: 25 },
+    );
+  }, 30_000);
+});

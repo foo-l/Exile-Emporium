@@ -1,3 +1,4 @@
+import os
 from subprocess import CalledProcessError
 from unittest.mock import patch
 
@@ -10,7 +11,7 @@ from providers.game_api import GameDataProvider
 def test_run_export_success(mock_log, mock_dirname, mock_run):
     GameDataProvider().run_export()
     mock_run.assert_called_once_with(
-        ["pathofexile-dat"], cwd="/fake_dir\\../../data/vendor", check=True, shell=True
+        ["pathofexile-dat"], cwd=os.path.join("/fake_dir", "../../data/vendor"), check=True, shell=True
     )
     mock_log.assert_called_once()
 

@@ -9,6 +9,8 @@
     "format": "npm run format --prefix main && npm run format --prefix renderer",
     "build": "npm run build --prefix main && npm run build --prefix renderer",
     "test": "npm test --prefix main && npm test --prefix renderer -- run",
-    "test:e2e": "npm run test:e2e --prefix renderer"
+    "test:coverage": "npm run test:coverage --prefix main && npm run test:coverage --prefix renderer",
+    "test:e2e": "npm run test:e2e --prefix renderer",
+    "package": "npm run setup && npm run build && npm run package --prefix main"
   }
 }

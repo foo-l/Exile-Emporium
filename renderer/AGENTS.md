@@ -19,5 +19,6 @@ The Vue 3 overlay and settings interface, built by Vite into `dist/`, which the 
 ## Tests
 
 - Unit: `npm test --prefix renderer -- run`, or `npm test` at the repo root, which also runs main's tests; see [specs/AGENTS.md](specs/AGENTS.md).
+- Coverage: `npm run test:coverage` (CI runs it) fails below the thresholds in `vitest.config.ts`, global and for `src/parser/**`, `src/web/price-check/trade/**` and `src/web/price-check/filters/**`. `COVERAGE_RATCHET=1 npm run test:coverage` raises them to the measured value minus one. Moving a covered folder means renaming its threshold key; a glob that matches no file passes silently.
 - e2e: `npm run build --prefix renderer`, then `npm run test:e2e`; see [e2e/AGENTS.md](e2e/AGENTS.md).
 - `npm run check-types` and `npm run lint` here; lint covers `src/` only.

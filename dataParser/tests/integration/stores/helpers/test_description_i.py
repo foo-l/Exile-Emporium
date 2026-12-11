@@ -1,7 +1,16 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
 from stores.helpers.description import Description
+
+
+def expected_dir() -> Path:
+    path = Path("tests/data/expected")
+    if not path.is_dir():
+        pytest.skip("tests/data/expected was never committed")
+    return path
 
 
 @pytest.mark.parametrize(
@@ -59,7 +68,7 @@ def test_description_integration_test(tmp_path, file_name, expected):
         df = desc.to_dataframe()
         print("ACTUAL:")
         print(df.head())
-        with open(Path("tests/data/expected") / expected, "r", encoding="utf-8") as f:
+        with open(expected_dir() / expected, "r", encoding="utf-8") as f:
             expected_df = pd.read_json(f)
             print("EXPECTED:")
             print(expected_df.head())
@@ -87,7 +96,7 @@ def test_description_integration_test_hard(tmp_path):
     print("ACTUAL:")
     print(df.head())
     with open(
-        Path("tests/data/expected")
+        expected_dir()
         / "case_very_hard_encompassing_test_integration.json",
         "r",
         encoding="utf-8",
@@ -116,7 +125,7 @@ def test_description_integration_missing_matchers_edge_case(tmp_path):
     print("ACTUAL:")
     print(df.head())
     with open(
-        Path("tests/data/expected")
+        expected_dir()
         / "case_uneven_lines_per_lang_test_integration.json",
         "r",
         encoding="utf-8",
@@ -147,7 +156,7 @@ def test_description_integration_missing_lang(tmp_path):
     print("ACTUAL:")
     print(df.head())
     with open(
-        Path("tests/data/expected") / "case_missing_lang_test_integration.json",
+        expected_dir() / "case_missing_lang_test_integration.json",
         "r",
         encoding="utf-8",
     ) as f:

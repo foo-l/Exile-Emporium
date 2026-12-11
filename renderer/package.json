@@ -11,6 +11,7 @@
     "format": "prettier . --write ",
     "build": "vue-tsc --noEmit && vite build",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -39,7 +40,7 @@
     "@types/node": "^20.0.0",
     "@types/object-hash": "^3.0.0",
     "@vitejs/plugin-vue": "^6.1.1",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
     "autoprefixer": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
     "fast-check": "^4.11.0",
@@ -50,7 +51,7 @@
     "typescript": "5.6.x",
     "vite": "^8.4.1",
     "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^4.1.12",
+    "vitest": "4.1.12",
     "vitest-mock-extended": "^3.1.0",
     "vue-tsc": "^3.4.1"
   },

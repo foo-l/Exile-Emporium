@@ -15,12 +15,13 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 
 - Run npm scripts here or with `--prefix main` from the root; the root `package.json` only chains main and renderer.
 - `npm run dev` points the overlay at the renderer's Vite server on port 5173 (`npm run dev --prefix renderer`).
-- The app version is in `package.json` and `package-lock.json`; `versionCheck.py` (pre-commit) requires it to match `README.md`, `.github/ISSUE_TEMPLATE/bug-report.yml` and `docs/.vitepress/config.js`.
+- The app version is in `package.json` and `package-lock.json`; `scripts/check-versions.py` (pre-commit) requires it to match `README.md`, `.github/ISSUE_TEMPLATE/bug-report.yml` and `docs/.vitepress/config.js`.
 - `uiohook-napi` and `electron-overlay-window` are `external` in `build/script.mjs`, load from `node_modules` at run time, and must stay in `dependencies`. esbuild bundles every other package except `electron`.
 - A new OCR language needs its model and SHA-256 in `ocr-languages.json`, the model file in `requiredAssets` in `src/vision/link-main.ts`, the language in `specs/ocr-language.test.ts`, the `screenOcrLanguage` type in `renderer/src/web/Config.ts`, and an option in `renderer/src/web/settings/general.vue`.
 
 ## Tests
 
 - `npm test` runs `build/unzip.test.mjs` with `node --test`, then the vitest unit tests in `specs/`.
+- `npm run test:coverage` is what CI runs: the same tests with v8 coverage and the thresholds in `vitest.config.mts`, which fail the run when coverage drops. After adding tests, `COVERAGE_RATCHET=1 npm run test:coverage` rewrites the thresholds to the measured value minus one; commit that. Renaming or moving `src/host-files/requestGuards.ts` means renaming its threshold key: a glob that matches no file passes silently.
 - One file: `npx vitest run specs/<name>.test.ts` here.
 - `npm run verify:ocr-models` loads every OCR language in the built worker; run `npm run build` first. CI runs both.

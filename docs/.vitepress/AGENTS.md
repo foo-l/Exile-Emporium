@@ -11,7 +11,7 @@ VitePress configuration and the site's own theme. Page content lives one level u
 
 ## Rules
 
-- `appVersion` must equal `version` in `main/package.json` and stay in single quotes: `versionCheck.py` (root pre-commit) matches `appVersion: '<x.y.z>'`. `download.md` builds the release file URLs from it and `releasesUrl`.
+- `appVersion` must equal `version` in `main/package.json` and stay in single quotes: `scripts/check-versions.py` (root pre-commit) matches `appVersion: '<x.y.z>'`. `download.md` builds the release file URLs from it and `releasesUrl`.
 - `base` must stay `/Exiled-Exchange-2/`, the fork's GitHub Pages path.
 - `Layout.vue` renders only `themeConfig.sidebar` and `socialLinks`; default-theme options such as `nav` or `search` have no effect.
 - `mpa: true` ships no client JavaScript: Vue in pages renders at build time only, and interactivity needs a `<script client>` block.

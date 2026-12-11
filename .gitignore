@@ -33,3 +33,13 @@ docs/.vitepress/cache
 # Playwright output
 renderer/test-results/
 renderer/playwright-report/
+
+# unit test coverage reports
+coverage/
+
+# Local agent setup, not shared yet
+.claude/
+.superpowers/
+.worktrees/
+.impeccable/
+.playwright-mcp/

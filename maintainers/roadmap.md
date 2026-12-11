@@ -11,7 +11,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
       - #91, merged: the maintainer records moved to `maintainers/`.
       - #94: `status.md` for the current state, `history.md` as the record, this roadmap with only what is ahead.
       - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
-      - `CONTRIBUTING.md` from `DEVELOPING.md` (with the security and dependency policy below), `CHANGELOG.md`, a root `scripts/` folder (`versionCheck.py` becomes `scripts/check-versions.py`; `testUpdate.sh` is replaced by `npm run setup && npm run build && npm run package --prefix main` or a root `package` script; both are upstream files, so the pre-commit hook is updated and the path table gets two rows; the two VS Code workspace files and `dataParser/copymain.sh`, a copy script for the original maintainer's folders, are removed), a pull request template, and a better bug form.
+      - `CONTRIBUTING.md` from `DEVELOPING.md` (with the security and dependency policy below), `CHANGELOG.md`, a pull request template, and a better bug form.
       - A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
       - The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players with the research moved to `maintainers/`, and corrections.
       - Before the first release: `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`.
@@ -33,12 +33,12 @@ What is wrong today (read on 2026-12-10, after #91):
 - `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
 - `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
-- The root holds two loose scripts (`versionCheck.py`, `testUpdate.sh`) and `DEVELOPING.md`. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` or pull request template. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
+- The root holds `DEVELOPING.md`. There is no `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md` or pull request template. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
 
 Target:
 
 ```text
-package.json          root commands (#90): setup, lint, check-types, format, build, test, test:e2e
+package.json          root commands (#90): setup, lint, check-types, format, build, test, test:e2e, package
 .editorconfig  .nvmrc
 README.md  LICENSE  CONTRIBUTING.md  CODE_OF_CONDUCT.md (if the owner chooses a contact)
 SECURITY.md  CHANGELOG.md  AGENTS.md  THIRD_PARTY_NOTICES.md
@@ -77,9 +77,9 @@ Steps, one PR each, in the order they run:
 - **Step 8, documents and scripts:** see "Current execution order".
 - **Step 2 (done, #96):** `main/specs` with a vitest config; the nine main tests moved there; the renderer no longer imports from `main`.
 - **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
-- **Step 4:** `main/src/app` and `main/src/server`.
+- **Step 4:** `main/src/app` and `main/src/server`. Rename the coverage threshold keys of moved folders and files in `main/vitest.config.mts`.
 - **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages go to `devDependencies`, not `optionalDependencies`, because the optional dependencies of `main` are packaged with the app.
-- **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR.
+- **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR. Rename the coverage threshold keys of moved folders in `renderer/vitest.config.ts` (`src/parser/**`, `src/web/price-check/trade/**`, `src/web/price-check/filters/**`).
 - **Step 6:** `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
 - **Step 7b:** a lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.
 - **Step 9:** the rename, only if the owner decides a name (`README.md`, "Name proposal").

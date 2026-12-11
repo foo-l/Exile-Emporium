@@ -20,6 +20,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 ### Fixed
 
 - The "Gone" badge now shows on sold listings when the seller column is on (#203).
+- The map check shows long modifiers in full, wrapped onto several lines, instead of cutting them with an ellipsis (#206).
+- A new notepad no longer opens on top of the widget menu, and the two default stash searches no longer overlap. Saved positions are unchanged (#206).
 
 ## [0.17.0-beta.2] - 2026-12-11
 

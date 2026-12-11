@@ -57,12 +57,12 @@ The app's own log stays in memory and is not written to disk.
 | Address | What and when |
 | --- | --- |
 | The trade site of your language: `www.pathofexile.com`, `ru.pathofexile.com`, `jp.pathofexile.com`, `de.pathofexile.com`, `es.pathofexile.com`, `br.pathofexile.com`, `fr.pathofexile.com`, `th.pathofexile.com`, `pathofexile.tw` (Garena) or `poe.kakaogames.com` (Korean) | The league list, when the app starts and when you press **Refresh** or **Retry**. Searches and their results, when you price check an item: the app sends the search filters it built from the item, not the copied text. |
-| `www.pathofexile.com`, whatever your language | The trade site's lists of item names and stats: when the app starts, when you change **Language**, when you press **Reload fallback data**, and in the background every 30 minutes if the app needed them in the last hour and last downloaded them more than 2 hours ago. |
+| `www.pathofexile.com`, whatever your language | The trade site's lists of item names and stats: when the app starts, when you change **Language**, when you press **Update item data**, and in the background every 30 minutes if the app needed them in the last hour and last downloaded them more than 2 hours ago. |
 | `api.exiledexchange2.dev`, run by Kvan7, the author of the upstream Exiled Exchange 2 | Price data (in poe.ninja's format) for price trends and currency rates: when the app starts, as soon as the league list has loaded; when you change the league or the primary currency; and, while you have price checked an item or used the Item search widget in the last 20 minutes, whenever the data is more than 31 minutes old. Only for the leagues the trade site lists on the international realm, not for private leagues. |
 | `web.poecdn.com`, GGG's image server | Item and currency images shown in the overlay, when they are shown. |
 | GitHub, this fork's releases | The update check: when the app starts, every 16 hours, and when you press **Check now**. The Windows installer, the Linux AppImage and the macOS app also download a new version, unless the app was started with `--no-updates`. macOS updates are experimental; see [Download](/guide/download). The portable Windows build never downloads one. |
 
-With **Enable builtin browser** on, or after you press **Browser** in a message box, the built-in browser loads the trade site pages you open. The app sends its trade requests with that browser's cookies, so after you sign in there they carry your trade site session (POESESSID).
+With **Enable builtin browser** on, or after you press **Open in browser** in a trade error or **Browser** in a message box, the built-in browser loads the trade site pages you open. The app sends its trade requests with that browser's cookies, so after you sign in there they carry your trade site session (POESESSID).
 
 The app does not contact:
 

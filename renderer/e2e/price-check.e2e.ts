@@ -325,3 +325,21 @@ test("the Hidden toggle shows how many stats it holds and what the toggles do", 
     /.+/,
   );
 });
+
+test("two unknown modifiers show one Update item data button", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    `${RARE_BOW}{ Suffix Modifier "of Nonsense" (Tier: 3) }
+Gains 7 Banana Charges per Zorp
+{ Suffix Modifier "of Gibberish" (Tier: 2) }
+Wibbles 12% more Frobnicators
+`,
+  );
+
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Update item data" }),
+  ).toHaveCount(1);
+});

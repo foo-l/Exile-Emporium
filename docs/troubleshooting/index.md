@@ -68,7 +68,7 @@ A modifier line in the price check has an orange warning sign and the text "Not 
 
 **Cause:** the app's stat data has no match for that line, usually because the modifier is new or its wording changed. The line is not used in the search.
 
-**Fix:** press **Update item data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text.
+**Fix:** press **Update item data**, which the app shows once with the list of unrecognized lines, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text.
 
 ## No new data found
 

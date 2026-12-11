@@ -227,9 +227,10 @@
         </div>
         <template v-if="showUnknownMods">
           <unknown-modifier
-            v-for="stat of item.unknownModifiers"
+            v-for="(stat, index) of item.unknownModifiers"
             :key="stat.type + '/' + stat.text"
             :stat="stat"
+            :show-reload="index === 0"
             :item-text="item.rawText"
           />
         </template>

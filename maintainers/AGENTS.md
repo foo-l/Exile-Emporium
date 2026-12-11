@@ -17,7 +17,7 @@ Records for running the fork: the current state, the record of every pull reques
 
 ## Upstream sync
 
-- Two scheduled cloud agents follow `upstream-sync.md` by its path: one every day, one every 2 hours up to 2026-12-18. Their settings are not in the repository; moving or renaming the file needs both tasks changed.
+- `.github/workflows/upstream-sync.yml` runs `scripts/upstream_sync.py`, which follows `upstream-sync.md`, pushes a sync branch and opens an issue (no pull request: a person opens it and merges), and reads the list of kept files in `.github/upstream-sync-keep.txt` (the only place that lists them) and the path table in `upstream-sync.md`. Keep the heading of the path table and the row format (`| `old` | `new` | date |`, or `removed`), and the heading "Upstream syncs" in `history.md` with its table, and the `Upstream` line of `status.md`: the script edits them.
 - When this fork moves, splits or removes a file that exists upstream, add a row to the path table in `upstream-sync.md`. Files that exist only in the fork need no row.
 - `archive/upstream-audit-2026-12-10.md` is no longer appended to. It is only read, to find upstream fixes the fork already took.
 

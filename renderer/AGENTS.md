@@ -126,6 +126,7 @@ Run from the repo root.
 ## e2e tests (`e2e/`)
 
 - Playwright drives the built overlay in Chromium. `fake-host.ts` stands in for the main process and for every proxied site; requests to other origins are aborted. The tests serve `dist/` with `vite preview`, so rebuild after changing `src/`.
+- The preview server uses port 4173, and outside CI a server that already runs there is reused. Two checkouts that run the tests at the same time would test one build: give each its own port, `E2E_PORT=4180 npm run test:e2e --prefix renderer`.
 - Import `test` and `expect` from `./fake-host`, not from `@playwright/test`: the fixture loads the app and waits for start-up. Spec files end in `.e2e.ts`.
 - A proxy request that no handler answers fails the test. A new proxied URL in `src/` needs an answer: `host.onProxy(pattern, handler)`.
 - Act as the main process would: `host.copyItem(text, { target })`, with an item text from `items.ts`, and `host.emit(event)`. Check what the page sent in `host.received` and `host.proxied`. Set `host.config` and call `host.restart(page)` to start from a saved config.

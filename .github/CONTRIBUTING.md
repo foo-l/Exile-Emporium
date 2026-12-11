@@ -1,6 +1,6 @@
 # Contributing
 
-This is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Issues and pull requests here are for this fork only. For help with the app, see [SUPPORT.md](SUPPORT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+Exile Emporium is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Issues and pull requests here are for this fork only. For help with the app, see [SUPPORT.md](SUPPORT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## How the app is built
 

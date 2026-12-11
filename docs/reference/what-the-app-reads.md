@@ -36,6 +36,8 @@ On macOS it lists titles only when Screen Recording is allowed, and never asks f
 
 **The game's log file**, `Client.txt`: only when **Allow reading of Client.txt file** is on in **General**. It is off by default. The app reads the lines the game adds, checking about twice a second, from the point where the file ended when reading started. It uses them for zone changes and level-ups.
 
+**The settings folder of Kvan7's Exiled Exchange 2**, `exiled-exchange-2/apt-data` in your system's application data folder (`%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `~/.config` on Linux): when the app starts and its own settings folder, `exile-emporium/apt-data` in the same place, does not exist yet. The app then copies that folder into its own, once, and never changes the original. Version 0.17.0-beta.1 was published before the rename and uses the `exiled-exchange-2` folder itself.
+
 ## What the app writes
 
 **The clipboard.** Before each copy, the app empties the clipboard (on Linux it puts a placeholder text there). Chat commands and stash search put their text into it. Whatever you had copied before is not restored. Right-clicking **Trade** and **Copy log** also put text into it.

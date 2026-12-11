@@ -1,14 +1,14 @@
 blank_issues_enabled: true
 contact_links:
   - name: Feature ideas
-    url: https://github.com/foo-l/Exiled-Exchange-2/discussions/categories/ideas
+    url: https://github.com/foo-l/Exile-Emporium/discussions/categories/ideas
     about: Discuss an idea before it becomes a feature request
   - name: Help/Q&A
-    url: https://github.com/foo-l/Exiled-Exchange-2/discussions/categories/q-a
+    url: https://github.com/foo-l/Exile-Emporium/discussions/categories/q-a
     about: Please ask and answer questions here. This is marked as a q&a category so replies that fix things can be marked as "answers" similar to Stack Overflow
   - name: Discussions
-    url: https://github.com/foo-l/Exiled-Exchange-2/discussions
+    url: https://github.com/foo-l/Exile-Emporium/discussions
     about: Link to discussions page
   - name: Security report
-    url: https://github.com/foo-l/Exiled-Exchange-2/security/policy
+    url: https://github.com/foo-l/Exile-Emporium/security/policy
     about: Report security problems privately, not in an issue

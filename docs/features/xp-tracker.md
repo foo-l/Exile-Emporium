@@ -37,7 +37,7 @@ SafeZone = \begin{cases}
 \end{cases}
 ```
 
-When the player is outside of the "safe zone", the experience gained is reduced. EE2 uses a formula close to the PoE1 one, tuned to match the [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts):
+When the player is outside of the "safe zone", the experience gained is reduced. Exile Emporium uses a formula close to the PoE1 one, tuned to match the [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts):
 
 ```tex
 Multiplier = \max\left(1\%, \left(\frac{PlayerLevel + 5}{PlayerLevel + 5 + Diff^{2.5}}\right)^{1.3}\right)

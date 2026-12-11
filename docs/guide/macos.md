@@ -10,7 +10,7 @@ title: macOS Setup
 
 ## Install
 
-You need macOS 13 or later. The `.dmg` runs natively on Apple Silicon and Intel Macs. Open it and drag Exiled Exchange 2 into Applications.
+You need macOS 13 or later. The `.dmg` runs natively on Apple Silicon and Intel Macs. Open it and drag Exile Emporium into Applications.
 
 The app is signed ad hoc, without an Apple Developer ID, so macOS will probably refuse to open it the first time. It is expected to let you choose **Open Anyway** in **System Settings → Privacy & Security**. This has not been tried with a downloaded copy of this fork.
 
@@ -18,8 +18,8 @@ The app is signed ad hoc, without an Apple Developer ID, so macOS will probably 
 
 The app needs Accessibility permission to receive its hotkeys and to press the game's copy keys. The app does not start until it has it.
 
-1. At start, the app shows "Exiled Exchange 2 needs Accessibility permission to run." Choose **Open Accessibility Settings**.
-2. In **System Settings → Privacy & Security → Accessibility**, turn on Exiled Exchange 2. If it is not in the list, unlock the settings and add it with the **+** button.
+1. At start, the app shows "Exile Emporium needs Accessibility permission to run." Choose **Open Accessibility Settings**.
+2. In **System Settings → Privacy & Security → Accessibility**, turn on Exile Emporium. If it is not in the list, unlock the settings and add it with the **+** button.
 3. Go back to the app. It checks for the permission for one minute. If it is still missing, the dialog comes back.
 
 Choosing **Quit** in that dialog closes the app.

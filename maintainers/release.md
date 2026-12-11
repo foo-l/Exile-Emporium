@@ -9,23 +9,24 @@ The rules below apply to every release of the fork. Its first release, the pre-r
 - **The public surface** is: the settings folder and the saved config format (a config saved by an earlier release still loads), the hotkeys and what each one does, the command-line flags `--listen`, `--no-overlay` and `--no-updates`, and the update feed (the GitHub repository and the `latest*.yml` files). The local HTTP and WebSocket endpoints are internal and not part of it.
 - **A removal** is listed under "Deprecated" in `CHANGELOG.md` one release before it happens.
 - **A published release never changes.** A fix ships as a new release. A release that must be pulled is not deleted; its `CHANGELOG.md` heading gets `[YANKED]`.
-- **Tags are annotated**, on the `master` merge commit whose checks passed: `git tag -a vX.Y.Z -m "<name> X.Y.Z" <commit>`. No lightweight tags.
+- **Tags are annotated**, on the `master` merge commit whose checks passed: `git tag -a vX.Y.Z -m "Exile Emporium X.Y.Z" <commit>`. No lightweight tags.
 - **Pre-releases** use the version `X.Y.Z-beta.N` and the tag `vX.Y.Z-beta.N`, and are published with "Set as a pre-release" ticked. Installed copies of a plain version read only the latest release, which is never a pre-release; copies of a beta version are also offered pre-releases (electron-updater 6.8.11 sets `allowPrerelease` only when the running version has a pre-release part). electron-builder writes the same `latest*.yml` files for both, so no update channel is set. Never mark a plain `X.Y.Z` as a pre-release: no installed copy of a plain version would be offered it.
 - **A pre-release carries the three `latest*.yml` files**, like every release. A copy of a beta version asks for `beta.yml`, `beta-mac.yml` or `beta-linux.yml` first, gets 404, and falls back to `latest.yml`, `latest-mac.yml` or `latest-linux.yml`. Without them its update check fails. *(Read from electron-updater 6.8.11 `GitHubProvider.js`, not run.)*
 - **Never push a `v*` tag that does not get a published release.** A copy of a beta version does not ask for the latest release: it reads the repository's `releases.atom` feed, which also lists tags, and takes the newest tag that is a plain or a beta version *(same source, not run)*. When that tag has no published release, the request for its `latest*.yml` answers 404 and the update check of every beta copy fails; the dry run showed this with a copy of its test version, which found its own tag while the release was a draft. So the time between step 6 and step 11 is kept short, and an abandoned draft is deleted together with its tag, with `gh release delete --cleanup-tag` as in step 6 of the dry run.
-- **Every release is a draft first.** The Build of the tag uploads the files into it, the maintainer checks them, and the owner publishes it. The title is `<name> vX.Y.Z`.
+- **Every release is a draft first.** The Build of the tag uploads the files into it, the maintainer checks them, and the owner publishes it. The title is `Exile Emporium vX.Y.Z`.
 - **The notes** follow the template at the end of this file, never a list of commits.
 - **A release that fixes a vulnerability** has a GitHub security advisory, and its ID is in the notes. Only the newest release gets fixes ([`.github/SECURITY.md`](../.github/SECURITY.md)).
+- **Never create a repository named `Exiled-Exchange-2` under this account.** The repository was renamed to `foo-l/Exile-Emporium` on 2026-12-11. Old links to `foo-l/Exiled-Exchange-2` and the update feed of installed v0.17.0-beta.1 copies work only through GitHub's redirect from the old repository name, and a new repository with the old name ends that redirect. The old documentation address, `foo-l.github.io/Exiled-Exchange-2/`, is not redirected. Checked on 2026-12-11, after the rename: the release page, the feed (`releases.atom`) and a release file under the old name answer 301 to the new one; `gh release verify v0.17.0-beta.1` passes under both names; the packaged v0.17.0-beta.1 macOS app, started from the published zip, logs "Update for version 0.17.0-beta.1 is not available (latest version: 0.17.0-beta.1, downgrade is disallowed)". The update check on Windows and Linux was not run.
 
 ## First release
 
-- The first release is the pre-release **v0.17.0-beta.1**, published on 2026-12-11, the day the game launched. The owner set that date. No name of the fork's own had been picked by then, so it was published under the current name: product name "Exiled Exchange 2", app id `com.electron.exiled-exchange-2`, settings folder `exiled-exchange-2`. With that identity a copy installs over upstream's Exiled Exchange 2 and shares its settings *(not tried)*.
-- Its title is "Exiled Exchange 2 (fork) v0.17.0-beta.1" and it has the 11 files of step 8, named with `0.17.0-beta.1`. A pre-release is never the latest release: until a plain version is published, the API's `releases/latest` answers 404 and the web address `/releases/latest` redirects to the list of releases, so links name the tag.
+- The first release is the pre-release **v0.17.0-beta.1**, published on 2026-12-11, the day the game launched. The owner set that date. No name of the fork's own had been picked by then, so it was published under the old name: product name "Exiled Exchange 2", app id `com.electron.exiled-exchange-2`, settings folder `exiled-exchange-2`. With that identity a copy installs over upstream's Exiled Exchange 2 and shares its settings *(not tried)*.
+- Its title is "Exiled Exchange 2 (fork) v0.17.0-beta.1" and it has the 11 files of step 8, under the old name (`Exiled-Exchange-2-...`) and with `0.17.0-beta.1`. A pre-release is never the latest release: until a plain version is published, the API's `releases/latest` answers 404 and the web address `/releases/latest` redirects to the list of releases, so links name the tag.
 - Not tested before it was published: the app against the game, a start of the Windows and Linux packages, an update from a published release, GeForce NOW. What was checked is under "Result of the first release".
-- **v0.17.0** is the first normal release and follows the rename. The numbers continue from upstream's 0.16.3, as renamed forks such as Valkey and OpenTofu kept their upstream's numbers; the repository already holds upstream's tags up to `v0.16.3`, `v0.1.0` among them.
+- **v0.17.0** is the first normal release. It follows the rename to Exile Emporium, done on 2026-12-11, and v0.17.0-beta.2, the first release under the new name. The numbers continue from upstream's 0.16.3, as renamed forks such as Valkey and OpenTofu kept their upstream's numbers; the repository already holds upstream's tags up to `v0.16.3`, `v0.1.0` among them.
 - The notes of v0.17.0 come from the `[Unreleased]` section of [`CHANGELOG.md`](../CHANGELOG.md), moved to `[0.17.0]`.
 - v0.17.0 is published once these are merged:
-  1. The rename: the fork's own app id, product name, settings folder and installer identity. The one-time copy of the Exiled Exchange 2 settings into the new settings folder is merged (#179). Copies of v0.17.0-beta.1 are expected not to update in place across the change of app id on macOS and Windows *(inferred, not tested)*; they then need a new install.
+  1. The rename (done): app id `io.github.foo-l.exile-emporium`, product name "Exile Emporium", settings folder `exile-emporium` and an installer identity of its own ([`name-proposal.md`](name-proposal.md)). The app copies the Exiled Exchange 2 settings into the new settings folder once (#179). Copies of v0.17.0-beta.1 are expected not to update in place across the change of app id on macOS and Windows *(inferred, not tested)*; they then need a new install.
   2. [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), with its "Needs a decision" items settled, the fonts among them. The licence texts ship with every package since #145, Friz Quadrata is removed (#185) and the notices of the OCR runtime ship since #186; the open items are listed in that file.
 - Merged before the beta and part of it: the GGG policy fixes (the item hotkey reads the clipboard once per press; the Heist gem hotkey works only with OCR on; the trade rate limiter honours `Retry-After` and the restriction time; #115, #123, #116 to #118), and the fix for the macOS "Error while checking for updates" (#126), then experimental automatic updates (#127).
 - The one-time fork settings and the dry run were done before it (both on 2026-12-11).
@@ -34,17 +35,17 @@ The rules below apply to every release of the fork. Its first release, the pre-r
 
 Run once by the owner, or by the maintainer with the owner's agreement, before the first release. Immutability applies only to releases published after it is turned on.
 
-- [x] **Immutable releases** (turned on 2026-12-11; the check printed `"enabled":true`): Settings > General > Releases, "Enable release immutability", or `gh api -X PUT repos/foo-l/Exiled-Exchange-2/immutable-releases`. A published release's files and tag can then no longer change. Check: `gh api repos/foo-l/Exiled-Exchange-2/immutable-releases` prints `"enabled":true`.
-- [x] **Tag ruleset** (created 2026-12-11 as "Release tags", id 29265735, bypass for the Repository admin role): Settings > Rules > Rulesets > New tag ruleset, enforcement Active, target `refs/tags/v*`, rules "Restrict creations", "Restrict updates" and "Restrict deletions", with the owner (Repository admin) on the bypass list. Check: `gh api repos/foo-l/Exiled-Exchange-2/rulesets` lists it.
+- [x] **Immutable releases** (turned on 2026-12-11; the check printed `"enabled":true`): Settings > General > Releases, "Enable release immutability", or `gh api -X PUT repos/foo-l/Exile-Emporium/immutable-releases`. A published release's files and tag can then no longer change. Check: `gh api repos/foo-l/Exile-Emporium/immutable-releases` prints `"enabled":true`.
+- [x] **Tag ruleset** (created 2026-12-11 as "Release tags", id 29265735, bypass for the Repository admin role): Settings > Rules > Rulesets > New tag ruleset, enforcement Active, target `refs/tags/v*`, rules "Restrict creations", "Restrict updates" and "Restrict deletions", with the owner (Repository admin) on the bypass list. Check: `gh api repos/foo-l/Exile-Emporium/rulesets` lists it.
 
 ## How the build publishes
 
 - [`.github/workflows/main.yml`](../.github/workflows/main.yml) (Build) runs on pushes to `master` and on `v*` tags. Its `package` job builds on `windows-2025`, `ubuntu-22.04` and `macos-15` and runs `npm run package -- -p onTag` with the workflow's `GITHUB_TOKEN`.
-- `main/electron-builder.yml` publishes to GitHub, owner `foo-l`, repository `Exiled-Exchange-2`. The release tag is `v` plus `version` in `main/package.json`.
+- `main/electron-builder.yml` publishes to GitHub, owner `foo-l`, repository `Exile-Emporium`. The release tag is `v` plus `version` in `main/package.json`.
 - With `onTag`, only a build of a `v*` tag publishes. It uploads to the draft release of that tag, or creates a draft when there is none. A `master` build or a manual run builds the packages and the `latest*.yml` files but uploads nothing, so it cannot replace the files of a draft. *(From electron-builder 26.18.1 `PublishManager.js` and `gitHubPublisher.js`; seen in the dry run.)*
 - The `macos-15` job can wait for a runner. It found none on the merges of #86, #89, #90 and #91; the Build on `616724b8` built all three packages again. A missing runner leaves the draft without the macOS files.
 - macOS packages are signed ad hoc (`identity: "-"`), with no Apple Developer ID and no notarization. The `afterSign` hook `main/build/mac-requirement.mjs` re-signs the app with the designated requirement `identifier "<appId>"`. An installed copy accepts an update only if the update meets that requirement, and the macOS updater installs only from the zip.
-- A macOS release without that requirement installs as an update once (seen in a local test). The installed copy then has the default ad-hoc requirement, which pins the exact build; in another local test, that requirement rejected the next update. electron-builder only logs a warning when it skips `afterSign`, so step 9 checks the requirement. The requirement names the app id: a change of app id after a release would stop macOS updates of installed copies *(inferred, untested)*.
+- A macOS release without that requirement installs as an update once (seen in a local test). The installed copy then has the default ad-hoc requirement, which pins the exact build; in another local test, that requirement rejected the next update. electron-builder only logs a warning when it skips `afterSign`, so step 9 checks the requirement. The requirement names the app id: a change of app id after a release would stop macOS updates of installed copies *(inferred, untested)*. The rename changed the app id from `com.electron.exiled-exchange-2` to `io.github.foo-l.exile-emporium` after v0.17.0-beta.1, so this applies to copies of that release.
 
 ## Result of the first release
 
@@ -62,11 +63,11 @@ v0.17.0-beta.1, 2026-12-11: tag on `37b03e77` (merge of #186), Build run 4879091
 Run once before the first release, on the fork only. It runs steps 5 to 9 on a test version and is never published. A later dry run keeps a `-dryrun.N` version: copies of a beta version skip tags of another pre-release kind *(same source as the rule on tags, not run)*, and its step 6 deletes the tag with the draft.
 
 1. On a branch `release/dry-run-1` from `master`, set the version `0.17.0-dryrun.1` in the places of step 2, commit, and push the branch to `origin`.
-2. Create the draft: `gh release create v0.17.0-dryrun.1 --repo foo-l/Exiled-Exchange-2 --draft --prerelease --title "dry run" --target <commit> --notes "Dry run, do not publish"`.
+2. Create the draft: `gh release create v0.17.0-dryrun.1 --repo foo-l/Exile-Emporium --draft --prerelease --title "dry run" --target <commit> --notes "Dry run, do not publish"`.
 3. Tag and push: `git tag -a v0.17.0-dryrun.1 -m "dry run" <commit>`, then `git push origin v0.17.0-dryrun.1`.
 4. Check as in steps 7 to 9: exactly one draft, with the files of step 8 named with `0.17.0-dryrun.1`; each `latest*.yml` gives that version and the `sha512` of its file; each package starts on its system, with the `licenses` folder inside and an `app-update.yml` that names the fork's repository.
-5. Check that a build that is not of a tag uploads nothing: `gh workflow run main.yml --repo foo-l/Exiled-Exchange-2 --ref release/dry-run-1`. After it ends, the file ids and `updated_at` of the draft in `gh api repos/foo-l/Exiled-Exchange-2/releases` are unchanged.
-6. Clean up: `gh release delete v0.17.0-dryrun.1 --repo foo-l/Exiled-Exchange-2 --cleanup-tag --yes` (deleting the tag needs the owner's bypass of the tag ruleset), `git tag -d v0.17.0-dryrun.1`, and `git push origin --delete release/dry-run-1`.
+5. Check that a build that is not of a tag uploads nothing: `gh workflow run main.yml --repo foo-l/Exile-Emporium --ref release/dry-run-1`. After it ends, the file ids and `updated_at` of the draft in `gh api repos/foo-l/Exile-Emporium/releases` are unchanged.
+6. Clean up: `gh release delete v0.17.0-dryrun.1 --repo foo-l/Exile-Emporium --cleanup-tag --yes` (deleting the tag needs the owner's bypass of the tag ruleset), `git tag -d v0.17.0-dryrun.1`, and `git push origin --delete release/dry-run-1`.
 
 ### Result, 2026-12-11
 
@@ -87,52 +88,52 @@ Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`)
    - `version` in `main/package.json`, and `version` and `packages[""].version` in `main/package-lock.json`: `npm version 0.17.0 --no-git-tag-version` in `main/` changes all three.
    - The first entry of the Version dropdown in `.github/ISSUE_TEMPLATE/bug-report.yml`: add `0.17.0` at the top and raise that field's `default` by one, so it still selects "Change me" (`.github/AGENTS.md`).
    - `appVersion` in `docs/.vitepress/config.js`, which builds the download links.
-   - The file names in `README.md`, "Install and start" (`Exiled-Exchange-2-Setup-0.17.0.exe` and the others).
+   - The file names in `README.md`, "Install and start" (`Exile-Emporium-Setup-0.17.0.exe` and the others). v0.17.0-beta.1 was published as `Exiled-Exchange-2-...`, and `README.md`, the links of `docs/guide/download.md` and the pattern in `scripts/check-versions.py` keep that name while it is the newest release. The version bump to v0.17.0-beta.2 switches all three to `Exile-Emporium-...` and removes the first paragraph of the beta.1 notices in `README.md` and `docs/guide/download.md`, with the sentence in `docs/guide/download.md` that points to its notice. The second paragraph, for people who have 0.17.0-beta.1, stays until v0.17.0.
 
    Run `python3 scripts/check-versions.py`.
 3. **Move the changelog** in the same pull request. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.17.0] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, and at the bottom change the `[Unreleased]` link and add the link of the new version above those of earlier releases:
 
    ```text
-   [Unreleased]: https://github.com/foo-l/Exiled-Exchange-2/compare/v0.17.0...master
-   [0.17.0]: https://github.com/foo-l/Exiled-Exchange-2/releases/tag/v0.17.0
+   [Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0...master
+   [0.17.0]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0
    ```
 4. **Merge** the pull request after the required checks pass. Wait for its Build on `master`; it publishes nothing.
 5. **Create the draft release**, so that the three package jobs upload into one release *(done in the dry run)*:
 
    ```sh
-   gh release create v0.17.0 --repo foo-l/Exiled-Exchange-2 --draft --title "<name> v0.17.0" --target <merge commit> --notes "Draft"
+   gh release create v0.17.0 --repo foo-l/Exile-Emporium --draft --title "Exile Emporium v0.17.0" --target <merge commit> --notes "Draft"
    ```
 
    Add `--prerelease` for an `X.Y.Z-beta.N` version. Without the draft, each package job that finds no release creates one; jobs that run at the same time could create two drafts.
 6. **Tag the merge commit and push the tag:**
 
    ```sh
-   git tag -a v0.17.0 -m "<name> 0.17.0" <merge commit>
+   git tag -a v0.17.0 -m "Exile Emporium 0.17.0" <merge commit>
    git push origin v0.17.0
    ```
 
    `git cat-file -t v0.17.0` must print `tag`, not `commit`.
 7. **Wait for the Build of the tag.** All four jobs (`renderer` and three `package` jobs) must pass. A `package (macos-15)` job that waits for a runner holds up the release.
-8. **Check the draft's files.** Expected, as in the dry run:
+8. **Check the draft's files.** Expected, the same 11 files as in the dry run, under the new name:
 
    | System | Files |
    | --- | --- |
-   | Windows | `Exiled-Exchange-2-Setup-0.17.0.exe` and its `.blockmap` (installer), `Exiled-Exchange-2-0.17.0.exe` (portable), `latest.yml` |
-   | macOS | `Exiled-Exchange-2-0.17.0-universal.dmg` and its `.blockmap`, `Exiled-Exchange-2-0.17.0-universal-mac.zip`, its blockmap as `Exiled.Exchange.2-0.17.0-universal-mac.zip.blockmap`, `latest-mac.yml` |
-   | Linux | `Exiled-Exchange-2-0.17.0.AppImage`, `latest-linux.yml` |
+   | Windows | `Exile-Emporium-Setup-0.17.0.exe` and its `.blockmap` (installer), `Exile-Emporium-0.17.0.exe` (portable), `latest.yml` |
+   | macOS | `Exile-Emporium-0.17.0-universal.dmg` and its `.blockmap`, `Exile-Emporium-0.17.0-universal-mac.zip`, its blockmap as `Exile.Emporium-0.17.0-universal-mac.zip.blockmap`, `latest-mac.yml` |
+   | Linux | `Exile-Emporium-0.17.0.AppImage`, `latest-linux.yml` |
 
-   The names follow `productName`, so they change with the rename; update this table then. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it. `latest-mac.yml` must list the zip: the macOS updater installs only from it.
-9. **Validate the packages** on each system (`roadmap.md`, "The first release"): install or start the package, check that Settings > About shows 0.17.0, that the `cv-ocr` folder is in the package with its `licenses/`, that the `licenses` folder next to it has every file listed under "Licence texts in the package" in `THIRD_PARTY_NOTICES.md`, and that an update check reaches the fork's release. On macOS, follow [`macos-qa.md`](macos-qa.md), and check the signature of the app from the dmg: `codesign -d -r- "Exiled Exchange 2.app"` must print `designated => identifier "<appId>"` (today `com.electron.exiled-exchange-2`), not a `cdhash`, and `codesign --verify --deep --strict "Exiled Exchange 2.app"` must pass. Do not publish a macOS build that fails this (see "How the build publishes").
+   The names follow `productName`. The dry run and v0.17.0-beta.1 had the old ones, `Exiled-Exchange-2-...` and `Exiled.Exchange.2-...`; the names above are expected and have not been seen on a build yet. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it. `latest-mac.yml` must list the zip: the macOS updater installs only from it.
+9. **Validate the packages** on each system (`roadmap.md`, "The first release"): install or start the package, check that Settings > About shows 0.17.0, that the `cv-ocr` folder is in the package with its `licenses/`, that the `licenses` folder next to it has every file listed under "Licence texts in the package" in `THIRD_PARTY_NOTICES.md`, and that an update check reaches the fork's release. On macOS, follow [`macos-qa.md`](macos-qa.md), and check the signature of the app from the dmg: `codesign -d -r- "Exile Emporium.app"` must print `designated => identifier "<appId>"` (today `io.github.foo-l.exile-emporium`), not a `cdhash`, and `codesign --verify --deep --strict "Exile Emporium.app"` must pass. Do not publish a macOS build that fails this (see "How the build publishes").
 10. **Write the notes** from the template below, in place of the draft text.
 11. **Publish only after the owner says so.** Leave "Set as a pre-release" off for a plain version such as v0.17.0, and tick it for `X.Y.Z-beta.N`. Publishing a plain version makes it the latest release, which installed copies of a plain version look for. A pre-release never becomes the latest release; copies of a beta version find it through its tag (see "Rules").
-12. **After publishing:** `gh release verify v0.17.0 -R foo-l/Exiled-Exchange-2` and `gh release verify-asset v0.17.0 <downloaded file> -R foo-l/Exiled-Exchange-2` must pass. Then, in one PR: add the release to `maintainers/history.md` and update `maintainers/status.md`; correct every sentence in `README.md`, `docs/` and `.github/` that the release made false, such as which release is the only or the newest one, whether it is a pre-release, and what has been tested (`git grep -n -i -E "pre-release|beta|only release|newest release" README.md docs .github`). The download page takes its links and its pre-release note from `appVersion` (step 2) and needs no edit. Pages builds on a push to `master` that changes `docs/`, so the site names the new version from the merge of step 4, before its files are published: keep the time between step 4 and step 11 short. Then check the download page of the documentation site against the published files.
+12. **After publishing:** `gh release verify v0.17.0 -R foo-l/Exile-Emporium` and `gh release verify-asset v0.17.0 <downloaded file> -R foo-l/Exile-Emporium` must pass. Then, in one PR: add the release to `maintainers/history.md` and update `maintainers/status.md`; correct every sentence in `README.md`, `docs/` and `.github/` that the release made false, such as which release is the only or the newest one, whether it is a pre-release, and what has been tested (`git grep -n -i -E "pre-release|beta|only release|newest release" README.md docs .github`). The download page takes its links and its pre-release note from `appVersion` (step 2) and needs no edit. Pages builds on a push to `master` that changes `docs/`, so the site names the new version from the merge of step 4, before its files are published: keep the time between step 4 and step 11 short. Then check the download page of the documentation site against the published files.
 
 ## Release notes template
 
 Replace each `<...>` and drop the lines that do not apply.
 
 ```markdown
-<name> is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (upstream `dev` up to `<commit>`), itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). It is maintained separately, under the MIT licence. Report issues at https://github.com/foo-l/Exiled-Exchange-2/issues.
+Exile Emporium is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (upstream `dev` up to `<commit>`), itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). It is maintained separately, under the MIT licence. Report issues at https://github.com/foo-l/Exile-Emporium/issues.
 
 ## What changed
 
@@ -160,11 +161,11 @@ Not tested: <everything the table does not cover>.
 ## Verify the download
 
 - Each `latest.yml`, `latest-mac.yml` and `latest-linux.yml` gives the base64 sha512 of its file. Compare with `openssl dgst -sha512 -binary <file> | base64`.
-- With the GitHub CLI: `gh release verify vX.Y.Z -R foo-l/Exiled-Exchange-2` checks the release, and `gh release verify-asset vX.Y.Z <file> -R foo-l/Exiled-Exchange-2` checks a downloaded file.
+- With the GitHub CLI: `gh release verify vX.Y.Z -R foo-l/Exile-Emporium` checks the release, and `gh release verify-asset vX.Y.Z <file> -R foo-l/Exile-Emporium` checks a downloaded file.
 
 ## Licence
 
-MIT: [LICENSE](https://github.com/foo-l/Exiled-Exchange-2/blob/vX.Y.Z/LICENSE). Third-party licences: [THIRD_PARTY_NOTICES.md](https://github.com/foo-l/Exiled-Exchange-2/blob/vX.Y.Z/THIRD_PARTY_NOTICES.md).
+MIT: [LICENSE](https://github.com/foo-l/Exile-Emporium/blob/vX.Y.Z/LICENSE). Third-party licences: [THIRD_PARTY_NOTICES.md](https://github.com/foo-l/Exile-Emporium/blob/vX.Y.Z/THIRD_PARTY_NOTICES.md).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 ```

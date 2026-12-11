@@ -4,7 +4,7 @@ Before changing this repository, read [`maintainers/status.md`](maintainers/stat
 
 ## Repository and collaboration rules
 
-- This is the user's fork: `foo-l/Exiled-Exchange-2`. Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
+- This is the user's fork: `foo-l/Exile-Emporium` (Exile Emporium, a fork of `Kvan7/Exiled-Exchange-2`). Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
 - Changes from upstream come in only through the procedure in [`maintainers/upstream-sync.md`](maintainers/upstream-sync.md).
 - Check the fork's open PRs before opening a PR; avoid duplicate fixes and overlapping work.
 - Work one roadmap phase at a time. Finish and merge the active phase before starting the next branch, based on the latest fork `master`.

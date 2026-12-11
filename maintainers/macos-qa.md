@@ -1,14 +1,14 @@
 # macOS compatibility checklist
 
-Run this checklist on both Apple Silicon and Intel Macs where available. Record the macOS version, EE2 architecture, CrossOver or Whisky version, PoE2 version, locale, and display mode with each result.
+Run this checklist on both Apple Silicon and Intel Macs where available. Record the macOS version, Exile Emporium architecture, CrossOver or Whisky version, PoE2 version, locale, and display mode with each result.
 
 ## Accessibility permission
 
-- Launch with EE2 absent from System Settings > Privacy & Security > Accessibility.
+- Launch with Exile Emporium absent from System Settings > Privacy & Security > Accessibility.
 - Confirm the setup dialog explains why permission is needed and offers Open Accessibility Settings and Quit.
-- Grant access and confirm EE2 continues without a relaunch.
-- Deny access, return to EE2, and confirm the dialog remains actionable instead of exiting after a short timeout.
-- Select Quit and confirm EE2 exits cleanly.
+- Grant access and confirm Exile Emporium continues without a relaunch.
+- Deny access, return to Exile Emporium, and confirm the dialog remains actionable instead of exiting after a short timeout.
+- Select Quit and confirm Exile Emporium exits cleanly.
 
 ## Item copy under CrossOver or Whisky
 

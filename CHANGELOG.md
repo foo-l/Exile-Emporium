@@ -4,6 +4,16 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- The About page credits Exiled Exchange 2 and Awakened PoE Trade, and says that the app isn't affiliated with or endorsed by Grinding Gear Games (#189).
+
+### Changed
+
+- The app is now called Exile Emporium. It has its own app id, installer and settings folder (`exile-emporium`). On its first start it copies the settings of Exiled Exchange 2 once and does not change them (#188, #189).
+- A copy of 0.17.0-beta.1 is not expected to update itself to Exile Emporium on macOS and Windows, because the app id changed; not tested. Download the new package and remove the old app (#188).
+- The repository is now `foo-l/Exile-Emporium`, and the documentation is at <https://foo-l.github.io/Exile-Emporium/> (#190).
+
 ## [0.17.0-beta.1] - 2026-12-11
 
 Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` branch up to `42a2b79f` (numbered 0.16.4 there).
@@ -95,5 +105,5 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exiled-Exchange-2/compare/v0.17.0-beta.1...master
-[0.17.0-beta.1]: https://github.com/foo-l/Exiled-Exchange-2/releases/tag/v0.17.0-beta.1
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.1...master
+[0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.1

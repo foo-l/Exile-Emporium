@@ -22,7 +22,7 @@ On this page:
 
 - [Unknown Item](#unknown-item)
 - [An error occurred while parsing the item](#an-error-occurred-while-parsing-the-item)
-- [POE2 language doesn't match EE2](#poe2-language-doesn-t-match-ee2)
+- [POE2 language doesn't match Exile Emporium](#poe2-language-doesn-t-match-exile-emporium)
 - [Not recognized modifier](#not-recognized-modifier)
 - [No new data found](#no-new-data-found)
 - [Item text could not be copied](#item-text-could-not-be-copied)
@@ -42,7 +42,7 @@ On this page:
 
 **Cause:** the item's base type, or a unique item's name, is neither in the item data bundled with the app nor in the trade site's item list the app has downloaded. Non-unique Heist contracts and Sentinels, which are Path of Exile 1 items, also show this message.
 
-**Fix:** press **Reload fallback data** in the message box. The app downloads the trade site's lists of items and stats. If it shows "Found N items and N stats", press **Retry Item**. If the item is still unknown, it needs an app update; report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues) with the item text the app shows below the message.
+**Fix:** press **Reload fallback data** in the message box. The app downloads the trade site's lists of items and stats. If it shows "Found N items and N stats", press **Retry Item**. If the item is still unknown, it needs an app update; report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text the app shows below the message.
 
 ## An error occurred while parsing the item
 
@@ -51,12 +51,12 @@ On this page:
 
 **Cause:** the copied text does not have the layout the app expects: its first line is not "Item Class:" in the app's language and the language could not be recognized, the name line is missing, or the parser failed.
 
-**Fix:** report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
+**Fix:** report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
 
-## POE2 language doesn't match EE2
+## POE2 language doesn't match Exile Emporium
 
-> **POE2 language doesn't match EE2**\
-> POE2 is set to (game language) but EE2 is currently set to (app language)
+> **POE2 language doesn't match Exile Emporium**\
+> POE2 is set to (game language) but Exile Emporium is currently set to (app language)
 
 **Cause:** the game copies item text in its own language, and the app reads item text only in the language chosen in its settings.
 
@@ -68,7 +68,7 @@ A modifier line in the price check has an orange warning sign and the text "Not 
 
 **Cause:** the app's stat data has no match for that line, usually because the modifier is new or its wording changed. The line is not used in the search.
 
-**Fix:** press **Reload fallback data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues) with the item text.
+**Fix:** press **Reload fallback data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text.
 
 ## No new data found
 
@@ -135,7 +135,7 @@ Other update messages in **About**: "You can download it from GitHub" means this
 
 A dialog at start:
 
-> **Exiled Exchange 2 needs Accessibility permission to run.**
+> **Exile Emporium needs Accessibility permission to run.**
 
 **Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission.
 
@@ -147,7 +147,7 @@ A dialog on Windows:
 
 > Path of Exile 2 is running with administrator rights.
 >
-> You need to restart Exiled Exchange 2 with administrator rights.
+> You need to restart Exile Emporium with administrator rights.
 
 The log has the line `error [Overlay] PoE2 is running with administrator rights`.
 
@@ -170,7 +170,7 @@ These problems show no message in the app. Look for the line in **Debug**.
 | `Failed to register a shortcut "...". It is already registered by another application.` | Another program owns that key combination. | Choose another hotkey, or change it in the other program. |
 | `Found 2 log files, please enter one into settings:` or `No log file found` | Only with **Allow reading of Client.txt file** on and **PoE log file** empty. The app looks for `Client.txt` in the usual places (two on Windows and Linux, one on macOS) and found two, or none. | Set **PoE log file** in **General**. |
 | `Multiple game windows were found; using the Path of Exile 2 default.` | More than one game window is open. | Set **PoE window title** in **General**, then restart the app. |
-| `No supported game window is open yet; EE2 attaches when one opens.` | No window title matched a game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
+| `No supported game window is open yet; Exile Emporium attaches when one opens.` | No window title matched a game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
 | `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game, and the app does not check again, for example on Linux Wayland. | Start the game before the app, or set **PoE window title** and restart the app. |
 | `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. | Use the app with Path of Exile 2. |
 | `macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting.` | Without Screen Recording permission, macOS does not give the app window titles. | Grant Screen Recording and restart the app, or set **PoE window title**. |

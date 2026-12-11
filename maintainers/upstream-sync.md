@@ -7,7 +7,7 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 ## Rules that do not bend
 
 - Upstream is read-only. Fetch from it. Never push to it, comment on it, or open an issue or pull request there.
-- Changes reach `master` only through a pull request on `foo-l/Exiled-Exchange-2`.
+- Changes reach `master` only through a pull request on `foo-l/Exile-Emporium`.
 - One sync at a time: a run first checks for an open sync pull request (step 1) or a `sync/upstream-` branch that an earlier run left on the fork (`git ls-remote --heads origin 'sync/upstream-*'`), and continues that one instead of opening a second.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
@@ -29,7 +29,7 @@ git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/maste
 The fork follows `upstream/dev`, the branch it already contains. `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
 
 - No commits listed: stop. Open nothing and change nothing.
-- An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exiled-Exchange-2 --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits.
+- An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exile-Emporium --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits.
 
 ### 2. Choose how far to merge
 
@@ -59,6 +59,7 @@ Always keep the fork's side for:
 - release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
 - the fork's dataParser test setup: `dataParser/tests/conftest.py`, the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, `dataParser/requirements-dev.txt`, and the fork's fixes to the tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
+- the fork's name, Exile Emporium, wherever upstream writes "Exiled Exchange 2", "EE2", "exiled-exchange-2" or "流亡交易所" as the app's name: `renderer/public/data/*/app_i18n.json`, `renderer/index.html`, `renderer/src/web/settings/about.vue`, `renderer/src/web/overlay/LoadingAnimation.vue`, `renderer/src/web/price-check/PriceCheckWindow.vue`, `renderer/src/web/library/settings-library.vue`, `main/electron-builder.yml`, `main/package.json`, `renderer/package.json`, the root `package.json`, `main/src/main.ts`, `main/src/AppTray.ts`, `main/src/windowing/OverlayWindow.ts`, `README.md` and `docs/`. Take upstream's change to the rest of those lines. Tests fail when the old name comes back, but only for some of these files. `renderer/specs/app-name.test.ts` reads `renderer/index.html` and the `app_i18n.json` files. `main/specs/app-identity.test.ts` reads `name` in `main/package.json` and `renderer/package.json`, `appId`, `productName` and `repo` in `main/electron-builder.yml`, and `main/src/main.ts`, `main/src/AppTray.ts` and `main/src/windowing/OverlayWindow.ts`. `renderer/e2e/settings.e2e.ts` reads the name on the About page. `LoadingAnimation.vue`, `PriceCheckWindow.vue`, `settings-library.vue`, the root `package.json`, `README.md` and `docs/` have no such test, and upstream can add the name in a file that is not listed here. So, when the merge has no conflicts left, search the lines it adds: `git diff origin/master | grep -E '^\+.*(Exiled Exchange 2|EE2|exiled-exchange-2|流亡交易所)'`. A hit that names upstream's app or repository stays
 
 Look harder at:
 

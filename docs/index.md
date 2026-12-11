@@ -1,10 +1,10 @@
 ---
-title: Exiled Exchange 2
+title: Exile Emporium
 ---
 
-# Exiled Exchange 2
+# Exile Emporium
 
-Exiled Exchange 2 is an overlay for Path of Exile 2. Hover an item in the game and press a hotkey. The app copies the item text, shows the item's stats and searches the official trade site for similar items.
+Exile Emporium is an overlay for Path of Exile 2. Hover an item in the game and press a hotkey. The app copies the item text, shows the item's stats and searches the official trade site for similar items.
 
 ![A unique helmet priced in Path of Exile 2](/images/UniqueCheck.png)
 
@@ -31,6 +31,6 @@ The fork's changes have automated tests that use stand-ins for the game. No one 
 
 ## Credits
 
-This is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7, which is derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) by SnosMe. The fork's code and issues are at [foo-l/Exiled-Exchange-2](https://github.com/foo-l/Exiled-Exchange-2).
+Exile Emporium is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7, which is derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) by SnosMe. The fork's code and issues are at [foo-l/Exile-Emporium](https://github.com/foo-l/Exile-Emporium).
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

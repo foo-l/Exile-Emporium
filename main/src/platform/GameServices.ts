@@ -1,5 +1,9 @@
 import type { BrowserWindow, Rectangle } from "electron";
-import type { GameWindowTarget, HostEnvironment } from "@ipc/HostEnvironment";
+import type {
+  GameVersion,
+  GameWindowTarget,
+  HostEnvironment,
+} from "@ipc/HostEnvironment";
 
 export interface GameInputPort {
   keyTap: (key: number, modifiers?: number[]) => void;
@@ -19,7 +23,9 @@ export interface GameWindowPort {
     title: string,
     allowWindowDiscovery: boolean,
   ) => Promise<GameWindowTarget>;
-  onAttach: (cb: (hasAccess: boolean | undefined) => void) => void;
+  onAttach: (
+    cb: (hasAccess: boolean | undefined, gameVersion: GameVersion) => void,
+  ) => void;
   captureScreenshot: () => Promise<Uint8Array>;
   detectHostEnvironment: (
     enumerateWindows: boolean,

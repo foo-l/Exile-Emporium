@@ -6,7 +6,7 @@ Nothing in this file was timed or run against the game. The sizes are estimates 
 
 ## What is done instead, now
 
-Decided by the owner and built as its own pull request (see `history.md`): when the app finds a PoE 1 window, it still attaches to it and says once that it prices Path of Exile 2 items only, and names Awakened PoE Trade, the PoE 1 tool this app descends from. Awakened PoE Trade is maintained and has the same licence (MIT); its newest release seen on 2026-12-11 was v3.30.103 of 2026-11-30. Both apps use the same default hotkeys (Shift + Space, F5, F9 and the price check key), so a user who runs both changes them in one.
+Decided by the owner and built in #221: when the app finds a PoE 1 window, it still attaches to it and says once that it prices Path of Exile 2 items only, and names Awakened PoE Trade, the PoE 1 tool this app descends from. Awakened PoE Trade is maintained and has the same licence (MIT); its newest release seen on 2026-12-11 was v3.30.103 of 2026-11-30. Both apps use the same default hotkeys (Shift + Space, F5, F9 and the price check key), so a user who runs both changes them in one.
 
 ## Where the app stands today
 

@@ -311,7 +311,17 @@ describe("GameWindow overlay events", () => {
     game.onAttach(onAttach);
     OverlayController.events.emit("attach", { hasAccess: false });
 
-    expect(onAttach).toHaveBeenCalledWith(false);
+    expect(onAttach).toHaveBeenCalledWith(false, "unknown");
     expect(game.uiSidebarWidth).toBe(370);
+  });
+
+  it("tells the attach callback which game the window belongs to", async () => {
+    getSources.mockResolvedValue([source("Path of Exile")]);
+    const game = await attached("");
+    const onAttach = vi.fn();
+    game.onAttach(onAttach);
+    OverlayController.events.emit("attach", { hasAccess: true });
+
+    expect(onAttach).toHaveBeenCalledWith(true, "poe1");
   });
 });

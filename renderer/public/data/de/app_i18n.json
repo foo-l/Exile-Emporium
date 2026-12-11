@@ -2,6 +2,8 @@
   "please_wait": "Bitte warten…",
   "choose_file": "Datei auswählen",
   "app_is_ready": "Bereit und läuft im Hintergrund",
+  "poe1_window": "Das ist ein Fenster von Path of Exile 1",
+  "poe1_window_hint": "Gegenstände werden als Gegenstände von Path of Exile 2 gelesen und bewertet, die Ergebnisse hier sind deshalb falsch. Für Path of Exile 1 nutze Awakened PoE Trade.",
   "reopen_settings": "Drücke {0}, um die Bearbeitung fortzusetzen.",
   "seconds": "Sekunden",
   "league": "Liga",

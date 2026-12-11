@@ -8,7 +8,7 @@ import type { ServerEvents } from "../server";
 import { appPageUrl } from "../host-files/requestGuards";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindowPort } from "../platform/GameServices";
-import type { GameWindowTarget } from "@ipc/HostEnvironment";
+import type { GameVersion, GameWindowTarget } from "@ipc/HostEnvironment";
 
 export class OverlayWindow {
   public isInteractable = false;
@@ -176,7 +176,10 @@ export class OverlayWindow {
     }
   };
 
-  private handleOverlayAttached = (hasAccess?: boolean) => {
+  private handleOverlayAttached = (
+    hasAccess: boolean | undefined,
+    gameVersion: GameVersion,
+  ) => {
     if (hasAccess === false) {
       this.logger.write(
         "error [Overlay] PoE2 is running with administrator rights",
@@ -192,7 +195,7 @@ export class OverlayWindow {
     } else {
       this.server.sendEventTo("broadcast", {
         name: "MAIN->OVERLAY::overlay-attached",
-        payload: undefined,
+        payload: { gameVersion },
       });
     }
     this.syncWindowVisibility();

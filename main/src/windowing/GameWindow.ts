@@ -6,7 +6,7 @@ import {
   detectHostEnvironmentFromSources,
   resolveGameWindowTarget,
 } from "@ipc/HostEnvironment";
-import type { GameWindowTarget } from "@ipc/HostEnvironment";
+import type { GameVersion, GameWindowTarget } from "@ipc/HostEnvironment";
 import { pollFor } from "@ipc/waitUntil";
 
 const REDETECT_INTERVAL_MS = 5_000;
@@ -191,9 +191,11 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     }
   }
 
-  onAttach(cb: (hasAccess: boolean | undefined) => void) {
+  onAttach(
+    cb: (hasAccess: boolean | undefined, gameVersion: GameVersion) => void,
+  ) {
     OverlayController.events.on("attach", (e: AttachEvent) => {
-      cb(e.hasAccess);
+      cb(e.hasAccess, this.targetResolution?.gameVersion ?? "unknown");
     });
   }
 

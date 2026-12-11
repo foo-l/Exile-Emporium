@@ -21,7 +21,8 @@ Owner decision of 2026-12-11; the owner left the timing to the maintainer.
 - `main/electron-builder.yml` publishes to GitHub, owner `foo-l`, repository `Exiled-Exchange-2`. The release tag is `v` plus `version` in `main/package.json`.
 - With `onTag`, only a build of a `v*` tag publishes. It uploads to the draft release of that tag, or creates a draft when there is none. A `master` build or a manual run builds the packages and the `latest*.yml` files but uploads nothing, so it cannot replace the files of a draft. *(From electron-builder 26.18.1 `PublishManager.js` and `gitHubPublisher.js`; untested on the fork.)*
 - The `macos-15` job can wait for a runner. It found none on the merges of #86, #89, #90 and #91; the Build on `616724b8` built all three packages again. A missing runner leaves the draft without the macOS files.
-- macOS packages are not signed (`identity: null`).
+- macOS packages are signed ad hoc (`identity: "-"`), with no Apple Developer ID and no notarization. The `afterSign` hook `main/build/mac-requirement.mjs` re-signs the app with the designated requirement `identifier "<appId>"`. An installed copy accepts an update only if the update meets that requirement, and the macOS updater installs only from the zip.
+- A macOS release without that requirement installs as an update once (seen in a local test). The installed copy then has the default ad-hoc requirement, which pins the exact build; in another local test, that requirement rejected the next update. electron-builder only logs a warning when it skips `afterSign`, so step 9 checks the requirement. The requirement names the app id: a change of app id after a release would stop macOS updates of installed copies *(inferred, untested)*.
 
 ## Steps
 
@@ -57,21 +58,21 @@ Owner decision of 2026-12-11; the owner left the timing to the maintainer.
    ```
 
 7. **Wait for the Build of the tag.** All four jobs (`renderer` and three `package` jobs) must pass. A `package (macos-15)` job that waits for a runner holds up the release.
-8. **Check the draft's files.** Expected, from the names of upstream's v0.16.3 release *(untested on the fork)*:
+8. **Check the draft's files.** Expected, from the names of upstream's v0.16.3 release and, for the macOS zip, a local build *(untested on the fork)*:
 
    | System | Files |
    | --- | --- |
    | Windows | `Exiled-Exchange-2-Setup-0.17.0.exe` and its `.blockmap` (installer), `Exiled-Exchange-2-0.17.0.exe` (portable), `latest.yml` |
-   | macOS | `Exiled-Exchange-2-0.17.0-universal.dmg` and its `.blockmap`, `latest-mac.yml` |
+   | macOS | `Exiled-Exchange-2-0.17.0-universal.dmg` and its `.blockmap`, `Exiled-Exchange-2-0.17.0-universal-mac.zip` and its `.blockmap`, `latest-mac.yml` |
    | Linux | `Exiled-Exchange-2-0.17.0.AppImage`, `latest-linux.yml` |
 
-   The names follow `productName`, so they change with the rename; update this table then. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it.
-9. **Validate the packages** on each system (`roadmap.md`, "The first release"): install or start the package, check that Settings > About shows 0.17.0, that the `cv-ocr` folder is in the package with its `licenses/`, and that an update check reaches the fork's release. On macOS, follow [`macos-qa.md`](macos-qa.md).
-10. **Write the notes.** Replace the draft text with the `[0.17.0]` section of `CHANGELOG.md`. Add what is untested on each system, how to open an unsigned app on macOS, a link to `THIRD_PARTY_NOTICES.md`, and the line "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+   The names follow `productName`, so they change with the rename; update this table then. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it. `latest-mac.yml` must list the zip: the macOS updater installs only from it.
+9. **Validate the packages** on each system (`roadmap.md`, "The first release"): install or start the package, check that Settings > About shows 0.17.0, that the `cv-ocr` folder is in the package with its `licenses/`, and that an update check reaches the fork's release. On macOS, follow [`macos-qa.md`](macos-qa.md), and check the signature of the app from the dmg: `codesign -d -r- "Exiled Exchange 2.app"` must print `designated => identifier "<appId>"` (today `com.electron.exiled-exchange-2`), not a `cdhash`, and `codesign --verify --deep --strict "Exiled Exchange 2.app"` must pass. Do not publish a macOS build that fails this (see "How the build publishes").
+10. **Write the notes.** Replace the draft text with the `[0.17.0]` section of `CHANGELOG.md`. Add what is untested on each system, how to open the app the first time on macOS (it is signed ad hoc, not with an Apple Developer ID), that macOS automatic updates are experimental, a link to `THIRD_PARTY_NOTICES.md`, and the line "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
 11. **Publish only after the owner says so.** Leave "Set as a pre-release" off for v0.17.0 (see "First release"). Publishing makes the tag's release the latest one, which installed copies of the fork look for.
 12. **After publishing:** remove the "No fork release has been published yet" note from `README.md`, check the download page of the documentation site against the published files, add the release to `maintainers/history.md` and update `maintainers/status.md`.
 
 ## Not yet decided
 
 - A version policy beyond the first release (which changes raise the minor or patch number).
-- Signing and notarization for macOS, and signing for Windows.
+- Developer ID signing and notarization for macOS, and signing for Windows.

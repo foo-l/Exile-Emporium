@@ -6,7 +6,7 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 
 - `src/main.ts`: entry point; see [src/AGENTS.md](src/AGENTS.md).
 - `build/script.mjs`: esbuild build and OCR asset download, run by `npm run dev` and `npm run build`.
-- `electron-builder.yml`: packaging. Ships `dist/main.js`, `dist/vision.js`, `../renderer/dist`, and `build/cv-ocr` as the `cv-ocr` extra resource.
+- `electron-builder.yml`: packaging. Ships `dist/main.js`, `dist/vision.js`, `../renderer/dist`, and `build/cv-ocr` as the `cv-ocr` extra resource. macOS gets a universal dmg and zip, signed ad hoc; the zip and `latest-mac.yml` are what macOS updates install from, and `build/mac-requirement.mjs` sets the requirement they depend on.
 - `specs/`: vitest unit tests of `src/`; see [specs/AGENTS.md](specs/AGENTS.md).
 - `ocr-languages.json`: OCR language to Tesseract model map, the pinned `tessdata_fast` revision and a SHA-256 per model.
 - `third-party-licenses/`: Apache-2.0 (Tesseract, OpenCV) and Awakened PoE Trade MIT texts. `build/script.mjs` copies them into `build/cv-ocr/licenses`, so they ship with the OCR assets; keep both.

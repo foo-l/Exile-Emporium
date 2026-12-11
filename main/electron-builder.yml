@@ -7,6 +7,7 @@ npmRebuild: false
 toolsets:
   appimage: 1.0.3
 artifactBuildCompleted: "build/apprun-patch.test.mjs"
+afterSign: "build/mac-requirement.mjs"
 files:
   - "package.json"
   - from: "dist"
@@ -35,7 +36,12 @@ mac:
     - target: "dmg"
       arch:
         - "universal"
-  identity: null
+    # The updater installs from the zip.
+    - target: "zip"
+      arch:
+        - "universal"
+  # Ad-hoc signature; build/mac-requirement.mjs sets the designated requirement.
+  identity: "-"
   x64ArchFiles: "*"
 appImage:
   executableArgs:

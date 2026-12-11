@@ -2,10 +2,13 @@
 
 import json
 import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def extract_version_from_readme():
-    with open("README.md", "r") as file:
+    with open(ROOT / "README.md", "r") as file:
         content = file.read()
     match = re.search(r"Exiled-Exchange-2-Setup-(\d+\.\d+\.\d+)", content)
     if match:
@@ -14,7 +17,7 @@ def extract_version_from_readme():
 
 
 def extract_version_from_bug_report():
-    with open(".github/ISSUE_TEMPLATE/bug-report.yml", "r") as file:
+    with open(ROOT / ".github/ISSUE_TEMPLATE/bug-report.yml", "r") as file:
         for line in file:
             match = re.match(r"^\s*-\s*(\d+\.\d+\.\d+)", line)
             if match:
@@ -23,7 +26,7 @@ def extract_version_from_bug_report():
 
 
 def extract_version_from_config():
-    with open("docs/.vitepress/config.js", "r") as file:
+    with open(ROOT / "docs/.vitepress/config.js", "r") as file:
         content = file.read()
     match = re.search(r"appVersion: \'(\d+\.\d+\.\d+)\'", content)
     if match:
@@ -32,13 +35,13 @@ def extract_version_from_config():
 
 
 def extract_version_from_package_json():
-    with open("main/package.json", "r") as file:
+    with open(ROOT / "main/package.json", "r") as file:
         package_data: dict[str, str] = json.load(file)  # pyright: ignore[reportAny]
     return package_data["version"]
 
 
 def extract_version_from_package_lock():
-    with open("main/package-lock.json", "r") as file:
+    with open(ROOT / "main/package-lock.json", "r") as file:
         package_lock_data: dict[str, dict[str, dict[str, str]]] = json.load(file)  # pyright: ignore[reportAny]
     top_version = package_lock_data["version"]
     packages_version = package_lock_data["packages"][""]["version"]

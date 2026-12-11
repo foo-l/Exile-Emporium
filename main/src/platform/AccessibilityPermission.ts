@@ -36,11 +36,12 @@ const FIRST_ROUND = {
   detail:
     'In System Settings, open Privacy & Security > Accessibility and turn on Exile Emporium. macOS 27 names this list "Device Control and Data Access". If Exile Emporium is not in the list, add it with the + button. The app starts by itself once the switch is on. It needs this permission to detect its hotkeys and to press the game\'s copy keys.',
 };
-// After a full wait, the usual cause is a list entry that no longer matches this copy of the app.
+// After a full wait with the switch on: the running app may still be told "no" until it restarts,
+// or the list entry no longer matches this copy of the app.
 const LATER_ROUND = {
   message: "Exile Emporium still has no Accessibility permission.",
   detail:
-    "If Exile Emporium is already switched on in the list, macOS holds an entry that does not match this copy of the app. Select Exile Emporium in the list, remove it with the − button, then add it again with the + button. The app starts by itself once the switch is on.",
+    "If the switch for Exile Emporium is already on in the list, press Quit and start the app again: macOS sometimes reports the permission to an app only after a restart. If the app then asks again, macOS holds an entry that does not match this copy of the app: select Exile Emporium in the list, remove it with the − button, then add it again with the + button.",
 };
 
 /** Resolves true once the app is trusted, false when the user quits. */

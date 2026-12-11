@@ -30,7 +30,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 
 ## Waiting for the owner
 
-- **One Accessibility test on a Mac** with a packaged build, started from Finder: turn the switch on for Exile Emporium itself and see that the app starts, without adding the program inside the bundle and without Terminal ([`macos-qa.md`](macos-qa.md), "Accessibility permission"). Until then the fix of that upstream problem is expected, not seen (#199).
+- **One Accessibility test on a Mac** with a packaged build, started from Finder: turn the switch on for Exile Emporium itself and see that the app starts, without adding the program inside the bundle and without Terminal ([`macos-qa.md`](macos-qa.md), "Accessibility permission"). Until then the fix of that upstream problem is expected, not seen (#199, #200).
 - **The questions of the pre-release plan** ([`prerelease-plan.md`](prerelease-plan.md), section 7): when the experimental line starts and who is offered it, translations without a native reader, and five changes of look the owner sees before they are made.
 - **`.github/FUNDING.yml`** still points to `patreon: awakened_poe_trade`, the Patreon of Awakened PoE Trade, the project upstream was derived from.
 - **Contact for code-of-conduct reports.** `CODE_OF_CONDUCT.md` is added only when the owner chooses one.
@@ -44,7 +44,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 
 Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exchange-2`), except the test counts (run locally).
 
-- **`master` at `bfff6926`** (merge of #199, the macOS Accessibility dialog and the signature check of the build; before it #198, the Divine Orb icon).
+- **`master` at `07b9817b`** (merge of #195, version 0.17.0-beta.2; before it #199, the macOS Accessibility dialog and the signature check of the build).
 - **Build:** a manual Build of the #145 branch (run 48696090170) passed `renderer` and the packages on windows-2025, macos-15 and ubuntu-22.04, and published nothing. The Build of the test tag `v0.17.0-dryrun.1` (run 48747658826) passed on the three systems and uploaded 11 files to its draft; its `macos-15` job waited 20 minutes for a runner: GitHub reported capacity limits on macOS arm64 runners that day, and the Builds of older merges were queued before it (#172 now cancels those). The Build of the tag `v0.17.0-beta.1` (run 48790915056) passed on the three systems and uploaded the 11 files of the first release. Since #193 the Build also starts the unpacked app on Windows and Ubuntu; a manual Build of that branch (run 48814810988) passed the step on both. On 2026-12-11 the `macos-15` jobs of several Builds found no runner, so no Build of `master` after the rename has finished on macOS; the README's build badge reads "failing" while the last finished `master` Build is a cancelled one.
 - **Tests:** on `bedbb9c0`: main 21 files, 209 passed; renderer 56 files, 1089 passed, 2 skipped; no expected fail; main's build-script tests 4 passed, 1 skipped (it needs a renderer build). The e2e tests were not run again; #189 reports 38 passed.
 - **Open reports:** 3 code scanning, 0 Dependabot. Scorecard alerts 63 and 64 as before, and alert 33 (`Branch-Protection`: `master` requires no approvers and no code-owner review), which was not in the earlier count; it was last updated on 2026-12-11 and has not been looked into.

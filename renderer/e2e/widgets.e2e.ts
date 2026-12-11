@@ -118,6 +118,23 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
     .toMatchObject({ alwaysShow: true });
 });
 
+test("a new notepad does not overlap the menu", async ({ page }) => {
+  const menu = await widgetOf(page.locator("button:has(i.fa-ellipsis-h)"));
+  const notepad = await addWidget(page, "Notepad");
+
+  const menuBox = (await menu.locator(":scope > div").first().boundingBox())!;
+  const notepadBox = (await notepad
+    .locator(":scope > div")
+    .first()
+    .boundingBox())!;
+  const overlaps =
+    notepadBox.x < menuBox.x + menuBox.width &&
+    menuBox.x < notepadBox.x + notepadBox.width &&
+    notepadBox.y < menuBox.y + menuBox.height &&
+    menuBox.y < notepadBox.y + notepadBox.height;
+  expect(overlaps).toBe(false);
+});
+
 test("a notepad added from the menu keeps its text, and a one second press on delete removes it", async ({
   page,
   host,

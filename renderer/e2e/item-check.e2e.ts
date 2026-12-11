@@ -41,6 +41,32 @@ test("the item check of a waystone lists its modifiers with the default mark", a
   );
 });
 
+test("a long modifier of a waystone wraps instead of being cut", async ({
+  page,
+  host,
+}) => {
+  const LONG =
+    "Abyssal Monsters have 30% increased Effectiveness for each closed Pit, up to 100%";
+  host.copyItem(
+    WAYSTONE.replace(
+      "Monsters fire 2 additional Projectiles",
+      `Monsters fire 2 additional Projectiles\n{ Prefix Modifier "Abyssal" (Tier: 1) }\n${"{LONG}"}`,
+    ).replace("{LONG}", LONG),
+    { target: "item-check" },
+  );
+
+  // the modifier text is the second child of the button, after the mark
+  const text = page
+    .getByRole("button", { name: LONG })
+    .locator("> :nth-child(2)");
+  await expect(text).toBeVisible();
+  const { scrollWidth, clientWidth } = await text.evaluate((el) => ({
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+});
+
 test("a modifier marked as dangerous is kept per profile and saved when the check closes", async ({
   page,
   host,

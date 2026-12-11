@@ -69,8 +69,8 @@ export default {
           wmFlags: ["invisible-on-blur"],
           anchor: {
             pos: "tl",
-            x: 34,
-            y: 56,
+            x: 55,
+            y: 46,
           },
           enableHotkeys: true,
           entries: [

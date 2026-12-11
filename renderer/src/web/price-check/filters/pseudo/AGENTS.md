@@ -17,4 +17,4 @@ Rules that add derived stat filters: pseudo totals (resistances, attributes and 
 
 ## Tests
 
-- `renderer/specs/web/price-check/filters/pseudo/` and `renderer/specs/web/price-check/filters/missing-fracture-rules.test.ts`. Run `npm test --prefix renderer -- run specs/web/price-check/filters/pseudo specs/web/price-check/filters/missing-fracture-rules.test.ts`.
+- `renderer/specs/web/price-check/filters/pseudo/`, `renderer/specs/web/price-check/filters/missing-fracture-rules.test.ts` and `renderer/specs/web/price-check/filters/waystone-filters.test.ts` (waystone property filters). Run `npm test --prefix renderer -- run specs/web/price-check/filters/pseudo specs/web/price-check/filters/missing-fracture-rules.test.ts specs/web/price-check/filters/waystone-filters.test.ts`.

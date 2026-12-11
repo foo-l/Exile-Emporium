@@ -88,7 +88,7 @@ Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`)
    - `version` in `main/package.json`, and `version` and `packages[""].version` in `main/package-lock.json`: `npm version 0.17.0 --no-git-tag-version` in `main/` changes all three.
    - The first entry of the Version dropdown in `.github/ISSUE_TEMPLATE/bug-report.yml`: add `0.17.0` at the top and raise that field's `default` by one, so it still selects "Change me" (`.github/AGENTS.md`).
    - `appVersion` in `docs/.vitepress/config.js`, which builds the download links.
-   - The file names in `README.md`, "Install and start" (`Exile-Emporium-Setup-0.17.0.exe` and the others). `scripts/check-versions.py` reads the version from the installer's name. The notice in `README.md` and `docs/guide/download.md` for people who have 0.17.0-beta.1, which was published as `Exiled-Exchange-2-...`, stays until v0.17.0.
+   - The file names in `README.md`, "Install and start" (`Exile-Emporium-Setup-0.17.0.exe` and the others). `scripts/check-versions.py` reads the version from the installer's name.
 
    Run `python3 scripts/check-versions.py`.
 3. **Move the changelog** in the same pull request. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.17.0] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, and at the bottom change the `[Unreleased]` link and add the link of the new version above those of earlier releases:

@@ -10,8 +10,6 @@ const { theme } = useData()
 
 # Download
 
-> If you have 0.17.0-beta.1: Exile Emporium is a separate app with its own settings folder, `exile-emporium`. On its first start it copies the settings from the `exiled-exchange-2` folder once and never changes that folder. On macOS and Windows, 0.17.0-beta.1 is not expected to update itself to Exile Emporium, because the app id changes (inferred from how the updaters work, not tested): download the new package and remove the old app. macOS asks for the Accessibility permission again for the new app. On Linux this is not tested.
-
 Download builds of this fork only from its <a :href="theme.github.releasesUrl">Releases page</a>. Do not use third-party mirrors. Current version: <a :href="`${theme.github.releasesUrl}/tag/v${theme.appVersion}`"><span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span></a>
 
 <p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game, and its Windows and Linux packages have not been started. Each setup page says what has been tried on that system.</p>

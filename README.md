@@ -8,8 +8,6 @@ Path of Exile 2 overlay for price checking items and other in-game tools. Window
 
 > **The only release so far is a pre-release (beta), 0.17.0-beta.1.** It has not been run against the game, and its Windows and Linux packages have not been started. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
 
-> If you have 0.17.0-beta.1: Exile Emporium is a separate app with its own settings folder, `exile-emporium`. On its first start it copies the settings from the `exiled-exchange-2` folder once and never changes that folder. On macOS and Windows, 0.17.0-beta.1 is not expected to update itself to Exile Emporium, because the app id changes (inferred from how the updaters work, not tested): download the new package and remove the old app. macOS asks for the Accessibility permission again for the new app. On Linux this is not tested.
-
 ## About this fork
 
 Exile Emporium is [foo-l](https://github.com/foo-l)'s personal fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), which was itself derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Fork-specific fixes, releases, issues, and discussions are maintained here. This fork is independent of the upstream project and is not endorsed by Grinding Gear Games.

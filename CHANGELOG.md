@@ -38,37 +38,38 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - The Italian OCR model is removed; a saved Italian OCR language falls back to automatic. Italian comes later as one complete phase (#63).
 - The About page links to this fork (#59).
 - Upstream `dev` merged up to `d0cd3edf` (#48).
+- The documentation site is sorted into Get started, Features, Troubleshooting and Reference, with new pages for Windows, Linux and GeForce NOW setup, every setting, and what the app reads, writes and contacts (#158 to #160, #162).
 
 ### Fixed
 
 - Two settings changes saved close together could leave the older one in the saved config; saves are now written in the order they were made (#119).
 - A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written (#143).
-- When reading the game's log file, a line of a long log could arrive in two pieces or with broken characters, and after the file was emptied no new lines were read until it grew back to its old size.
+- When reading the game's log file, a line of a long log could arrive in two pieces or with broken characters, and after the file was emptied no new lines were read until it grew back to its old size (#148).
 - The 7-day price graph was not drawn in built versions (#75).
 - The price trend stayed empty when the price files arrived after the item was shown (#84).
-- After **Allow reading of Client.txt file** was turned off and on again with the same log path, the log was not read until the app restarted.
-- A library session name with `../` or a folder in it wrote the CSV file outside the output folder; such a name is now refused, with a message in the log.
+- After **Allow reading of Client.txt file** was turned off and on again with the same log path, the log was not read until the app restarted (#165).
+- A library session name with `../` or a folder in it wrote the CSV file outside the output folder; such a name is now refused, with a message in the log (#149).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
 - A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file (#138).
-- The client-log file lost the first events written after it was opened; they are now kept.
-- The client-log file was not written on a new install until an Item Data session had created the output folder; the app now creates the folder.
+- The client-log file lost the first events written after it was opened; they are now kept (#150).
+- The client-log file was not written on a new install until an Item Data session had created the output folder; the app now creates the folder (#163).
 - A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off (#139).
 - On macOS the app now starts after the first-run Accessibility prompt (#55).
-- With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines.
+- With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines (#151).
 - Input-hook listener errors are logged instead of stopping the app (#51).
 - On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
-- After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load.
+- After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load (#152).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
-- Trade listings priced in greater or perfect orbs, such as a Greater Exalted Orb, showed no converted price; they now show it.
+- Trade listings priced in greater or perfect orbs, such as a Greater Exalted Orb, showed no converted price; they now show it (#153).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window (#116).
 - When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit (#117).
-- On a Divine Orb, opening the Exalted Orb tab of the bulk results showed an error instead of the offers.
-- Starting the app with `--listen` and no value stopped the built-in server, so the overlay never loaded; the flag now keeps the default address.
+- On a Divine Orb, opening the Exalted Orb tab of the bulk results showed an error instead of the offers (#154).
+- Starting the app with `--listen` and no value stopped the built-in server, so the overlay never loaded; the flag now keeps the default address (#164).
 - A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit (#118).
 - On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip (#141).
-- Some rolls were shown one step too low, for example 2.06 attacks per second for a weapon with 2.07.
-- With screen OCR on, a browser tab whose title contains the game's title, such as a trade site tab, could be read in place of the game window; the window with exactly the game's title is now used first.
+- Some rolls were shown one step too low, for example 2.06 attacks per second for a weapon with 2.07 (#155).
+- With screen OCR on, a browser tab whose title contains the game's title, such as a trade site tab, could be read in place of the game window; the window with exactly the game's title is now used first (#161).
 - German items with a dexterity requirement could fail to parse (#142).
 
 ### Security

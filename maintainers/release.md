@@ -32,8 +32,8 @@ Owner decision of 2026-12-11; the owner left the timing to the maintainer.
 
 Run once by the owner, or by the maintainer with the owner's agreement, before the first release. Immutability applies only to releases published after it is turned on.
 
-- [ ] **Immutable releases:** Settings > General > Releases, "Enable release immutability", or `gh api -X PUT repos/foo-l/Exiled-Exchange-2/immutable-releases`. A published release's files and tag can then no longer change. Check: `gh api repos/foo-l/Exiled-Exchange-2/immutable-releases` prints `"enabled":true`.
-- [ ] **Tag ruleset:** Settings > Rules > Rulesets > New tag ruleset, enforcement Active, target `refs/tags/v*`, rules "Restrict creations", "Restrict updates" and "Restrict deletions", with the owner (Repository admin) on the bypass list. Check: `gh api repos/foo-l/Exiled-Exchange-2/rulesets` lists it.
+- [x] **Immutable releases** (turned on 2026-12-11; the check printed `"enabled":true`): Settings > General > Releases, "Enable release immutability", or `gh api -X PUT repos/foo-l/Exiled-Exchange-2/immutable-releases`. A published release's files and tag can then no longer change. Check: `gh api repos/foo-l/Exiled-Exchange-2/immutable-releases` prints `"enabled":true`.
+- [x] **Tag ruleset** (created 2026-12-11 as "Release tags", id 29265735, bypass for the Repository admin role): Settings > Rules > Rulesets > New tag ruleset, enforcement Active, target `refs/tags/v*`, rules "Restrict creations", "Restrict updates" and "Restrict deletions", with the owner (Repository admin) on the bypass list. Check: `gh api repos/foo-l/Exiled-Exchange-2/rulesets` lists it.
 
 ## How the build publishes
 

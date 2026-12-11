@@ -310,7 +310,7 @@ describe("currency math at 300 exalted to the divine", () => {
   });
 });
 
-describe("known bugs", () => {
+describe("rates and league switches", () => {
   it("labels a value with the currency of the rate used", async () => {
     answerOverview = ok({ exalted: 300 });
     const { prices } = await loaded({}, "chaos");

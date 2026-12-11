@@ -1,6 +1,28 @@
 # Upstream sync
 
-How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. Two scheduled cloud agents follow this file: one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch. The second one is disabled after that week. A person or an agent can follow it by hand at any time.
+How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. The workflow [`upstream-sync.yml`](../.github/workflows/upstream-sync.yml) prepares each sync with [`scripts/upstream_sync.py`](../scripts/upstream_sync.py): it merges all of upstream `dev` (step 2's limit does not apply), settles the mechanical part of step 3, writes the records of step 5, pushes the branch and opens an issue. A person or an agent then opens the pull request and does the rest. The workflow starts every 30 minutes (minutes 17 and 47, a poll, because GitHub has no event for a push to a repository one does not own) or by hand (`gh workflow run upstream-sync.yml --repo foo-l/Exile-Emporium`). GitHub disables scheduled workflows of a public repository after 60 days without repository activity, and can delay or drop a scheduled run under load. A person or an agent can follow this file by hand at any time.
+
+## Who does what
+
+The workflow:
+
+- asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and ends in seconds when it has none or when a sync is already waiting;
+- looks at the fork's own `sync/upstream-*` branches. With none, the way is free, whatever issues or pull requests exist. A branch waits for a person when an open pull request from this repository has its name, when an open issue "Upstream sync ready" written by the workflow names it, or when an open "needs a person" issue written by the workflow exists. Then it stops quietly. Pull requests from other forks and issues opened by other people count for nothing;
+- reports a branch with none of these as "left behind" through one "needs a person" issue. While that issue is open, every branch waits, so it is reported once and syncs are held back;
+- stops, with a "needs a person" issue, when an upstream commit changes a file under `.github/workflows/`: a push with the workflow token is rejected for those, so the sync is done by hand;
+- merges upstream `dev` into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the issue, with the new path from the path table below);
+- on any other conflict pushes nothing and opens one "needs a person" issue (or comments on the open one);
+- otherwise pushes the branch with two commits (the merge, then the row in `history.md` and the `Upstream` line in `status.md`) and opens the issue "Upstream sync ready: dev through <short sha>" with its text (commits, changed files, kept files, old names, dependencies, new host names). If the issue cannot be opened, it deletes the branch again and fails.
+
+The workflow opens no pull request, merges nothing and never runs the merged code. Only the owner, or an agent working for the owner in a session, merges a pull request. A person, or a local agent on the owner's request, does what is left:
+
+- opens the pull request from the branch (the issue has the link and the `gh pr create` command; the body says `Closes #<the issue>`), so that its required checks start by themselves, and puts the pull request number in place of `#?` in the new row of `history.md`;
+- reads the diff and the issue text, as in step 6, with the lists in the text as the places to look;
+- makes the adaptations the script cannot, such as the list of nameless uniques in the data contract test after a data update, the new keys for `app-i18n-gaps.json`, a change ported to a moved file, and a change that goes against a product rule;
+- runs the checks of step 4 that the GitHub checks do not cover;
+- merges with a merge commit once the three required checks pass.
+
+To hold syncs back, leave the branch in place and keep the "needs a person" issue open. To have the sync prepared again, delete the branch and close the issue. If the issue is closed and the branch stays, the next run reports the branch again, once, in a new issue.
 
 Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
@@ -8,10 +30,11 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
 - Upstream is read-only. Fetch from it. Never push to it, comment on it, or open an issue or pull request there.
 - Changes reach `master` only through a pull request on `foo-l/Exile-Emporium`.
-- One sync at a time: a run first checks for an open sync pull request (step 1) or a `sync/upstream-` branch that an earlier run left on the fork (`git ls-remote --heads origin 'sync/upstream-*'`), and continues that one instead of opening a second.
+- One sync at a time: a `sync/upstream-` branch on the fork (`git ls-remote --heads origin 'sync/upstream-*'`) holds the workflow back while an open sync pull request from the fork, an own issue "Upstream sync ready" or an open "needs a person" issue goes with it. A branch with none of these is reported once, and syncs stay held back while that issue is open. A person continues the waiting sync instead of starting a second.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
 - In pull request text, write "upstream issue 123" or "upstream pull request 123", not `#123`, and do not write `@name`.
+- Only the owner, or an agent working for the owner in a session, merges a pull request, after reading the final diff. No workflow, bot or scheduled agent merges or turns auto-merge on.
 - Never merge with `--allow-unrelated-histories`. On a shallow clone, run `git fetch --unshallow origin` first.
 
 ## Procedure
@@ -29,7 +52,7 @@ git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/maste
 The fork follows `upstream/dev`, the branch it already contains. `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
 
 - No commits listed: stop. Open nothing and change nothing.
-- An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exile-Emporium --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits.
+- An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exile-Emporium --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits. The same goes for an open issue "Upstream sync ready": open the pull request from its branch.
 
 ### 2. Choose how far to merge
 
@@ -37,8 +60,10 @@ One pull request holds one coherent piece of upstream work. If upstream has more
 
 ```sh
 git checkout -b sync/upstream-<short sha> origin/master
-git merge --no-ff --no-commit <upstream commit>
+git -c merge.renormalize=true merge --no-ff --no-commit <upstream commit>
 ```
+
+`merge.renormalize=true` is needed because the repository normalizes line endings to LF (`.gitattributes`) while upstream has some files with CRLF (for example `.pre-commit-config.yaml`); without it, a one-line upstream change to such a file conflicts on every line. The workflow merges the same way.
 
 ### 3. Decide on every change
 
@@ -50,27 +75,24 @@ Read each upstream commit and its diff. For each one, choose and write down:
 
 Check for duplicates before taking a fix: search [`maintainers/archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md) and `git log --grep` on the fork for the same issue, and read the fork's current code at that place. If the fork solved the same problem another way, keep the fork's solution and take only the upstream tests that still apply.
 
-Always keep the fork's side for:
+Always keep the fork's side for the files in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt). The workflow reads that list; it is the only place that names them. It covers `.github/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`, `AI_POLICY.md` (which this fork removed), `maintainers/`, the release and update settings (`main/electron-builder.yml`, `main/src/AppUpdater.ts`) and the fork's dataParser test setup (`conftest.py`, `requirements-dev.txt`). Four files with a leading `~` there settle only their conflicting parts with the fork's side: they hold a version, and upstream's dependency changes in them must still come in. Check them by hand; the issue lists them. The rest cannot be a file list:
 
-- `.github/` (workflows, issue templates, funding, dependabot)
-- `README.md`, `AGENTS.md`, `CHANGELOG.md`, and the documentation site's links and names
-- the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
-- `AI_POLICY.md`, which this fork removed
-- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
-- the fork's dataParser test setup: `dataParser/tests/conftest.py`, the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, `dataParser/requirements-dev.txt`, and the fork's fixes to the tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
+- the documentation site's links and names
+- every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
+- the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, and the fork's fixes to the dataParser tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
 - the fork's name, Exile Emporium, wherever upstream writes "Exiled Exchange 2", "EE2", "exiled-exchange-2" or "流亡交易所" as the app's name: `renderer/public/data/*/app_i18n.json`, `renderer/index.html`, `renderer/src/web/settings/about.vue`, `renderer/src/web/overlay/LoadingAnimation.vue`, `renderer/src/web/price-check/PriceCheckWindow.vue`, `renderer/src/web/library/settings-library.vue`, `main/electron-builder.yml`, `main/package.json`, `renderer/package.json`, the root `package.json`, `main/src/main.ts`, `main/src/AppTray.ts`, `main/src/windowing/OverlayWindow.ts`, `README.md` and `docs/`. Take upstream's change to the rest of those lines. Tests fail when the old name comes back, but only for some of these files. `renderer/specs/app-name.test.ts` reads `renderer/index.html` and the `app_i18n.json` files. `main/specs/app-identity.test.ts` reads `name` in `main/package.json` and `renderer/package.json`, `appId`, `productName` and `repo` in `main/electron-builder.yml`, and `main/src/main.ts`, `main/src/AppTray.ts` and `main/src/windowing/OverlayWindow.ts`. `renderer/e2e/settings.e2e.ts` reads the name on the About page. `LoadingAnimation.vue`, `PriceCheckWindow.vue`, `settings-library.vue`, the root `package.json`, `README.md` and `docs/` have no such test, and upstream can add the name in a file that is not listed here. So, when the merge has no conflicts left, search the lines it adds: `git diff origin/master | grep -E '^\+.*(Exiled Exchange 2|EE2|exiled-exchange-2|流亡交易所)'`. A hit that names upstream's app or repository stays
 
 Look harder at:
 
 - a new dependency or a changed lockfile: what the package is, who publishes it, why it is needed
-- a lockfile conflict: resolve `package.json` by hand, take the fork's lockfile (`git checkout --ours <dir>/package-lock.json`), then run `npm install --package-lock-only --prefix <dir>`. List in the PR body every package whose resolved version changed; anything that is not part of upstream's change is Left out
+- a changed `package.json` or lockfile: the keep list settles `main/package-lock.json` by parts (`~`), so the lock file of a sync prepared by the workflow can be inconsistent with `package.json`. Check both by hand; when `package.json` changed, run `npm install --package-lock-only` in `main/` to regenerate the lock. Resolve a conflict done by hand the same way: `package.json` by hand, the fork's lockfile (`git checkout --ours <dir>/package-lock.json`), then `npm install --package-lock-only --prefix <dir>`. List in the PR body every package whose resolved version changed; anything that is not part of upstream's change is Left out
 - a new network address, a changed proxy host, or code that reads files or the screen
 - game data under `renderer/public/data` and `dataParser/`: take it as a whole, then run `npm test` (the renderer's parser specs are part of it). Then run `python -m pytest` in `dataParser` (see `dataParser/AGENTS.md` for the venv). Tests that need game data are marked `gamedata` and are not run; the `Data parser tests` check runs the rest. If upstream added a test that needs game data or writes files, mark it or stub it the way the fork's tests do
 
 ### 4. Check locally
 
-All of these must pass before the branch is pushed. Run them from the repository root; the root `package.json` lists what each command runs in `main` and `renderer`:
+For a sync done by hand, all of these must pass before the branch is pushed. For a sync the workflow prepared, the branch is pushed first, and the checks of the pull request run what they cover; run the rest here. Run them from the repository root; the root `package.json` lists what each command runs in `main` and `renderer`:
 
 ```sh
 npm run setup
@@ -85,7 +107,7 @@ Add a test for every adapted change that alters behaviour. If a check cannot be 
 
 ### 5. Open the pull request
 
-Commit the merge, then record the sync in the same branch: one row per sync in [`maintainers/history.md`](history.md), "Upstream syncs", with the upstream commit merged up to, the checks that were run, and what was not checked. Update the `Upstream` line of [`status.md`](status.md), "Last observed state". After opening the pull request, put its number in the row's PR column and push that commit.
+Commit the merge, then record the sync in the same branch: one row per sync in [`maintainers/history.md`](history.md), "Upstream syncs", with the upstream commit merged up to, the checks that were run, and what was not checked. Update the `Upstream` line of [`status.md`](status.md), "Last observed state". After opening the pull request, put its number in the row's PR column and push that commit (the workflow writes `#?` there).
 
 Title: `chore: sync with upstream dev through <short sha>`. The body lists the upstream commits (hash and subject), the decision for each group (each change that was adapted or left out, with the reason), the checks that were run, and what could not be checked.
 

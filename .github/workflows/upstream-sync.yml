@@ -1,0 +1,78 @@
+name: Upstream sync
+
+# GitHub has no event for a push to a repository one does not own, so a cheap
+# poll stands in for it: one API call every 30 minutes that ends the run in a
+# few seconds when upstream has nothing new. The run pushes a branch and opens
+# an issue. It opens no pull request and merges nothing: a person does that.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# one run at a time; a newer queued run replaces an older queued one
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Upstream sync
+    if: github.repository == 'foo-l/Exile-Emporium'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the sync branch
+      issues: write # open the "ready" issue or report a conflict that needs a person
+      pull-requests: read # list open sync pull requests
+    steps:
+      # before any checkout: master...Kvan7:dev counts the commits of upstream dev that master lacks
+      - name: Is upstream ahead, and is a sync already waiting?
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ahead=$(gh api "repos/${REPO}/compare/master...Kvan7:dev" --jq .ahead_by)
+          if [ "${ahead}" = "0" ]; then
+            echo "nothing to sync"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # same rule as decide_wait in scripts/upstream_sync.py, built from the fork's own branches:
+          # a branch waits when a pull request from this repository's owner has its name, an issue
+          # written by the workflow ("ready") names it, or an own "needs a person" issue is open
+          refs=$(gh api "repos/${REPO}/git/matching-refs/heads/sync/upstream-" --jq '.[].ref | ltrimstr("refs/heads/")')
+          stray=0
+          if [ -n "${refs}" ]; then
+            prs=$(gh pr list --repo "${REPO}" --state open --limit 100 --json headRefName,headRepositoryOwner --jq ".[] | select(.headRepositoryOwner.login == \"${REPO%%/*}\") | .headRefName")
+            issues=$(gh issue list --repo "${REPO}" --author 'github-actions[bot]' --state open --limit 100 --json title,body)
+            held=$(jq '[.[] | select(.title | startswith("Upstream sync needs a person"))] | length' <<< "${issues}")
+            for ref in ${refs}; do
+              [ "${held}" != "0" ] && continue
+              grep -qxF "${ref}" <<< "${prs}" && continue
+              jq -e --arg b "${ref}" 'any(.[]; (.title | startswith("Upstream sync ready")) and ((.title + "\n" + .body) | contains($b)))' <<< "${issues}" > /dev/null && continue
+              stray=$((stray + 1))
+            done
+          fi
+          if [ -n "${refs}" ] && [ "${stray}" = "0" ]; then
+            echo "upstream dev is ${ahead} commits ahead; a sync is already waiting"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "upstream dev is ${ahead} commits ahead"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.run == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+      - if: steps.compare.outputs.run == 'true'
+        run: python3 scripts/upstream_sync.py --self-test
+      # the token is read by the script only for the calls that push or use the API
+      - if: steps.compare.outputs.run == 'true'
+        env:
+          SYNC_TOKEN: ${{ github.token }}
+        run: python3 scripts/upstream_sync.py

@@ -13,11 +13,12 @@ Records for running the fork: the current state, the record of every pull reques
 - `roadmap.md` holds what is ahead, in order. Finished work is in `history.md`.
 - `prerelease-plan.md` is the plan of the experimental pre-release line: the interface review, the feature research, the steps and the packaging. Its tables stay as written. A merged step gets its row in `history.md` with the step number in the phase column, and the next step is named in `status.md`.
 - `macos-problems.md` records the study of macOS problems reported for the upstream apps (2026-12-11) and the state of each in the fork. Update a row's state when a pull request or a test on a Mac changes it.
+- `poe1-plan.md` and `price-service-plan.md` are plans the owner deferred on 2026-12-11. They are not started; `roadmap.md`, "Deferred plans", lists them. Do not build from them before the owner says so.
 - The dependency update policy is not here: it is in `.github/CONTRIBUTING.md`, "Dependency updates".
 
 ## Upstream sync
 
-- Two scheduled cloud agents follow `upstream-sync.md` by its path: one every day, one every 2 hours up to 2026-12-18. Their settings are not in the repository; moving or renaming the file needs both tasks changed.
+- `.github/workflows/upstream-sync.yml` runs `scripts/upstream_sync.py`, which follows `upstream-sync.md`, pushes a sync branch and opens an issue (no pull request: a person opens it and merges), and reads the list of kept files in `.github/upstream-sync-keep.txt` (the only place that lists them) and the path table in `upstream-sync.md`. Keep the heading of the path table and the row format (`| `old` | `new` | date |`, or `removed`), and the heading "Upstream syncs" in `history.md` with its table, and the `Upstream` line of `status.md`: the script edits them.
 - When this fork moves, splits or removes a file that exists upstream, add a row to the path table in `upstream-sync.md`. Files that exist only in the fork need no row.
 - `archive/upstream-audit-2026-12-10.md` is no longer appended to. It is only read, to find upstream fixes the fork already took.
 

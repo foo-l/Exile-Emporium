@@ -71,6 +71,24 @@ input[type="number"]::-webkit-outer-spin-button {
   @apply rounded;
 }
 
+/* :where keeps these below a utility such as hover:bg-red-800 on the same button */
+.btn:where(:hover:not(:disabled)) {
+  @apply bg-gray-600 text-gray-100;
+}
+
+.btn:where(:active:not(:disabled)) {
+  @apply bg-gray-800;
+}
+
+.btn:disabled {
+  @apply cursor-not-allowed opacity-50;
+}
+
+/* after .btn, or its border and text colour lose to it */
+.btn-primary {
+  @apply border border-gray-500 text-gray-100;
+}
+
 .btn-icon {
   @apply text-xs text-gray-600;
 }

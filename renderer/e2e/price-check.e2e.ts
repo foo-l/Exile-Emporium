@@ -34,6 +34,21 @@ test("price check of a rare item searches the trade site and lists the results",
   );
 });
 
+test("Search is the primary button and reacts to the pointer", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const search = page.getByRole("button", { name: "Search", exact: true });
+  await expect(search).toHaveClass(/\bbtn-primary\b/);
+
+  const background = () =>
+    search.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const resting = await background();
+  await search.hover();
+  await expect.poll(background).not.toBe(resting);
+});
+
 test("price check of a currency stack shows its price trend and the bulk listings", async ({
   page,
   host,

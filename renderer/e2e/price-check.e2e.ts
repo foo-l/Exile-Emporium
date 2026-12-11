@@ -136,6 +136,10 @@ test("an error from the trade site is shown instead of results", async ({
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page.getByText("Invalid query")).toBeVisible();
+  await expect(page.getByText("Error: Invalid query")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Open in browser" }),
+  ).toBeVisible();
 });
 
 test("a search the trade site finds too complex comes with advice that can be followed", async ({
@@ -176,11 +180,26 @@ test("an item copied in another game language names both languages and opens Gen
     ),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Reload fallback data" }),
+    page.getByRole("button", { name: "Update item data" }),
   ).toBeHidden();
 
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.locator('select:has(option[value="de"])')).toBeVisible();
+});
+
+test("text that is not an item says it could not be read and what to do", async ({
+  page,
+  host,
+}) => {
+  host.copyItem("this is not an item");
+
+  await expect(
+    page.getByText("This text could not be read as an item"),
+  ).toBeVisible();
+  await expect(page.getByText("Press the item hotkey again")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update item data" }),
+  ).toBeVisible();
 });
 
 test("text recognized from the screen is reviewed, then price checked", async ({

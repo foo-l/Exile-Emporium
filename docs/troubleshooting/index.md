@@ -21,8 +21,8 @@ Problems with their own page:
 On this page:
 
 - [Unknown Item](#unknown-item)
-- [An error occurred while parsing the item](#an-error-occurred-while-parsing-the-item)
-- [POE2 language doesn't match Exile Emporium](#poe2-language-doesn-t-match-exile-emporium)
+- [This text could not be read as an item](#this-text-could-not-be-read-as-an-item)
+- [The game and the app use different languages](#the-game-and-the-app-use-different-languages)
 - [Not recognized modifier](#not-recognized-modifier)
 - [No new data found](#no-new-data-found)
 - [Item text could not be copied](#item-text-could-not-be-copied)
@@ -42,16 +42,16 @@ On this page:
 
 **Cause:** the item's base type, or a unique item's name, is neither in the item data bundled with the app nor in the trade site's item list the app has downloaded. Non-unique Heist contracts and Sentinels, which are Path of Exile 1 items, also show this message.
 
-**Fix:** press **Reload fallback data** in the message box. The app downloads the trade site's lists of items and stats. If it shows "Found N items and N stats", press **Retry Item**. If the item is still unknown, it needs an app update; report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text the app shows below the message.
+**Fix:** press **Update item data** in the message box. The app downloads the trade site's lists of items and stats. If it shows "Found N items and N stats", press **Retry Item**. If the item is still unknown, it needs an app update; report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text the app shows below the message.
 
-## An error occurred while parsing the item
+## This text could not be read as an item
 
-> **An error occurred while parsing the item**\
-> This is probably a bug and you can report it on GitHub.
+> **This text could not be read as an item**\
+> Press the item hotkey again while the pointer is over an item. If it keeps failing, report it on GitHub.
 
 **Cause:** the copied text does not have the layout the app expects: its first line is not "Item Class:" in the app's language and the language could not be recognized, the name line is missing, or the parser failed.
 
-**Fix:** report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
+**Fix:** press the item hotkey again with the pointer over the item. If it fails again, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
 
 ## The game and the app use different languages
 
@@ -68,11 +68,11 @@ A modifier line in the price check has an orange warning sign and the text "Not 
 
 **Cause:** the app's stat data has no match for that line, usually because the modifier is new or its wording changed. The line is not used in the search.
 
-**Fix:** press **Reload fallback data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text.
+**Fix:** press **Update item data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) with the item text.
 
 ## No new data found
 
-**Reload fallback data** shows "No new data found".
+**Update item data** shows "No new data found".
 
 **Cause:** the trade site's lists had nothing the app did not already have. The item or modifier needs an app update.
 
@@ -194,4 +194,4 @@ Nothing in this fork has been tried on Linux. These reports are from the upstrea
 
 **Cause:** the trade site answered with a web page instead of data. This happens when the trade site is down or in maintenance, or when its bot protection checks the request.
 
-**Fix:** press **Browser** to open the trade site in the app's built-in browser and complete any check it shows, then press **Retry**. Check whether the trade site works in your normal browser. Before you report this, check the trade site's status: this message is often reported when the trade site or its bot protection was the cause.
+**Fix:** press **Open in browser** to open the trade site in the app's built-in browser and complete any check it shows, then press **Retry**. Check whether the trade site works in your normal browser. Before you report this, check the trade site's status: this message is often reported when the trade site or its bot protection was the cause.

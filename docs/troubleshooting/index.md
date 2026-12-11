@@ -139,6 +139,14 @@ The app's icon is in the Dock, but there is no dialog and no icon in the menu ba
 
 **Fix:** quit the app from the Dock. Open System Settings > Privacy & Security > Accessibility, turn on **Exile Emporium** (add it with **+** if it is not in the list), then start the app again. Later versions show the dialog.
 
+## The app runs and never appears over GeForce NOW (macOS, up to 0.17.0-beta.3)
+
+**What you see:** the app's icon is in the menu bar, but `Shift + Space` and the price-check hotkey do nothing while you play through the GeForce NOW app.
+
+**Cause:** without Screen Recording permission the app cannot read window titles, and these versions then waited for a window titled exactly "Path of Exile 2". The GeForce NOW window is titled "Path of Exile 2 on GeForce NOW".
+
+**Fix:** update to a later version. In these versions, allow **Exile Emporium** under **System Settings → Privacy & Security → Screen & System Audio Recording** (add it with the **+** button) and start the app again: it can then read the window title. This workaround comes from the code and has not been tried.
+
 ## Accessibility permission required (macOS)
 
 A dialog at start, titled "Accessibility permission required":
@@ -186,6 +194,7 @@ These problems show no message in the app. Look for the line in **Debug**.
 | `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game, and the app does not check again, for example on Linux Wayland. | Start the game before the app, or set **PoE window title** and restart the app. |
 | `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. The overlay shows a notice once per start: "This is a Path of Exile 1 window". | Use the app with Path of Exile 2, and Awakened PoE Trade with Path of Exile 1. |
 | `macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting.` | Without Screen Recording permission, macOS does not give the app window titles. | Grant Screen Recording and restart the app, or set **PoE window title**. |
+| `macOS Screen Recording permission is not granted, so window titles were not read. GeForce NOW is running; using its window title` | The same, while the GeForce NOW app is running: the app uses the title "Path of Exile 2 on GeForce NOW". | Nothing. If you play another way while GeForce NOW is open, set **PoE window title**. |
 | `Window detection is unavailable in this session` | Window titles are not available, for example on Linux Wayland with OCR off. | Set **PoE window title** in **General**. |
 
 ## Linux: reports on the upstream projects

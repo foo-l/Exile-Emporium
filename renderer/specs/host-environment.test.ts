@@ -119,4 +119,27 @@ describe("host environment detection", () => {
       });
     },
   );
+
+  it("targets the GeForce NOW game window when its client runs and window titles cannot be read", () => {
+    expect(
+      resolveGameWindowTarget("", [], "permission-required", true),
+    ).toEqual({
+      title: "Path of Exile 2 on GeForce NOW",
+      gameVersion: "poe2",
+      cloudProvider: "geforce-now",
+      resolution: "permission-required",
+    });
+  });
+
+  it("keeps a configured window title when the GeForce NOW client runs", () => {
+    expect(
+      resolveGameWindowTarget("My Game", [], "permission-required", true),
+    ).toMatchObject({ title: "My Game", resolution: "manual" });
+  });
+
+  it("reads window titles, when it can, instead of trusting a running GeForce NOW client", () => {
+    expect(
+      resolveGameWindowTarget("", ["Path of Exile 2"], "available", true),
+    ).toMatchObject({ title: "Path of Exile 2", resolution: "detected" });
+  });
 });

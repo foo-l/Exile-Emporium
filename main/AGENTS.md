@@ -107,7 +107,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - Title matching and GeForce NOW detection are pure functions in `ipc/HostEnvironment.ts`; change them there.
 - `desktopCapturer.getSources` is called only through `listOtherWindows`, which drops the app's own windows by the native id in `BrowserWindow#getMediaSourceId()`, never by title.
 - Window enumeration for detection must not prompt. On macOS, check `systemPreferences.getMediaAccessStatus("screen") === "granted"` first. On Wayland every enumeration opens the portal picker: enumerate only when OCR is enabled, and never poll. `captureScreenshot` does not check, so call it only from OCR actions.
-- `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` detects again every 5 seconds instead of attaching to a guessed title. On Wayland, and when detection cannot run, it attaches to the default title.
+- `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` detects again every 5 seconds instead of attaching to a guessed title. On Wayland, and when detection cannot run, it attaches to the default title. On macOS without Screen Recording, a running GeForce NOW client (`pgrep -x GeForceNOW`, no prompt) selects the title "Path of Exile 2 on GeForce NOW" instead; when that client starts after the app and the overlay never attached, `GameWindow` emits `restart-needed` and `main.ts` relaunches the app.
 
 ## Tests
 

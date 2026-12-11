@@ -1,3 +1,4 @@
+import { execFile } from "child_process";
 import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
@@ -33,6 +34,16 @@ async function listOtherWindows(thumbnailSize: {
     thumbnailSize,
   });
   return sources.filter((source) => !own.has(nativeWindowId(source.id)));
+}
+
+// Asks only whether a process with this exact name exists: no permission, no
+// prompt, and nothing else about other programs is read.
+async function isGeforceNowClientRunning() {
+  return await new Promise<boolean>((resolve) => {
+    execFile("/usr/bin/pgrep", ["-x", "GeForceNOW"], (error) => {
+      resolve(!error);
+    });
+  });
 }
 
 function isLinuxWayland() {
@@ -122,8 +133,33 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       });
     } else {
       this.track(window, target.title);
+      if (
+        target.resolution === "permission-required" &&
+        !target.cloudProvider
+      ) {
+        this.watchForGeforceNow();
+      }
     }
     return target;
+  }
+
+  // The overlay library keeps the one title it was started with, so a GeForce
+  // NOW client that starts after the app needs a restart of the app.
+  // shortcut: a client left open beside the game's own macOS window also
+  // restarts the app while that window has not been focused yet; drop this
+  // once the library can match more than one title.
+  private watchForGeforceNow() {
+    let attached = false;
+    OverlayController.events.once("attach", () => {
+      attached = true;
+    });
+    void pollFor(
+      async () =>
+        attached || (await isGeforceNowClientRunning()) ? true : undefined,
+      REDETECT_INTERVAL_MS,
+    ).then(() => {
+      if (!attached) this.emit("restart-needed");
+    });
   }
 
   private async resolveTarget(
@@ -138,6 +174,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       configuredTitle,
       detection.sourceTitles,
       detection.status,
+      detection.geforceNowRunning,
     );
   }
 
@@ -162,6 +199,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
   ): Promise<{
     sourceTitles: string[];
     status: "available" | "permission-required" | "unavailable";
+    geforceNowRunning?: boolean;
   }> {
     if (configuredTitle.trim()) {
       return { sourceTitles: [], status: "available" };
@@ -170,14 +208,15 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     const macScreenAccessGranted =
       process.platform !== "darwin" ||
       systemPreferences.getMediaAccessStatus("screen") === "granted";
-    if (
-      !macScreenAccessGranted ||
-      (isLinuxWayland() && !allowWindowDiscovery)
-    ) {
+    if (!macScreenAccessGranted) {
       return {
         sourceTitles: [],
-        status: !macScreenAccessGranted ? "permission-required" : "unavailable",
+        status: "permission-required",
+        geforceNowRunning: await isGeforceNowClientRunning(),
       };
+    }
+    if (isLinuxWayland() && !allowWindowDiscovery) {
+      return { sourceTitles: [], status: "unavailable" };
     }
 
     try {

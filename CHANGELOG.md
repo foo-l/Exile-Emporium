@@ -35,6 +35,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- macOS with GeForce NOW: without Screen Recording permission the app waited for a window titled exactly "Path of Exile 2" and never appeared over the GeForce NOW window, which is titled "Path of Exile 2 on GeForce NOW". The app now sees that the GeForce NOW app is running, without any permission, and uses that title; if GeForce NOW starts later, the app restarts itself once (#222).
 - macOS: on a Mac where the app had no Accessibility permission yet, 0.17.0-beta.2 and 0.17.0-beta.3 started with nothing on screen, because the permission dialog was asked for before the app was ready. The dialog now shows, and a start that fails shows an error and quits (#220).
 - The font size setting is kept between 10 and 30 px; typing 0 or leaving it empty no longer makes the interface unusable, also for a setting saved by an earlier version. You can type a size such as 14 digit by digit (#213).
 

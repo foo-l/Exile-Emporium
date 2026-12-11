@@ -262,6 +262,19 @@ test("the stopwatch counts while it runs, keeps its time while paused and resets
   await expect(face).toHaveText("00:00:00");
 });
 
+test("the stopwatch buttons have titles", async ({ page }) => {
+  const stopwatch = await addWidget(page, "Stopwatch");
+  await pointAt(stopwatch);
+  await expect(stopwatch.locator("button:has(i.fa-play)")).toHaveAttribute(
+    "title",
+    "Start and Pause",
+  );
+  await expect(stopwatch.locator("button:has(i.fa-redo)")).toHaveAttribute(
+    "title",
+    "Reset",
+  );
+});
+
 test("the image strip shows an image full size under the pointer; an added image is uploaded and saved", async ({
   page,
   host,

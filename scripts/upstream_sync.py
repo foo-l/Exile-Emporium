@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge upstream's dev branch into a sync branch, push it and open an issue.
+"""Merge an upstream branch (dev unless --upstream-ref names another) into a sync branch, push it and open an issue.
 
 Automates maintainers/upstream-sync.md. Standard library only. The merged tree
 is never run: no npm, no tests. The script opens no pull request and merges

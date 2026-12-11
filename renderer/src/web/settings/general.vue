@@ -38,8 +38,9 @@
       <div class="mb-1 flex-1">{{ t(":font_size") }}</div>
       <div class="flex gap-1">
         <input
-          v-model.lazy.number="fontSize"
+          :value="fontSize"
           type="number"
+          @change="setFontSize"
           :min="FONT_SIZE.min"
           :max="FONT_SIZE.max"
           class="font-poe block w-16 rounded bg-gray-900 px-1 text-center"
@@ -232,14 +233,14 @@ export default defineComponent({
     return {
       t,
       FONT_SIZE,
-      fontSize: computed<number>({
-        get() {
-          return props.config.fontSize;
-        },
-        set(value) {
-          props.config.fontSize = clampFontSize(value);
-        },
-      }),
+      fontSize: computed(() => props.config.fontSize),
+      setFontSize(e: Event) {
+        const input = e.target as HTMLInputElement;
+        const size = clampFontSize(input.valueAsNumber);
+        props.config.fontSize = size;
+        // the saved value may not have changed, so the field is set by hand
+        input.value = String(size);
+      },
       overlayBackgroundClose: configModelValue(
         () => props.config,
         "overlayBackgroundClose",

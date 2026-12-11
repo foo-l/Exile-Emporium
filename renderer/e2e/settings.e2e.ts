@@ -173,6 +173,23 @@ test("a font size typed digit by digit is kept once the field is left", async ({
   await expect(size).toHaveValue("14");
 });
 
+test("the font size field shows the kept value, also when it did not change", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("");
+  await size.press("Tab");
+  await expect(size).toHaveValue("16");
+  for (const typed of ["99", "99"]) {
+    await size.fill(typed);
+    await size.press("Tab");
+    await expect(size).toHaveValue("30");
+  }
+});
+
 test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async ({
   page,
 }) => {

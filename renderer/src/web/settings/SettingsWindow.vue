@@ -231,7 +231,8 @@ export default defineComponent({
         );
         if (pageFlag) {
           selectedWmId.value = null;
-          selectedComponent.value = SETTINGS_PAGES[pageFlag.split("=")[1]];
+          selectedComponent.value =
+            SETTINGS_PAGES[pageFlag.split("=")[1]] ?? selectedComponent.value;
           wm.setFlag(props.config.wmId, pageFlag, false);
         }
         const flagStr = wmFlags.find((flag) =>

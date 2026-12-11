@@ -161,16 +161,16 @@ export default defineComponent({
           );
           const typeName = typeNameOf(widget.wmType);
           const title = regexMatch?.groups!.title;
+          // the number tells two untitled widgets of one type apart
+          const fallback = typeName
+            ? `${typeName} #${widget.wmId}`
+            : `#${widget.wmId}`;
           return {
             wmId: widget.wmId,
             // the title, else the type name, names the button; the icon alone is no name
-            name: title || typeName || `#${widget.wmId}`,
+            name: title || fallback,
             wmWants: widget.wmWants,
-            title:
-              title ||
-              (!regexMatch?.groups!.icon
-                ? typeName || `#${widget.wmId}`
-                : undefined),
+            title: title || (!regexMatch?.groups!.icon ? fallback : undefined),
             icon: regexMatch?.groups!.icon,
           };
         });

@@ -68,3 +68,19 @@ describe("the item search widget's Heist gem hotkey", () => {
     expect(ocrShortcuts(hostConfig(true, null))).toEqual([]);
   });
 });
+
+describe("updateConfig with a font size saved by an older version", () => {
+  it.each([
+    [0, 10],
+    ["", 16],
+    [99, 30],
+    [14, 14],
+  ])("keeps %j as %j in the config and on the page", (saved, expected) => {
+    Config.updateConfig({
+      ...Config.defaultConfig(),
+      fontSize: saved as number,
+    });
+    expect(Config.AppConfig().fontSize).toBe(expected);
+    expect(document.documentElement.style.fontSize).toBe(`${expected}px`);
+  });
+});

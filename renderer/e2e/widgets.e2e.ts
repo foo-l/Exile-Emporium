@@ -322,7 +322,8 @@ test("the image strip shows an image full size under the pointer; an added image
 test("the item search asks for three letters before it searches, and says too many only when a search finds too many", async ({
   page,
 }) => {
-  await page.locator("button:has(i.fa-search):not([title])").click();
+  // an untitled widget is named by its type and number, for example "Item search #7"
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
   const search = page.getByPlaceholder("Search by name…");
   const tooShort = page.getByText("Type at least 3 letters of an item name.");
   const tooMany = page.getByText("Too many items found");
@@ -338,7 +339,7 @@ test("the item search asks for three letters before it searches, and says too ma
 test("an item found by name in the item search shows its price and is price checked with a click", async ({
   page,
 }) => {
-  await inMenu(page, "Item search").click();
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
   const search = page.getByPlaceholder("Search by name…");
   await search.fill("nothing has this name");
   await expect(page.getByText("No items found.")).toBeVisible();

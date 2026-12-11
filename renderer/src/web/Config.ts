@@ -33,7 +33,9 @@ export function AppConfig(type?: string) {
 
 export function updateConfig(updates: Config) {
   _config.value = deepReactive(JSON.parse(JSON.stringify(updates)));
-  document.documentElement.style.fontSize = `${clampFontSize(_config.value!.fontSize)}px`;
+  // a config saved before the clamp may hold 0 or an empty string
+  _config.value!.fontSize = clampFontSize(_config.value!.fontSize);
+  document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {

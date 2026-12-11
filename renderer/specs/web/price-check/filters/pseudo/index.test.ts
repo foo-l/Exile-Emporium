@@ -316,3 +316,102 @@ describe("filterPseudo", () => {
     expect(uses?.roll?.value).toBe(8);
   });
 });
+
+describe("filterPseudo totals", () => {
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    setupTests();
+    await init("en");
+  });
+
+  function run(...statsByType: StatCalculated[]) {
+    const ctx: FiltersCreationContext = {
+      item: { info: { refName: "name" } } as ParsedItem,
+      searchInRange: 0,
+      filters: [],
+      statsByType,
+    };
+    filterPseudo(ctx);
+    return (ref: string) => ctx.filters.find((f) => f.statRef === ref);
+  }
+
+  const ALL_RES = "#% total to all Elemental Resistances";
+  const ALL_ATTR = "+# total to all Attributes";
+  const STR = "+# total to Strength";
+  const DEX = "+# total to Dexterity";
+  const INT = "+# total to Intelligence";
+
+  it("all-res total is the lowest single element, hidden and disabled", () => {
+    const find = run(
+      createStatHelper(FireResRef, 30),
+      createStatHelper(ColdResRef, 20),
+      createStatHelper("#% to Lightning Resistance", 25),
+    );
+
+    expect(find(ALL_RES)).toMatchObject({
+      roll: { value: 20, min: 20 },
+      hidden: "filters.hide_total_all_res",
+      disabled: true,
+    });
+    expect(find("#% total Elemental Resistance")?.roll?.value).toBe(75);
+  });
+
+  it("all-res total counts '# to all Elemental Resistances' once", () => {
+    const find = run(
+      createStatHelper("#% to all Elemental Resistances", 10),
+      createStatHelper(FireResRef, 30),
+    );
+
+    expect(find(ALL_RES)?.roll?.value).toBe(10);
+  });
+
+  it("drops the all-res total when one element has none", () => {
+    expect(run(createStatHelper(FireResRef, 30))(ALL_RES)).toBeUndefined();
+  });
+
+  it("keeps only the all-attributes total when all three are equal", () => {
+    const find = run(createStatHelper("# to all Attributes", 10));
+
+    expect(find(ALL_ATTR)?.roll?.value).toBe(10);
+    expect([find(STR), find(DEX), find(INT)]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("hides the smallest attribute total under 30% of the largest", () => {
+    const find = run(
+      createStatHelper(StrengthRef, 50),
+      createStatHelper("# to Dexterity", 20),
+      createStatHelper("# to Intelligence", 10),
+    );
+
+    expect(find(INT)?.hidden).toBe("hide_attr_smallest_total");
+    expect(find(DEX)?.hidden).toBeUndefined();
+    expect(find(ALL_ATTR)).toBeUndefined();
+  });
+
+  it("hides the 2nd and 3rd attribute totals when they are equal", () => {
+    const find = run(
+      createStatHelper(StrengthRef, 50),
+      createStatHelper("# to Dexterity", 10),
+      createStatHelper("# to Intelligence", 10),
+    );
+
+    expect([find(DEX)?.hidden, find(INT)?.hidden]).toEqual([
+      "hide_attr_same_2nd_n_3rd",
+      "hide_attr_same_2nd_n_3rd",
+    ]);
+  });
+
+  it.each([
+    [ModifierType.Augment, true, "filters.hide_crafted_chaos"],
+    [ModifierType.Explicit, false, undefined],
+  ])("chaos resistance from %s: disabled %s", (type, disabled, hidden) => {
+    const find = run(createStatHelper("#% to Chaos Resistance", 13, type));
+    const filter = find("#% total to Chaos Resistance");
+
+    expect([filter?.disabled, filter?.hidden]).toEqual([disabled, hidden]);
+  });
+});

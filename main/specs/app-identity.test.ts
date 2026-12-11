@@ -26,6 +26,14 @@ describe("app identity", () => {
     expect(builder).toContain("repo: Exile-Emporium");
   });
 
+  it("names every release file itself, without a space", () => {
+    const names = [
+      ...read("main/electron-builder.yml").matchAll(/artifactName: "([^"]+)"/g),
+    ].map((match) => match[1]);
+    expect(names).toHaveLength(5);
+    for (const name of names) expect(name).toMatch(/^Exile-Emporium-\S+$/);
+  });
+
   it("shows no upstream name in the tray, the dialogs or the log", () => {
     for (const file of [
       "AppTray.ts",

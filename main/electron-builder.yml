@@ -37,9 +37,14 @@ extraResources:
     to: "licenses/OCR-RUNTIME-NOTICES.txt"
 extraMetadata:
   main: "main.js"
+# Every file name is set here: the default takes the product name, and its
+# space becomes a space, a dash or a dot depending on who writes the name.
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  artifactName: "Exile-Emporium-Setup-${version}.${ext}"
+portable:
+  artifactName: "Exile-Emporium-${version}.${ext}"
 win:
   target:
     - "nsis"
@@ -60,6 +65,10 @@ mac:
   # Ad-hoc signature; build/mac-requirement.mjs sets the designated requirement.
   identity: "-"
   x64ArchFiles: "*"
+  artifactName: "Exile-Emporium-${version}-${arch}-mac.${ext}"
+dmg:
+  artifactName: "Exile-Emporium-${version}-${arch}.${ext}"
 appImage:
+  artifactName: "Exile-Emporium-${version}.${ext}"
   executableArgs:
     - "--sandbox"

@@ -997,6 +997,8 @@ describe("clientLog", () => {
     calls.forEach((call) => {
       const arg = call[0].payload as unknown as { data: PlayerDeathEvent };
       expect(arg.data.charName.toLowerCase()).toContain("kvan");
+      // the name alone, without the ": " that starts the chat line
+      expect(arg.data.charName).toMatch(/^\w+$/);
     });
   });
 

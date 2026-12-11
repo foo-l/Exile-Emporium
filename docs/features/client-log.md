@@ -17,7 +17,7 @@ The file goes to the [Item Data](/features/item-data) output folder: the `csv-da
 
 ```jsonl
 {"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "g1_4", "areaLevel": 4, "seed": 3044246516}
-{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": ": CharacterNameHere"}
+{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": "CharacterNameHere"}
 {"ts": 1697000002000, "ms": 14488, "type": "permanent-bonus", "charName": "CharacterNameHere", "permanentBonus": "+10% to [Resistances|Cold Resistance]"}
 ```
 
@@ -133,7 +133,7 @@ NPC dialogue lines that show up in the chat window. Only lines from these NPCs a
 
 #### `player-death`
 
-Entries for non-hardcore viable characters. Today `charName` starts with `: ` (colon and space) before the name, because the parser keeps the start of the chat line.
+Entries for non-hardcore viable characters.
 
 | Key        | Type           | Extra Information                      |
 | ---------- | -------------- | -------------------------------------- |
@@ -143,7 +143,7 @@ Entries for non-hardcore viable characters. Today `charName` starts with `: ` (c
 | `charName` | `string`       | The name of the character              |
 
 ```jsonl
-{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": ": CharacterNameHere"}
+{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": "CharacterNameHere"}
 ```
 
 #### `passive-tree`

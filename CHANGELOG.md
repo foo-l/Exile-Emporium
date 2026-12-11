@@ -64,6 +64,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load (#152).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
+- In the client-log file, the character name of a death event started with `: `; it is now the name alone (#167).
 - Trade listings priced in greater or perfect orbs, such as a Greater Exalted Orb, showed no converted price; they now show it (#153).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window (#116).
 - When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit (#117).

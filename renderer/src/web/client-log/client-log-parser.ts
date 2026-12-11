@@ -197,7 +197,7 @@ function parseLogVersion0(
           points: count,
           pointType,
         };
-      } else if ((match = text.match(SLAIN_REGEX))) {
+      } else if ((match = colonLess.match(SLAIN_REGEX))) {
         // ded
 
         data = {

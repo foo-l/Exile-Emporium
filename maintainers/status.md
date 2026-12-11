@@ -25,7 +25,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 5. The code steps of phase 16: 4, 7a, 5, 6, 7b.
 6. Phase 17, refactoring.
 7. v0.17.0, the first normal release, with notes from `CHANGELOG.md`, following [`release.md`](release.md), with release validation on Windows, macOS, and Linux. The rename is done; what v0.17.0 still waits for is in [`roadmap.md`](roadmap.md), "The first release".
-8. The pre-release, experimental phase. The interface review, the feature research and the plan are written ([`prerelease-plan.md`](prerelease-plan.md)). Its small steps run next to the items above. Done and in v0.17.0-beta.3: step 1 (#201), steps 2, 3 and 9 (#203), steps 4 and 7 (#204), steps 5 and 6 (#205), steps 13 and 23 (#206). The next ones follow the order of the plan's section 5.
+8. The pre-release, experimental phase. The interface review, the feature research and the plan are written ([`prerelease-plan.md`](prerelease-plan.md)). Its small steps run next to the items above. Done and in v0.17.0-beta.3: step 1 (#201), steps 2, 3 and 9 (#203), steps 4 and 7 (#204), steps 5 and 6 (#205), steps 13 and 23 (#206). Done after it, on `master` under `[Unreleased]`: steps 8, 10 to 12, 16 to 22, 24, 25, 34 and 38 (#213). The next ones follow the order of the plan's section 5.
 9. The open steps of the macOS study ([`macos-problems.md`](macos-problems.md), "Open, in the proposed order"), which also run next to the items above: first a Restart button in the Accessibility dialog and a hint when the app is not in the Applications folder.
 
 ## Waiting for the owner

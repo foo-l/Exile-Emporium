@@ -79,6 +79,8 @@ npm run lint && npm run check-types && npm run build && npm test && npm run veri
 (cd renderer && npx playwright install chromium) && npm run test:e2e
 ```
 
+If upstream added keys to `renderer/public/data/en/app_i18n.json`, `renderer/specs/data/app-i18n-keys.test.ts` fails because the other languages lack them. Add the new keys to the gap lists in `renderer/specs/data/app-i18n-gaps.json` (the test output names them per language), or translate them.
+
 Add a test for every adapted change that alters behaviour. If a check cannot be run where the agent runs, say so in the pull request and rely on the GitHub checks for it.
 
 ### 5. Open the pull request

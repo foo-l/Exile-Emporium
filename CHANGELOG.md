@@ -46,6 +46,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written (#143).
 - When reading the game's log file, a line of a long log could arrive in two pieces or with broken characters, and after the file was emptied no new lines were read until it grew back to its old size (#148).
 - The 7-day price graph was not drawn in built versions (#75).
+- **Reload fallback data** said "No new data found" when the download had failed, and ignored new items unless new stats arrived with them; it now says that loading failed, and keeps the new items.
 - The price trend stayed empty when the price files arrived after the item was shown (#84).
 - After **Allow reading of Client.txt file** was turned off and on again with the same log path, the log was not read until the app restarted (#165).
 - A library session name with `../` or a folder in it wrote the CSV file outside the output folder; such a name is now refused, with a message in the log (#149).

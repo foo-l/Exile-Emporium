@@ -163,8 +163,8 @@ export const useTradeData = createGlobalState(() => {
 
       foundItems = outItemData.size - itemData.value.size;
       foundStats = outStatTuple[1].size - statDataSet.value.size;
-      // don't regress
-      if (foundItems > 0 && foundStats > 0) {
+      // don't regress: take the lists unless one of them got shorter
+      if (foundItems >= 0 && foundStats >= 0) {
         itemData.value = outItemData;
         statData.value = outStatTuple[0];
         statDataSet.value = outStatTuple[1];
@@ -174,6 +174,8 @@ export const useTradeData = createGlobalState(() => {
     } catch (e) {
       console.warn(e);
       error.value = (e as Error).message;
+      // no counts: the caller shows that loading failed
+      return;
     } finally {
       isLoading.value = false;
     }

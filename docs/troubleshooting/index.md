@@ -74,9 +74,9 @@ A modifier line in the price check has an orange warning sign and the text "Not 
 
 **Reload fallback data** shows "No new data found".
 
-**Cause:** the trade site's lists had nothing the app did not already have, or the download failed. The app also has the message "Loading fallback data failed, try again later", but in the current code a failed download shows "No new data found" instead.
+**Cause:** the trade site's lists had nothing the app did not already have. The item or modifier needs an app update.
 
-**Fix:** check that the trade site opens in your browser, then try again later.
+When the download itself fails, the app shows "Loading fallback data failed, try again later" instead. Check that the trade site opens in your browser, then try again later.
 
 ## Item text could not be copied
 

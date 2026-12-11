@@ -17,10 +17,9 @@ Owner decision of 2026-12-11; the owner left the timing to the maintainer.
 
 ## How the build publishes
 
-- [`.github/workflows/main.yml`](../.github/workflows/main.yml) (Build) runs on pushes to `master` and on `v*` tags. Its `package` job builds on `windows-2025`, `ubuntu-22.04` and `macos-15` and runs `npm run package -- -p onTagOrDraft` with the workflow's `GITHUB_TOKEN`.
+- [`.github/workflows/main.yml`](../.github/workflows/main.yml) (Build) runs on pushes to `master` and on `v*` tags. Its `package` job builds on `windows-2025`, `ubuntu-22.04` and `macos-15` and runs `npm run package -- -p onTag` with the workflow's `GITHUB_TOKEN`.
 - `main/electron-builder.yml` publishes to GitHub, owner `foo-l`, repository `Exiled-Exchange-2`. The release tag is `v` plus `version` in `main/package.json`.
-- With `onTagOrDraft`, electron-builder uploads to the release of that tag if it is a draft. On a tag build with no release yet, it creates a draft. On a `master` build with no draft, it uploads nothing. *(From electron-builder's `gitHubPublisher.js` and `PublishManager.js`; untested on the fork.)*
-- While a draft for the current version exists, every Build on `master` uploads its packages into that draft and replaces the files there. Merge nothing to `master` between tagging and publishing, or check which run the files came from.
+- With `onTag`, only a build of a `v*` tag publishes. It uploads to the draft release of that tag, or creates a draft when there is none. A `master` build or a manual run builds the packages and the `latest*.yml` files but uploads nothing, so it cannot replace the files of a draft. *(From electron-builder 26.18.1 `PublishManager.js` and `gitHubPublisher.js`; untested on the fork.)*
 - The `macos-15` job can wait for a runner. It found none on the merges of #86, #89, #90 and #91; the Build on `616724b8` built all three packages again. A missing runner leaves the draft without the macOS files.
 - macOS packages are not signed (`identity: null`).
 

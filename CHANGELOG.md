@@ -40,6 +40,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 
 - Two settings changes saved close together could leave the older one in the saved config; saves are now written in the order they were made.
 - On macOS, a check that found a new version showed "Error while checking for updates"; it now offers the download from GitHub.
+- A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written.
 - The 7-day price graph was not drawn in built versions (#75).
 - The price trend stayed empty when the price files arrived after the item was shown (#84).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).

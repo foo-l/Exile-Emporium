@@ -26,7 +26,7 @@
             @click="toggleMove"
             :class="[$style.action, { [$style.active]: isMoving }]"
           >
-            {{ t("widget.move") }}
+            {{ isMoving ? t("widget.done") : t("widget.move") }}
           </button>
           <button
             v-if="removable"
@@ -39,7 +39,7 @@
               { [$style.removing]: isRemoving },
             ]"
           >
-            {{ t("widget.delete") }}
+            {{ t("widget.hold_to_delete") }}
           </button>
         </div>
       </div>
@@ -357,7 +357,7 @@ export default defineComponent({
 .actionsPanel {
   @apply py-1;
   color: #fff;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.75);
   display: flex;
   flex-direction: column;
   @apply rounded;
@@ -373,7 +373,7 @@ export default defineComponent({
   }
 
   &.active {
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(255, 255, 255, 0.25);
   }
 
   &.removable {
@@ -401,6 +401,8 @@ export default defineComponent({
   height: 1rem;
   border: 0.25rem solid rgba(0, 0, 0, 0.6);
   background: rgba(0, 0, 0, 0.2);
+  /* a light edge keeps an inactive handle visible on a dark scene */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
   cursor: move;
   user-select: none;
 

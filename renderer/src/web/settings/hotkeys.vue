@@ -3,6 +3,9 @@
     <div class="mb-2 rounded bg-gray-700 px-2 py-1 leading-none">
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
+    <div class="mb-4 italic text-gray-500">
+      {{ t("settings.required_hotkey_legend") }}
+    </div>
     <div class="mb-8 flex flex-col gap-4">
       <HotkeysGeneric :hotkeys="hotkeys" />
     </div>
@@ -79,11 +82,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       required: true,
     },
     {
-      translationKey: "map_check.name",
-      config: _configModelValue(itemCheckWidget, "hotkey"),
-    },
-    {
-      translationKey: "item.info",
+      translationKey: ["map_check.name", "item.info"],
       config: _configModelValue(itemCheckWidget, "hotkey"),
     },
     {

@@ -46,8 +46,10 @@ async function widgetOf(part: Locator) {
 const pointAt = (widget: Locator) =>
   widget.locator(":scope > div").first().hover();
 
-const action = (widget: Locator, name: "hide" | "edit" | "delete") =>
-  widget.getByRole("button", { name, exact: true });
+const action = (
+  widget: Locator,
+  name: "hide" | "edit" | "move" | "done" | "hold to delete",
+) => widget.getByRole("button", { name, exact: true });
 
 const inMenu = (page: Page, title: string) =>
   page.getByRole("button", { name: title, exact: true });
@@ -97,7 +99,9 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
   page,
   host,
 }) => {
-  const menu = await widgetOf(page.getByPlaceholder("Price check (Ctrl + V)"));
+  const menu = await widgetOf(
+    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+  );
   await pointAt(menu);
   await action(menu, "edit").click();
   await page
@@ -116,6 +120,36 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
   await expect
     .poll(() => savedWidgets(host).find((widget) => widget.wmType === "menu"))
     .toMatchObject({ alwaysShow: true });
+});
+
+test("the buttons over a widget say that delete needs a hold, and move says done while moving", async ({
+  page,
+}) => {
+  const widget = await showMapRolling(page);
+  await pointAt(widget);
+  await expect(action(widget, "hold to delete")).toBeVisible();
+  await expect(action(widget, "done")).toBeHidden();
+
+  await action(widget, "move").click();
+  await expect(action(widget, "done")).toBeVisible();
+  await expect(action(widget, "move")).toBeHidden();
+  await action(widget, "done").click();
+  await expect(action(widget, "move")).toBeVisible();
+});
+
+test("every button of the menu has a name, and the paste box says what to paste", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("button", { name: "Settings - Exile Emporium" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Item search" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "More widgets" }),
+  ).toBeVisible();
+  await expect(
+    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+  ).toBeVisible();
 });
 
 test("a new notepad does not overlap the menu", async ({ page }) => {
@@ -158,7 +192,7 @@ test("a notepad added from the menu keeps its text, and a one second press on de
   await page.clock.install();
   await page.clock.pauseAt(Date.now() + 1000);
   await pointAt(notepad);
-  await action(notepad, "delete").hover();
+  await action(notepad, "hold to delete").hover();
   // a short press does not delete
   await page.mouse.down();
   await page.clock.runFor(900);
@@ -228,6 +262,19 @@ test("the stopwatch counts while it runs, keeps its time while paused and resets
   await expect(face).toHaveText("00:00:00");
 });
 
+test("the stopwatch buttons have titles", async ({ page }) => {
+  const stopwatch = await addWidget(page, "Stopwatch");
+  await pointAt(stopwatch);
+  await expect(stopwatch.locator("button:has(i.fa-play)")).toHaveAttribute(
+    "title",
+    "Start and Pause",
+  );
+  await expect(stopwatch.locator("button:has(i.fa-redo)")).toHaveAttribute(
+    "title",
+    "Reset",
+  );
+});
+
 test("the image strip shows an image full size under the pointer; an added image is uploaded and saved", async ({
   page,
   host,
@@ -272,11 +319,27 @@ test("the image strip shows an image full size under the pointer; an added image
     .toMatchObject({ wmTitle: "Boss notes", images: [{ id: 2, url: stored }] });
 });
 
+test("the item search asks for three letters before it searches, and says too many only when a search finds too many", async ({
+  page,
+}) => {
+  // an untitled widget is named by its type and number, for example "Item search #7"
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  const search = page.getByPlaceholder("Search by name…");
+  const tooShort = page.getByText("Type at least 3 letters of an item name.");
+  const tooMany = page.getByText("Too many items found");
+  await expect(tooShort).toBeVisible();
+  await expect(tooMany).toBeHidden();
+  await search.fill("or");
+  await expect(tooShort).toBeVisible();
+  await search.fill("orb");
+  await expect(tooShort).toBeHidden();
+  await expect(tooMany).toBeVisible();
+});
+
 test("an item found by name in the item search shows its price and is price checked with a click", async ({
   page,
 }) => {
-  // the item search has only a search icon in the menu
-  await page.locator("button:has(i.fa-search):not([title])").click();
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
   const search = page.getByPlaceholder("Search by name…");
   await search.fill("nothing has this name");
   await expect(page.getByText("No items found.")).toBeVisible();
@@ -422,6 +485,21 @@ test.describe("in the overlay window", () => {
       payload: { overlay: true, game: false, usingHotkey: true },
     });
     await expect(cells).toHaveCount(0);
-    await expect(page.getByPlaceholder("Price check (Ctrl + V)")).toBeVisible();
+    await expect(
+      page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+    ).toBeVisible();
+  });
+
+  test("the ready card names the keys that are set, with the keycap first", async ({
+    page,
+    host,
+  }) => {
+    host.emit({ name: "MAIN->OVERLAY::overlay-attached", payload: undefined });
+    const card = page
+      .getByText("Is ready and running in background")
+      .locator("..");
+    await expect(card.locator("kbd")).toHaveText(["Shift + Space", "Ctrl + D"]);
+    await expect(card).toContainText("Overlay");
+    await expect(card).toContainText("Price check");
   });
 });

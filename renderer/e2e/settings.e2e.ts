@@ -100,11 +100,101 @@ test("the clipboard read delay is kept within its bounds and sent to the host", 
     .toMatchObject({ clipboardReadDelay: 300 });
 });
 
+test("the preferred trade site select is wide enough for its value", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  await page
+    .locator('select:has(option[value="en"]) >> nth=0')
+    .selectOption("de");
+  const site = page.locator('select:has(option[value="www"])');
+  await expect(site).toBeVisible();
+
+  const { selectWidth, textWidth } = await site.evaluate((el) => {
+    const select = el as HTMLSelectElement;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.font = getComputedStyle(select).font;
+    return {
+      selectWidth: select.getBoundingClientRect().width,
+      textWidth: ctx.measureText(select.options[0].text).width,
+    };
+  });
+  expect(selectWidth).toBeGreaterThan(textWidth);
+});
+
+test("a focused hotkey field asks for a key and an empty optional field is not red", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Hotkeys", exact: true }).click();
+
+  await expect(
+    page.getByText(
+      "* cannot be cleared: it opens the overlay and these settings",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("Map check / Item info")).toBeVisible();
+
+  const unset = page.getByPlaceholder("Not Set").first();
+  await expect(unset).not.toHaveClass(/placeholder-red-400/);
+  await unset.focus();
+  await expect(page.getByPlaceholder("Press a key")).toBeFocused();
+});
+
+test("a font size of 0 is kept within 10 to 30 px and the app stays usable", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("0");
+  await size.blur();
+  await expect(size).toHaveValue("10");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.fontSize))
+    .toBe("10px");
+  await openGeneralSettings(page);
+  await expect(page.getByText("Font size", { exact: true })).toBeVisible();
+});
+
+test("a font size typed digit by digit is kept once the field is left", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("");
+  await size.pressSequentially("14");
+  await size.press("Tab");
+  await expect(size).toHaveValue("14");
+});
+
+test("the font size field shows the kept value, also when it did not change", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("");
+  await size.press("Tab");
+  await expect(size).toHaveValue("16");
+  for (const typed of ["99", "99"]) {
+    await size.fill(typed);
+    await size.press("Tab");
+    await expect(size).toHaveValue("30");
+  }
+});
+
 test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async ({
   page,
 }) => {
   // the item search widget's menu button has only a search icon
-  await page.locator("button:has(i.fa-search):not([title])").click();
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
   const search = page.getByPlaceholder("Search by name…");
   const widget = search.locator(
     "xpath=ancestor::div[.//button[normalize-space()='edit']][1]",
@@ -168,6 +258,17 @@ test('a magic item opens on the "Base item" filter when that is the default', as
   await expect(page.getByRole("button", { name: "Base item" })).toHaveClass(
     /active/,
   );
+});
+
+test("the price check settings do not offer the price prediction, which does nothing", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  await expect(
+    page.getByRole("checkbox", { name: 'Default to "Base item" filter' }),
+  ).toBeVisible();
+  await expect(page.getByText("Show price prediction")).toBeHidden();
 });
 
 test("entering a private league explains that the trade site needs a sign-in", async ({

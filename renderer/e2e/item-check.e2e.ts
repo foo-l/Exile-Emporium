@@ -41,6 +41,15 @@ test("the item check of a waystone lists its modifiers with the default mark", a
   );
 });
 
+test("the item check of a waystone counts its modifiers above the list", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(WAYSTONE, { target: "item-check" });
+
+  await expect(page.getByText("Modifiers: 3")).toBeVisible();
+});
+
 test("a long modifier of a waystone wraps instead of being cut", async ({
   page,
   host,

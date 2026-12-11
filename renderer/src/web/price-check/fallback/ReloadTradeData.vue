@@ -23,7 +23,7 @@
     :class="{ 'my-2': buttonMargin }"
     @click="reloadData"
   >
-    {{ t("Reload fallback data") }}
+    {{ t("Update item data") }}
   </button>
   <div v-else>{{ t("Loading...") }}</div>
 </template>

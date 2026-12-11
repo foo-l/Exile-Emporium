@@ -9,7 +9,7 @@ const isActive = (link) => toPath(`/${page.value.relativePath}`) === toPath(link
 </script>
 
 <template>
-  <div class="max-w-screen-md mx-auto">
+  <div class="max-w-screen-md mx-auto px-4 md:px-0">
     <div id="site-header" class="flex items-center justify-between py-4 border-b mb-4">
       <a :href="withBase('/')" id="site-logo" class="flex items-center">
         <img src="pathname:///favicon.png">
@@ -21,8 +21,8 @@ const isActive = (link) => toPath(`/${page.value.relativePath}`) === toPath(link
           :href="item.link">{{ item.text }}</a>
       </div>
     </div>
-    <div class="flex mb-4 items-start">
-      <nav class="w-1/4 border shadow-sm rounded p-2 text-sm flex flex-col flex-shrink-0">
+    <div class="flex flex-col md:flex-row mb-4 items-stretch md:items-start">
+      <nav class="md:w-1/4 border shadow-sm rounded p-2 text-sm flex flex-col flex-shrink-0">
         <template v-for="group, i in theme.sidebar">
           <div v-if="group.text"
             class="px-2 pt-1 pb-0.5 font-semibold text-gray-500">{{ group.text }}</div>
@@ -38,7 +38,7 @@ const isActive = (link) => toPath(`/${page.value.relativePath}`) === toPath(link
             class="my-1 mx-2">
         </template>
       </nav>
-      <article class="w-3/4 ml-8 markdown-body">
+      <article class="min-w-0 overflow-x-auto md:w-3/4 mt-4 md:mt-0 md:ml-8 markdown-body">
         <Content />
       </article>
     </div>

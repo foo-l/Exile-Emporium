@@ -18,7 +18,7 @@
         <span class="text-orange-400">{{ t("Not recognized modifier") }}</span>
       </div>
     </div>
-    <div class="m-1 max-w-48 shrink-0 text-xs">
+    <div v-if="showReload" class="m-1 max-w-48 shrink-0 text-xs">
       <reload-trade-data button-margin :item-text="itemText" />
     </div>
   </div>
@@ -41,6 +41,10 @@ export default defineComponent({
     itemText: {
       type: String,
       required: true,
+    },
+    showReload: {
+      type: Boolean,
+      default: true,
     },
   },
   setup() {

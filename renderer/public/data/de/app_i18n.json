@@ -70,8 +70,8 @@
     "augment_sockets": "Fassungen: {0}",
     "sentinel_charge": "Ladung: {0}",
     "find_in_stash": "Im Versteck finden",
-    "parse_error": "Ein Fehler ist beim Parsen des Gegenstands aufgetreten",
-    "parse_error_help": "Dies ist wahrscheinlich ein Fehler. Du kannst ihn auf GitHub melden.",
+    "parse_error": "Dieser Text konnte nicht als Gegenstand gelesen werden",
+    "parse_error_help": "Drücke die Gegenstands-Taste noch einmal, während der Mauszeiger über einem Gegenstand ist. Wenn es weiter fehlschlägt, melde es auf GitHub.",
     "unknown": "Unbekannter Gegenstand",
     "unknown_help": "Wenn dieser Gegenstand in dieser Liga eingeführt wurde, wird er wahrscheinlich im nächsten Update unterstützt.",
     "identification": "Du versuchst, einen nicht identifizierten einzigartigen Gegenstand mit Basistyp \"{0}\" zu bewerten. Welcher ist es?",
@@ -252,11 +252,13 @@
     "hide": "verbergen",
     "edit": "bearbeiten",
     "move": "verschieben",
-    "delete": "löschen"
+    "delete": "löschen",
+    "done": "fertig",
+    "hold_to_delete": "zum Löschen halten"
   },
   "updates": {
-    "maybe_outdated": "Möglicherweise haben Sie eine veraltete Version",
-    "latest": "Sie haben die neueste Version",
+    "maybe_outdated": "Möglicherweise hast du eine veraltete Version",
+    "latest": "Du hast die neueste Version",
     "error": "Fehler beim Überprüfen auf Updates",
     "checking": "Überprüfe auf Updates",
     "downloading": "Herunterladen…",
@@ -267,8 +269,8 @@
     "install_now": "Jetzt installieren",
     "downloads_page": "Zur Download-Seite wechseln",
     "installed_on_exit": "Wird automatisch beim Beenden installiert",
-    "download_manually": "Sie können es von GitHub herunterladen",
-    "download_disabled": "Sie haben den automatischen Download von Updates deaktiviert"
+    "download_manually": "Du kannst es von GitHub herunterladen",
+    "download_disabled": "Du hast den automatischen Download von Updates deaktiviert"
   },
   "widget_menu": {
     "add": "Widget hinzufügen…",
@@ -297,13 +299,13 @@
     "heist_target": "Heist-Ziel:",
     "target_gem": "Skill-Gem",
     "target_replica": "Repliken",
-    "too_many_": "Zu viele Gegenstände gefunden, geben Sie den Namen präziser ein.",
+    "too_many_": "Zu viele Gegenstände gefunden, gib den Namen präziser ein.",
     "not_found": "Keine Gegenstände gefunden.",
     "ocr_gems_key": "Optische Texterkennung für eine Skill-Gem durchführen"
   },
   "map_check": {
     "name": "Kartenprüfung",
-    "has_outdated": "Die Formulierung einiger Werte wurde geändert. Überprüfen und aktualisieren Sie gefährliche Kartenmodifikationen in den Einstellungen. (Diese Nachricht wird ausgeblendet, sobald Sie alle veralteten Werte entfernt haben)",
+    "has_outdated": "Die Formulierung einiger Werte wurde geändert. Überprüfe und aktualisiere gefährliche Kartenmodifikationen in den Einstellungen. (Diese Nachricht wird ausgeblendet, sobald du alle veralteten Werte entfernt hast)",
     "no_mods": "Das Objekt hat keine Modifikatoren.",
     "profile": "Profil",
     "search_selected": "Nur ausgewählte",
@@ -331,7 +333,7 @@
     "instant_buyout": "Sofortkauf",
     "no_price_note": "Kein Preishinweis",
     "seller_listings": "{0} Angebote dieses Verkäufers",
-    "item_level": "Gegenstandsstufe",
+    "item_level": "iLvl",
     "rank": "Rang",
     "gem_level": "Stufe",
     "gem_sockets": "Fassungen",
@@ -342,7 +344,7 @@
     "getting_price_from": "von poe.ninja …",
     "you_have": "Du hast",
     "stack": "Stapel",
-    "results_warn_tooltip": "Aktivieren Sie nur 'Exalted' im Online-Filter. Sie können diese Warnung in den Einstellungen deaktivieren.",
+    "results_warn_tooltip": "Aktiviere nur 'Exalted' im Online-Filter. Du kannst diese Warnung in den Einstellungen deaktivieren.",
     "results_warn_title": "Preis wahrscheinlich zu hoch",
     "results_warn_message": "Handelsseite blendet Ergebnisse zwischen {0} und {1} Ex aus",
     "fix_complex_query": "Verwende weniger Filter oder melde dich mit dem integrierten Browser an",
@@ -439,7 +441,7 @@
   },
   "poe2_new": {
     "beta_warning": "Dies ist eine BETA für POE2, es wird nicht immer wie erwartet funktionieren.",
-    "beta_warning2": "Bitte melden Sie alle auftretenden Probleme.",
+    "beta_warning2": "Bitte melde alle auftretenden Probleme.",
     "pseudo_note": "Pseudo-Mods werden von der Handelsseite nicht unterstützt",
     "pseudo_note2": "Gegenstände können wertvoller erscheinen, als sie tatsächlich sind",
     "parse_error": "Aus irgendeinem Grund konnten die Werte dieses Gegenstands nicht analysiert werden.",
@@ -492,7 +494,7 @@
     "name": "Leveln"
   },
   "library": {
-    "log_item_key": "Erfahrungszuwachs in Prozent anzeigen",
+    "log_item_key": "Gegenstand in CSV protokollieren",
     "name": "Bibliothek",
     "output_file": "Ausgabe-CSV-Pfad",
     "output_file_help": "Ein paar Informationen",

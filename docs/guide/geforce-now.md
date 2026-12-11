@@ -15,7 +15,7 @@ With GeForce NOW, the game runs on a remote computer. When the app presses the c
 ## What you can do when the copy fails
 
 - **Screen OCR.** Turn on **Experimental screen OCR fallback** in Settings → General. After a failed copy, press the same price-check hotkey again within 15 seconds. That press reads the item from the GeForce NOW window on your screen. Check the recognized text before you continue. See [OCR](/features/ocr).
-- **Manual text.** Press `Shift + Space` to open the overlay. Paste or type the item text into the box in the overlay menu, then press `Ctrl + Enter` (or Command + Enter on macOS) or click **Price check (Ctrl + V)**.
+- **Manual text.** Press `Shift + Space` to open the overlay. Paste or type the item text into the box in the overlay menu, then press `Ctrl + Enter` (or Command + Enter on macOS) or click **Price check**.
 
 When the copy fails and OCR is off, the price-check window shows a hint. If the app thinks you play through GeForce NOW, the hint names GeForce NOW.
 

@@ -23,6 +23,9 @@
       {{ t("map_check.no_mods") }}
     </div>
     <div v-else class="flex flex-col py-2">
+      <div class="px-8 pb-1 text-gray-400">
+        {{ t("map_check.mod_count", [mapStats.length]) }}
+      </div>
       <MapStatButton
         v-for="stat in mapStats"
         :key="stat.matcher + stat.type"

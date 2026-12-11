@@ -226,6 +226,15 @@ export default defineComponent({
     watch(
       () => props.config.wmFlags,
       (wmFlags) => {
+        const pageFlag = wmFlags.find((flag) =>
+          flag.startsWith("settings::page="),
+        );
+        if (pageFlag) {
+          selectedWmId.value = null;
+          selectedComponent.value =
+            SETTINGS_PAGES[pageFlag.split("=")[1]] ?? selectedComponent.value;
+          wm.setFlag(props.config.wmId, pageFlag, false);
+        }
         const flagStr = wmFlags.find((flag) =>
           flag.startsWith("settings::widget="),
         );
@@ -333,6 +342,11 @@ export default defineComponent({
     };
   },
 });
+
+// the pages a `settings::page=<name>` flag can open
+const SETTINGS_PAGES: Record<string, Component> = {
+  general: SettingsGeneral,
+};
 
 function menuByType(type?: string) {
   switch (type) {

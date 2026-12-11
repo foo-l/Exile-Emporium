@@ -4,6 +4,33 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Changed
+
+- An item copied in another game language now says "The game and the app use different languages", names both languages, and a Settings button opens Settings > General.
+- Text that is not an item now says "This text could not be read as an item" and tells you to press the item hotkey again, in all ten languages. "Reload fallback data" is now "Update item data", and it shows once for the list of unrecognized modifiers, not on every line.
+- Trade site errors no longer start with "Error:", show their advice as plain text, and the "Browser" button now reads "Open in browser".
+- The OCR review shows the recognized text in the monospace face under a "Recognized text" label, in a box that fills the free height, so the Continue button stays in view at large font sizes.
+- The price check's Hidden toggle shows how many stats it holds, for example "Hidden (2)". The Hidden and Mods toggles explain themselves in a tooltip, and maps and waystones get their own tooltip for the Explicit toggle.
+- Item search: an empty or too short field now says "Type at least 3 letters of an item name." instead of "Too many items found", and the Select buttons no longer look disabled until you hover.
+- The General settings are grouped under four headings (Interface, Item reading, Game files, Overlay window), the language and trade site lists show their full text, the Thai entry reads ภาษาไทย, and the Client.txt checkbox sits next to the log file path.
+- In the Hotkeys settings a field waiting for a key has a border and says "Press a key", only keys that cannot be cleared are red when empty, and Map check and Item info share one row.
+- The buttons over a widget (hide, edit, move, delete) are easier to read on a bright game scene, and the inactive move handles have a light edge. The Move button reads "done" while a widget is being moved, and the delete button says "hold to delete".
+- Every button of the overlay menu has a name for screen readers and a tooltip. A widget without a title is named by its type and number, for example "Stopwatch #12". The "..." button is called "More widgets".
+- The paste box in the overlay menu says "Paste the item text here (Ctrl + V)" and the button under it says "Price check". The "ready" notice names the overlay key and the price-check key (left out when not set) and stays for 4 seconds instead of 2.5.
+- Stopwatch: the "paused" badge no longer covers the seconds, and the play/pause and reset buttons have a hover title.
+- XP tracker: the Exp and Over values are lighter red and green and easier to read. The "Exp" and "Over" labels can be translated, and the help text says "In short" instead of "TLDR".
+- Map check: a "Modifiers: N" row above the list shows how many modifiers the map has.
+- German uses "du" everywhere, and the German label of the "log item to CSV" hotkey now says what it does. The item level column header of the trade results is short in German, French and Spanish (iLvl, Niv. obj., Nv. obj.).
+- The documentation site fits phone screens: the sidebar sits above the page and wide code blocks scroll.
+
+### Removed
+
+- The "Show price prediction" checkbox in the price check settings is hidden, because the feature does nothing in this version.
+
+### Fixed
+
+- The font size setting is kept between 10 and 30 px; typing 0 or leaving it empty no longer makes the interface unusable, also for a setting saved by an earlier version. You can type a size such as 14 digit by digit.
+
 ## [0.17.0-beta.3] - 2026-12-11
 
 ### Added

@@ -15,13 +15,27 @@
         {{ t("stopwatch.paused") }}
       </div>
       <div v-if="!isMoving" :class="$style.controls">
-        <button v-if="!isRunning" @click="start" :class="$style.button">
+        <button
+          v-if="!isRunning"
+          @click="start"
+          :class="$style.button"
+          :title="t('stopwatch.toggle_key')"
+        >
           <i class="fas fa-play"></i>
         </button>
-        <button v-else @click="stop" :class="$style.button">
+        <button
+          v-else
+          @click="stop"
+          :class="$style.button"
+          :title="t('stopwatch.toggle_key')"
+        >
           <i class="fas fa-pause"></i>
         </button>
-        <button @click="reset" :class="$style.button">
+        <button
+          @click="reset"
+          :class="$style.button"
+          :title="t('stopwatch.reset_key')"
+        >
           <i class="fas fa-redo"></i>
         </button>
       </div>
@@ -202,6 +216,7 @@ export default defineComponent({
   position: absolute;
   top: 0;
   right: 0;
+  transform: translateY(-100%);
   line-height: 1;
   @apply rounded px-2 shadow;
   @apply bg-orange-700 text-white;

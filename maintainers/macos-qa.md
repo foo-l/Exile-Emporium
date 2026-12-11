@@ -9,6 +9,12 @@ Run this checklist on both Apple Silicon and Intel Macs where available. Record 
 - Grant access and confirm Exile Emporium continues without a relaunch.
 - Deny access, return to Exile Emporium, and confirm the dialog remains actionable instead of exiting after a short timeout.
 - Select Quit and confirm Exile Emporium exits cleanly.
+- Start from Finder and not from a terminal: a terminal that already has the permission makes the check pass for the wrong reason.
+- Use a downloaded (quarantined) copy dragged into Applications.
+- Grant the app itself, without touching the contents of the bundle, and confirm it starts.
+- Wait 60 seconds without the permission and confirm the round 2 dialog ("Exile Emporium still has no Accessibility permission.") appears.
+- With the switch on but the app still asking, remove the entry with the - button, add it again, and confirm the app starts.
+- Update to the next version and confirm the grant is still there.
 
 ## Item copy under CrossOver or Whisky
 

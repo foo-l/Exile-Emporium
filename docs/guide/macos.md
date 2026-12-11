@@ -18,11 +18,29 @@ The app is signed ad hoc, without an Apple Developer ID, so macOS will probably 
 
 The app needs Accessibility permission to receive its hotkeys and to press the game's copy keys. The app does not start until it has it.
 
-1. At start, the app shows "Exile Emporium needs Accessibility permission to run." Choose **Open Accessibility Settings**.
-2. In **System Settings → Privacy & Security → Accessibility**, turn on Exile Emporium. If it is not in the list, unlock the settings and add it with the **+** button.
-3. Go back to the app. It checks for the permission for one minute. If it is still missing, the dialog comes back.
+Start the app from Finder, the Dock or Launchpad after you drag it into Applications. Do not start it from a terminal: a terminal that already has the permission can make the check pass for the wrong reason.
 
-Choosing **Quit** in that dialog closes the app.
+The list is named differently by macOS version:
+
+- Up to macOS 26: **Accessibility**, in **System Settings → Privacy & Security**.
+- macOS 27.0 to 27.2: **Device Control and Data Access**. This name was read on a Mac with macOS 27.2.
+- macOS 27.3: Apple announced a list named **System & App Protection Override**, where the app is added from a list. This was read in Apple's announcement of 2026-11-16 and has not been seen on a Mac.
+
+Steps:
+
+1. At start, the app shows a dialog titled "Accessibility permission required" with the message "Exile Emporium needs Accessibility permission to run." Choose **Open Accessibility Settings**.
+2. In **System Settings → Privacy & Security → Accessibility**, turn on Exile Emporium. If it is not in the list, unlock the settings and add it with the **+** button.
+3. The app starts by itself once the switch is on.
+
+If the permission is still missing after one minute, the dialog comes back with the message "Exile Emporium still has no Accessibility permission." Choose **Quit** in either dialog to close the app.
+
+### If the switch is on and the app still asks
+
+macOS then holds an entry that does not match this copy of the app. In the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app starts by itself once the switch is on.
+
+### If you come from Exiled Exchange 2 or Awakened PoE Trade
+
+Guides for those apps tell you to add the program inside the app, or to start the app from Terminal. That should not be needed here, because Exile Emporium is signed as one app. This was read from the signature of the package. Turning the switch on with a published build has not been tried yet.
 
 ## Screen Recording (optional)
 

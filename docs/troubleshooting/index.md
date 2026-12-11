@@ -133,13 +133,17 @@ Other update messages in **About**: "You can download it from GitHub" means this
 
 ## Accessibility permission required (macOS)
 
-A dialog at start:
+A dialog at start, titled "Accessibility permission required":
 
 > **Exile Emporium needs Accessibility permission to run.**
 
-**Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission.
+After one minute without the permission it comes back with another message:
 
-**Fix:** press **Open Accessibility Settings** and turn the app on in **System Settings > Privacy & Security > Accessibility**. The app waits up to one minute for the permission, then asks again. **Quit** closes the app. See [macOS setup](/guide/macos).
+> **Exile Emporium still has no Accessibility permission.**
+
+**Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission. If the app is already switched on in the list, macOS holds an entry that does not match this copy of the app.
+
+**Fix:** press **Open Accessibility Settings** and turn the app on. The app starts by itself once the switch is on. If it is already on, remove the entry with the **−** button and add it again with **+**. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
 
 ## PoE2 window - No access (Windows)
 

@@ -51,6 +51,12 @@
           </template>
         </ui-popover>
         <i v-else-if="xchgRateLoading()" class="fas fa-dna fa-spin px-2" />
+        <span
+          v-else-if="noPriceData"
+          class="shrink-0 whitespace-nowrap px-2"
+          :title="t('no_price_data_hint')"
+          >{{ t("no_price_data") }}</span
+        >
         <div v-else class="w-8" />
       </AppTitleBar>
       <div class="layout-column min-h-0 grow bg-gray-800">
@@ -315,6 +321,7 @@ export default defineComponent({
       xchgRate,
       xchgRateCurrency,
       initialLoading: xchgRateLoading,
+      noPriceData,
       queuePricesFetch,
     } = usePoeninja();
 
@@ -554,6 +561,7 @@ export default defineComponent({
       stableOrbCost,
       xchgRateCurrency,
       xchgRateLoading,
+      noPriceData,
       showCheckPos,
       checkPosition,
       item,

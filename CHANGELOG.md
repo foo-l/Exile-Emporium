@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- When no prices could be loaded for the selected league (usual on the first day of a league, when the price service has none yet), the price check window shows "No price data" with a tooltip, instead of nothing. Searches on the trade site are not affected.
 - An item copied in another game language now says "The game and the app use different languages", names both languages, and a Settings button opens Settings > General.
 - Text that is not an item now says "This text could not be read as an item" and tells you to press the item hotkey again, in all ten languages. "Reload fallback data" is now "Update item data", and it shows once for the list of unrecognized modifiers, not on every line.
 - Trade site errors no longer start with "Error:", show their advice as plain text, and the "Browser" button now reads "Open in browser".

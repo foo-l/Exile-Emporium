@@ -17,6 +17,7 @@ test("price check of a rare item searches the trade site and lists the results",
 
   await expect(page.getByText("5 exalted")).toBeVisible();
   await expect(page.getByText("1 divine")).toBeVisible();
+  await expect(page.getByText("No price data")).toBeHidden();
 
   const search = host.proxied.find((request) => request.method === "POST");
   expect(search?.url).toBe("www.pathofexile.com/api/trade2/search/Standard");
@@ -103,6 +104,25 @@ test("price check works while the price service cannot be reached", async ({
 
   await expect(page.getByText("5 exalted")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("the price check window says when no prices could be loaded for the league", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/overviewData/, (route) =>
+    route.fulfill({ status: 404, body: "<html>Not Found</html>" }),
+  );
+  await host.restart(page);
+
+  host.copyItem(RARE_BOW);
+
+  const label = page.getByText("No price data");
+  await expect(label).toBeVisible();
+  await expect(label).toHaveAttribute(
+    "title",
+    "No prices could be loaded for this league. This is usual on a league's first day. Searches on the trade site are not affected.",
+  );
 });
 
 test("the overlay starts and checks an item while the trade site does not answer", async ({

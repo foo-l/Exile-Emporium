@@ -5,6 +5,8 @@
   "reopen_settings": "按 {0} 以繼續編輯。",
   "seconds": "秒",
   "league": "聯盟",
+  "no_price_data": "無價格資料",
+  "no_price_data_hint": "無法載入此聯盟的價格。聯盟首日常有這種情況。交易網站的搜尋不受影響。",
   "realm": "區域",
   "realm_intl": "國際",
   "app": {

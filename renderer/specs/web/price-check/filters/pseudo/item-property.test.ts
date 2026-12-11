@@ -170,8 +170,7 @@ describe("Weapon DPS props", () => {
     ).toEqual(["item.has_elemental_cold_affix", "item.has_elemental_affix"]);
   });
 
-  // bug: roundRoll truncates 2.07 * 100 = 206.99999999999997, so the filter shows 2.06
-  it.fails("shows 2.07 attacks per second as 2.07", () => {
+  it("shows 2.07 attacks per second as 2.07", () => {
     const { filters } = propFilters({
       ...createTestItem(),
       category: ItemCategory.Crossbow,

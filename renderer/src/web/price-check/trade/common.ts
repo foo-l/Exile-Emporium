@@ -60,15 +60,20 @@ export function adjustRateLimits(
   clientLimits: Set<RateLimiter>,
   headers: Headers,
 ): void {
-  if (!headers.has("x-rate-limit-rules")) return;
+  if (headers.has("x-rate-limit-rules")) {
+    const rules = headers.get("x-rate-limit-rules")!.split(",");
 
-  const rules = headers.get("x-rate-limit-rules")!.split(",");
+    _adjustRateLimits(
+      clientLimits,
+      rules.map((rule) => headers.get(`x-rate-limit-${rule}`)!).join(","),
+      rules.map((rule) => headers.get(`x-rate-limit-${rule}-state`)!).join(","),
+    );
+  }
 
-  _adjustRateLimits(
-    clientLimits,
-    rules.map((rule) => headers.get(`x-rate-limit-${rule}`)!).join(","),
-    rules.map((rule) => headers.get(`x-rate-limit-${rule}-state`)!).join(","),
-  );
+  // a 429 tells how long the whole policy is refused
+  for (const limit of clientLimits) {
+    limit.restrict(Number(headers.get("retry-after")));
+  }
 }
 
 function _adjustRateLimits(
@@ -81,17 +86,18 @@ function _adjustRateLimits(
   const DESYNC_FIX =
     AppConfig<PriceCheckWidget>("price-check")!.apiLatencySeconds;
 
+  // hits:period:active restriction in seconds
   const limitRuleState = stateStr
     .split(",")
-    .map((rule) => rule.split(":"))
-    .map((rule) => Number(rule[0]));
+    .map((rule) => rule.split(":").map(Number));
   const limitRule = limitStr
     .split(",")
     .map((rule) => rule.split(":"))
     .map((rule, idx) => ({
       max: Number(rule[0]),
       window: Number(rule[1]) + DESYNC_FIX,
-      state: limitRuleState[idx],
+      state: limitRuleState[idx][0],
+      restriction: limitRuleState[idx][2],
     }));
 
   // destroy
@@ -129,6 +135,7 @@ function _adjustRateLimits(
           `Rate limit state on Client is greater by ${Math.abs(delta)}`,
         );
     }
+    limit.restrict(serverLimit.restriction);
   }
 
   // add new
@@ -144,6 +151,7 @@ function _adjustRateLimits(
     for (let i = 0; i < serverLimit.state; ++i) {
       rl.wait();
     }
+    rl.restrict(serverLimit.restriction);
   }
 }
 

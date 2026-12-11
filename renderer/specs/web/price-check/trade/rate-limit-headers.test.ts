@@ -120,14 +120,14 @@ describe("adjustRateLimits", () => {
 
   // bug: the burst loop re-reads limit.available on each pass, so it borrows only about half the missing slots
   it.fails(
-    "fills an existing limiter when the server is over the limit",
+    "fills an existing limiter when the server has used every slot",
     async () => {
       const limiter = await borrowed(7, 17, 1);
       const limiters = new Set([limiter]);
 
       adjustRateLimits(
         limiters,
-        rateLimitHeaders({ Ip: ["7:15:60", "8:15:60"] }),
+        rateLimitHeaders({ Ip: ["7:15:60", "7:15:0"] }),
       );
 
       expect(limiter.stack.length).toBe(7);
@@ -147,34 +147,58 @@ describe("adjustRateLimits", () => {
     expect(limiter.queue.value).toBe(1);
     const search = [{ count: 1, limiters }];
     expect(() => preventQueueCreation(search)).toThrow(
-      "Retry after 17 seconds",
+      "Retry after 60 seconds",
     );
 
-    // the queued request takes a slot of the next window
-    await vi.advanceTimersByTimeAsync(17_000);
+    // the queued request takes the first slot after the restriction
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(limiter.stack.length).toBe(1);
     expect(limiter.queue.value).toBe(0);
     expect(() => preventQueueCreation(search)).not.toThrow();
   });
 
-  // bug: the restriction time in the state header and Retry-After are ignored; the pause lasts one window (17 s), not 60 s
-  it.fails(
-    "keeps refusing searches for the whole 60 s restriction",
-    async () => {
-      const limiters = new Set([new RateLimiter(1, 5)]);
+  it("holds an existing limiter for the restriction in its state header", async () => {
+    const limiter = await borrowed(7, 17, 7);
+    const limiters = new Set([limiter]);
 
-      adjustRateLimits(
-        limiters,
-        rateLimitHeaders(
-          { Ip: ["7:15:60", "8:15:60"] },
-          { "retry-after": "60" },
-        ),
-      );
+    adjustRateLimits(
+      limiters,
+      rateLimitHeaders({ Ip: ["7:15:60", "8:15:60"] }),
+    );
 
-      await vi.advanceTimersByTimeAsync(30_000);
-      expect(() => preventQueueCreation([{ count: 1, limiters }])).toThrow();
-    },
-  );
+    expect([...limiters]).toEqual([limiter]);
+    expect(() => preventQueueCreation([{ count: 1, limiters }])).toThrow(
+      "Retry after 60 seconds",
+    );
+  });
+
+  it("keeps refusing searches for the whole 60 s restriction", async () => {
+    const limiters = new Set([new RateLimiter(1, 5)]);
+
+    adjustRateLimits(
+      limiters,
+      rateLimitHeaders({ Ip: ["7:15:60", "8:15:60"] }, { "retry-after": "60" }),
+    );
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(() => preventQueueCreation([{ count: 1, limiters }])).toThrow(
+      "Retry after 30 seconds",
+    );
+  });
+
+  it("holds every request for the Retry-After of a 429 without rate limit headers", async () => {
+    const limiters = new Set([new RateLimiter(1, 5)]);
+
+    adjustRateLimits(limiters, new Headers({ "retry-after": "60" }));
+
+    let sent = false;
+    const fetch = RateLimiter.waitMulti(limiters).then(() => (sent = true));
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(sent).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await fetch;
+    expect(sent).toBe(true);
+  });
 
   // bug: a rule without its limit header creates RateLimiter(0, NaN); estimateTime then loops forever, so this test never calls it
   it.fails("ignores a rule whose limit header is missing", () => {

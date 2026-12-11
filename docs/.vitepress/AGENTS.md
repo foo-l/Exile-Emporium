@@ -18,4 +18,4 @@ VitePress configuration and the site's own theme. Page content lives one level u
 
 ## Tests
 
-- No tests. `npx vitepress build` in `docs/`, the command `pages.yml` runs, fails on config and template errors.
+- No tests. `npx vitepress build` in `docs/`, the command `docs-build.yml` and `pages.yml` run, fails on config and template errors.

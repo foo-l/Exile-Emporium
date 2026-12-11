@@ -131,6 +131,14 @@ In **About**:
 
 Other update messages in **About**: "You can download it from GitHub" means this build cannot update itself (the portable Windows build). "You have disabled automatic updates download" means the app was started with `--no-updates` (see [Command-line options](/reference/command-line)).
 
+## The app starts and nothing appears (macOS, 0.17.0-beta.2 and 0.17.0-beta.3)
+
+The app's icon is in the Dock, but there is no dialog and no icon in the menu bar.
+
+**Cause:** a bug in these two versions. On a Mac where the app has no Accessibility permission yet, it asks for its permission dialog too early, and the dialog never shows.
+
+**Fix:** quit the app from the Dock. Open System Settings > Privacy & Security > Accessibility, turn on **Exile Emporium** (add it with **+** if it is not in the list), then start the app again. Later versions show the dialog.
+
 ## Accessibility permission required (macOS)
 
 A dialog at start, titled "Accessibility permission required":

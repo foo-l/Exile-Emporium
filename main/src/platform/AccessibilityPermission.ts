@@ -12,6 +12,8 @@ export interface AccessibilityDialog {
 export interface AccessibilityPorts {
   /** `systemPreferences.isTrustedAccessibilityClient(false)` */
   isTrusted: () => boolean;
+  /** `app.whenReady()`: Electron throws when a dialog is asked for before the app is ready. */
+  whenReady: () => Promise<unknown>;
   /** `systemPreferences.isTrustedAccessibilityClient(true)`: macOS adds the app to the list. */
   requestListing: () => void;
   showMessageBox: (
@@ -49,6 +51,7 @@ export async function ensureAccessibilityPermission(
   ports: AccessibilityPorts,
 ): Promise<boolean> {
   if (ports.isTrusted()) return true;
+  await ports.whenReady();
 
   for (let round = 0; ; round++) {
     const { response } = await ports.showMessageBox({

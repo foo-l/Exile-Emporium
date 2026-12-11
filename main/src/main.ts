@@ -34,6 +34,9 @@ let tray: AppTray;
   if (process.platform === "darwin") {
     const hasPermission = await ensureAccessibilityPermission({
       isTrusted: () => systemPreferences.isTrustedAccessibilityClient(false),
+      whenReady: async () => {
+        await app.whenReady();
+      },
       requestListing: () => {
         systemPreferences.isTrustedAccessibilityClient(true);
       },
@@ -169,4 +172,11 @@ let tray: AppTray;
       process.platform === "linux" ? 1000 : 0,
     );
   });
-})();
+})().catch((error: unknown) => {
+  // a start that fails must not leave an app with nothing on screen
+  dialog.showErrorBox(
+    "Exile Emporium could not start",
+    error instanceof Error ? (error.stack ?? error.message) : String(error),
+  );
+  app.exit(1);
+});

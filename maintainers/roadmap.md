@@ -17,7 +17,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
    2. **Tests** (owner request, 2026-12-10): a plan per area, then small PRs. Code step 2 (main gets its own test runner) comes first, then coverage measurement in CI with a ratchet, the dataParser tests in CI, and tests for the riskiest behaviour: trade requests and rate limits, config migration, the local server guards, the hotkey and OCR decisions, the parser.
    3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b. Step 9 (the rename) was moved ahead of them and is done: the fork is called Exile Emporium since 2026-12-11. Step 10 was evaluated and is not done. Details under "Phase 16".
 2. **Phase 17, refactoring** of the largest files, once they are in their final folders.
-3. **v0.17.0, the first normal release**, with release validation on Windows, macOS, and Linux. The rename is done; before v0.17.0 comes v0.17.0-beta.2, the first release under the new name. The first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 under the old name (see "The first release").
+3. **v0.17.0, the first normal release**, with release validation on Windows, macOS, and Linux. The rename is done, and v0.17.0-beta.2, the first release under the new name, was published on 2026-12-11. The first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 under the old name and deleted the same day, after v0.17.0-beta.2 was published (see "The first release").
 4. **A pre-release, experimental phase.** The interface review, the feature research and the plan are written ([`prerelease-plan.md`](prerelease-plan.md)). Its steps are small pull requests in the renderer and the documentation; they do not wait for the code steps of phase 16 or for phase 17, and are worked on from 2026-12-11. Which release carries them is question 1 of the plan's section 7; The code of `master` at `d26bf0fb` has none of them.
 
 ## Planned phases (written 2026-12-10)
@@ -134,11 +134,11 @@ Done when no source file is over 800 lines, the lint limits are errors, and the 
 
 ## The first release
 
-The first release is the pre-release v0.17.0-beta.1, published on 2026-12-11, the day the game launched. The owner set that date, so it came before phases 16 and 17 were finished, and under the old name, because no name was picked in time (`maintainers/release.md`, "First release"). It was not run against the game, its Windows and Linux packages were not started, and no update from a published release was run.
+The first release was the pre-release v0.17.0-beta.1, published on 2026-12-11, the day the game launched. The owner set that date, so it came before phases 16 and 17 were finished, and under the old name, because no name was picked in time (`maintainers/release.md`, "First release"). It was not run against the game, its Windows and Linux packages were not started, and no update from a published release was run. The owner had it deleted on 2026-12-11, after v0.17.0-beta.2 was published; its tag is kept.
 
 What v0.17.0, the first normal release, needs. It waits for these, not for the remaining code steps of phase 16 or for phase 17:
 
-- The rename: done on 2026-12-11, the fork is called Exile Emporium ([`name-proposal.md`](name-proposal.md)). The beta went out without it, so the rename came with a migration: the app copies the old settings once (#179), and copies of the beta are expected not to update in place across the change of app id on macOS and Windows (inferred, not tested). Before v0.17.0 comes v0.17.0-beta.2, the first release under the new name ([`status.md`](status.md), "Next steps").
+- The rename: done on 2026-12-11, the fork is called Exile Emporium ([`name-proposal.md`](name-proposal.md)). The beta went out without it, so the rename came with a migration: the app copies the old settings once (#179), and copies of the beta are expected not to update in place across the change of app id on macOS and Windows (inferred, not tested). v0.17.0-beta.2, the first release under the new name, was published on 2026-12-11 ([`release.md`](release.md), "Result of v0.17.0-beta.2").
 - The "Needs a decision" items of `THIRD_PARTY_NOTICES.md` settled (`maintainers/release.md`, "First release").
 - The OpenSSF Best Practices Passing badge: the owner registers on bestpractices.dev and the passing criteria are met (closes Scorecard alert 64).
 - Packaged builds for Windows, macOS, and Linux, each started on its system.

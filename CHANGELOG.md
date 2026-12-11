@@ -1,6 +1,6 @@
 # Changelog
 
-User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork's first release is the pre-release 0.17.0-beta.1. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
+User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork's first release, the pre-release 0.17.0-beta.1, was deleted on 2026-12-11; its only release is the pre-release 0.17.0-beta.2. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
 
 ## [Unreleased]
 
@@ -40,7 +40,9 @@ The first release under the name Exile Emporium.
 - The app icon is the game's Divine Orb, in place of the Perfect Jeweller's Orb that upstream's app uses (#198).
 - macOS: when the Accessibility permission is still missing after a minute, the dialog at start now says what to do if the switch is already on: quit and start the app again, and if it still asks, remove Exile Emporium from the list and add it again. The dialog also gives the name the list has on macOS 27 (#199, #200).
 
-## [0.17.0-beta.1] - 2026-12-11
+## [0.17.0-beta.1] - 2026-12-11 [YANKED]
+
+Yanked because it carried another project's name and app id: the release and its files were deleted on 2026-12-11, and its tag stays. Its notes are kept in [`maintainers/archive/release-notes-v0.17.0-beta.1.md`](maintainers/archive/release-notes-v0.17.0-beta.1.md).
 
 Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` branch up to `42a2b79f` (numbered 0.16.4 there).
 
@@ -133,4 +135,4 @@ Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exc
 
 [Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.2...master
 [0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2
-[0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.1
+[0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/tree/v0.17.0-beta.1

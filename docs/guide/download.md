@@ -12,7 +12,7 @@ const { theme } = useData()
 
 Download builds of this fork only from its <a :href="theme.github.releasesUrl">Releases page</a>. Do not use third-party mirrors. Current version: <a :href="`${theme.github.releasesUrl}/tag/v${theme.appVersion}`"><span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span></a>
 
-<p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game, and its Windows and Linux packages have not been started. Each setup page says what has been tried on that system.</p>
+<p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game. The Windows installer, the portable .exe, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. Each setup page says what has been tried on that system.</p>
 
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-Setup-${theme.appVersion}.exe`">Windows (installer)</a>
 - <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}.exe`">Windows (portable)</a>
@@ -30,7 +30,7 @@ A release contains these packages. None of them is signed with a paid developer 
 | Linux               | AppImage                                 | Yes               |
 | macOS 13 or later   | `.dmg`, for Apple Silicon and Intel Macs | Experimental      |
 
-Automatic updates download the new version and install it when you quit the app. No update has been downloaded or installed from a release of this fork yet. The update check of the macOS package reaches the published release (tried on 2026-12-11 on an Apple silicon Mac).
+Automatic updates download the new version and install it when you quit the app. No update has been downloaded or installed from a release of this fork yet, and the update check of 0.17.0-beta.2 has not been tried. The macOS files of 0.17.0-beta.2 were built on a maintainer's Mac, not by GitHub's build, because GitHub had no macOS runner for this repository that day.
 
 macOS automatic updates are experimental. The macOS app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip file of each release. One update has been tested, on an Apple silicon Mac, with a test build: an arm64 build with its own app identifier, hotkeys, window tracking and the Accessibility check turned off, and its data in a scratch folder. It downloaded the next version from a local server, installed it and restarted. Not tested yet: the universal build from the Releases page, Intel Macs, an update from a GitHub release, an update installed when you quit the app, the first start of a downloaded copy (macOS is expected to ask you to allow it under System Settings > Privacy & Security > Open Anyway), and whether macOS keeps the Accessibility and Screen Recording permissions after an update. If an update fails, download the new dmg from the Releases page.
 

@@ -6,9 +6,9 @@ import type { GameWindowPort } from "../platform/GameServices";
 import {
   detectHostEnvironmentFromSources,
   resolveGameWindowTarget,
-} from "../../../ipc/HostEnvironment";
-import type { GameWindowTarget } from "../../../ipc/HostEnvironment";
-import { pollFor } from "../../../ipc/waitUntil";
+} from "@ipc/HostEnvironment";
+import type { GameWindowTarget } from "@ipc/HostEnvironment";
+import { pollFor } from "@ipc/waitUntil";
 
 const REDETECT_INTERVAL_MS = 5_000;
 

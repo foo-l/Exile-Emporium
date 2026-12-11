@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rawLanguageConfig from "../ocr-languages.json";
-import { resolveOcrModelSet } from "../../ipc/OcrLanguage";
+import { resolveOcrModelSet } from "@ipc/OcrLanguage";
 
 const languageConfig = rawLanguageConfig as {
   languages: Record<string, { model: string; label: string }>;

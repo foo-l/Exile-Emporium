@@ -4,7 +4,7 @@ import { createServer } from "http";
 import { EventEmitter } from "events";
 import * as path from "path";
 import { app } from "electron";
-import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
+import { IpcEvent, IpcEventPayload, HostState } from "@ipc/types";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import {

@@ -12,7 +12,7 @@ import {
   it,
   vi,
 } from "vitest";
-import type { IpcEvent } from "../../ipc/types";
+import type { IpcEvent } from "@ipc/types";
 import type { AppUpdater } from "../src/AppUpdater";
 import { Logger } from "../src/RemoteLogger";
 import { SESSION_TOKEN } from "../src/host-files/requestGuards";

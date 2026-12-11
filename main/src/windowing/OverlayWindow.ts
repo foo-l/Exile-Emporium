@@ -8,7 +8,7 @@ import type { ServerEvents } from "../server";
 import { appPageUrl } from "../host-files/requestGuards";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindowPort } from "../platform/GameServices";
-import type { GameWindowTarget } from "../../../ipc/HostEnvironment";
+import type { GameWindowTarget } from "@ipc/HostEnvironment";
 
 export class OverlayWindow {
   public isInteractable = false;

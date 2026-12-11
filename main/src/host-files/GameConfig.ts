@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import ini from "ini";
 import { app } from "electron";
-import { hotkeyToString, CodeToKey } from "../../../ipc/KeyToCode";
+import { hotkeyToString, CodeToKey } from "@ipc/KeyToCode";
 import { guessFileLocation } from "./utils";
 import type { Logger } from "../RemoteLogger";
 import type { ServerEvents } from "../server";

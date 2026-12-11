@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockInstance } from "vitest";
-import type { IpcEventPayload } from "../../ipc/types";
+import type { IpcEventPayload } from "@ipc/types";
 import { createFakeServer } from "./fake-server";
 
 const paths = vi.hoisted(() => ({ userData: "" }));

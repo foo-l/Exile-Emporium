@@ -4,7 +4,7 @@ import type { ItemTextSource } from "../platform/GameServices";
 import {
   CLIPBOARD_READ_DELAY,
   clampClipboardReadDelay,
-} from "../../../ipc/ClipboardReadDelay";
+} from "@ipc/ClipboardReadDelay";
 
 // Game input through the clipboard runs at most once in this many milliseconds.
 // This throttling helps against disconnects from "Too many actions".

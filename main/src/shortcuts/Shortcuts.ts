@@ -1,11 +1,7 @@
 import { clipboard, screen, globalShortcut } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
-import {
-  isModKey,
-  KeyToElectron,
-  mergeTwoHotkeys,
-} from "../../../ipc/KeyToCode";
-import { getItemCopyModifiers } from "../../../ipc/CopyChord";
+import { isModKey, KeyToElectron, mergeTwoHotkeys } from "@ipc/KeyToCode";
+import { getItemCopyModifiers } from "@ipc/CopyChord";
 import { pressKeysToCopyItemText } from "./CopyInput";
 import { guardHookListener } from "./guardHookListener";
 import { NextPressScreenRead } from "./NextPressScreenRead";
@@ -13,7 +9,7 @@ import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
-import type { ItemCopyMode, ShortcutAction } from "../../../ipc/types";
+import type { ItemCopyMode, ShortcutAction } from "@ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameConfig } from "../host-files/GameConfig";
@@ -528,7 +524,7 @@ export class Shortcuts {
     target: string,
     position: { x: number; y: number },
     focusOverlay: boolean,
-    hostEnvironment?: import("../../../ipc/HostEnvironment").HostEnvironment,
+    hostEnvironment?: import("@ipc/HostEnvironment").HostEnvironment,
   ) {
     this.server.sendEventTo("last-active", {
       name: "MAIN->CLIENT::item-text",

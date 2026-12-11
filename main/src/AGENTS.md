@@ -13,7 +13,7 @@ TypeScript source of the Electron main process. Interface code belongs in `rende
 ## Rules
 
 - Services receive `ServerEvents`, `Logger` and the services they use as constructor arguments. `main.ts` creates the top-level services (`server.ts` creates `ConfigStore`); no other file imports `eventPipe`.
-- Event names and payloads come from `ipc/types.ts`. Import shared code by relative path (`../../ipc/...`); main has no `@ipc` alias.
+- Event names and payloads come from `ipc/types.ts`. Import shared code as `@ipc/...`; the alias is in `main/tsconfig.json`, and `main/vitest.config.mts` repeats it for the tests.
 - Log lines start with a level and a tag, for example `logger.write("warn [Shortcuts] ...")`.
 - A new HTTP route must call `refuseOthers` from `host-files/requestGuards.ts` before it reads or changes anything. A new proxied site must be added to `PROXY_HOSTS`; other hosts are refused.
 - With `VITE_DEV_SERVER_URL` set (dev builds) the server listens on port 8584 (the renderer's Vite server proxies to it), serves no static files, skips session checks, and `ConfigStore` does not save.

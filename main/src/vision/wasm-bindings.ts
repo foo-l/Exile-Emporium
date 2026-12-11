@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import type { ImageData } from "./utils";
-import { resolveOcrModelSet } from "../../../ipc/OcrLanguage";
+import { resolveOcrModelSet } from "@ipc/OcrLanguage";
 
 let tessModule: any;
 export let tessApi: any;

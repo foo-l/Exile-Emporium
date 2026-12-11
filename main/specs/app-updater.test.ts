@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { UpdateInfo } from "../../ipc/types";
+import type { UpdateInfo } from "@ipc/types";
 import type { ServerEvents } from "../src/server";
 
 vi.mock("electron-updater", async () => {

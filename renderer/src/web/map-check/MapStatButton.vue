@@ -2,11 +2,7 @@
   <div class="flex">
     <button @click="handleClick" :class="[$style.cycleBtn, btnStyle().bg]">
       <i class="w-4 shrink-0 text-center" :class="btnStyle().icon" />
-      <ItemModifierText
-        class="truncate"
-        :text="stat.matcher"
-        :roll="stat.roll"
-      />
+      <ItemModifierText :text="stat.matcher" :roll="stat.roll" />
     </button>
     <button @click="toggleSeenStatus" :class="$style.seenBtn">
       <i v-if="newStatIconVisible()" class="fas fa-eye-slash"></i>
@@ -92,7 +88,7 @@ function handleClick() {
   display: flex;
   align-items: center;
   @apply gap-x-2;
-  line-height: 1;
+  line-height: 1.15;
   text-align: left;
   overflow: hidden;
   flex: 1;

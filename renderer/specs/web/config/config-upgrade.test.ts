@@ -31,7 +31,10 @@ const readSaved = (name: string): Saved =>
 const upstreamV35 = readSaved("upstream-v35.json");
 const v22 = readSaved("v22.json");
 
-/** upstream-v35.json as if saved at `version`. A field set to undefined is left out. */
+/**
+ * upstream-v35.json as if saved at `version`. A field set to undefined is left out.
+ * A fork config past 36 also has screenOcrEnabled, which the fork's step 37 writes.
+ */
 function savedAt(
   version: number,
   changes: Saved = {},
@@ -260,17 +263,13 @@ describe("upgrading a saved config", () => {
     expect(config.windowTitle).toBe("");
   });
 
-  // bug: an upstream config at 37 or later skips the fork's step 37, so screenOcrEnabled stays missing
-  it.fails(
-    "an upstream config numbered 37 gets every missing key, with OCR off",
-    async () => {
-      const config = await upgrade(savedAt(37));
-      expect(config.screenOcrEnabled).toBe(false);
-      expect(Object.keys(config)).toEqual(
-        expect.arrayContaining(Object.keys(await defaults())),
-      );
-    },
-  );
+  it("an upstream config numbered 37 gets every missing key, with OCR off", async () => {
+    const config = await upgrade(savedAt(37));
+    expect(config.screenOcrEnabled).toBe(false);
+    expect(Object.keys(config)).toEqual(
+      expect.arrayContaining(Object.keys(await defaults())),
+    );
+  });
 
   it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
     expect(await upgrade(forkV41)).toEqual({
@@ -291,7 +290,7 @@ describe("upgrading a saved config", () => {
       const config = await upgrade(
         savedAt(
           42,
-          { restoreClipboard, chatKey: "Enter" },
+          { restoreClipboard, chatKey: "Enter", screenOcrEnabled: false },
           { "price-check": { initialDelay } },
         ),
       );
@@ -318,7 +317,9 @@ describe("upgrading a saved config", () => {
     [39, "Path of Exile", "Path of Exile"],
     [39, "Path of Exile 2", "Path of Exile 2"],
   ])("v%i windowTitle %j becomes %j", async (version, title, expected) => {
-    const config = await upgrade(savedAt(version, { windowTitle: title }));
+    const config = await upgrade(
+      savedAt(version, { windowTitle: title, screenOcrEnabled: false }),
+    );
     expect(config.windowTitle).toBe(expected);
   });
 
@@ -329,7 +330,10 @@ describe("upgrading a saved config", () => {
     "v%i screenOcrLanguage %j becomes %j",
     async (version, language, expected) => {
       const config = await upgrade(
-        savedAt(version, { screenOcrLanguage: language }),
+        savedAt(version, {
+          screenOcrLanguage: language,
+          screenOcrEnabled: false,
+        }),
       );
       expect(config.screenOcrLanguage).toBe(expected);
     },

@@ -14,6 +14,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The status dot, the ? after a price and the seller count of a listing have hover titles, and an offline seller is shown as a hollow ring (#203).
 - Checkboxes, radio buttons and switches report their state to screen readers, and the three radios of each map check row are named Warning, Danger and Good (#204).
 - Faint texts in the price check filters (placeholders, source tags, the fire chip, the off state of a toggle) are brighter and easier to read (#204).
+- Buttons show hover, pressed and disabled states, and Search is the primary button of the price check (#205).
+- The settings window slides in faster, and with the system set to reduce motion the app's animations are off (#205).
 
 ### Fixed
 

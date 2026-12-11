@@ -1,12 +1,12 @@
 # ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2
 
 [![Build](https://img.shields.io/github/actions/workflow/status/foo-l/Exiled-Exchange-2/main.yml?branch=master&label=build)](https://github.com/foo-l/Exiled-Exchange-2/actions/workflows/main.yml)
-[![Latest fork release](https://img.shields.io/github/v/release/foo-l/Exiled-Exchange-2)](https://github.com/foo-l/Exiled-Exchange-2/releases)
+[![Latest fork release](https://img.shields.io/github/v/release/foo-l/Exiled-Exchange-2?include_prereleases)](https://github.com/foo-l/Exiled-Exchange-2/releases)
 [![Fork downloads](https://img.shields.io/github/downloads/foo-l/Exiled-Exchange-2/total?label=fork%20downloads)](https://github.com/foo-l/Exiled-Exchange-2/releases)
 
-Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and will be published on its [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
+Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and published on its [Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases).
 
-> **No fork release has been published yet.** Until the first one is, the download links below and on the documentation site do not resolve; build from source with [CONTRIBUTING.md](./.github/CONTRIBUTING.md).
+> **The only release so far is a pre-release (beta), 0.17.0-beta.1.** It has not been run against the game, and its Windows and Linux packages have not been started. The [download page](https://foo-l.github.io/Exiled-Exchange-2/guide/download) says what was tested.
 
 ## About this fork
 
@@ -14,7 +14,7 @@ This is [foo-l](https://github.com/foo-l)'s personal fork of [Exiled Exchange 2]
 
 The upstream project remains at [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2). Contributions to this fork should target this repository only.
 
-The fork will get its own name before its first release; until then the app, the packages and this repository are still called Exiled Exchange 2. The state of that decision is in [maintainers/name-proposal.md](./maintainers/name-proposal.md).
+The fork's first release, the pre-release 0.17.0-beta.1, still has the old name: the app, the packages and this repository are called Exiled Exchange 2. The fork gets its own name before v0.17.0, its first normal release. The state of that decision is in [maintainers/name-proposal.md](./maintainers/name-proposal.md).
 
 ## Install and start
 

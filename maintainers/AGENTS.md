@@ -8,7 +8,7 @@ Records for running the fork: the current state, every merged PR, the plan, the 
 - `history.md`: one row per pull request with its checks, and the owner's requests up to 2026-12-10. Product rules are in the root `AGENTS.md`.
 - `roadmap.md`: the execution order, phases 16 and 17 and the backlog. The dependency update policy is in `../.github/CONTRIBUTING.md`.
 - `upstream-sync.md`: the procedure for taking upstream changes, and the path table of files this fork moved.
-- `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the owner's decisions for the first release, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
+- `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the first release (the pre-release v0.17.0-beta.1) and what v0.17.0 waits for, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
 - `macos-qa.md`: manual macOS checklist for a release.
 - `name-proposal.md`: why the fork needs its own name, the names proposed and the owner's answers, and what a rename changes. The decision is open.
 - `gfn-feasibility.md`: what is known and unverified about running the app with GeForce NOW, and what a live session must measure. Moved here from `docs/`; it is not a player page.
@@ -16,7 +16,7 @@ Records for running the fork: the current state, every merged PR, the plan, the 
 
 ## Rules
 
-- A scheduled cloud agent follows `upstream-sync.md` by path every week; moving or renaming it needs that task updated.
+- Two scheduled cloud agents follow `upstream-sync.md` by path, one every day and one every 2 hours in the launch week (up to 2026-12-18); moving or renaming it needs both tasks updated.
 - When a repository file is moved or split, add a row to the path table in `upstream-sync.md`.
 - The root `AGENTS.md` and `README.md` link to files here; update them when a file is renamed.
 

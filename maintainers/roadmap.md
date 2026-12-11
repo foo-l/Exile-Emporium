@@ -4,7 +4,7 @@ What is ahead, in order. Product rules are in [`AGENTS.md`](../AGENTS.md); the c
 
 ## Current execution order (updated 2026-12-11)
 
-One PR at a time. Each PR has a row in `history.md`. The upstream sync runs every week next to the phases ([`upstream-sync.md`](upstream-sync.md)).
+One PR at a time. Each PR has a row in `history.md`. The upstream sync runs every day next to the phases, and every 2 hours in the week of the game's launch, up to 2026-12-18 ([`upstream-sync.md`](upstream-sync.md)).
 
 1. **Phase 16, repository and folder structure: active.** Step 1 is merged (#90). Then, in this order:
    1. **Documents and scripts** (step 8, widened and done first):
@@ -13,11 +13,11 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
       - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
       - Done: a shorter `README.md`; the name proposal moved to `maintainers/name-proposal.md`.
       - The documentation site, merged (#158 to #160, #162): every page in the sidebar, a real home page, setup pages per system and for GeForce NOW with the research moved to `maintainers/`, troubleshooting, and corrections.
-      - Before the first release: the "Needs a decision" items of `THIRD_PARTY_NOTICES.md` (licence texts and lint tools done in #145 and #136; libuiohook and the fonts remain); the dry run of `maintainers/release.md` and its one-time fork settings are done (2026-12-11).
+      - Before v0.17.0: the "Needs a decision" items of `THIRD_PARTY_NOTICES.md` (licence texts and lint tools done in #145 and #136, Friz Quadrata removed in #185, the notices of the OCR runtime shipped since #186; the open items are listed in that file). The dry run of `maintainers/release.md` and its one-time fork settings were done before the first release (2026-12-11).
    2. **Tests** (owner request, 2026-12-10): a plan per area, then small PRs. Code step 2 (main gets its own test runner) comes first, then coverage measurement in CI with a ratchet, the dataParser tests in CI, and tests for the riskiest behaviour: trade requests and rate limits, config migration, the local server guards, the hotkey and OCR decisions, the parser.
-   3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b, with step 9 (the rename) moved ahead of them, before the first release, once the owner gives a name. Step 10 was evaluated and is not done. Details under "Phase 16".
+   3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b, with step 9 (the rename) moved ahead of them, before v0.17.0, once the owner gives a name. Step 10 was evaluated and is not done. Details under "Phase 16".
 2. **Phase 17, refactoring** of the largest files, once they are in their final folders.
-3. **The first release**, with release validation on Windows, macOS, and Linux.
+3. **v0.17.0, the first normal release**, after the rename, with release validation on Windows, macOS, and Linux. The first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 under the old name (see "The first release").
 4. **A pre-release, experimental phase.**
 
 ## Planned phases (written 2026-12-10)
@@ -81,7 +81,7 @@ Steps, one PR each, in the order they run:
 - **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR. Rename the coverage threshold keys of moved folders in `renderer/vitest.config.ts` (`src/parser/**`, `src/web/price-check/trade/**`, `src/web/price-check/filters/**`).
 - **Step 6:** `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
 - **Step 7b:** a lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.
-- **Step 9:** the rename, once the owner gives a name ("Lioneye Exile Trade" was chosen and turned down on 2026-12-11), in three PRs: app id, package name and settings folder with a one-time copy of the old settings; the name in the app in every language; the documentation and repository files. The repository name stays until the owner decides a repository rename.
+- **Step 9:** the rename, once the owner gives a name ("Lioneye Exile Trade" was chosen and turned down on 2026-12-11), in three PRs: app id, package name and settings folder with a one-time copy of the old settings (the copy is merged, #179); the name in the app in every language; the documentation and repository files. The repository name stays until the owner decides a repository rename.
 - **Step 10, decided on 2026-12-10: no npm workspaces.** The three lockfiles stay. Reasons: it is not a move; it needs at least 14 edits that change behaviour; electron-builder would have to package hoisted dependencies; the `patch-package` paths would change; Dependabot's directories would change. This list is the only record of that evaluation.
 
 Rules for this phase:
@@ -134,10 +134,12 @@ Done when no source file is over 800 lines, the lint limits are errors, and the 
 
 ## The first release
 
-After phases 16 and 17, so that the first release is built from the final structure.
+The first release is the pre-release v0.17.0-beta.1, published on 2026-12-11, the day the game launched. The owner set that date, so it came before phases 16 and 17 were finished, and under the old name, because no name was picked in time (`maintainers/release.md`, "First release"). It was not run against the game, its Windows and Linux packages were not started, and no update from a published release was run.
 
-- Steps 10 and 11 of `maintainers/release.md`, and a start of the Windows and Linux packages, confirmed by the first release; the dry run of 2026-12-11 confirmed the rest.
-- The owner has decided the product name or chosen to release without a rename (a rename after a release needs a migration).
+What v0.17.0, the first normal release, needs. It waits for these, not for the remaining code steps of phase 16 or for phase 17:
+
+- The rename, once the owner gives a name. The beta went out without it, so the rename now needs a migration: the one-time copy of the settings is merged (#179), and copies of the beta are expected not to update in place across the change of app id on macOS and Windows (inferred, not tested).
+- The "Needs a decision" items of `THIRD_PARTY_NOTICES.md` settled (`maintainers/release.md`, "First release").
 - The OpenSSF Best Practices Passing badge: the owner registers on bestpractices.dev and the passing criteria are met (closes Scorecard alert 64).
 - Packaged builds for Windows, macOS, and Linux, each started on its system.
 - Tag-triggered workflows, release artifacts, update metadata, and bundled OCR assets checked.

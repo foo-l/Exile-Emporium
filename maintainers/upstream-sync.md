@@ -1,6 +1,6 @@
 # Upstream sync
 
-How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. A scheduled agent follows this file once a week. A person or an agent can follow it by hand at any time.
+How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. Two scheduled cloud agents follow this file: one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch. The second one is disabled after that week. A person or an agent can follow it by hand at any time.
 
 Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
@@ -8,6 +8,7 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
 - Upstream is read-only. Fetch from it. Never push to it, comment on it, or open an issue or pull request there.
 - Changes reach `master` only through a pull request on `foo-l/Exiled-Exchange-2`.
+- One sync at a time: a run first checks for an open sync pull request (step 1) or a `sync/upstream-` branch that an earlier run left on the fork (`git ls-remote --heads origin 'sync/upstream-*'`), and continues that one instead of opening a second.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
 - In pull request text, write "upstream issue 123" or "upstream pull request 123", not `#123`, and do not write `@name`.

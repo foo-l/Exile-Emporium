@@ -1,6 +1,6 @@
 # Release policy and procedure
 
-The rules below apply to every release of the fork. The fork has 0 releases. The dry run of 2026-12-11 ran steps 5 to 9 on a test version; its result is under "Dry run". No release has been published, so steps 10 and 11 have not been run.
+The rules below apply to every release of the fork. Its first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 (see "First release"). The dry run of the same day ran steps 5 to 9 on a test version; its result is under "Dry run".
 
 ## Rules
 
@@ -11,22 +11,24 @@ The rules below apply to every release of the fork. The fork has 0 releases. The
 - **A published release never changes.** A fix ships as a new release. A release that must be pulled is not deleted; its `CHANGELOG.md` heading gets `[YANKED]`.
 - **Tags are annotated**, on the `master` merge commit whose checks passed: `git tag -a vX.Y.Z -m "<name> X.Y.Z" <commit>`. No lightweight tags.
 - **Pre-releases** use the version `X.Y.Z-beta.N` and the tag `vX.Y.Z-beta.N`, and are published with "Set as a pre-release" ticked. Installed copies of a plain version read only the latest release, which is never a pre-release; copies of a beta version are also offered pre-releases (electron-updater 6.8.11 sets `allowPrerelease` only when the running version has a pre-release part). electron-builder writes the same `latest*.yml` files for both, so no update channel is set. Never mark a plain `X.Y.Z` as a pre-release: no installed copy of a plain version would be offered it.
+- **A pre-release carries the three `latest*.yml` files**, like every release. A copy of a beta version asks for `beta.yml`, `beta-mac.yml` or `beta-linux.yml` first, gets 404, and falls back to `latest.yml`, `latest-mac.yml` or `latest-linux.yml`. Without them its update check fails. *(Read from electron-updater 6.8.11 `GitHubProvider.js`, not run.)*
+- **Never push a `v*` tag that does not get a published release.** A copy of a beta version does not ask for the latest release: it reads the repository's `releases.atom` feed, which also lists tags, and takes the newest tag that is a plain or a beta version *(same source, not run)*. When that tag has no published release, the request for its `latest*.yml` answers 404 and the update check of every beta copy fails; the dry run showed this with a copy of its test version, which found its own tag while the release was a draft. So the time between step 6 and step 11 is kept short, and an abandoned draft is deleted together with its tag, with `gh release delete --cleanup-tag` as in step 6 of the dry run.
 - **Every release is a draft first.** The Build of the tag uploads the files into it, the maintainer checks them, and the owner publishes it. The title is `<name> vX.Y.Z`.
 - **The notes** follow the template at the end of this file, never a list of commits.
-- **A release that fixes a vulnerability** has a GitHub security advisory, and its ID is in the notes. Only the latest release gets fixes ([`.github/SECURITY.md`](../.github/SECURITY.md)).
+- **A release that fixes a vulnerability** has a GitHub security advisory, and its ID is in the notes. Only the newest release gets fixes ([`.github/SECURITY.md`](../.github/SECURITY.md)).
 
 ## First release
 
-Owner decision of 2026-12-11; the owner left the timing to the maintainer.
-
-- The first release is **v0.17.0**, a normal release, not a pre-release. It continues from upstream's 0.16.3, as renamed forks such as Valkey and OpenTofu kept their upstream's numbers; the repository already holds upstream's tags up to `v0.16.3`, `v0.1.0` among them.
-- Its notes come from the `[Unreleased]` section of [`CHANGELOG.md`](../CHANGELOG.md), moved to `[0.17.0]`.
-- It is published once these are merged:
-  1. The rename: the fork's own app id, product name, settings folder and installer identity. Until then the fork installs over upstream's Exiled Exchange 2 and shares its settings.
-  2. The GGG policy fixes: the item hotkey reads the clipboard once per press; the Heist gem hotkey works only with OCR on; the trade rate limiter honours `Retry-After` and the restriction time. Merged: #115, #123, #116 to #118.
-  3. The fix for the macOS "Error while checking for updates". Merged: #126, then experimental automatic updates in #127.
-  4. [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), with its "Needs a decision" items settled, the fonts among them. The licence texts ship with every package since #145; libuiohook's LGPL terms and the fonts remain.
-- Before it, the one-time fork settings are done and the dry run has passed (both on 2026-12-11).
+- The first release is the pre-release **v0.17.0-beta.1**, published on 2026-12-11, the day the game launched. The owner set that date. No name of the fork's own had been picked by then, so it was published under the current name: product name "Exiled Exchange 2", app id `com.electron.exiled-exchange-2`, settings folder `exiled-exchange-2`. With that identity a copy installs over upstream's Exiled Exchange 2 and shares its settings *(not tried)*.
+- Its title is "Exiled Exchange 2 (fork) v0.17.0-beta.1" and it has the 11 files of step 8, named with `0.17.0-beta.1`. A pre-release is never the latest release: until a plain version is published, the API's `releases/latest` answers 404 and the web address `/releases/latest` redirects to the list of releases, so links name the tag.
+- Not tested before it was published: the app against the game, a start of the Windows and Linux packages, an update from a published release, GeForce NOW. What was checked is under "Result of the first release".
+- **v0.17.0** is the first normal release and follows the rename. The numbers continue from upstream's 0.16.3, as renamed forks such as Valkey and OpenTofu kept their upstream's numbers; the repository already holds upstream's tags up to `v0.16.3`, `v0.1.0` among them.
+- The notes of v0.17.0 come from the `[Unreleased]` section of [`CHANGELOG.md`](../CHANGELOG.md), moved to `[0.17.0]`.
+- v0.17.0 is published once these are merged:
+  1. The rename: the fork's own app id, product name, settings folder and installer identity. The one-time copy of the Exiled Exchange 2 settings into the new settings folder is merged (#179). Copies of v0.17.0-beta.1 are expected not to update in place across the change of app id on macOS and Windows *(inferred, not tested)*; they then need a new install.
+  2. [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), with its "Needs a decision" items settled, the fonts among them. The licence texts ship with every package since #145, Friz Quadrata is removed (#185) and the notices of the OCR runtime ship since #186; the open items are listed in that file.
+- Merged before the beta and part of it: the GGG policy fixes (the item hotkey reads the clipboard once per press; the Heist gem hotkey works only with OCR on; the trade rate limiter honours `Retry-After` and the restriction time; #115, #123, #116 to #118), and the fix for the macOS "Error while checking for updates" (#126), then experimental automatic updates (#127).
+- The one-time fork settings and the dry run were done before it (both on 2026-12-11).
 
 ## One-time fork settings
 
@@ -44,9 +46,20 @@ Run once by the owner, or by the maintainer with the owner's agreement, before t
 - macOS packages are signed ad hoc (`identity: "-"`), with no Apple Developer ID and no notarization. The `afterSign` hook `main/build/mac-requirement.mjs` re-signs the app with the designated requirement `identifier "<appId>"`. An installed copy accepts an update only if the update meets that requirement, and the macOS updater installs only from the zip.
 - A macOS release without that requirement installs as an update once (seen in a local test). The installed copy then has the default ad-hoc requirement, which pins the exact build; in another local test, that requirement rejected the next update. electron-builder only logs a warning when it skips `afterSign`, so step 9 checks the requirement. The requirement names the app id: a change of app id after a release would stop macOS updates of installed copies *(inferred, untested)*.
 
+## Result of the first release
+
+v0.17.0-beta.1, 2026-12-11: tag on `37b03e77` (merge of #186), Build run 48790915056, all four jobs passed. A first draft and tag on `77592daf` were deleted unpublished the same day, to take in #183 to #186. The owner's instruction of that day, that the app be released on the launch day, was taken as the go-ahead of step 11.
+
+- **Step 8:** one draft with 11 files. Each `latest*.yml` gives version 0.17.0-beta.1 and the `sha512` and size of its files: the installer, the AppImage, and the zip and the dmg.
+- **Step 9, read on a Mac** from the unpacked installer, portable `.exe` and AppImage, and from the app of the zip and of the dmg: version 0.17.0-beta.1; the `licenses` folder with its seven files, `OCR-RUNTIME-NOTICES.txt` equal to the repository file; `cv-ocr` with ten models and `cv-ocr/licenses` with two files; `app-update.yml` with `owner: foo-l`, `repo: Exiled-Exchange-2`; four Fontin files and no Friz Quadrata file. The installer's version data names "Exiled Exchange 2 fork contributors" as company. macOS signature of both apps: `designated => identifier "com.electron.exiled-exchange-2"`, `codesign --verify --deep --strict` exits 0, ad hoc, `x86_64` and `arm64`.
+- **Started** from the zip on an Apple silicon Mac (macOS 27.2.1), with a data folder of its own and no game running: the log shows `v0.17.0-beta.1` and the overlay page loads. Before publishing, the update check failed with 404 on `latest-mac.yml`, as in the dry run. After publishing it answered "Update for version 0.17.0-beta.1 is not available (latest version: 0.17.0-beta.1, downgrade is disallowed)": a beta copy finds the published pre-release. No update was downloaded or installed.
+- **Step 12:** `gh release verify` passed, and `gh release verify-asset` passed for each of the 11 files. The release is immutable and a pre-release. The seven files a user downloads or the updater reads answer without a sign-in.
+- **Checks on the tagged commit:** `Lint & Format`, `Tests` and `Data parser tests` passed; the main unit tests passed on Ubuntu and Windows, and their macOS job found no runner.
+- **Not run:** the Windows and Linux packages (no such machine at hand), the app against the game, an update from one release to the next, GeForce NOW. No price check ran against the trade site: from 14:33 CET it returned an empty league list for Path of Exile 1 and 2, in a web browser too, and a search in a named league returned no results; the app showed "Failed to load leagues". The price service had no file for the new league "Conquerors of Wraeclast".
+
 ## Dry run
 
-Before the first release, on the fork only. It runs steps 5 to 9 on a test version and is never published.
+Run once before the first release, on the fork only. It runs steps 5 to 9 on a test version and is never published. A later dry run keeps a `-dryrun.N` version: copies of a beta version skip tags of another pre-release kind *(same source as the rule on tags, not run)*, and its step 6 deletes the tag with the draft.
 
 1. On a branch `release/dry-run-1` from `master`, set the version `0.17.0-dryrun.1` in the places of step 2, commit, and push the branch to `origin`.
 2. Create the draft: `gh release create v0.17.0-dryrun.1 --repo foo-l/Exiled-Exchange-2 --draft --prerelease --title "dry run" --target <commit> --notes "Dry run, do not publish"`.
@@ -69,7 +82,7 @@ Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`)
 
 ## Steps
 
-1. **Check the release is ready.** Every item of "First release" is merged, the one-time fork settings are done, the dry run has passed, the required checks pass on `master`, and the owner agrees to start.
+1. **Check the release is ready.** The required checks pass on `master` and the owner agrees to start. For v0.17.0, every item that "First release" lists for it is merged.
 2. **Bump the version** in one pull request. `scripts/check-versions.py` (pre-commit hook `check-version-consistency`) fails unless all of these match:
    - `version` in `main/package.json`, and `version` and `packages[""].version` in `main/package-lock.json`: `npm version 0.17.0 --no-git-tag-version` in `main/` changes all three.
    - The first entry of the Version dropdown in `.github/ISSUE_TEMPLATE/bug-report.yml`: add `0.17.0` at the top and raise that field's `default` by one, so it still selects "Change me" (`.github/AGENTS.md`).
@@ -77,14 +90,12 @@ Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`)
    - The file names in `README.md`, "Install and start" (`Exiled-Exchange-2-Setup-0.17.0.exe` and the others).
 
    Run `python3 scripts/check-versions.py`.
-3. **Move the changelog** in the same pull request. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.17.0] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, and replace the link lines at the bottom:
+3. **Move the changelog** in the same pull request. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.17.0] - YYYY-MM-DD`, add an empty `## [Unreleased]` above it, and at the bottom change the `[Unreleased]` link and add the link of the new version above those of earlier releases:
 
    ```text
    [Unreleased]: https://github.com/foo-l/Exiled-Exchange-2/compare/v0.17.0...master
    [0.17.0]: https://github.com/foo-l/Exiled-Exchange-2/releases/tag/v0.17.0
    ```
-
-   Change the sentence "The fork has no release yet" in the introduction.
 4. **Merge** the pull request after the required checks pass. Wait for its Build on `master`; it publishes nothing.
 5. **Create the draft release**, so that the three package jobs upload into one release *(done in the dry run)*:
 
@@ -113,8 +124,8 @@ Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`)
    The names follow `productName`, so they change with the rename; update this table then. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it. `latest-mac.yml` must list the zip: the macOS updater installs only from it.
 9. **Validate the packages** on each system (`roadmap.md`, "The first release"): install or start the package, check that Settings > About shows 0.17.0, that the `cv-ocr` folder is in the package with its `licenses/`, that the `licenses` folder next to it has every file listed under "Licence texts in the package" in `THIRD_PARTY_NOTICES.md`, and that an update check reaches the fork's release. On macOS, follow [`macos-qa.md`](macos-qa.md), and check the signature of the app from the dmg: `codesign -d -r- "Exiled Exchange 2.app"` must print `designated => identifier "<appId>"` (today `com.electron.exiled-exchange-2`), not a `cdhash`, and `codesign --verify --deep --strict "Exiled Exchange 2.app"` must pass. Do not publish a macOS build that fails this (see "How the build publishes").
 10. **Write the notes** from the template below, in place of the draft text.
-11. **Publish only after the owner says so.** Leave "Set as a pre-release" off for a plain version such as v0.17.0, and tick it for `X.Y.Z-beta.N`. Publishing a plain version makes it the latest release, which installed copies of the fork look for.
-12. **After publishing:** `gh release verify v0.17.0 -R foo-l/Exiled-Exchange-2` and `gh release verify-asset v0.17.0 <downloaded file> -R foo-l/Exiled-Exchange-2` must pass. Then, in one PR: remove the "No fork release has been published yet" note from `README.md`; set `released: true` in the front matter of `docs/guide/download.md` and remove the "no release yet" notes from the other `docs/` pages (`git grep -n -i "no release" docs`); add the release to `maintainers/history.md` and update `maintainers/status.md`. Pages builds only on a push to `master` that changes `docs/`, so the site says there is no release until this PR is merged. Then check the download page of the documentation site against the published files.
+11. **Publish only after the owner says so.** Leave "Set as a pre-release" off for a plain version such as v0.17.0, and tick it for `X.Y.Z-beta.N`. Publishing a plain version makes it the latest release, which installed copies of a plain version look for. A pre-release never becomes the latest release; copies of a beta version find it through its tag (see "Rules").
+12. **After publishing:** `gh release verify v0.17.0 -R foo-l/Exiled-Exchange-2` and `gh release verify-asset v0.17.0 <downloaded file> -R foo-l/Exiled-Exchange-2` must pass. Then, in one PR: add the release to `maintainers/history.md` and update `maintainers/status.md`; correct every sentence in `README.md`, `docs/` and `.github/` that the release made false, such as which release is the only or the newest one, whether it is a pre-release, and what has been tested (`git grep -n -i -E "pre-release|beta|only release|newest release" README.md docs .github`). The download page takes its links and its pre-release note from `appVersion` (step 2) and needs no edit. Pages builds on a push to `master` that changes `docs/`, so the site names the new version from the merge of step 4, before its files are published: keep the time between step 4 and step 11 short. Then check the download page of the documentation site against the published files.
 
 ## Release notes template
 

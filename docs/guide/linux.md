@@ -10,7 +10,7 @@ title: Linux Setup
 
 ## Install
 
-The Linux package is an AppImage (see [Download](/guide/download); this fork has no release yet). Make the file executable and run it. The AppImage downloads updates by itself and installs them when you quit the app.
+The Linux package is an AppImage (see [Download](/guide/download)). Make the file executable and run it. The AppImage downloads updates by itself and installs them when you quit the app.
 
 ## X11 and Wayland
 

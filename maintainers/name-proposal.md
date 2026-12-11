@@ -6,7 +6,7 @@
 
 - The fork has the same product name, package name (`exiled-exchange-2`), default application ID and settings folder as the upstream app. Installed side by side, the two would look the same and share one settings folder.
 - The MIT licence covers the code, not the name. The usual advice for a fork that publishes its own releases is to take a new name and keep the credit to the original ([FOSSmarks](https://fossmarks.org/), [Producing Open Source Software](https://producingoss.com/en/forks.html)).
-- No fork release exists, so a rename now needs no migration of user settings. After a first release it would.
+- The first release, the pre-release v0.17.0-beta.1 of 2026-12-11, went out under the old name, because no name was picked in time. The rename therefore needs a migration now: a one-time copy of the settings into the new settings folder (merged, #179), and a new install where an update in place stops, which is expected on macOS and Windows when the app id changes (inferred, not tested). The name is chosen before v0.17.0, the first normal release.
 
 ## Names proposed so far
 

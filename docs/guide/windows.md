@@ -10,7 +10,7 @@ title: Windows Setup
 
 ## Install
 
-There are two packages (see [Download](/guide/download); this fork has no release yet):
+There are two packages (see [Download](/guide/download)):
 
 - **Installer.** It lets you choose the install folder. It downloads updates by itself and installs them when you quit the app.
 - **Portable `.exe`.** It runs without installing. It checks for updates but does not download them.

@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release of this fork gets security fixes. A fix ships as a new release, with a GitHub security advisory named in its notes. Until the fork's first release, fixes go to `master`.
+Only the newest release of this fork gets security fixes. Until the first normal release, v0.17.0, that is the newest pre-release; today it is 0.17.0-beta.1, the only release. A fix ships as a new release, with a GitHub security advisory named in its notes.
 
 ## Reporting a Vulnerability
 

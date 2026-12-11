@@ -6,7 +6,7 @@ title: macOS Setup
 
 **What has been tried:** the app was started on the maintainer's Apple Silicon Mac, from a development build and from a package built on that Mac, without the game. It found and attached to a test window titled "Path of Exile 2". One automatic update was installed with a test build; see [Download](/guide/download).
 
-**Not tried:** a price check in the running game, natively or through CrossOver or Whisky; hotkey presses in the game; OCR on a real game screen; an Intel Mac; a downloaded release (there is none yet) and how Gatekeeper treats it.
+**Not tried:** a price check in the running game, natively or through CrossOver or Whisky; hotkey presses in the game; OCR on a real game screen; an Intel Mac; a downloaded release and how Gatekeeper treats it.
 
 ## Install
 
@@ -49,5 +49,5 @@ The app looks for the game's config at `~/Library/Application Support/Path of Ex
 
 ## Updates and settings
 
-- Automatic updates on macOS are experimental; [Download](/guide/download) says what has been tested. Until this fork has a release, Settings → About can show "Error while checking for updates".
+- Automatic updates on macOS are experimental; [Download](/guide/download) says what has been tested. If Settings → About shows "Error while checking for updates", see [Troubleshooting](/troubleshooting/#error-while-checking-for-updates).
 - To open the folder with your settings, click the app's icon in the menu bar and choose **Open config folder**.

@@ -160,6 +160,19 @@ test("a font size of 0 is kept within 10 to 30 px and the app stays usable", asy
   await expect(page.getByText("Font size", { exact: true })).toBeVisible();
 });
 
+test("a font size typed digit by digit is kept once the field is left", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const size = page
+    .getByText("Font size", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await size.fill("");
+  await size.pressSequentially("14");
+  await size.press("Tab");
+  await expect(size).toHaveValue("14");
+});
+
 test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async ({
   page,
 }) => {

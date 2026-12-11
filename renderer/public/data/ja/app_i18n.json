@@ -302,7 +302,7 @@
     "getting_price_from": "poe.ninjaから…",
     "you_have": "既に所持しています",
     "stack": "スタック",
-    "fix_complex_query": "設定で\"Use pseudo mods\"を無効にするか、組み込みブラウザでログインしてください"
+    "fix_complex_query": "フィルターを減らすか、組み込みブラウザでログインしてください"
   },
   "settings": {
     "title": "設定 - Exiled Exchange 2",

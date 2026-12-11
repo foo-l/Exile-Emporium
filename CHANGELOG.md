@@ -52,6 +52,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A library session name with `../` or a folder in it wrote the CSV file outside the output folder; such a name is now refused, with a message in the log (#149).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
 - A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file (#138).
+- The advice under the trade site's "Query is too complex" error named a setting that no longer exists; it now says to use fewer filters or to sign in with the built-in browser (#175).
 - The client-log file lost the first events written after it was opened; they are now kept (#150).
 - Lines written at the same moment to the client-log file or to an Item Data session file could land in the wrong order; each line now waits for the one before (#170).
 - The client-log file was not written on a new install until an Item Data session had created the output folder; the app now creates the folder (#163).

@@ -18,7 +18,7 @@ Last updated: 2026-12-11.
 In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution order".
 
 1. The rename, once the owner gives a name: app id, package name and a settings folder of its own, with a one-time copy of the Exiled Exchange 2 settings; the name in the app in every language; then the documentation and repository files. Before the first release.
-2. The two code problems the documentation review found that are still open: the complex-query hint names a removed setting (the new sentence needs a translation in eight languages), and the default Image Strip sheet is Path of Exile 1 content (it needs a replacement image). Left as it is: files other than HTML are served without the session key, since they are the same files as in the public packages. Not a problem after a second look: the Realm labels (`Hotcool` is the name of the Garena realm, not a translation key).
+2. The one code problem the documentation review found that is still open: the default Image Strip sheet is Path of Exile 1 content (it needs a replacement image). Left as it is: files other than HTML are served without the session key, since they are the same files as in the public packages. Not a problem after a second look: the Realm labels (`Hotcool` is the name of the Garena realm, not a translation key).
 3. More e2e journeys. The price check, the settings and the item check with the map check are covered (#173); the widget menu, the stash search and the other widgets are not.
 4. Fullscreen: Windows fullscreen measured before anything is promised; the download page says what is tested.
 5. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": libuiohook's LGPL terms; the fonts (owner).

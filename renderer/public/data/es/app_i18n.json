@@ -333,7 +333,7 @@
     "results_warn_message": "El sitio de comercio oculta resultados entre {0} y {1} ex",
     "stock": "Existencias",
     "item_level": "Nivel del objeto",
-    "fix_complex_query": "Desactive la opción \"Usar pseudo mods\" en la configuración o inicie sesión con el navegador integrado",
+    "fix_complex_query": "Use menos filtros o inicie sesión con el navegador integrado",
     "likely_price_fixed": "En su mayoría, moneda no estándar: ",
     "filter_exalt_divine": "Filtrar por Exaltado/Divino",
     "highest_volume": "Volumen máximo:"

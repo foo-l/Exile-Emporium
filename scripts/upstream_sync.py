@@ -8,6 +8,7 @@ nothing: a person opens the pull request from the branch, so its checks start.
 
 import argparse
 import fnmatch
+import json
 import os
 import re
 import subprocess
@@ -19,6 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO = "foo-l/Exile-Emporium"
 UPSTREAM_URL = "https://github.com/Kvan7/Exiled-Exchange-2.git"
 BRANCH_PREFIX = "sync/upstream-"
+OWNER = REPO.split("/")[0]
+BOT_AUTHOR = "app/github-actions"  # only issues the workflow itself wrote are trusted
 ISSUE_TITLE = "Upstream sync needs a person"
 READY_TITLE = "Upstream sync ready"
 WORKFLOW_DIR = ".github/workflows/"
@@ -194,7 +197,24 @@ def build_issue_body(i):
         "3. Read the diff and follow `maintainers/upstream-sync.md` from step 3.\n"
         "4. Merge with a merge commit, never squash or rebase, once the three required checks pass.\n"
     )
-    return "".join(out)[: MAX_BODY - len(tail)] + "\n" + tail
+    body = "".join(out)[: MAX_BODY - len(tail) - 5]
+    if body.count("```") % 2:  # the cut fell inside a code block
+        body += "\n```"
+    return body + "\n" + tail
+
+
+def decide_wait(refs, prs, issues):
+    """The way is free ("free"), a sync waits for a person ("waiting"), or branches have nothing
+    that waits on them ("stray"). refs: names of the fork's sync branches; prs: (head name, head owner)
+    of the open pull requests; issues: (title, body) of the open issues the workflow wrote itself.
+    A branch waits when a pull request from the fork has its name, an own "ready" issue names it, or
+    an own "needs a person" issue is open (which is how a stray branch is reported once)."""
+    held = any(t.startswith(ISSUE_TITLE) for t, _ in issues)
+    stray = [
+        r for r in refs
+        if not (held or (r, OWNER) in prs or any(t.startswith(READY_TITLE) and r in f"{t}\n{b}" for t, b in issues))
+    ]
+    return ("stray", stray) if stray else ("waiting", refs) if refs else ("free", [])
 
 
 def build_person_text(sha8, ref, headline, items):
@@ -267,6 +287,24 @@ def self_test():
     assert "None." in body and "abc1234 evil" in body
     huge = build_issue_body({**{k: [] for k in ("kept", "moved", "keep_clean", "names", "manifests", "hosts")}, "ref": "dev", "sha8": "a", "branch": "b", "commits": [], "files": ["x" * 190] * 5000})
     assert len(huge) <= MAX_BODY and "What a person does now" in huge
+    long = "x" * 190
+    cut = build_issue_body({
+        "ref": "dev", "sha8": "a", "branch": "b", "commits": [("abc1234", long)] * 100, "files": [long] * 100,
+        "kept": [(long, "m")] * 100, "moved": [(long, "m")] * 100, "keep_clean": [long] * 100,
+        "names": [(long, "n")] * 100, "manifests": [long] * 100, "hosts": [(long, "h")] * 100,
+    })
+    head = cut[: cut.index("### What a person does now")]
+    assert len(cut) <= MAX_BODY and head.count("```") % 2 == 0 and head.rstrip().endswith("```")
+    b = "sync/upstream-aaaaaaaa"
+    ready, need = (f"{READY_TITLE}: dev through aaaaaaaa", f"see {b}"), (f"{ISSUE_TITLE}: upstream dev through aaaaaaaa", "x")
+    assert decide_wait([], [], [ready]) == ("free", [])
+    assert decide_wait([], [(b, "evil")], []) == ("free", [])
+    assert decide_wait([b], [], [ready]) == ("waiting", [b])
+    assert decide_wait([b], [(b, OWNER)], []) == ("waiting", [b])
+    assert decide_wait([b], [(b, "evil")], []) == ("stray", [b])
+    assert decide_wait([b], [], []) == ("stray", [b])
+    assert decide_wait([b], [], [need]) == ("waiting", [b])
+    assert decide_wait([b], [], [(READY_TITLE, "sync/upstream-bbbbbbbb")]) == ("stray", [b])
     assert "abcd1234" in build_person_text("abcd1234", "dev", "h.", ["x/`y"]) and "x/'y" in build_person_text("a", "dev", "h.", ["x/`y"])
     assert workflow_files(["a/b", ".github/workflows/x.yml", ".github/ISSUE_TEMPLATE/a.yml", ".github/workflows/x.yml"]) == [".github/workflows/x.yml"]
     assert workflow_files([]) == [] and workflow_files(["scripts/x.py"]) == []
@@ -342,22 +380,21 @@ def settle(wd, path, stages, whole, hunks, table):
     return ("left", path)
 
 
-def existing_work(token, repo, sha8):
-    """("waiting", what) when a sync is waiting for a person, ("stray", branches) for a branch with
-    nothing that waits on it, None when the way is free."""
-    prs = gh(token, "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "headRefName", "--jq", ".[].headRefName").split()
-    prs = [b for b in prs if b.startswith(BRANCH_PREFIX)]
-    ready = open_issues(token, repo, READY_TITLE)
-    person = [n for n in open_issues(token, repo, ISSUE_TITLE) if sha8 in issue_text(token, repo, n)]
-    if prs or ready or person:
-        return "waiting", [*prs, *[f"issue {n}" for n in ready + person]]
+def existing_work(token, repo):
+    """decide_wait for the fork's own state: its sync branches, its pull requests, the issues the workflow wrote."""
     refs = gh(token, "api", f"repos/{repo}/git/matching-refs/heads/{BRANCH_PREFIX}", "--jq", ".[].ref").split()
-    return ("stray", [r.removeprefix("refs/heads/") for r in refs]) if refs else None
+    refs = [r.removeprefix("refs/heads/") for r in refs]
+    if not refs:
+        return decide_wait([], [], [])
+    prs = json.loads(gh(token, "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "headRefName,headRepositoryOwner"))
+    prs = [(p["headRefName"], (p["headRepositoryOwner"] or {}).get("login")) for p in prs]
+    issues = json.loads(gh(token, "issue", "list", "--repo", repo, "--author", BOT_AUTHOR, "--state", "open", "--limit", "100", "--json", "title,body"))
+    return decide_wait(refs, prs, [(i["title"], i["body"]) for i in issues])
 
 
 def open_issues(token, repo, prefix):
     jq = f'.[] | select(.title | startswith("{prefix}")) | .number'
-    return gh(token, "issue", "list", "--repo", repo, "--state", "open", "--search", f'"{prefix}" in:title', "--json", "number,title", "--jq", jq).split()
+    return gh(token, "issue", "list", "--repo", repo, "--author", BOT_AUTHOR, "--state", "open", "--search", f'"{prefix}" in:title', "--json", "number,title", "--jq", jq).split()
 
 
 def issue_text(token, repo, number):
@@ -402,13 +439,14 @@ def sync(args):
         return print("nothing to sync")
     print(f"upstream {ref} is {ahead} commits ahead, head {sha8}")
     branch = f"{BRANCH_PREFIX}{sha8}"
-    if work := existing_work(token, repo, sha8):
-        kind, items = work
-        if kind == "waiting":
-            return print(f"a sync is waiting ({', '.join(items)}); stopping")
+    kind, items = existing_work(token, repo)
+    if kind == "waiting":
+        return print(f"a sync is waiting ({', '.join(items)}); stopping")
+    if kind == "stray":
         return report_person(
-            token, repo, sha8, ref, "a sync branch is left behind and nothing waits on it. "
-            "Delete the branch to let the sync run again.", items, dry,
+            token, repo, sha8, ref, "a sync branch is left behind and nothing waits on it. Keep the branch "
+            "and leave this issue open to hold syncs back; delete the branch and close this issue to have "
+            "the sync prepared again.", items, dry,
         )
     touched = workflow_files(git(ROOT, "log", "--name-only", "--format=", f"{base}..{sha}", "--", WORKFLOW_DIR).stdout.splitlines())
     if touched:
@@ -434,7 +472,8 @@ def merge_and_open(args, wd, base, sha, branch, whole, hunks, table, token, repo
     dry, ref, sha8 = args.dry_run, args.upstream_ref, sha[:8]
     if not dry:
         git(wd, "switch", "-q", "-c", branch)
-    merge = git(wd, "merge", "--no-ff", "--no-commit", sha, check=False)
+    # renormalize: a file whose line endings the fork changed must not conflict line by line
+    merge = git(wd, "-c", "merge.renormalize=true", "merge", "--no-ff", "--no-commit", sha, check=False)
     kept, moved, left = [], [], []
     conflicts = unmerged(wd)
     if merge.returncode and not conflicts:

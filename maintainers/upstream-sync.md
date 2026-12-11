@@ -7,8 +7,8 @@ How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://githu
 The workflow:
 
 - asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and ends in seconds when it has none or when a sync is already waiting;
-- stops quietly while an issue "Upstream sync ready", an open pull request from a `sync/upstream-*` branch, or an open "needs a person" issue for the same upstream commit exists;
-- reports a `sync/upstream-*` branch with none of these once, as a "needs a person" issue: a branch is left behind, delete it to let the sync run again;
+- looks at the fork's own `sync/upstream-*` branches. With none, the way is free, whatever issues or pull requests exist. A branch waits for a person when an open pull request from this repository has its name, when an open issue "Upstream sync ready" written by the workflow names it, or when an open "needs a person" issue written by the workflow exists. Then it stops quietly. Pull requests from other forks and issues opened by other people count for nothing;
+- reports a branch with none of these as "left behind" through one "needs a person" issue. While that issue is open, every branch waits, so it is reported once and syncs are held back;
 - stops, with a "needs a person" issue, when an upstream commit changes a file under `.github/workflows/`: a push with the workflow token is rejected for those, so the sync is done by hand;
 - merges upstream `dev` into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the issue, with the new path from the path table below);
 - on any other conflict pushes nothing and opens one "needs a person" issue (or comments on the open one);
@@ -22,7 +22,7 @@ The workflow opens no pull request, merges nothing and never runs the merged cod
 - runs the checks of step 4 that the GitHub checks do not cover;
 - merges with a merge commit once the three required checks pass.
 
-To hold syncs back, leave the branch in place. To have the sync prepared again, delete the branch and close the issue.
+To hold syncs back, leave the branch in place and keep the "needs a person" issue open. To have the sync prepared again, delete the branch and close the issue. If the issue is closed and the branch stays, the next run reports the branch again, once, in a new issue.
 
 Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
@@ -30,7 +30,7 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
 - Upstream is read-only. Fetch from it. Never push to it, comment on it, or open an issue or pull request there.
 - Changes reach `master` only through a pull request on `foo-l/Exile-Emporium`.
-- One sync at a time: a sync that waits (an issue "Upstream sync ready", an open sync pull request, or a `sync/upstream-` branch that an earlier run left on the fork, `git ls-remote --heads origin 'sync/upstream-*'`) stops the workflow; a person continues that one instead of starting a second.
+- One sync at a time: a `sync/upstream-` branch on the fork (`git ls-remote --heads origin 'sync/upstream-*'`) holds the workflow back while an open sync pull request from the fork, an own issue "Upstream sync ready" or an open "needs a person" issue goes with it. A branch with none of these is reported once, and syncs stay held back while that issue is open. A person continues the waiting sync instead of starting a second.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
 - In pull request text, write "upstream issue 123" or "upstream pull request 123", not `#123`, and do not write `@name`.
@@ -60,8 +60,10 @@ One pull request holds one coherent piece of upstream work. If upstream has more
 
 ```sh
 git checkout -b sync/upstream-<short sha> origin/master
-git merge --no-ff --no-commit <upstream commit>
+git -c merge.renormalize=true merge --no-ff --no-commit <upstream commit>
 ```
+
+`merge.renormalize=true` is needed because the repository normalizes line endings to LF (`.gitattributes`) while upstream has some files with CRLF (for example `.pre-commit-config.yaml`); without it, a one-line upstream change to such a file conflicts on every line. The workflow merges the same way.
 
 ### 3. Decide on every change
 

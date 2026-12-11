@@ -25,6 +25,7 @@ jobs:
     permissions:
       contents: write # push the sync branch
       issues: write # open the "ready" issue or report a conflict that needs a person
+      pull-requests: read # list open sync pull requests
     steps:
       # before any checkout: master...Kvan7:dev counts the commits of upstream dev that master lacks
       - name: Is upstream ahead, and is a sync already waiting?
@@ -39,14 +40,23 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          branches=$(gh api "repos/${REPO}/git/matching-refs/heads/sync/upstream-" --jq length)
-          waiting=0
-          if [ "${branches}" != "0" ]; then
-            ready=$(gh issue list --repo "${REPO}" --state open --search '"Upstream sync ready" in:title' --json title --jq '[.[] | select(.title | startswith("Upstream sync ready"))] | length')
-            prs=$(gh pr list --repo "${REPO}" --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("sync/upstream-"))] | length')
-            waiting=$((ready + prs))
+          # same rule as decide_wait in scripts/upstream_sync.py, built from the fork's own branches:
+          # a branch waits when a pull request from this repository's owner has its name, an issue
+          # written by the workflow ("ready") names it, or an own "needs a person" issue is open
+          refs=$(gh api "repos/${REPO}/git/matching-refs/heads/sync/upstream-" --jq '.[].ref | ltrimstr("refs/heads/")')
+          stray=0
+          if [ -n "${refs}" ]; then
+            prs=$(gh pr list --repo "${REPO}" --state open --limit 100 --json headRefName,headRepositoryOwner --jq ".[] | select(.headRepositoryOwner.login == \"${REPO%%/*}\") | .headRefName")
+            issues=$(gh issue list --repo "${REPO}" --author app/github-actions --state open --limit 100 --json title,body)
+            held=$(jq '[.[] | select(.title | startswith("Upstream sync needs a person"))] | length' <<< "${issues}")
+            for ref in ${refs}; do
+              [ "${held}" != "0" ] && continue
+              grep -qxF "${ref}" <<< "${prs}" && continue
+              jq -e --arg b "${ref}" 'any(.[]; (.title | startswith("Upstream sync ready")) and ((.title + "\n" + .body) | contains($b)))' <<< "${issues}" > /dev/null && continue
+              stray=$((stray + 1))
+            done
           fi
-          if [ "${waiting}" != "0" ]; then
+          if [ -n "${refs}" ] && [ "${stray}" = "0" ]; then
             echo "upstream dev is ${ahead} commits ahead; a sync is already waiting"
             echo "run=false" >> "$GITHUB_OUTPUT"
           else

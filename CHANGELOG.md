@@ -23,7 +23,7 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 - A setting to open magic items on the "Base item" filter (#70).
 - A hint that a private league needs a sign-in to the trade site (#78).
 - The count of unrevealed modifiers as an editable filter (#49).
-- Every package includes the licence texts: this app's MIT licence, the third-party notices, and the licences of the bundled packages and fonts (#145).
+- Every package includes the licence texts: this app's MIT licence, the third-party notices, the licences of the bundled npm packages, the OFL of the Exo 2 font, the CC-BY-4.0 text for the Font Awesome icons, and the notices of the libraries inside the OCR runtime (#145, #186).
 
 ### Changed
 

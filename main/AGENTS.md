@@ -9,7 +9,7 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 - `electron-builder.yml`: packaging. Ships `dist/main.js`, `dist/vision.js`, `../renderer/dist`, and `build/cv-ocr` as the `cv-ocr` extra resource, and the licence files in `licenses`. `build/check-resources.mjs` fails the package when an extra resource is missing. macOS gets a universal dmg and zip, signed ad hoc; the zip and `latest-mac.yml` are what macOS updates install from, and `build/mac-requirement.mjs` sets the requirement they depend on.
 - `specs/`: vitest unit tests of `src/`; see [specs/AGENTS.md](specs/AGENTS.md).
 - `ocr-languages.json`: OCR language to Tesseract model map, the pinned `tessdata_fast` revision and a SHA-256 per model.
-- `third-party-licenses/`: Apache-2.0 (Tesseract, OpenCV) and Awakened PoE Trade MIT texts, which `build/script.mjs` copies into `build/cv-ocr/licenses`; keep both. The OFL-1.1 text of Exo 2 and the CC-BY-4.0 text of the Font Awesome icons, which `electron-builder.yml` ships in `licenses`.
+- `third-party-licenses/`: Apache-2.0 (Tesseract, OpenCV) and Awakened PoE Trade MIT texts, which `build/script.mjs` copies into `build/cv-ocr/licenses`; keep both. The OFL-1.1 text of Exo 2, the CC-BY-4.0 text of the Font Awesome icons and `OCR-RUNTIME-NOTICES.txt` (the notices of the libraries inside the Tesseract and OpenCV files of `cv-ocr`), which `electron-builder.yml` ships in `licenses`. When the pinned `cv-ocr.zip` changes, check `OCR-RUNTIME-NOTICES.txt` against the new files.
 
 ## Rules
 

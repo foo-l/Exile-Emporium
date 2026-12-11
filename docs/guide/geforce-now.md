@@ -4,9 +4,9 @@ title: GeForce NOW
 
 # GeForce NOW
 
-**What has been tried:** on the maintainer's Mac, without the game, a test window titled "Path of Exile 2 on GeForce NOW" was opened after the app. The app recognized it as Path of Exile 2 through GeForce NOW and attached its overlay 3.9 seconds after the window opened. That title was a guess.
+**What has been tried:** on the maintainer's Mac, without the game, a test window titled "Path of Exile 2 on GeForce NOW" was opened after the app. The app recognized it as Path of Exile 2 through GeForce NOW and attached its overlay 3.9 seconds after the window opened. On 2026-12-11 that title was read from a real session: the GeForce NOW app for macOS names its window "Path of Exile 2 on GeForce NOW" while it streams the game.
 
-**Not tried:** a real GeForce NOW session on any system. The real title of a GeForce NOW game window is not known. Hotkeys, the item copy, the overlay and OCR through GeForce NOW have not been tried. This page describes what the code does.
+**Not tried:** hotkeys, the item copy, the overlay and OCR in a real GeForce NOW session, and GeForce NOW on Windows or Linux, where the window title is not known. This page describes what the code does.
 
 ## Why the normal price check may fail
 
@@ -28,6 +28,8 @@ The app looks only at window titles. On macOS it reads them only when Screen Rec
 - More than one candidate: the app uses the title "Path of Exile 2" and writes a warning to its log. Set the title yourself.
 - No candidate: the app looks again every 5 seconds, except on Linux under Wayland and on macOS without Screen Recording.
 
+On macOS without Screen Recording the app cannot read titles. It then asks macOS one thing: whether a program named "GeForceNOW" is running. If it is, the app uses the title "Path of Exile 2 on GeForce NOW". If GeForce NOW starts later and the overlay has not appeared over a game window yet, the app restarts itself once to use that title. In 0.17.0-beta.3 and earlier the app waited for a window titled exactly "Path of Exile 2" and never appeared over GeForce NOW on such a Mac.
+
 To choose the window yourself, enter its exact title in **PoE window title** in Settings → General, then restart the app.
 
 The app cannot see window titles:
@@ -35,7 +37,7 @@ The app cannot see window titles:
 - on macOS without Screen Recording permission;
 - on Linux under Wayland while OCR is off. With OCR on, it lists the windows once at start, and that can open the desktop's screen-sharing dialog.
 
-It then cannot tell that you play through GeForce NOW, unless the title you set contains one of the words above.
+On Linux it then cannot tell that you play through GeForce NOW, unless the title you set contains one of the words above. On macOS it can, from the running GeForce NOW program, unless you set a title without those words.
 
 ## Known false matches
 

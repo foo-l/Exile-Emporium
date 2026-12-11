@@ -123,7 +123,9 @@ let tray: AppTray;
             );
           } else if (target.resolution === "permission-required") {
             logger.write(
-              "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart Exile Emporium to detect and attach to the game window.",
+              target.cloudProvider
+                ? `info [GameWindow] macOS Screen Recording permission is not granted, so window titles were not read. GeForce NOW is running; using its window title "${target.title}".`
+                : "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart Exile Emporium to detect and attach to the game window.",
             );
           } else if (target.resolution === "unavailable") {
             logger.write(
@@ -132,6 +134,10 @@ let tray: AppTray;
           }
         };
         poeWindow.on("target-change", logGameWindowTarget);
+        poeWindow.on("restart-needed", () => {
+          app.relaunch();
+          app.quit();
+        });
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
           async (cfg) => {

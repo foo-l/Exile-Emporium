@@ -22,6 +22,9 @@ export interface GameWindowTarget {
 }
 
 const DEFAULT_GAME_WINDOW_TITLE = "Path of Exile 2";
+// The GeForce NOW client's window while it streams the game, read from a macOS
+// session on 2026-12-11.
+const GEFORCE_NOW_GAME_WINDOW_TITLE = "Path of Exile 2 on GeForce NOW";
 const GEFORCE_NOW_TITLE = /geforce\s*now|nvidia\s+games?\s+streaming|\bgfn\b/i;
 
 export function detectGameVersionFromTitle(title: string): GameVersion {
@@ -47,6 +50,7 @@ export function resolveGameWindowTarget(
   sourceTitles: string[],
   detectionStatus:
     "available" | "permission-required" | "unavailable" = "available",
+  geforceNowRunning = false,
 ): GameWindowTarget {
   const configured = configuredTitle.trim();
   if (configured) {
@@ -64,6 +68,15 @@ export function resolveGameWindowTarget(
   }
 
   if (detectionStatus !== "available") {
+    // Without window titles, a running GeForce NOW client is the only evidence.
+    if (geforceNowRunning) {
+      return {
+        title: GEFORCE_NOW_GAME_WINDOW_TITLE,
+        gameVersion: "poe2",
+        cloudProvider: "geforce-now",
+        resolution: detectionStatus,
+      };
+    }
     return {
       title: DEFAULT_GAME_WINDOW_TITLE,
       gameVersion: "unknown",

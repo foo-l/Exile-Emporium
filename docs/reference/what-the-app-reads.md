@@ -26,7 +26,7 @@ In both cases the app asks the operating system for images of the open windows a
 - When the app starts, and then every 5 seconds until it finds a game window. The app skips this when **PoE window title** is set.
 - After a failed price-check copy with the OCR fallback off, to tell whether you play through GeForce NOW. This happens even when **PoE window title** is set.
 
-On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
+On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. Without Screen Recording and with no **PoE window title** set, it asks macOS instead whether a program named "GeForceNOW" is running: once at start, and then every 5 seconds until the overlay has appeared over a game window or that program has started. It learns nothing else about your other programs. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
 
 **The game window's position, size and focus**, to place the overlay and to turn the hotkeys on only while the game has focus.
 

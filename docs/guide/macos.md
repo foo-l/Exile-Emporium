@@ -49,6 +49,7 @@ Guides for those apps tell you to add the program inside the app, or to start th
 The app never asks for Screen Recording just to find the game window. Without it:
 
 - The app cannot read window titles, so it does not detect the game. It uses the title "Path of Exile 2", or the title you set in **PoE window title** in Settings → General.
+- While the GeForce NOW app is running, it uses the title "Path of Exile 2 on GeForce NOW" instead. See [GeForce NOW](/guide/geforce-now).
 - Screen OCR cannot capture the game.
 
 Screen Recording is needed for automatic window detection and for [OCR](/features/ocr). macOS may ask for it the first time the app captures the screen: on the OCR press after a failed copy, or when you press the **Perform an OCR for a Skill Gem** hotkey of the Item search widget. That hotkey is left over from Path of Exile 1, where it read Heist gems. It has no key by default, and it works only while **Experimental screen OCR fallback** is on. After you allow Screen Recording, restart the app so that it detects the game window.

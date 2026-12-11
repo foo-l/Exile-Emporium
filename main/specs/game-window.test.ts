@@ -10,6 +10,16 @@ vi.mock("electron", () => ({
   systemPreferences: { getMediaAccessStatus: vi.fn() },
 }));
 
+// The one process probe GameWindow runs: is a GeForce NOW client running?
+const geforceNow = vi.hoisted(() => ({ running: false }));
+vi.mock("child_process", () => ({
+  execFile: vi.fn(
+    (_file: string, _args: string[], done: (error: Error | null) => void) => {
+      done(geforceNow.running ? null : new Error("no such process"));
+    },
+  ),
+}));
+
 vi.mock("electron-overlay-window", async () => {
   const { EventEmitter } = await import("events");
   return {
@@ -21,12 +31,14 @@ vi.mock("electron-overlay-window", async () => {
   };
 });
 
+import { execFile } from "child_process";
 import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { OverlayController } from "electron-overlay-window";
 import { GameWindow } from "../src/windowing/GameWindow";
 
 const WIN = { id: 1 } as unknown as BrowserWindow;
 const DEFAULT_TITLE = "Path of Exile 2";
+const GEFORCE_NOW_TITLE = "Path of Exile 2 on GeForce NOW";
 const OPTIONS = { hasTitleBarOnMac: true };
 // A zero thumbnail size lists window titles without capturing their contents.
 const TITLES_ONLY = {
@@ -58,6 +70,7 @@ async function attached(title: string) {
 
 beforeEach(() => {
   setPlatform("win32");
+  geforceNow.running = false;
   vi.stubEnv("XDG_SESSION_TYPE", "");
   vi.stubEnv("WAYLAND_DISPLAY", "");
   vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue("granted");
@@ -199,6 +212,83 @@ describe("GameWindow detection never prompts for screen capture", () => {
     expect(game.isTracking).toBe(true);
     await vi.advanceTimersByTimeAsync(30_000);
     expect(getSources).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GameWindow on macOS without screen access finds GeForce NOW by its process", () => {
+  beforeEach(() => {
+    setPlatform("darwin");
+    vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue(
+      "not-determined",
+    );
+  });
+
+  it("attaches to the GeForce NOW game window when the client is running", async () => {
+    geforceNow.running = true;
+    const game = new GameWindow();
+
+    await expect(game.attach(WIN, "", true)).resolves.toMatchObject({
+      title: GEFORCE_NOW_TITLE,
+      cloudProvider: "geforce-now",
+      resolution: "permission-required",
+    });
+    await expect(game.detectHostEnvironment(true)).resolves.toEqual({
+      platform: "macos",
+      cloudProvider: "geforce-now",
+    });
+    expect(execFile).toHaveBeenCalledWith(
+      "/usr/bin/pgrep",
+      ["-x", "GeForceNOW"],
+      expect.any(Function),
+    );
+    expect(getSources).not.toHaveBeenCalled();
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, GEFORCE_NOW_TITLE, OPTIONS);
+  });
+
+  it("asks for a restart when the client starts later and the overlay never attached", async () => {
+    vi.useFakeTimers();
+    const game = new GameWindow();
+    const onRestart = vi.fn();
+    game.on("restart-needed", onRestart);
+
+    await game.attach(WIN, "", true);
+    expect(attachByTitle).toHaveBeenCalledWith(WIN, DEFAULT_TITLE, OPTIONS);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(onRestart).not.toHaveBeenCalled();
+    geforceNow.running = true;
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    expect(onRestart).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(onRestart).toHaveBeenCalledOnce();
+  });
+
+  it("asks for no restart once the overlay has attached to the game's own window", async () => {
+    vi.useFakeTimers();
+    const game = new GameWindow();
+    const onRestart = vi.fn();
+    game.on("restart-needed", onRestart);
+
+    await game.attach(WIN, "", true);
+    OverlayController.events.emit("attach", { hasAccess: true });
+    geforceNow.running = true;
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(onRestart).not.toHaveBeenCalled();
+  });
+
+  it("runs no process probe with a configured title, with screen access, or on another system", async () => {
+    geforceNow.running = true;
+    await new GameWindow().attach(WIN, "My Game", true);
+    vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue(
+      "granted",
+    );
+    await new GameWindow().attach(WIN, "", true);
+    setPlatform("win32");
+    vi.mocked(systemPreferences.getMediaAccessStatus).mockReturnValue("denied");
+    await new GameWindow().attach(WIN, "", true);
+
+    expect(execFile).not.toHaveBeenCalled();
   });
 });
 

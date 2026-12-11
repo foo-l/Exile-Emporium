@@ -10,7 +10,7 @@ Exile Emporium is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-
 - `docs/`: the documentation site (VitePress).
 - `dataParser/`: a Python pipeline that generates the game data in `renderer/public/data`. It is not part of the app build.
 
-`main` and `renderer` depend on each other; one cannot run without the other. Each has its own `package.json` and `node_modules`. Every hand-maintained folder has a short `AGENTS.md` with its key files, rules and test command.
+`main` and `renderer` depend on each other; one cannot run without the other. Each has its own `package.json` and `node_modules`. The root [`AGENTS.md`](../AGENTS.md) holds the rules of the repository, and of `ipc/` and `scripts/`; `main/`, `renderer/`, `docs/`, `dataParser/`, `maintainers/` and `.github/` each have an `AGENTS.md` with the commands and rules of that part.
 
 ## Setup
 
@@ -82,7 +82,7 @@ These come from the product rules in [AGENTS.md](../AGENTS.md); read them before
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`, `refactor:`, `perf:`.
 - The checks `Lint & Format`, `Tests` and `Data parser tests` must pass before a merge.
 - Say in the description which commands you ran and on which platforms you tried the change. Do not claim a platform or GeForce NOW works without having run it there.
-- When a change makes a folder's `AGENTS.md` wrong, fix it in the same pull request.
+- When a change makes the root `AGENTS.md` or a part's `AGENTS.md` wrong, fix it in the same pull request. Sub-folders get no `AGENTS.md`.
 - The maintainer adds a row for every merged pull request to [`maintainers/history.md`](../maintainers/history.md).
 
 ## Changes from upstream

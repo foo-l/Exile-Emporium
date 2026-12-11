@@ -6,11 +6,11 @@ How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://githu
 
 The workflow:
 
-- asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and ends in seconds when it has none or when a sync is already waiting;
+- asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and if not, whether upstream `master` has (upstream puts a version bump and other housekeeping on its `master` only, and GitHub's "commits behind" on the fork's page counts against that branch). It ends in seconds when neither has, or when a sync is already waiting;
 - looks at the fork's own `sync/upstream-*` branches. With none, the way is free, whatever issues or pull requests exist. A branch waits for a person when an open pull request from this repository has its name, when an open issue "Upstream sync ready" written by the workflow names it, or when an open "needs a person" issue written by the workflow exists. Then it stops quietly. Pull requests from other forks and issues opened by other people count for nothing;
 - reports a branch with none of these as "left behind" through one "needs a person" issue. While that issue is open, every branch waits, so it is reported once and syncs are held back;
 - stops, with a "needs a person" issue, when an upstream commit changes a file under `.github/workflows/`: a push with the workflow token is rejected for those, so the sync is done by hand;
-- merges upstream `dev` into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the issue, with the new path from the path table below);
+- merges that branch into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the issue, with the new path from the path table below);
 - on any other conflict pushes nothing and opens one "needs a person" issue (or comments on the open one);
 - otherwise pushes the branch with two commits (the merge, then the row in `history.md` and the `Upstream` line in `status.md`) and opens the issue "Upstream sync ready: dev through <short sha>" with its text (commits, changed files, kept files, old names, dependencies, new host names). If the issue cannot be opened, it deletes the branch again and fails.
 
@@ -49,7 +49,7 @@ git fetch --no-tags upstream dev
 git log --no-merges --reverse --format='%h %ad %an %s' --date=short origin/master..upstream/dev
 ```
 
-The fork follows `upstream/dev`, the branch it already contains. `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
+The fork follows `upstream/dev`, the branch it already contains. When `dev` brings nothing, do the same for `upstream/master`: its housekeeping commits (a version bump, upstream's own workflow) change only files of which the fork keeps its side, so the merge usually changes no file, and it brings the fork back to 0 commits behind on GitHub (#217 was the first). `--no-tags` keeps upstream's `v*` tags out: they name upstream's releases and must not mix with the fork's tags of the same form.
 
 - No commits listed: stop. Open nothing and change nothing.
 - An open pull request on the fork from a `sync/upstream-` branch: do not open a second. Find it with `gh pr list -R foo-l/Exile-Emporium --state open --json number,headRefName,isDraft --jq '.[] | select(.headRefName | startswith("sync/upstream-"))'`. If it is a draft with a comment that says what is unclear and the owner has not answered, stop: do not change or merge it. Otherwise continue it from step 3 without adding newer upstream commits. The same goes for an open issue "Upstream sync ready": open the pull request from its branch.

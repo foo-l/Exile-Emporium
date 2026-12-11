@@ -2,6 +2,8 @@
   "please_wait": "Please wait…",
   "choose_file": "Choose File",
   "app_is_ready": "Is ready and running in background",
+  "poe1_window": "This is a Path of Exile 1 window",
+  "poe1_window_hint": "Items are read and priced as Path of Exile 2 items, so results here are wrong. For Path of Exile 1, use Awakened PoE Trade.",
   "reopen_settings": "Press {0} to continue editing.",
   "seconds": "seconds",
   "league": "League",

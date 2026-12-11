@@ -176,7 +176,7 @@ These problems show no message in the app. Look for the line in **Debug**.
 | `Multiple game windows were found; using the Path of Exile 2 default.` | More than one game window is open. | Set **PoE window title** in **General**, then restart the app. |
 | `No supported game window is open yet; Exile Emporium attaches when one opens.` | No window title matched a game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
 | `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game, and the app does not check again, for example on Linux Wayland. | Start the game before the app, or set **PoE window title** and restart the app. |
-| `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. | Use the app with Path of Exile 2. |
+| `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. The overlay shows a notice once per start: "This is a Path of Exile 1 window". | Use the app with Path of Exile 2, and Awakened PoE Trade with Path of Exile 1. |
 | `macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting.` | Without Screen Recording permission, macOS does not give the app window titles. | Grant Screen Recording and restart the app, or set **PoE window title**. |
 | `Window detection is unavailable in this session` | Window titles are not available, for example on Linux Wayland with OCR off. | Set **PoE window title** in **General**. |
 

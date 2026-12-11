@@ -494,12 +494,46 @@ test.describe("in the overlay window", () => {
     page,
     host,
   }) => {
-    host.emit({ name: "MAIN->OVERLAY::overlay-attached", payload: undefined });
+    host.emit({
+      name: "MAIN->OVERLAY::overlay-attached",
+      payload: { gameVersion: "poe2" },
+    });
     const card = page
       .getByText("Is ready and running in background")
       .locator("..");
     await expect(card.locator("kbd")).toHaveText(["Shift + Space", "Ctrl + D"]);
     await expect(card).toContainText("Overlay");
     await expect(card).toContainText("Price check");
+    await expect(
+      page.getByText("This is a Path of Exile 1 window"),
+    ).toBeHidden();
+  });
+
+  test("a Path of Exile 1 window gets a warning, once per run", async ({
+    page,
+    host,
+  }) => {
+    const attach = () =>
+      host.emit({
+        name: "MAIN->OVERLAY::overlay-attached",
+        payload: { gameVersion: "poe1" },
+      });
+    const warning = page.getByText("This is a Path of Exile 1 window");
+    const ready = page.getByText("Is ready and running in background");
+    await page.clock.install();
+
+    attach();
+    await expect(warning).toBeVisible();
+    await expect(page.getByText("use Awakened PoE Trade")).toBeVisible();
+    await expect(ready).toBeHidden();
+    // it stays longer than the 4 seconds of the ready card
+    await page.clock.fastForward(8000);
+    await expect(warning).toBeVisible();
+    await page.clock.fastForward(8000);
+    await expect(warning).toBeHidden();
+
+    attach();
+    await expect(ready).toBeVisible();
+    await expect(warning).toBeHidden();
   });
 });

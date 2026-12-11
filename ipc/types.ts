@@ -1,4 +1,4 @@
-import type { HostEnvironment } from "./HostEnvironment";
+import type { GameVersion, HostEnvironment } from "./HostEnvironment";
 
 export interface HostConfig {
   shortcuts: ShortcutAction[];
@@ -109,7 +109,10 @@ export type IpcEventPayload<
   T extends IpcEvent = IpcEvent,
 > = T extends { name: Name; payload: infer P } ? P : never;
 
-type IpcOverlayAttached = Event<"MAIN->OVERLAY::overlay-attached">;
+type IpcOverlayAttached = Event<
+  "MAIN->OVERLAY::overlay-attached",
+  { gameVersion: GameVersion }
+>;
 
 type IpcFocusChange = Event<
   "MAIN->OVERLAY::focus-change",

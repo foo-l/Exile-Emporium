@@ -2,6 +2,8 @@
   "please_wait": "잠시만 기다려주세요…",
   "choose_file": "파일을 선택해주세요",
   "app_is_ready": "이 준비되었고 실행 중입니다.",
+  "poe1_window": "Path of Exile 1 창입니다",
+  "poe1_window_hint": "아이템을 Path of Exile 2 아이템으로 읽고 가격을 매기므로 여기서는 결과가 틀립니다. Path of Exile 1에서는 Awakened PoE Trade를 사용하세요.",
   "reopen_settings": "{0}을 눌러서 편집을 계속하세요.",
   "seconds": "초",
   "league": "리그",

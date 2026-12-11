@@ -8,7 +8,7 @@ Exile Emporium is an overlay for Path of Exile 2. Hover an item in the game and 
 
 ![A unique helmet priced in Path of Exile 2](/images/UniqueCheck.png)
 
-Item parsing and pricing work for Path of Exile 2 only. The app also finds a Path of Exile 1 window, but it reads PoE1 items as PoE2 items, so their results are wrong.
+Item parsing and pricing work for Path of Exile 2 only. The app also finds a Path of Exile 1 window, but it reads PoE1 items as PoE2 items, so their results are wrong. It says so once when it attaches to such a window, and names [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade), the tool for Path of Exile 1.
 
 ## Get started
 

@@ -95,6 +95,19 @@ describe("GameLogWatcher", () => {
     expect(received()).toEqual([]);
   });
 
+  it("watches again when turned off and on with the same path", async () => {
+    await fs.writeFile(logFile, "");
+    const { watcher, received } = createWatcher();
+    await watcher.restart(logFile, true);
+    await watcher.restart(logFile, false);
+    await watcher.restart(logFile, true);
+
+    expect(watcher.actualPath).toBe(logFile);
+    await fs.appendFile(logFile, "back\n");
+    fileChanged();
+    await vi.waitFor(() => expect(received()).toEqual(["back"]));
+  });
+
   it("re-parse-log flushes the client-log file and reads from the start", async () => {
     await fs.writeFile(logFile, "one\ntwo\n");
     const { watcher, emit, flush, received } = createWatcher();

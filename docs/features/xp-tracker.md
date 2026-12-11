@@ -55,7 +55,7 @@ Turn on **Allow reading of Client.txt file**. The same setting is in the "Leveli
 
 The XP widget appears in the overlay menu only while this setting is on.
 
-Leave the log file path empty to let the app look in the default install folders. Enter the path when the app cannot find the file, or when it finds two (for example a standalone and a Steam install). Errors such as `No log file found` or `Found 2 log files` show in the "Debug" section of the settings. If you turn the setting off and on again without changing the path, restart the app: it does not start reading again until then.
+Leave the log file path empty to let the app look in the default install folders. Enter the path when the app cannot find the file, or when it finds two (for example a standalone and a Steam install). Errors such as `No log file found` or `Found 2 log files` show in the "Debug" section of the settings.
 
 **Show experience gain percentage** hides or shows the "Exp" value.
 

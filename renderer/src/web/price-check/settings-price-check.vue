@@ -128,12 +128,6 @@
         }}</ui-radio>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="requestPricePrediction"
-      >{{ t(":show_prediction") }}
-      <span class="rounded bg-gray-700 px-1"
-        >www.poeprices.info</span
-      ></ui-checkbox
-    >
     <ui-checkbox class="mb-4" v-model="showCursor">{{
       t(":cursor_pos")
     }}</ui-checkbox>

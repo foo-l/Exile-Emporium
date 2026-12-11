@@ -56,7 +56,6 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Primary base currency**: the currency prices are converted to. The choices come from the price data.
 - **Always select "Stock" filter**: off by default.
 - **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).
-- **Show price prediction** (`www.poeprices.info`): off by default. Does nothing: the price prediction is switched off in this version.
 - **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
 - **Default all filters to enabled**: off by default.

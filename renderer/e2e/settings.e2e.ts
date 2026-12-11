@@ -230,6 +230,17 @@ test('a magic item opens on the "Base item" filter when that is the default', as
   );
 });
 
+test("the price check settings do not offer the price prediction, which does nothing", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  await expect(
+    page.getByRole("checkbox", { name: 'Default to "Base item" filter' }),
+  ).toBeVisible();
+  await expect(page.getByText("Show price prediction")).toBeHidden();
+});
+
 test("entering a private league explains that the trade site needs a sign-in", async ({
   page,
 }) => {

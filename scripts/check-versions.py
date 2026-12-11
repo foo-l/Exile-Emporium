@@ -5,12 +5,14 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# X.Y.Z with an optional pre-release part, as in 0.18.0-beta.1
+VERSION = r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?"
 
 
 def extract_version_from_readme():
     with open(ROOT / "README.md", "r") as file:
         content = file.read()
-    match = re.search(r"Exiled-Exchange-2-Setup-(\d+\.\d+\.\d+)", content)
+    match = re.search(rf"Exiled-Exchange-2-Setup-({VERSION})\.exe", content)
     if match:
         return match.group(1)
     return None
@@ -19,7 +21,7 @@ def extract_version_from_readme():
 def extract_version_from_bug_report():
     with open(ROOT / ".github/ISSUE_TEMPLATE/bug-report.yml", "r") as file:
         for line in file:
-            match = re.match(r"^\s*-\s*(\d+\.\d+\.\d+)", line)
+            match = re.match(rf"^\s*-\s*({VERSION})", line)
             if match:
                 return match.group(1)
     return None
@@ -28,7 +30,7 @@ def extract_version_from_bug_report():
 def extract_version_from_config():
     with open(ROOT / "docs/.vitepress/config.js", "r") as file:
         content = file.read()
-    match = re.search(r"appVersion: \'(\d+\.\d+\.\d+)\'", content)
+    match = re.search(rf"appVersion: \'({VERSION})\'", content)
     if match:
         return match.group(1)
     return None

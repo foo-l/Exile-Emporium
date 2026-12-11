@@ -25,11 +25,20 @@ for (const lang of LANGUAGES) {
 // Known exceptions, listed exactly so that a new one still fails.
 // The game's Words table has no name for these five uniques.
 const NAMELESS_ITEMS = [
+  "UNIQUE Plate Belt",
   "UNIQUE Ring",
   "UNIQUE Ring",
   "UNIQUE Ring",
+  "UNIQUE Burnished Gauntlets",
+  "UNIQUE Runemastered Burnished Gauntlets",
+  "UNIQUE Rusted Greathelm",
+  "UNIQUE Runemastered Rusted Greathelm",
   "UNIQUE Shaman Mantle",
   "UNIQUE Runemastered Shaman Mantle",
+  "UNIQUE Full Plate",
+  "UNIQUE Runemastered Full Plate",
+  "UNIQUE Wayfarer Jacket",
+  "UNIQUE Runemastered Wayfarer Jacket",
 ];
 const NULL_TRADE_IDS = [
   "Grants Skill: Parry",

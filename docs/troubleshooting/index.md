@@ -141,9 +141,9 @@ After one minute without the permission it comes back with another message:
 
 > **Exile Emporium still has no Accessibility permission.**
 
-**Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission. If the app is already switched on in the list, macOS holds an entry that does not match this copy of the app.
+**Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission. If the app is already switched on in the list, either macOS has not yet reported the permission to the running app, or it holds an entry that does not match this copy of the app.
 
-**Fix:** press **Open Accessibility Settings** and turn the app on. The app starts by itself once the switch is on. If it is already on, remove the entry with the **−** button and add it again with **+**. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
+**Fix:** press **Open Accessibility Settings** and turn the app on. The app starts by itself once the switch is on. If it is already on, press **Quit** and start the app again; if it then asks again, remove the entry with the **−** button and add it again with **+**. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
 
 ## PoE2 window - No access (Windows)
 

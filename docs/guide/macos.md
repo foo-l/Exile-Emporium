@@ -36,7 +36,9 @@ If the permission is still missing after one minute, the dialog comes back with 
 
 ### If the switch is on and the app still asks
 
-macOS then holds an entry that does not match this copy of the app. In the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app starts by itself once the switch is on.
+First press **Quit** in the dialog and start Exile Emporium again. macOS sometimes reports the permission to an app only after a restart; this is reported for other apps and has not been seen with this one.
+
+If the app then asks again, macOS holds an entry that does not match this copy of the app. In the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app starts by itself once the switch is on.
 
 ### If you come from Exiled Exchange 2 or Awakened PoE Trade
 

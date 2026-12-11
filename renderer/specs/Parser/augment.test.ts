@@ -705,8 +705,7 @@ describe("applySavedAugments", () => {
     expect(item).toEqual(before);
   });
 
-  // bug: the bounds check uses < instead of <=, so index 2 on a 2-socket item adds a third socket
-  it.fails("useAugment rejects an index past the last socket", () => {
+  it("useAugment rejects an index past the last socket", () => {
     expect(() => useAugment(emptyBow(), null, 2)).toThrow(
       "Augment index out of bounds",
     );

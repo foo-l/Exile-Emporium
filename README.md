@@ -18,7 +18,7 @@ The fork will get its own name before its first release; until then the app, the
 
 ## Install and start
 
-1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases) (current package version `0.16.3`, e.g., `Exiled-Exchange-2-Setup-0.16.3.exe` on Windows, `Exiled-Exchange-2-0.16.3-universal.dmg` on macOS, or `Exiled-Exchange-2-0.16.3.AppImage` on Linux).
+1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exiled-Exchange-2/releases) (current package version `0.17.0-beta.1`, e.g., `Exiled-Exchange-2-Setup-0.17.0-beta.1.exe` on Windows, `Exiled-Exchange-2-0.17.0-beta.1-universal.dmg` on macOS, or `Exiled-Exchange-2-0.17.0-beta.1.AppImage` on Linux).
 2. Install or launch Exiled Exchange 2.
 3. Start Path of Exile 2. Follow any operating system permission prompts shown by the app.
 4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exiled-Exchange-2/guide/quick-start).

@@ -1,8 +1,10 @@
 # Changelog
 
-User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork has no release yet. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
+User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); below 1.0.0, [`maintainers/release.md`](maintainers/release.md) says what raises the minor or the patch number. The fork's first release is the pre-release 0.17.0-beta.1. Every pull request is recorded in [`maintainers/history.md`](maintainers/history.md).
 
 ## [Unreleased]
+
+## [0.17.0-beta.1] - 2026-12-11
 
 Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 
@@ -86,4 +88,5 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exiled-Exchange-2/commits/master
+[Unreleased]: https://github.com/foo-l/Exiled-Exchange-2/compare/v0.17.0-beta.1...master
+[0.17.0-beta.1]: https://github.com/foo-l/Exiled-Exchange-2/releases/tag/v0.17.0-beta.1

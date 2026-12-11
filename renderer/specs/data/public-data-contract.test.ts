@@ -271,17 +271,10 @@ describe.each(LANGUAGES)("%s", (lang) => {
     ).toMatchObject({ type: prefix, name: "Name", tier: "1" });
   });
 
-  it.each(
-    requirementLines(strings).filter(
-      ({ attr }) => !(lang === "de" && attr === "dex"),
-    ),
-  )("REQUIRES_LINE reads $line", (requirement) => {
-    expectRequirement(strings, requirement);
-  });
-});
-
-it("de REQUIRES_LINE reads dex requirements", () => {
-  const dex = requirementLines(STRINGS.de).filter(({ attr }) => attr === "dex");
-
-  for (const requirement of dex) expectRequirement(STRINGS.de, requirement);
+  it.each(requirementLines(strings))(
+    "REQUIRES_LINE reads $line",
+    (requirement) => {
+      expectRequirement(strings, requirement);
+    },
+  );
 });

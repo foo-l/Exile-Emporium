@@ -13,6 +13,7 @@
   "Online": "Online",
   "You": "You",
   "Browser": "Browser",
+  "Settings": "Settings",
   "Search": "Search",
   "min": "min",
   "max": "max",
@@ -162,8 +163,8 @@
     "victorious": "Victorious",
     "cowardly": "Cowardly",
     "deadly": "Deadly",
-    "wrong_language": "POE2 language doesn't match Exile Emporium",
-    "wrong_language_help": "POE2 is set to {0} but Exile Emporium is currently set to {1}",
+    "wrong_language": "The game and the app use different languages",
+    "wrong_language_help": "The game is in {0}, the app in {1}. Choose the same language in Settings > General.",
     "duplicates": "Duplicates: {0}"
   },
   "item_category": {

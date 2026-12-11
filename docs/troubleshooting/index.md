@@ -53,14 +53,14 @@ On this page:
 
 **Fix:** report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
 
-## POE2 language doesn't match Exile Emporium
+## The game and the app use different languages
 
-> **POE2 language doesn't match Exile Emporium**\
-> POE2 is set to (game language) but Exile Emporium is currently set to (app language)
+> **The game and the app use different languages**\
+> The game is in (game language), the app in (app language). Choose the same language in Settings > General.
 
 **Cause:** the game copies item text in its own language, and the app reads item text only in the language chosen in its settings.
 
-**Fix:** in **General**, set **Language** to the game's language, or change the game's language. The app supports English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Brazilian Portuguese, French and Thai.
+**Fix:** press **Settings** in the message box, which opens **General**, and set **Language** to the game's language, or change the game's language. The app supports English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Brazilian Portuguese, French and Thai.
 
 ## Not recognized modifier
 

@@ -113,7 +113,14 @@
           <ui-error-box class="m-4">
             <template #name>{{ t(item.error.name) }}</template>
             <template #actions
+              ><button
+                v-if="item.error.name === 'item.wrong_language'"
+                class="btn"
+                @click="openLanguageSettings"
+              >
+                {{ t("Settings") }}</button
               ><reload-trade-data
+                v-else
                 :item-text="item.error.rawText"
                 :pos="checkPosition"
             /></template>
@@ -508,6 +515,12 @@ export default defineComponent({
       wm.show(settings.wmId);
     }
 
+    function openLanguageSettings() {
+      const settings = wm.widgets.value.find((w) => w.wmType === "settings")!;
+      wm.setFlag(settings.wmId, "settings::page=general", true);
+      wm.show(settings.wmId);
+    }
+
     const iframeEl = shallowRef<HTMLIFrameElement | null>(null);
 
     function showBrowser(url: string) {
@@ -552,6 +565,7 @@ export default defineComponent({
       overlayKey,
       isLeagueSelected,
       openLeagueSelection,
+      openLanguageSettings,
     };
   },
 });

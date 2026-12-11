@@ -161,17 +161,26 @@ test("a search the trade site finds too complex comes with advice that can be fo
   ).toBeVisible();
 });
 
-test("an item copied in another game language is explained", async ({
+test("an item copied in another game language names both languages and opens General", async ({
   page,
   host,
 }) => {
   host.copyItem(GERMAN_ITEM);
 
   await expect(
+    page.getByText("The game and the app use different languages"),
+  ).toBeVisible();
+  await expect(
     page.getByText(
-      "POE2 is set to Deutsch but Exile Emporium is currently set to English",
+      "The game is in Deutsch, the app in English. Choose the same language in Settings > General.",
     ),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Reload fallback data" }),
+  ).toBeHidden();
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator('select:has(option[value="de"])')).toBeVisible();
 });
 
 test("text recognized from the screen is reviewed, then price checked", async ({

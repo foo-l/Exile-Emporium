@@ -32,10 +32,17 @@ export class FakeHost {
     this.socket.send(JSON.stringify(event));
   }
 
-  /** The item hotkey was pressed and the game put this text on the clipboard. */
+  /**
+   * An item hotkey was pressed and the game put this text on the clipboard.
+   * `target` names the hotkey's action; the default is the price check.
+   */
   copyItem(
     clipboard: string,
-    extra: { ocrDraft?: boolean; ocrNotice?: "press-again" | "reading" } = {},
+    extra: {
+      target?: string;
+      ocrDraft?: boolean;
+      ocrNotice?: "press-again" | "reading";
+    } = {},
   ) {
     this.emit({
       name: "MAIN->CLIENT::item-text",

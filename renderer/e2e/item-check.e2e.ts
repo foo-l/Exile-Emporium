@@ -1,0 +1,137 @@
+import { test, expect, type Page } from "./fake-host";
+import { RARE_BOW, WAYSTONE } from "./items";
+
+/** Records the addresses the page opens in the browser instead of opening them. */
+async function recordOpenedPages(page: Page) {
+  await page.evaluate(() => {
+    const opened: string[] = [];
+    Object.assign(window, { opened });
+    window.open = (url) => {
+      opened.push(String(url));
+      return null;
+    };
+  });
+  return async () =>
+    await page.evaluate(
+      () => (window as unknown as { opened: string[] }).opened,
+    );
+}
+
+const mark = (page: Page, modifier: string) =>
+  page.getByRole("button", { name: modifier }).locator("i");
+
+test("the item check of a waystone lists its modifiers with the default mark", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(WAYSTONE, { target: "item-check" });
+
+  await expect(page.getByText("Profile")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "28% increased Monster Damage" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Monsters fire 2 additional Projectiles",
+    }),
+  ).toBeVisible();
+  // the default config warns about this modifier in profile 1
+  await expect(mark(page, "-10% maximum Player Resistances")).toHaveClass(
+    /fa-exclamation-triangle/,
+  );
+});
+
+test("a modifier marked as dangerous is kept per profile and saved when the check closes", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(WAYSTONE, { target: "item-check" });
+  const damage = page.getByRole("button", {
+    name: "28% increased Monster Damage",
+  });
+
+  await damage.click();
+  await expect(mark(page, "28% increased Monster Damage")).toHaveClass(
+    /fa-skull-crossbones/,
+  );
+
+  // profile II has its own marks
+  await page.getByRole("button", { name: "II", exact: true }).click();
+  await expect(mark(page, "28% increased Monster Damage")).not.toHaveClass(
+    /fa-skull-crossbones/,
+  );
+
+  // in a browser the widget has a hide button; in the game the check closes when the game takes the focus back
+  await page.getByRole("button", { name: "hide" }).click();
+  await expect(damage).toBeHidden();
+  // the config is saved when the overlay window loses the focus
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+  await expect
+    .poll(() => {
+      const saved = host.received.findLast(
+        (event) => event.name === "CLIENT->MAIN::save-config",
+      );
+      if (saved?.name !== "CLIENT->MAIN::save-config") return undefined;
+      const config = JSON.parse(saved.payload.contents);
+      return config.widgets.find(
+        (widget: { wmType: string }) => widget.wmType === "item-check",
+      ).maps;
+    })
+    .toMatchObject({
+      profile: 2,
+      selectedStats: [
+        { matcher: "#% maximum Player Resistances", decision: "w--" },
+        { matcher: "#% increased Monster Damage", decision: "d--" },
+      ],
+    });
+});
+
+test("the item check of a weapon shows its damage and searches the stash for its name", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW, { target: "item-check" });
+
+  await expect(page.getByText("Rider Bow")).toBeVisible();
+  // (36 + 61) / 2 physical and 86 elemental damage per attack, 1.2 attacks per second
+  await expect(page.getByText("Physical DPS").locator("..")).toHaveText(
+    "Physical DPS: 58Elemental DPS: 103Total DPS: 161",
+  );
+
+  await page.getByRole("button", { name: "Find in Stash" }).click();
+
+  expect(host.received.at(-1)).toEqual({
+    name: "CLIENT->MAIN::user-action",
+    payload: { action: "stash-search", text: '"Rider Bow"' },
+  });
+});
+
+test("the wiki and poedb buttons of the item check open the item's pages", async ({
+  page,
+  host,
+}) => {
+  const opened = await recordOpenedPages(page);
+  host.copyItem(RARE_BOW, { target: "item-check" });
+
+  await page.getByRole("button", { name: "wiki" }).click();
+  await page.getByRole("button", { name: "poedb" }).click();
+
+  expect(await opened()).toEqual([
+    "https://www.poe2wiki.net/wiki/Rider Bow",
+    "https://poe2db.tw/us/Bows#ModifiersCalc",
+  ]);
+});
+
+test("the wiki hotkey opens the page without showing the item check", async ({
+  page,
+  host,
+}) => {
+  const opened = await recordOpenedPages(page);
+  host.copyItem(RARE_BOW, { target: "open-wiki" });
+
+  await expect
+    .poll(opened)
+    .toEqual(["https://www.poe2wiki.net/wiki/Rider Bow"]);
+  await expect(page.getByRole("button", { name: "wiki" })).toBeHidden();
+});

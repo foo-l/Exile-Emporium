@@ -14,6 +14,9 @@ Playwright tests that drive the built overlay in Chromium. A fake host stands in
 - A proxy request that no handler answers fails the test. Add answers with `host.onProxy(pattern, handler)`.
 - Act as the main process would: `host.copyItem(text)` and `host.emit(event)`, with event types from `ipc/types.ts`. Check what the page sent in `host.received` and `host.proxied`.
 - Set `host.config` and call `host.restart(page)` to start from a saved config.
+- `host.copyItem(text, { target })` stands for the other item hotkeys: `item-check`, `open-wiki` and the rest of `hotkeyable-actions.ts`.
+- Outside Electron the page ignores `MAIN->OVERLAY::*` events, so a focus change cannot close a widget here: click its `hide` button, and dispatch `blur` on `window` for the config save.
+- A page opened with `window.open` is not covered by the fixture's routes and would reach the network: replace `window.open` in the page and check the addresses (`item-check.e2e.ts`).
 - The fake trade site's stat and item lists are built from `public/data/en/*.ndjson`. Requests to other origins are aborted.
 
 ## Tests

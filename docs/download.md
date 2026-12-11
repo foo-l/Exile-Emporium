@@ -17,11 +17,13 @@ Download builds maintained by this fork from the Releases page. Do not use third
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-Setup-${theme.appVersion}.exe`">Windows 10+ (installer)</a> | ✔                | Fast         |
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}.exe`">Windows 10+ (portable)</a>        | ❌                | Slower       |
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}.AppImage`">Linux (AppImage)</a>         | ✔                | n/a          |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}-universal.dmg`">macOS (dmg)</a>         | ❌                | n/a          |
+| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exiled-Exchange-2-${theme.appVersion}-universal.dmg`">macOS (dmg)</a>         | ✔ (experimental) | n/a          |
 
 Latest version is <span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span>
 
-\*Current builds are unsigned. The operating system may ask you to confirm before opening the app. For macOS permissions, see the [macOS setup guide](/macos-setup).{:.text-sm}
+\*Current builds are not signed with a paid developer certificate. The operating system may ask you to confirm before opening the app. For macOS permissions, see the [macOS setup guide](/macos-setup).{:.text-sm}
+
+macOS automatic updates are experimental. The macOS app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip file of each release. One update has been tested, on an Apple silicon Mac: an arm64 build downloaded the next version from a local server, installed it and restarted. Not tested yet: the universal build from the Releases page, Intel Macs, an update from a GitHub release, the first start of a downloaded copy (macOS asks you to allow it under System Settings > Privacy & Security > Open Anyway), and whether macOS keeps the Accessibility and Screen Recording permissions after an update. If an update fails, download the new dmg from the Releases page.
 
 ---
 

@@ -8,6 +8,7 @@ Build and packaging tooling for the Electron package, the app icons, and the dow
 - `unzip.mjs`: zip extraction that refuses symlinks and entries outside the target folder.
 - `app-builder-lib+26.18.0.patch`: patch-package patch, applied by `postinstall`, that adds `--ozone-platform=x11` to the AppImage `AppRun`.
 - `apprun-patch.test.mjs`: electron-builder `artifactBuildCompleted` hook that fails an AppImage build without that patch.
+- `mac-requirement.mjs`: electron-builder `afterSign` hook. It re-signs the macOS app bundle ad hoc with the designated requirement `identifier "<appId>"`, so Squirrel.Mac accepts the next version's ad-hoc build as an update. Nested code keeps its default requirement.
 - `icons/`: app icons. Dev builds load the tray and window icons from here through `process.env.STATIC`.
 
 ## Rules
@@ -15,6 +16,7 @@ Build and packaging tooling for the Electron package, the app icons, and the dow
 - `cv-ocr/` is generated and gitignored; do not edit it. `script.mjs` fills it from the pinned Awakened PoE Trade `cv-ocr.zip` and the `tessdata_fast` models in `../ocr-languages.json`, and checks the SHA-256 of every download. To change its contents, change the pinned URL and hash or `ocr-languages.json`.
 - `script.mjs` rebuilds `cv-ocr/` when its `.ee2-source-sha256` marker no longer matches the archive hash and `ocr-languages.json`. The first build needs network access; a failed download or checksum stops the build.
 - electron-builder copies `cv-ocr/` into the app as the `cv-ocr` extra resource (`../electron-builder.yml`); `src/vision/link-main.ts` reads it from there.
+- Do not set `mac.requirements` in `../electron-builder.yml`: electron-builder applies it to every nested binary, which then fails its own requirement and `codesign --verify` stops the build.
 - A new esbuild output must also be added to the `files` filter in `../electron-builder.yml`, which ships only `main.js` and `vision.js` from `dist`.
 - `process.env.STATIC` and `process.env.VITE_DEV_SERVER_URL` are compile-time defines set in `script.mjs`.
 

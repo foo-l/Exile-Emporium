@@ -7,14 +7,9 @@ vi.mock("electron-updater", async () => {
   class FakeUpdater extends EventEmitter {
     autoDownload = true;
     quitAndInstall = vi.fn();
-    // Like electron-updater: a found update starts a download when autoDownload is on.
-    // On macOS that download fails, because the release has no zip for MacUpdater.
     checkForUpdates = vi.fn(async () => {
       this.emit("checking-for-update");
       this.emit("update-available", { version: "9.9.9" });
-      if (this.autoDownload && process.platform === "darwin") {
-        this.emit("error", new Error("ZIP file not provided"));
-      }
     });
   }
   return { autoUpdater: new FakeUpdater() };
@@ -55,31 +50,20 @@ describe("AppUpdater", () => {
     vi.useRealTimers();
   });
 
-  it("on macOS, shows a found update as a manual download, not an error", () => {
-    setPlatform("darwin");
-    const { updater, states } = createUpdater();
-    expect(autoUpdater.autoDownload).toBe(false);
-    expect(updater.noAutoUpdatesReason).toBe("not-supported");
-
-    updater.checkAtStartup();
-
-    expect(states()).toEqual([
-      { state: "checking-for-update" },
-      {
-        state: "update-available",
-        version: "9.9.9",
-        noDownloadReason: "not-supported",
-      },
-    ]);
-  });
-
-  it.each(["win32", "linux"] as const)(
+  it.each(["darwin", "win32", "linux"] as const)(
     "on %s, keeps auto-download on",
     (platform) => {
       setPlatform(platform);
-      const { updater } = createUpdater();
+      const { updater, states } = createUpdater();
       expect(autoUpdater.autoDownload).toBe(true);
       expect(updater.noAutoUpdatesReason).toBeNull();
+
+      updater.checkAtStartup();
+
+      expect(states()).toEqual([
+        { state: "checking-for-update" },
+        { state: "update-available", version: "9.9.9", noDownloadReason: null },
+      ]);
     },
   );
 
@@ -92,7 +76,7 @@ describe("AppUpdater", () => {
   });
 
   it("does not download when started with --no-updates", () => {
-    setPlatform("linux");
+    setPlatform("darwin");
     process.argv = [...realArgv, "--no-updates"];
     const { updater } = createUpdater();
     expect(autoUpdater.autoDownload).toBe(false);

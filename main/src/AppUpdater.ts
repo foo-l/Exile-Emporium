@@ -35,9 +35,7 @@ export class AppUpdater {
     });
 
     // https://www.electron.build/configuration/nsis.html#portable
-    // macOS: the unsigned dmg build cannot update itself, and a download attempt ends in an error.
-    autoUpdater.autoDownload =
-      !process.env.PORTABLE_EXECUTABLE_DIR && process.platform !== "darwin";
+    autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR;
 
     if (!autoUpdater.autoDownload) {
       this.noAutoUpdatesReason = "not-supported";

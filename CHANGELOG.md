@@ -42,6 +42,7 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 
 ### Fixed
 
+- With a window title set by hand that is also part of the app's name, "Exile" for example, screen OCR could read the app's own overlay instead of the game, and window detection could count the overlay as a game window; the app's own windows are now left out (#180).
 - Two settings changes saved close together could leave the older one in the saved config; saves are now written in the order they were made (#119).
 - A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written (#143).
 - When reading the game's log file, a line of a long log could arrive in two pieces or with broken characters, and after the file was emptied no new lines were read until it grew back to its old size (#148).

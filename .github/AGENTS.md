@@ -19,6 +19,7 @@ GitHub settings and community files of the fork: the contributing guide, the sec
 - Start each workflow with `permissions: {}` and grant permissions per job; `scorecard.yml` starts with `contents: read`. Check out with `persist-credentials: false`.
 - Jobs that use Node read the version from `.nvmrc`.
 - `main.yml` packages with `-p onTag`: only the Build of a `v*` tag uploads files to a release. A Build of `master` or a manual run publishes nothing.
+- After packaging, `main.yml` starts the unpacked app on Windows and Ubuntu (`main/build/start-test.mjs`) and fails when it does not come up. The installer, the portable exe and the AppImage are not started, and macOS is skipped: the app waits there in a dialog for the Accessibility permission. `fail-fast: false`: a failed system does not cancel the other two.
 - A newer push to `master` cancels the Build of the push before it. A tag Build is never cancelled.
 - `pages.yml` deploys the documentation site on every push to `master` that changes `docs/**`: a merged change to `docs/` is public at once. `docs-build.yml` only builds, on pull requests.
 

@@ -51,6 +51,9 @@ jobs:
     permissions:
       contents: write
     strategy:
+      # A system whose package fails or does not start must not cancel the others
+      # while they package and upload: each one gives its own result.
+      fail-fast: false
       matrix:
         os: [windows-2025, ubuntu-22.04, macos-15]
     runs-on: ${{ matrix.os }}
@@ -84,3 +87,19 @@ jobs:
     - name: Hash
       if: ${{ startsWith(matrix.os, 'macos') }}
       run: cat ./main/dist/latest-mac.yml
+    # Fails when the unpacked app (win-unpacked, linux-unpacked) does not come up.
+    # The installer, the portable exe and the AppImage are not started. Not on
+    # macOS: the app waits there in a dialog for the Accessibility permission.
+    # Linux needs a display.
+    - name: Start the unpacked app
+      if: ${{ !startsWith(matrix.os, 'macos') }}
+      shell: bash
+      working-directory: ./main
+      timeout-minutes: 5
+      run: |
+        if [ "$RUNNER_OS" = "Linux" ]; then
+          command -v xvfb-run > /dev/null || { sudo apt-get update && sudo apt-get install --yes xvfb; }
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" node build/start-test.mjs
+        else
+          node build/start-test.mjs
+        fi

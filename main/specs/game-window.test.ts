@@ -220,7 +220,7 @@ describe("GameWindow never picks the app's own windows", () => {
   it("OCR with the manual title 'Exile' reads the game, not the overlay named after the app", async () => {
     const game = await attached("Exile");
     getSources.mockResolvedValue([
-      own("Exiled Exchange 2"),
+      own("Exile Emporium"),
       source("Path of Exile 2", "game"),
     ]);
     expect((await game.captureScreenshot()).toString()).toBe("game");

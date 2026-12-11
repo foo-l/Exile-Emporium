@@ -15,6 +15,7 @@ The Electron main process package: hotkeys, clipboard, game window tracking, the
 
 - Run npm scripts here or with `--prefix main` from the root; the root `package.json` only chains main and renderer.
 - `npm run dev` points the overlay at the renderer's Vite server on port 5173 (`npm run dev --prefix renderer`).
+- The app's identity: `name` in `package.json` is `exile-emporium`, and Electron names the settings folder after it (`<appData>/exile-emporium`). Do not add `productName` there: the folder would become `<appData>/Exile Emporium`. The product name `Exile Emporium`, the app id `io.github.foo-l.exile-emporium` and the update feed (`foo-l/Exile-Emporium`) are in `electron-builder.yml`. `specs/app-identity.test.ts` checks all of this, because an upstream sync can bring upstream's name back.
 - The app version is in `package.json` and `package-lock.json`; `scripts/check-versions.py` (pre-commit) requires it to match `README.md`, `.github/ISSUE_TEMPLATE/bug-report.yml` and `docs/.vitepress/config.js`.
 - `uiohook-napi` and `electron-overlay-window` are `external` in `build/script.mjs`, load from `node_modules` at run time, and must stay in `dependencies`. esbuild bundles every other package except `electron`.
 - electron-builder copies `dependencies` and `optionalDependencies`, with everything they depend on, into `app.asar`. Build, test and lint tools go in `devDependencies`.

@@ -1,9 +1,10 @@
 publish:
   - provider: github
     owner: foo-l
-    repo: Exiled-Exchange-2
-productName: "Exiled Exchange 2"
-copyright: "Copyright © 2020 Alexander Drozdov and Exiled Exchange 2 fork contributors"
+    repo: Exile-Emporium
+appId: io.github.foo-l.exile-emporium
+productName: "Exile Emporium"
+copyright: "Copyright © 2020 Alexander Drozdov, Exiled Exchange 2 and Exile Emporium contributors"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3

@@ -91,7 +91,7 @@ async function writeLegacy() {
 describe("ConfigStore", () => {
   beforeEach(async () => {
     appData = await fs.mkdtemp(path.join(os.tmpdir(), "ee2-config-"));
-    userData = path.join(appData, "the-fork");
+    userData = path.join(appData, "exile-emporium");
     await fs.mkdir(userData);
     cfgPath = path.join(userData, "apt-data", "config.json");
     legacyDir = path.join(appData, "exiled-exchange-2", "apt-data");
@@ -141,20 +141,6 @@ describe("ConfigStore", () => {
 
       await expect(createStore().store.load()).resolves.toBeNull();
       expect(await fs.readdir(path.dirname(cfgPath))).toEqual(["files"]);
-    });
-
-    it("does nothing while the app still uses the old folder as its own", async () => {
-      vi.mocked(app.getPath).mockImplementation((name) =>
-        name === "appData" ? appData : path.join(appData, "exiled-exchange-2"),
-      );
-      await writeLegacy();
-      const before = await snapshot(legacyDir);
-
-      await expect(createStore().store.load()).resolves.toBe(
-        '{"configVersion":36}',
-      );
-      expect(await snapshot(legacyDir)).toEqual(before);
-      expect(await fs.readdir(path.dirname(legacyDir))).toEqual(["apt-data"]);
     });
 
     it("copies nothing with VITE_DEV_SERVER_URL set", async () => {

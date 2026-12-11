@@ -1,5 +1,5 @@
 {
-  "name": "exiled-exchange-2-repository",
+  "name": "exile-emporium-repository",
   "private": true,
   "description": "Common commands for the repository. The app is in main (Electron) and renderer (interface); each keeps its own dependencies.",
   "scripts": {

@@ -209,7 +209,8 @@ test("text recognized from the screen is reviewed, then price checked", async ({
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
 
   await expect(page.getByText("OCR is experimental")).toBeVisible();
-  const draft = page.locator("textarea:visible");
+  const draft = page.getByLabel("Recognized text");
+  await expect(draft).toHaveCSS("font-family", /mono/i);
   // only the tooltip is kept, not the interface text around it
   await expect(draft).toHaveValue(/^OBLIVION STRIKE\nRider Bow\n/);
   await expect(draft).not.toHaveValue(/Clearfell|@From/);
@@ -221,6 +222,21 @@ test("text recognized from the screen is reviewed, then price checked", async ({
     page.getByRole("button", { name: "57 to Accuracy Rating" }),
   ).toBeVisible();
   await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+});
+
+test("the OCR review box fills the free height and keeps the button in view at a large font size", async ({
+  page,
+  host,
+}) => {
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "30px";
+  });
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+
+  await expect(page.getByLabel("Recognized text")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue to price check" }),
+  ).toBeInViewport();
 });
 
 test("a failed copy with OCR on asks for a second press, which reads the screen", async ({

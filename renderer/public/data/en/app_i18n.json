@@ -56,6 +56,7 @@
     "ocr_capture-failed": "Could not capture or recognize the game window. Check screen capture permission and the configured window title.",
     "ocr_no-text": "No item text was recognized. Keep the tooltip visible and try again.",
     "ocr_item_not_found": "No known item was found in the recognized text. Put the item name on the first line and, for rare and unique items, the base type on the second line.",
+    "ocr_text": "Recognized text",
     "ocr_rarity": "Rarity",
     "normal": "Normal",
     "magic": "Magic",

@@ -106,7 +106,7 @@ test("price check works while the price service cannot be reached", async ({
   expect(errors).toEqual([]);
 });
 
-test("the price check window says when the price service has no prices for the league", async ({
+test("the price check window says when no prices could be loaded for the league", async ({
   page,
   host,
 }) => {
@@ -121,7 +121,7 @@ test("the price check window says when the price service has no prices for the l
   await expect(label).toBeVisible();
   await expect(label).toHaveAttribute(
     "title",
-    "The price service has no prices for this league yet. Searches on the trade site still work.",
+    "No prices could be loaded for this league. This is usual on a league's first day. Searches on the trade site are not affected.",
   );
 });
 

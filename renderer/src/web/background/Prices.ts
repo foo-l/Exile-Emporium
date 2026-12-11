@@ -148,7 +148,7 @@ export const usePoeninja = createGlobalState(() => {
   );
 
   const isLoading = shallowRef(false);
-  // the service answered, but holds no prices for this league (yet)
+  // a load ended and no price is held: the service has none yet, or it did not answer
   const noPriceData = shallowRef(false);
   // a ref, so that a price shown before the download finished is filled in after it
   const PRICES_DB = shallowRef<PriceDatabase>([]);
@@ -437,6 +437,8 @@ export const usePoeninja = createGlobalState(() => {
     PRICES_DB.value = [];
     noPriceData.value = false;
     priceCache = new Map<string, CurrencyValue>();
+    // also when load() returns early: a pending load must not report for the old league
+    downloadController?.abort();
     load(true);
   }
 

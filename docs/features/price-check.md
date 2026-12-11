@@ -72,7 +72,7 @@ Shows the selected trade league, the price of a Divine Orb in your primary base 
 
 The rate comes from the price data the app loads from upstream's price service, `api.exiledexchange2.dev`, which serves poe.ninja data. Change the primary base currency in the price check settings.
 
-When the price service has no prices for the selected league yet (usually on the first day of a league), the exchange rate is replaced by the label **No price data**, and its tooltip says so. Price estimates and trends are missing until the service has prices, and the app asks again while you check items, at the latest after half an hour. Searches on the trade site still work.
+When no prices could be loaded for the selected league, the exchange rate is replaced by the label **No price data**, and its tooltip says so. This is usual on the first day of a league, when the price service has no prices yet; it also shows when the service cannot be reached. Price estimates and trends are missing until the service has prices, and the app asks again while you check items, at the latest after half an hour. Searches on the trade site do not depend on the price service.
 
 ## Name Block
 

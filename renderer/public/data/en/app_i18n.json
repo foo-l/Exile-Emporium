@@ -6,7 +6,7 @@
   "seconds": "seconds",
   "league": "League",
   "no_price_data": "No price data",
-  "no_price_data_hint": "The price service has no prices for this league yet. Searches on the trade site still work.",
+  "no_price_data_hint": "No prices could be loaded for this league. This is usual on a league's first day. Searches on the trade site are not affected.",
   "realm": "Realm",
   "realm_intl": "International",
   "Add": "Add",

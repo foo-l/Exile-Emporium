@@ -6,7 +6,7 @@
   "seconds": "초",
   "league": "리그",
   "no_price_data": "시세 데이터 없음",
-  "no_price_data_hint": "시세 서비스에 아직 이 리그의 시세가 없습니다. 거래 사이트 검색은 계속 사용할 수 있습니다.",
+  "no_price_data_hint": "이 리그의 시세를 불러오지 못했습니다. 리그 첫날에는 흔한 일입니다. 거래 사이트 검색에는 영향이 없습니다.",
   "app": {
     "leagues_loading": "리그를 불러오는 중…",
     "leagues_failed": "리그 불러오기를 실패하였습니다",

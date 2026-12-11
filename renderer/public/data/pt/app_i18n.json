@@ -6,7 +6,7 @@
   "seconds": "Segundos",
   "league": "Liga",
   "no_price_data": "Sem dados de preço",
-  "no_price_data_hint": "O serviço de preços ainda não tem preços para esta liga. As pesquisas no site de comércio continuam funcionando.",
+  "no_price_data_hint": "Não foi possível carregar preços para esta liga. Isso é comum no primeiro dia de uma liga. As pesquisas no site de comércio não são afetadas.",
   "realm": "Reino",
   "realm_intl": "Internacional",
   "app": {

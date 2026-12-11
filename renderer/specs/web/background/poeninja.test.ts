@@ -346,10 +346,10 @@ describe("noPriceData", () => {
   });
 
   it.each([
-    ["a 404 page", async () => reply("<html>Not Found</html>", 404), true],
-    ["a file without price lines", async () => reply(EMPTY), true],
-    ["a file with price lines", ok(RATES), false],
-  ])("after %s it is %s", async (_, answer, expected) => {
+    ["a 404 page", true, async () => reply("<html>Not Found</html>", 404)],
+    ["a file without price lines", true, async () => reply(EMPTY)],
+    ["a file with price lines", false, ok(RATES)],
+  ])("after %s it is %s", async (_, expected, answer) => {
     answerOverview = answer;
     const { prices } = await loaded();
     expect(prices.noPriceData.value).toBe(expected);
@@ -376,6 +376,22 @@ describe("noPriceData", () => {
     leagues.selectedId.value = "Hardcore";
     await settle();
     expect(prices.noPriceData.value).toBe(false);
+    release();
+    await settle();
+    expect(prices.noPriceData.value).toBe(false);
+  });
+
+  it("stays false when a pending load ends after a switch to a league without prices", async () => {
+    let release = () => {};
+    answerOverview = () =>
+      new Promise(
+        (resolve) =>
+          (release = () => resolve(reply("<html>Not Found</html>", 404))),
+      );
+    const { prices, leagues } = await loaded();
+    // a private league: no prices are loaded for it
+    leagues.selectedId.value = "Mine (PL123)";
+    await settle();
     release();
     await settle();
     expect(prices.noPriceData.value).toBe(false);

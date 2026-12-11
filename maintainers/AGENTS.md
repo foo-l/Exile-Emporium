@@ -1,25 +1,30 @@
 # maintainers/
 
-Records for running the fork: the current state, every merged PR, the plan, the upstream sync procedure, the release policy and procedure, a macOS release checklist and the GeForce NOW feasibility notes. Nothing here is built or published.
+Records for running the fork: the current state, the record of every pull request, the plan, and the procedures for upstream syncs and releases. Nothing here is built or published; player documentation is in `docs/`.
 
-## Key files
+## Checks
 
-- `status.md`: the current checkpoint, the next steps, what waits for the owner, the last observed state and known limits.
-- `history.md`: one row per pull request with its checks, and the owner's requests up to 2026-12-10. Product rules are in the root `AGENTS.md`.
-- `roadmap.md`: the execution order, phases 16 and 17 and the backlog. The dependency update policy is in `../.github/CONTRIBUTING.md`.
-- `upstream-sync.md`: the procedure for taking upstream changes, and the path table of files this fork moved.
-- `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the first release (the pre-release v0.17.0-beta.1) and what v0.17.0 waits for, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
-- `macos-qa.md`: manual macOS checklist for a release.
-- `name-proposal.md`: the fork's name, Exile Emporium (decided 2026-12-11): the checks made, what was renamed, what keeps the old name, what is still open, and the names proposed before.
-- `gfn-feasibility.md`: what is known and unverified about running the app with GeForce NOW, and what a live session must measure. Moved here from `docs/`; it is not a player page.
-- `archive/`: dated reviews; see [archive/AGENTS.md](archive/AGENTS.md).
+- No tests and no link check. From the repository root, `pre-commit run --all-files` checks trailing whitespace and final newlines.
 
-## Rules
+## Which record holds what
 
-- Two scheduled cloud agents follow `upstream-sync.md` by path, one every day and one every 2 hours in the launch week (up to 2026-12-18); moving or renaming it needs both tasks updated.
-- When a repository file is moved or split, add a row to the path table in `upstream-sync.md`.
-- The root `AGENTS.md` and `README.md` link to files here; update them when a file is renamed.
+- `status.md` is the only file with the current state: the checkpoint, the next steps, what waits for the owner, the last observed state and the known limits.
+- `history.md` gets one row per pull request, in the table under "Phases 15 to 17". An upstream sync is also recorded under "Upstream syncs" (`upstream-sync.md`, step 5), a published release under "Releases".
+- `roadmap.md` holds what is ahead, in order. Finished work is in `history.md`.
+- The dependency update policy is not here: it is in `.github/CONTRIBUTING.md`, "Dependency updates".
 
-## Tests
+## Upstream sync
 
-- No tests and no link check in CI. Root `pre-commit run --all-files` checks trailing whitespace and final newlines.
+- Two scheduled cloud agents follow `upstream-sync.md` by its path: one every day, one every 2 hours up to 2026-12-18. Their settings are not in the repository; moving or renaming the file needs both tasks changed.
+- When this fork moves, splits or removes a file that exists upstream, add a row to the path table in `upstream-sync.md`. Files that exist only in the fork need no row.
+- `archive/upstream-audit-2026-12-10.md` is no longer appended to. It is only read, to find upstream fixes the fork already took.
+
+## Archive
+
+- `archive/` holds dated reviews, kept as written on their date. Do not rewrite or correct them, not even file names that have moved since.
+- A correction or a new finding goes into `status.md` or `roadmap.md`, or into a new file in `archive/` named `<topic>-<YYYY-MM-DD>.md`.
+
+## Traps
+
+- In `status.md`, `history.md` and `roadmap.md`, `#123` is a pull request of the fork. Write an upstream number in words ("upstream issue 123", "upstream PR 123"), as plain text and not as a link.
+- Other files link here by path, and nothing checks links: the root `AGENTS.md`, `README.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, files in `.github/`, and `docs/guide/geforce-now.md` on the published site. Before renaming a file, `git grep -n "maintainers/<name>"` and fix every hit.

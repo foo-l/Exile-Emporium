@@ -2,6 +2,8 @@
 
 Before changing this repository, read [`maintainers/status.md`](maintainers/status.md) and [`maintainers/roadmap.md`](maintainers/roadmap.md). "Product requirements" below is the single list of product rules. `status.md` holds the current checkpoint, open work, and the items waiting for the owner. [`maintainers/history.md`](maintainers/history.md) records every PR with its validation.
 
+Before changing a part (`main/`, `renderer/`, `docs/`, `dataParser/`, `maintainers/`, `.github/`), read the `AGENTS.md` of that part.
+
 ## Repository and collaboration rules
 
 - This is the user's fork: `foo-l/Exile-Emporium` (Exile Emporium, a fork of `Kvan7/Exiled-Exchange-2`). Keep `Kvan7/Exiled-Exchange-2` read-only. Create branches, PRs, merges, Pages changes, repo setup, and releases only on the fork.
@@ -11,7 +13,7 @@ Before changing this repository, read [`maintainers/status.md`](maintainers/stat
 - The user authorized autonomous merges. Before merging, inspect the final diff and every required check; merge only if all required checks pass.
 - Keep PRs small, coherent, and limited to their named phase or step. Do not mix unrelated work, such as a rename, repository setup, and a feature, in one PR.
 - Never claim platform or GeForce NOW compatibility without evidence from the relevant runtime. State what was tested and what remains unverified.
-- Every hand-maintained folder has a short `AGENTS.md` and a `CLAUDE.md` that only imports it (`@AGENTS.md`). When a change makes a folder's file wrong, fix it in the same PR; a new folder gets both files. Folders whose files ship in the app or hold generated data are covered by their parent's file.
+- Agent guidance is this file plus one `AGENTS.md` in each part: `main/`, `renderer/`, `docs/`, `dataParser/`, `maintainers/` and `.github/`. Each stays under 200 lines and has a `CLAUDE.md` beside it that only imports it (`@AGENTS.md`). A rule goes into the file of the part it belongs to; sub-folders get no such files. When a change makes one of these files wrong, fix it in the same PR.
 - Keep the dependency and security automation, the required CI checks, branch protection, Pages, agent guidance, and the setup and release documents working and accurate on the fork.
 
 ## Product requirements
@@ -26,6 +28,19 @@ Before changing this repository, read [`maintainers/status.md`](maintainers/stat
 - Automatically detect and target PoE 1, PoE 2, and GeForce NOW host windows where available, and handle ambiguous matches safely. Keep a manual window-title override. Never request screen-recording permission only for detection.
 - Current cloud investigation scope is GeForce NOW only. Explore alternative GFN architectures; do not add support for other cloud providers unless the user changes scope.
 - Preserve upstream attribution. Keep repository docs accurate for this fork and avoid AI-generated filler or session transcripts.
+
+## Shared code and scripts
+
+`ipc/` and `scripts/` are small and have no `AGENTS.md`; their rules are here.
+
+- `ipc/` holds the types and small pure functions shared by `main/` and `renderer/`. It is not a package and runs in both Node and the browser: its files import only from each other, never `electron`, Node built-ins, npm packages, `main/` or `renderer/`.
+- Both processes import it as `@ipc/...`. The alias is set in `main/tsconfig.json`, `main/vitest.config.mts`, `renderer/tsconfig.json` and `renderer/vite.config.mts`. One file imports it by relative path instead: `renderer/e2e/fake-host.ts`.
+- Every message on the `/events` WebSocket is a member of the `IpcEvent` union in `ipc/types.ts`. Its name starts with its direction: `MAIN->CLIENT::`, `CLIENT->MAIN::`, `MAIN->OVERLAY::` or `OVERLAY->MAIN::`.
+- A new `HostConfig` field must be filled in `getConfigForHost` (`renderer/src/web/Config.ts`) and read in the `CLIENT->MAIN::update-host-config` handler (`main/src/main.ts`).
+- No lint or format script covers `ipc/`, and the lint, format and type-check hooks of pre-commit start only for files under `main/` or `renderer/`. After a change in `ipc/`, run `npm run check-types` from the root: each type check covers the `ipc/` files its package imports.
+- The tests of `ipc/` code are in `renderer/specs` and, for `OcrLanguage.ts`, in `main/specs`. Only the renderer's coverage run counts `ipc/` (`renderer/vitest.config.ts`).
+- `scripts/` holds repository scripts that belong to no package build. `scripts/check-versions.py` (pre-commit hook `check-version-consistency`) fails unless the app version, with its pre-release part, is the same in `main/package.json`, `main/package-lock.json`, the installer file name in `README.md`, the first version of the dropdown in `.github/ISSUE_TEMPLATE/bug-report.yml` and `appVersion` in `docs/.vitepress/config.js`. Run it with `python3 scripts/check-versions.py`.
+- A script resolves its paths from the repository root (`Path(__file__).resolve().parent.parent`), not from the current folder. Moving or renaming one needs `.pre-commit-config.yaml` and every document that names it updated, and a row in the path table of `maintainers/upstream-sync.md` when the file came from upstream.
 
 ## Verification
 

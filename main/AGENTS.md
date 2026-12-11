@@ -1,30 +1,119 @@
 # main/
 
-The Electron main process package: hotkeys, clipboard, game window tracking, the overlay window, the local HTTP and WebSocket server, and OCR. The overlay interface is in `renderer/`; this package has its own `package.json` and `node_modules`.
+The Electron main process: global hotkeys, the clipboard and game input, game window tracking, the overlay window, the local HTTP and WebSocket server, and OCR. The interface is in `renderer/`; types and pure helpers shared with it are in `ipc/`.
 
-## Key files
+## Commands
 
-- `src/main.ts`: entry point; see [src/AGENTS.md](src/AGENTS.md).
-- `build/script.mjs`: esbuild build and OCR asset download, run by `npm run dev` and `npm run build`.
-- `electron-builder.yml`: packaging. Ships `dist/main.js`, `dist/vision.js`, `../renderer/dist`, and `build/cv-ocr` as the `cv-ocr` extra resource, and the licence files in `licenses`. `build/check-resources.mjs` fails the package when an extra resource is missing. macOS gets a universal dmg and zip, signed ad hoc; the zip and `latest-mac.yml` are what macOS updates install from, and `build/mac-requirement.mjs` sets the requirement they depend on.
-- `specs/`: vitest unit tests of `src/`; see [specs/AGENTS.md](specs/AGENTS.md).
-- `ocr-languages.json`: OCR language to Tesseract model map, the pinned `tessdata_fast` revision and a SHA-256 per model.
-- `third-party-licenses/`: Apache-2.0 (Tesseract, OpenCV) and Awakened PoE Trade MIT texts, which `build/script.mjs` copies into `build/cv-ocr/licenses`; keep both. The OFL-1.1 text of Exo 2, the CC-BY-4.0 text of the Font Awesome icons and `OCR-RUNTIME-NOTICES.txt` (the notices of the libraries inside the Tesseract and OpenCV files of `cv-ocr`), which `electron-builder.yml` ships in `licenses`. When the pinned `cv-ocr.zip` changes, check `OCR-RUNTIME-NOTICES.txt` against the new files.
+Run them in `main/`, or from the repo root with `--prefix main`. The root `package.json` only chains main and renderer.
 
-## Rules
+| Task       | Command                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Dev run    | `npm run dev`, with `npm run dev --prefix renderer` running: the overlay loads the renderer's Vite server on port 5173 |
+| Build      | `npm run build` (`tsc --noEmit`, then `build/script.mjs --prod`)                                                       |
+| Type check | `npm run check-types`                                                                                                  |
+| Lint       | `npm run lint` (`eslint src`)                                                                                          |
+| Format     | `npm run format` (prettier, rewrites files)                                                                            |
+| Tests      | `npm test`; one file: `npx vitest run specs/<name>.test.ts`                                                            |
+| Coverage   | `npm run test:coverage`                                                                                                |
+| OCR models | `npm run verify:ocr-models`, after `npm run build`                                                                     |
+| Package    | `npm run package`, after `npm run build` in main and in renderer                                                       |
 
-- Run npm scripts here or with `--prefix main` from the root; the root `package.json` only chains main and renderer.
-- `npm run dev` points the overlay at the renderer's Vite server on port 5173 (`npm run dev --prefix renderer`).
-- The app's identity: `name` in `package.json` is `exile-emporium`, and Electron names the settings folder after it (`<appData>/exile-emporium`). Do not add `productName` there: the folder would become `<appData>/Exile Emporium`. The product name `Exile Emporium`, the app id `io.github.foo-l.exile-emporium` and the update feed (`foo-l/Exile-Emporium`) are in `electron-builder.yml`. `specs/app-identity.test.ts` checks all of this, because an upstream sync can bring upstream's name back.
-- The app version is in `package.json` and `package-lock.json`; `scripts/check-versions.py` (pre-commit) requires it to match `README.md`, `.github/ISSUE_TEMPLATE/bug-report.yml` and `docs/.vitepress/config.js`.
+- `tsc` checks `src`, `specs` and `vitest.config.mts`, so test code must type-check (`strict`). ESLint checks only `src`. Prettier skips `build/`.
+- The pre-commit hooks run `fix`, `format` and `check-types` here; the first two rewrite files.
+
+## Package and dependencies
+
+- `name` in `package.json` is `exile-emporium`, and Electron names the settings folder after it (`<appData>/exile-emporium`). Do not add `productName` there: the folder would become `<appData>/Exile Emporium`. The product name, the app id `io.github.foo-l.exile-emporium` and the update feed are in `electron-builder.yml`. `specs/app-identity.test.ts` checks all of this, because an upstream sync can bring upstream's name back.
+- The version in `package.json` and `package-lock.json` must match three files outside `main/`; `scripts/check-versions.py` checks it (root `AGENTS.md`).
 - `uiohook-napi` and `electron-overlay-window` are `external` in `build/script.mjs`, load from `node_modules` at run time, and must stay in `dependencies`. esbuild bundles every other package except `electron`.
-- electron-builder copies `dependencies` and `optionalDependencies`, with everything they depend on, into `app.asar`. Build, test and lint tools go in `devDependencies`.
+- electron-builder copies `dependencies`, with everything they depend on, into `app.asar`. Build, test and lint tools go in `devDependencies`.
+- `postinstall` applies `build/app-builder-lib+26.18.0.patch` (patch-package), which adds `--ozone-platform=x11` to the AppImage `AppRun`. The patch names the app-builder-lib version: look at it when electron-builder is updated.
+
+## Build (`build/script.mjs`)
+
+- It reads its paths from the working folder: run it through the npm scripts.
+- It writes `dist/main.js` (from `src/main.ts`) and `dist/vision.js` (from `src/vision/link-worker.ts`). A new output must be added to the `files` filter in `electron-builder.yml`, which ships only those two from `dist`, and its metafile to the `bundledLicences` call.
+- `npm run dev` rebuilds `main.js` on change and restarts Electron. `vision.js` is built once per run: restart `npm run dev` after a change to the worker code.
+- `process.env.STATIC` and `process.env.VITE_DEV_SERVER_URL` are compile-time defines in the bundles. In the specs they are ordinary environment variables.
+- `--prod` also writes `dist/licenses.md`, the licence texts of the bundled packages. `build/licenses.mjs` fails the build when a bundled package has neither a licence file nor a licence in its `package.json`.
+
+## OCR assets and languages
+
+- `build/cv-ocr/` is generated and gitignored; do not edit it. `script.mjs` fills it from the pinned Awakened PoE Trade `cv-ocr.zip` and the `tessdata_fast` models in `ocr-languages.json`, and checks the SHA-256 of every download. To change its contents, change the pinned URL and hash in `script.mjs`, or `ocr-languages.json`.
+- It is rebuilt when its `.ee2-source-sha256` marker no longer matches the archive hash and `ocr-languages.json`. The first build needs network access; a failed download or checksum stops the build.
+- `build/unzip.mjs` unpacks the archive. It refuses symlinks and entries outside the target folder; keep both checks.
+- Keep every file in `third-party-licenses/`: `script.mjs` copies the Apache-2.0 and Awakened PoE Trade MIT texts into `cv-ocr/licenses`, and `electron-builder.yml` ships the other three. When the pinned `cv-ocr.zip` changes, check `OCR-RUNTIME-NOTICES.txt` against the new files.
 - A new OCR language needs its model and SHA-256 in `ocr-languages.json`, the model file in `requiredAssets` in `src/vision/link-main.ts`, the language in `specs/ocr-language.test.ts`, the `screenOcrLanguage` type in `renderer/src/web/Config.ts`, and an option in `renderer/src/web/settings/general.vue`.
+- Map languages to models only through `resolveOcrModelSet` in `ipc/OcrLanguage.ts`.
+- At run time the assets come from `<userData>/apt-data/cv-ocr` when that folder holds every file in `requiredAssets`, otherwise from the bundled `cv-ocr` (`process.resourcesPath` when packaged, `build/cv-ocr` in dev).
+
+## Packaging (`electron-builder.yml`)
+
+- `build/check-resources.mjs` (`afterPack`) fails the package when an `extraResources` entry is missing; electron-builder alone only warns.
+- `build/apprun-patch.test.mjs` is not a test. It is the `artifactBuildCompleted` hook that fails an AppImage build whose `AppRun` lacks the patch above.
+- macOS packages are signed ad hoc. `build/mac-requirement.mjs` (`afterSign`) re-signs the app bundle with the designated requirement `identifier "<appId>"`, so that Squirrel.Mac accepts the next ad-hoc build as an update. macOS updates install from the zip target and `latest-mac.yml`.
+- Do not set `mac.requirements`: electron-builder applies it to every nested binary, which then fails its own requirement, and `codesign --verify` stops the build.
+- For a local macOS package, set `CSC_KEYCHAIN` to an empty or missing keychain path. With `identity: "-"`, electron-builder first looks in the keychain for a signing identity whose name contains `-`. If it finds one, it signs nested code with it; `mac-requirement.mjs` then re-signs only the app bundle, which leaves mixed signatures. CI runners have no identities.
+
+## Services and events (`src/`)
+
+- Services receive `ServerEvents`, `Logger` and the services they use as constructor arguments. `main.ts` creates them (`server.ts` creates `ConfigStore`). No other file imports `eventPipe`.
+- Event names and payloads come from `ipc/types.ts`.
+- Log lines start with a level and a tag: `logger.write("warn [Shortcuts] ...")`.
+- `docs/troubleshooting/index.md` quotes log lines of this package word for word. When a quoted message changes, change it there.
+- `docs/reference/what-the-app-reads.md` tells users what this process reads, writes and contacts. Update it when that changes.
+- The flags `--listen=[host][:port]`, `--no-overlay` and `--no-updates` are documented in `docs/reference/command-line.md`.
+- `renderer/e2e/fake-host.ts` stands in for this process (`/config`, `/events`, the proxy) in the e2e tests. Keep it in step when those change.
+
+## Local server (`server.ts`, `proxy.ts`, `host-files/requestGuards.ts`)
+
+- A new HTTP route calls `refuseOthers` before it reads or changes anything.
+- The session token is new at every start. It reaches the page only through the overlay and tray URL (`appPageUrl`); `server.ts` trades it for the HttpOnly, SameSite=Strict `ee2-session` cookie. Keep `isSessionToken` timing-safe.
+- Map request paths to files only through `resolveInside` and `serveFile`: they refuse paths outside the root and answer 404 on errors.
+- The proxy forwards only to the hosts in `PROXY_HOSTS`. A new proxied site must be added there.
+- Dev builds (`VITE_DEV_SERVER_URL` set): the server listens on port 8584 and the renderer's Vite server proxies to it. It serves no static files and skips the session checks, and `ConfigStore` neither saves nor imports.
+
+## Files on the user's machine (`host-files/`)
+
+- App data stays under `<userData>/apt-data/`. Only `FileWriter` may write elsewhere, to the user's `libraryOutputPath`.
+- One exception, read-only: on the first load with no `apt-data` folder, `ConfigStore` copies `<appData>/exiled-exchange-2/apt-data` once. That folder belongs to upstream's app, and was this app's own up to v0.17.0-beta.1. Never write to it or delete it. `specs/app-identity.test.ts` checks that it is not this app's own folder.
+- `ConfigStore` writes one save at a time, in the order they arrive, to a `.saving` file that it renames over the config; on Windows it retries a blocked rename. Keep all three: an older save must not replace a newer one, and a failed save must not cut the config short.
+- Default game file locations are in `POSSIBLE_PATH` in `GameConfig.ts` and `GameLogWatcher.ts`. When more than one candidate exists (standalone and Steam), `guessFileLocation` returns null; do not pick one.
+
+## Hotkeys and game input (`shortcuts/`, `platform/`)
+
+- `HostClipboard` writes an empty text (a marker on Linux) before the copy chord instead of reading the old text, so the one read of a press never sees an earlier item. It never saves or restores the user's clipboard: saving it would be a read. Chat and stash search paste through `throttleClipboardInput`, which throttles them and never reads the clipboard.
+- `ItemTextSource.readItemText` gets the copy chord as a callback. It calls it after it has prepared the clipboard, and at most once per read. A press during a read shares that read.
+- After a failed `price-check` copy with `screenOcrEnabled`, send `ocrNotice: "press-again"`; the next press within 15 s runs `captureAndSendItemText` without the copy chord. A press while that screen read runs reads nothing. The `ocr_press-again` text in the renderer's `app_i18n.json` states the 15 seconds. With OCR off, send `ocrSuggestion` with the detected `HostEnvironment`. Other `copy-item` targets always read the clipboard.
+- The heist gem press (`ocr-text`) captures the screen only with `screenOcrEnabled`, checked at press time. The renderer also sends that hotkey only then.
+- Wrap every `uIOhook` listener with `guardHookListener`: uiohook-napi aborts the process when a listener throws. A listener that is removed later must be the same wrapped function, kept in a field as in `WidgetAreaTracker`.
+- Send keys through the `GameInputPort` (`this.gameInput`, or the `input` argument), not `uIOhook.keyTap`, so that tests can pass a fake. `Shortcuts.create` accepts `input`, `itemTextSource` and `ocr` overrides.
+- `platform/GameServices.ts` holds types only: `import type`, never a runtime import of Electron or a native module.
+- Hotkeys the game reserves (`allShortcuts` in `updateActions`) are never registered. The advanced copy chord stays in that set.
+- `HostClipboard` accepts clipboard text as an item only when it starts with one of the `LANGUAGE_DETECTOR` lines. A new game language needs its lines there.
+- macOS pastes and selects with Meta where other platforms use Ctrl, and Linux has clipboard and chat-focus workarounds. Keep each platform branch when changing these flows.
+
+## OCR worker (`vision/`)
+
+- Code reachable from `link-worker.ts` runs in a worker thread without Electron. Import `electron` only in `link-main.ts`. `link-main.ts` imports `link-worker.ts` with `import type` only, so that the worker code stays out of `dist/main.js`.
+- Keep the worker lazy. `OcrWorker` starts it on the first call that needs it, and `Shortcuts` calls `updateOptions` only with OCR on, so Tesseract is not loaded while OCR is unused.
+- The worker runs language changes and recognitions one at a time (`enqueue` in `link-worker.ts`): they share one Tesseract instance. A new worker method that uses it goes through `enqueue`.
+- Heist gem recognition uses the app language (Russian, otherwise English). Item OCR uses `screenOcrLanguage`; the renderer resolves `auto` before it sends it.
+
+## Game window and overlay (`windowing/`)
+
+- Title matching and GeForce NOW detection are pure functions in `ipc/HostEnvironment.ts`; change them there.
+- `desktopCapturer.getSources` is called only through `listOtherWindows`, which drops the app's own windows by the native id in `BrowserWindow#getMediaSourceId()`, never by title.
+- Window enumeration for detection must not prompt. On macOS, check `systemPreferences.getMediaAccessStatus("screen") === "granted"` first. On Wayland every enumeration opens the portal picker: enumerate only when OCR is enabled, and never poll. `captureScreenshot` does not check, so call it only from OCR actions.
+- `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` detects again every 5 seconds instead of attaching to a guessed title. On Wayland, and when detection cannot run, it attaches to the default title.
 
 ## Tests
 
-- `npm test` runs `build/unzip.test.mjs` and `build/licenses.test.mjs` with `node --test`, then the vitest unit tests in `specs/`.
-- `npm run test:coverage` is what the required `Tests` job runs: the same tests with v8 coverage and the thresholds in `vitest.config.mts`, which fail the run when coverage drops. After adding tests, `COVERAGE_RATCHET=1 npm run test:coverage` rewrites the thresholds to the measured value minus one; commit that. Renaming or moving `src/host-files/requestGuards.ts` means renaming its threshold key: a glob that matches no file passes silently.
-- One file: `npx vitest run specs/<name>.test.ts` here.
-- The `Main unit tests` CI job runs `npm test` here on Windows, macOS and Linux.
-- `npm run verify:ocr-models` loads every OCR language in the built worker; run `npm run build` first. CI runs both.
+- `npm test` runs `build/unzip.test.mjs` and `build/licenses.test.mjs` with `node --test`, then the vitest files `specs/**/*.test.ts`. `licenses.test.mjs` checks `renderer/dist/licenses.md` only when the renderer is built, and skips that part otherwise.
+- The required `Tests` job runs `npm run test:coverage`: the same tests with v8 coverage and the thresholds in `vitest.config.mts`. After adding tests, `COVERAGE_RATCHET=1 npm run test:coverage` rewrites the thresholds to the measured value minus one; commit that. Renaming or moving `src/host-files/requestGuards.ts` means renaming its threshold key: a glob that matches no file passes silently.
+- The `Main unit tests` job runs `npm test` on Windows, macOS and Linux. Build file paths with `path`, and set the platform in the test (a parameter, or `process.platform` as `host-clipboard.test.ts` does) instead of depending on the runner's OS. To check Windows path rules on every runner, mock `path` with `path.win32` as `request-guards-win32.test.ts` does.
+- Tests run in plain Node, not Electron. Mock `electron`, `uiohook-napi` and other native or OS-facing packages with `vi.mock("<package>")`. Where the code takes a port or a constructor argument (`GameInputPort`, `GameWindowPort`, `ItemTextSource`, `ServerEvents`), pass a fake instead of mocking a module.
+- Import the module under test by relative path (`../src/...`).
+- Shared helpers have no `.test` suffix. `raw-http.ts` sends a request path as written (fetch normalizes `..`) and holds the session cookie header. `fake-server.ts` is a `ServerEvents` that records what a service sends and lets a test send client events.
+- `npm run verify:ocr-models` loads every OCR language, each with English, in the built worker. CI runs it after the build.
+- `OverlayWindow.ts`, `OverlayVisibility.ts`, `WidgetAreaTracker.ts` and window behaviour on a real system have no automated test: check them in the running app.

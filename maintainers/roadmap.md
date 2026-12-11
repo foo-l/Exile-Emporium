@@ -10,7 +10,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
    1. **Documents and scripts** (step 8, widened and done first):
       - #91, merged: the maintainer records moved to `maintainers/`.
       - #94: `status.md` for the current state, `history.md` as the record, this roadmap with only what is ahead.
-      - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
+      - Agent guidance: the root `AGENTS.md` and one `AGENTS.md` in each part (`main`, `renderer`, `docs`, `dataParser`, `maintainers`, `.github`), each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and none in sub-folders (#95 had put one in every hand-maintained folder). The documentation site excludes these files.
       - Done: a shorter `README.md`; the name proposal moved to `maintainers/name-proposal.md`.
       - The documentation site, merged (#158 to #160, #162): every page in the sidebar, a real home page, setup pages per system and for GeForce NOW with the research moved to `maintainers/`, troubleshooting, and corrections.
       - Before v0.17.0: the "Needs a decision" items of `THIRD_PARTY_NOTICES.md` (licence texts and lint tools done in #145 and #136, Friz Quadrata removed in #185, the notices of the OCR runtime shipped since #186; the open items are listed in that file). The dry run of `maintainers/release.md` and its one-time fork settings were done before the first release (2026-12-11).

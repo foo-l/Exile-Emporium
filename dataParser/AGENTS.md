@@ -1,23 +1,76 @@
 # dataParser/
 
-Python pipeline that generates the per-language game data the renderer ships: `stats.ndjson`, `items.ndjson` and `client_strings.js`. It is not part of the app build. CI runs its unit tests (the `Data parser tests` job) but not the pipeline.
+Python pipeline that generates the per-language game data the renderer ships (`stats.ndjson`, `items.ndjson`, `client_strings.js`) and the trade-site user styles. It is not part of the app build. CI runs its tests, never the pipeline.
 
-## Key files
+## Commands
 
-- `src/main.py`: entry point. From this folder, `python src/main.py --help` lists `--pull`, `--image-mode`, `--push`, `--main-repo-path` and `--log`.
-- `src/create-styles.py`: builds the trade-site user styles into `output/css/` and copies them to `../gist-trade-highlight/`.
-- `pyproject.toml`: the packages the code imports, the `dev` group (pytest), and pytest settings (`.` and `src` on the import path, the `gamedata` marker deselected by default).
-- `requirements-dev.txt`: hash-pinned install list for CI and local venvs; the command that regenerates it is in its first lines.
-- `.pre-commit-config.yaml`: ruff, ruff-format and bandit for this folder. Root pre-commit and CI do not use it.
+Run everything from `dataParser/`: the scripts write `output/...` and the tests open `tests/data/...` relative to the working directory.
 
-## Rules
+- Set up once, with Python 3.12 or later (`typing.override`): `python3.12 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt`.
+- Tests: `.venv/bin/python -m pytest`. The required `Data parser tests` check runs the same command.
+- Tests that need the downloaded game data: `.venv/bin/python -m pytest -m gamedata`, after a pull (see "Tests").
+- Pipeline: `.venv/bin/python src/main.py`. `--help` lists `--pull`, `--image-mode`, `--push`, `--main-repo-path` and `--log`.
+- There is no build and no type check. No lint runs either: the root pre-commit hooks have no Python lint, and nothing runs the `.pre-commit-config.yaml` of this folder (ruff with `--fix`, ruff-format, bandit). The tree is not clean under it, so it rewrites files a change did not touch. To run it on chosen files, from the repo root: `pre-commit run --config dataParser/.pre-commit-config.yaml --files <paths>`.
+- `requirements-dev.txt` is hash-pinned and CI installs from it. After changing the dependencies in `pyproject.toml`, regenerate it with the command in its first lines.
 
-- Needs Python 3.12 or later (`typing.override`). Set up once, from this folder: `python3.12 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-dev.txt`.
-- Paths are relative to this folder: run the scripts and pytest from `dataParser/`.
-- `--pull` downloads into `data/` and replaces parts of it; see [data/AGENTS.md](data/AGENTS.md).
-- `--push` copies `output/<lang>/` over `renderer/public/data/<lang>/`. Its default `--main-repo-path` does not exist in this repo (use `..`), and the renderer copies have client string keys this output lacks, so compare before pushing.
-- `client_strings.js` comes from `src/constants/client_string_data.py`. A fix made without regenerating goes into that file and into both generated copies, `output/<lang>/` and `renderer/public/data/<lang>/`.
+## Pulling data (`--pull`)
+
+- `--pull` runs the `pathofexile-dat` CLI in `data/vendor/`, then downloads the trade API data of each language into `data/json/<lang>/`.
+- `pathofexile-dat` is an npm tool that nothing in this repository installs; it must be on `PATH`. It reads the game from the `steam` path in `data/vendor/config.json`, which is a Windows install path.
+- Two failures do not stop the run: a failed export is only logged, and so is a trade API response other than 200 (that file is skipped). The build then uses whatever is already in `data/`. Read the log after a pull.
+- `pathofexile-dat` deletes and recreates `data/vendor/files/` (with its tracked `.gitkeep`) and each `data/vendor/tables/<Language>/`. Keep nothing else there.
+- Git does not ignore the downloads. Of `data/`, only `vendor/config.json` and the `.gitkeep` files are tracked. Leave the downloads, and the deleted `.gitkeep`, out of commits.
+- `TradeApiProvider` does not create `data/json/<lang>/`. `data/json/fr/` is not in the repository, so a pull raises `FileNotFoundError` on French until that folder exists.
+- The trade site session is `cloudscraper` with `interpreter="nodejs"`, so it needs Node.js when the site answers with a challenge page.
+- Table folders are named by the game's language names (`Traditional Chinese`, from `LANGUAGES_NAMES`); trade JSON folders by language code (`cmn-Hant`).
+- Stat description files are UTF-16, and `pathofexile-dat` replaces `/` in their paths with `@`. A file is listed twice: in `files` of `config.json` with `/`, and in `STAT_DESCRIPTION_FILES` with `@`.
+
+## Output and the renderer
+
+- The app does not read `output/`. It ships `renderer/public/data/<lang>/`. `--push` copies the three files of each language over those copies. The default `--main-repo-path` does not exist here: pass `--main-repo-path ..`.
+- The generator is behind the shipped data. In every language the renderer's `client_strings.js` has keys that `src/constants/client_string_data.py` does not declare (the `*_TAG` keys, `CORRUPTED_MODIFIER`, `ENCHANT_MODIFIER`, `WAYSTONE_EFFECTIVENESS`, `WAYSTONE_MONSTER_RARITY`), and the tracked NDJSON files in `output/` differ from the renderer's. A push would remove those keys: diff before pushing.
+- The renderer reads the NDJSON by raw text (`renderer/src/assets/data/index.ts`). It searches for strings such as `'": "GEM"'` and `'"tags": ["catalyst"'`, and expects items with the same namespace and `refName` on adjacent lines. Keep one object per line, the default `json.dumps` separators, and the sort by namespace and `refName`.
+- `renderer/specs/data/public-data-contract.test.ts` checks that contract on `renderer/public/data`. After changing those files, run `npm test --prefix renderer -- run`.
+- `output/` is generated. Do not edit it by hand, except to mirror a fix made in the generator source (see "Client strings").
+- `main.py` writes into existing `output/<lang>/` folders and does not create them.
+- English is built first. Only the English run looks item icons up (`--image-mode`); the other languages run in `noLookup` mode and read the icon cache it saved.
+- `renderer/public/data/th/` exists, but this pipeline does not build Thai.
+- `src/output.ndjson` and `src/output_i.ndjson` are leftovers that no code reads or writes.
+
+## Client strings
+
+- `client_strings.js` is rendered from `src/constants/client_string_data.py`. Fix a string there. Without a regeneration, make the same edit in `renderer/public/data/<lang>/` (what the app ships) and in `output/<lang>/`.
+- The generated file declares itself a `TranslationDict` (`renderer/src/assets/data/interfaces.ts`): a new key needs a field there.
+- `string()` of a client string class returns one entry of a JavaScript object: a string or a list of strings inside single quotes, or a regex between `/^` and `$/`. The result must stay valid JavaScript. `ClientString` escapes single quotes by default (`escape_single_quotes`), but writes an `override` value as given.
+
+## Trade site requests
+
+- Item icon lookups (`--image-mode` other than `noLookup`) go through `RateLimiter`, which waits according to the server's `x-rate-limit-*` and `Retry-After` headers. Do not send a trade search or fetch request around it. The four data requests per language of a pull do not use it.
+- `SEARCH_URL` in `src/services/image_provider.py` holds a fixed league name.
+- Every `NdBuilderService` creates an `ImageProvider`, which writes `itemImageCache.json` and `itemImageCache.old.json` into `src/services/`, even in `noLookup` mode. Git does not ignore them; do not commit them.
+
+## Source layout
+
+- `src` is on the import path (the scripts live in it; `pyproject.toml` adds it for pytest), so packages are imported as top-level modules: `from stores.game_store import GameStore`. No `src.` prefix and no relative imports.
+- `stores` and `providers` import only `constants` (and `stores.helpers`). In `constants`, only `client_string_data.py` and `css_rules.py` import the model classes, to declare their entries.
+- `constants`, `contracts` and `models` do no file or network access. `stores` only read `data/`.
+- `GameStore`, `TradeStore` and `Description` find `data/` from their own file location. In a test, set `data_dir` to a fixture folder.
+
+## Adding a language or a game table
+
+- A language: `LANG`, `LANGUAGES` and `LANGUAGES_NAMES` in `src/constants/lang.py`, `LANG_URLS` in `src/constants/urls.py`, `translations` in `data/vendor/config.json`, and the folders `data/json/<lang>/` and `output/<lang>/`.
+- A game table: `GAME_API_TABLES_TYPE` and `GAME_API_TABLES` in `src/constants/filenames.py`, and `tables` in `data/vendor/config.json`. That entry also lists the columns to export: code that reads a new column needs it added there.
+
+## User styles
+
+- `src/create-styles.py` writes `output/css/*.user.css` and copies each file to `../gist-trade-highlight/`, a folder that is not in this repository. Without that folder the script raises after writing the first file. It needs the downloaded English data.
 
 ## Tests
 
-- `.venv/bin/python -m pytest` from this folder; see [tests/AGENTS.md](tests/AGENTS.md).
+- `tests/unit/` and `tests/integration/` mirror `src/`. Integration files end in `_i.py`.
+- The required check has no game data. A test that needs `data/vendor` carries `@pytest.mark.gamedata` (`pytestmark` for a whole file); `addopts` in `pyproject.toml` deselects those tests.
+- With `-m gamedata`, `tests/test_main.py` runs the whole pipeline with the `conftest.py` stubs in place and rewrites `output/<lang>/`. Do not commit what it wrote.
+- `tests/conftest.py` replaces `ValueConverterService` and `ImageProvider` inside `services.nd_builder_service` for every test: one reads game tables, the other writes the icon cache next to the source. A test must not write into `src/` or `output/`; use `tmp_path`.
+- No test downloads anything. Mock `subprocess.run` and the HTTP session as `tests/unit/providers/` does.
+- `tests/data/cases/*.csd` are UTF-8. A test writes one out as UTF-16, like the game files, before parsing it.
+- The description tests that compare against `tests/data/expected/` skip: that folder is not in the repository.

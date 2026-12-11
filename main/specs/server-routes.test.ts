@@ -93,6 +93,26 @@ describe("local server", () => {
     expect((mod.server.address() as AddressInfo).address).toBe("127.0.0.1");
   });
 
+  it("reads --listen=[host][:port] and keeps the defaults for a flag without a value", () => {
+    const defaults = { host: "127.0.0.1", port: 0 };
+    expect(mod.parseListenOption([])).toEqual(defaults);
+    expect(mod.parseListenOption(["--listen"])).toEqual(defaults);
+    expect(mod.parseListenOption(["--listen="])).toEqual(defaults);
+    expect(mod.parseListenOption(["--listen=:port"])).toEqual(defaults);
+    expect(mod.parseListenOption(["--listen=:8584"])).toEqual({
+      host: "127.0.0.1",
+      port: 8584,
+    });
+    expect(mod.parseListenOption(["--listen=0.0.0.0"])).toEqual({
+      host: "0.0.0.0",
+      port: 0,
+    });
+    expect(mod.parseListenOption(["x", "--listen=0.0.0.0:1"])).toEqual({
+      host: "0.0.0.0",
+      port: 1,
+    });
+  });
+
   it("trades the start token for the session cookie", async () => {
     const res = await rawRequest(
       mod.server,

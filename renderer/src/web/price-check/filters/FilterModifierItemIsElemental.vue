@@ -93,7 +93,7 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .button {
-  @apply bg-gray-700;
+  @apply bg-gray-900;
   @apply rounded;
   @apply px-2;
   @apply border border-transparent;
@@ -104,7 +104,7 @@ export default defineComponent({
   @apply border-gray-500;
 }
 .type-fire {
-  @apply text-fire;
+  @apply text-red-400;
 }
 .type-fire.selected {
   @apply border-fire;

@@ -6,7 +6,7 @@
     class="flex items-center"
   >
     <i v-if="modelValue" class="fas fa-toggle-on pr-1 text-gray-300"></i>
-    <i v-else class="fas fa-toggle-off pr-1 text-gray-600"></i>
+    <i v-else class="fas fa-toggle-off pr-1 text-gray-500"></i>
     <slot />
   </button>
 </template>

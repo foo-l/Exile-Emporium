@@ -2,14 +2,18 @@
   <input
     @keyup="handleKeyup"
     @keydown.prevent
-    :placeholder="modelValue || t('settings.no_key')"
-    :class="{ 'placeholder-red-400': !modelValue }"
-    class="font-poe rounded bg-gray-900 px-1 text-center"
+    @focus="focused = true"
+    @blur="focused = false"
+    :placeholder="
+      focused ? t('settings.press_key') : modelValue || t('settings.no_key')
+    "
+    :class="{ 'placeholder-red-400': required && !modelValue }"
+    class="font-poe rounded border border-transparent bg-gray-900 px-1 text-center focus:border-gray-300"
   />
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from "vue";
+import { defineComponent, PropType, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { KeyToCode, hotkeyToString } from "@ipc/KeyToCode";
 
@@ -31,9 +35,11 @@ export default defineComponent({
   },
   setup(props, ctx) {
     const { t } = useI18n();
+    const focused = ref(false);
 
     return {
       t,
+      focused,
       handleKeyup(e: KeyboardEvent) {
         e.preventDefault();
         e.stopPropagation();

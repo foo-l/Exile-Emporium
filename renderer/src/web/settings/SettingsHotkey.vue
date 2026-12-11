@@ -1,7 +1,7 @@
 <template>
-  <div class="flex">
+  <div class="flex items-start">
     <label class="flex-1"
-      >{{ t(schema.translationKey) }}
+      >{{ labels.map((key) => t(key)).join(" / ") }}
       <span v-if="schema.required" :class="$style.required">*</span></label
     >
     <HotkeyInput
@@ -14,7 +14,7 @@
       v-else
       :class="[
         $style.splitKey,
-        { [$style.unset]: !schema.config.modKey.value },
+        { [$style.unset]: schema.required && !schema.config.modKey.value },
       ]"
       class="w-48"
     >
@@ -42,12 +42,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
 
 export interface HotkeySchema {
-  readonly translationKey: string;
+  // several keys name one hotkey that has several names; they are joined
+  readonly translationKey: string | readonly string[];
   readonly config:
     | { value: string | null }
     | {
@@ -57,9 +59,11 @@ export interface HotkeySchema {
   readonly required?: boolean;
 }
 
-defineProps<{
+const props = defineProps<{
   schema: HotkeySchema;
 }>();
+
+const labels = computed(() => [props.schema.translationKey].flat());
 
 const { t } = useI18n();
 </script>

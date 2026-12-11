@@ -122,6 +122,25 @@ test("the preferred trade site select is wide enough for its value", async ({
   expect(selectWidth).toBeGreaterThan(textWidth);
 });
 
+test("a focused hotkey field asks for a key and an empty optional field is not red", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Hotkeys", exact: true }).click();
+
+  await expect(
+    page.getByText(
+      "* cannot be cleared: it opens the overlay and these settings",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("Map check / Item info")).toBeVisible();
+
+  const unset = page.getByPlaceholder("Not Set").first();
+  await expect(unset).not.toHaveClass(/placeholder-red-400/);
+  await unset.focus();
+  await expect(page.getByPlaceholder("Press a key")).toBeFocused();
+});
+
 test("a font size of 0 is kept within 10 to 30 px and the app stays usable", async ({
   page,
 }) => {

@@ -326,6 +326,8 @@
     "add": "add widget…",
     "always_show": "Show button for active widgets",
     "price_check": "Price check (Ctrl + V)",
+    "paste_item_text": "Paste the item text here (Ctrl + V)",
+    "more": "More widgets",
     "capture_item_text": "Capture item text",
     "capture_item_text_experimental": "Capture item text (experimental)",
     "capture_macos_hint": "macOS may ask for Screen Recording permission the first time.",

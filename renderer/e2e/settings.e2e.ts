@@ -164,7 +164,7 @@ test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async
   page,
 }) => {
   // the item search widget's menu button has only a search icon
-  await page.locator("button:has(i.fa-search):not([title])").click();
+  await page.getByRole("button", { name: "Item search", exact: true }).click();
   const search = page.getByPlaceholder("Search by name…");
   const widget = search.locator(
     "xpath=ancestor::div[.//button[normalize-space()='edit']][1]",

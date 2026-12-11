@@ -99,7 +99,9 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
   page,
   host,
 }) => {
-  const menu = await widgetOf(page.getByPlaceholder("Price check (Ctrl + V)"));
+  const menu = await widgetOf(
+    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+  );
   await pointAt(menu);
   await action(menu, "edit").click();
   await page
@@ -133,6 +135,21 @@ test("the buttons over a widget say that delete needs a hold, and move says done
   await expect(action(widget, "move")).toBeHidden();
   await action(widget, "done").click();
   await expect(action(widget, "move")).toBeVisible();
+});
+
+test("every button of the menu has a name, and the paste box says what to paste", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("button", { name: "Settings - Exile Emporium" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Item search" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "More widgets" }),
+  ).toBeVisible();
+  await expect(
+    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+  ).toBeVisible();
 });
 
 test("a new notepad does not overlap the menu", async ({ page }) => {
@@ -308,8 +325,7 @@ test("the item search asks for three letters before it searches, and says too ma
 test("an item found by name in the item search shows its price and is price checked with a click", async ({
   page,
 }) => {
-  // the item search has only a search icon in the menu
-  await page.locator("button:has(i.fa-search):not([title])").click();
+  await inMenu(page, "Item search").click();
   const search = page.getByPlaceholder("Search by name…");
   await search.fill("nothing has this name");
   await expect(page.getByText("No items found.")).toBeVisible();
@@ -455,6 +471,21 @@ test.describe("in the overlay window", () => {
       payload: { overlay: true, game: false, usingHotkey: true },
     });
     await expect(cells).toHaveCount(0);
-    await expect(page.getByPlaceholder("Price check (Ctrl + V)")).toBeVisible();
+    await expect(
+      page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+    ).toBeVisible();
+  });
+
+  test("the ready card names the keys that are set, with the keycap first", async ({
+    page,
+    host,
+  }) => {
+    host.emit({ name: "MAIN->OVERLAY::overlay-attached", payload: undefined });
+    const card = page
+      .getByText("Is ready and running in background")
+      .locator("..");
+    await expect(card.locator("kbd")).toHaveText(["Shift + Space", "Ctrl + D"]);
+    await expect(card).toContainText("Overlay");
+    await expect(card).toContainText("Price check");
   });
 });

@@ -131,8 +131,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -254,8 +256,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -374,8 +378,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -494,8 +500,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -679,8 +687,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -896,8 +906,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1053,8 +1065,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1220,8 +1234,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1390,8 +1406,10 @@
     "widget_menu.capture_review_hint",
     "widget_menu.capture_windows_hint",
     "widget_menu.magic",
+    "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
+    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ]

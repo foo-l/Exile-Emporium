@@ -5,7 +5,7 @@ CI for the fork. Branch protection on `master` requires three checks, `Lint & Fo
 ## Key files
 
 - `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit tests with the coverage gate and the e2e tests; `Data parser tests` runs `python -m pytest` in `dataParser`.
-- `main.yml` (Build): push to `master` unless only `docs/` or `README.md` changed, `v*` tags, manual. Lints and builds the renderer, then packages on Windows, Ubuntu and macOS and publishes with `-p onTagOrDraft`.
+- `main.yml` (Build): push to `master` unless only `docs/` or `README.md` changed, `v*` tags, manual. Lints and builds the renderer, then packages on Windows, Ubuntu and macOS and publishes with `-p onTag`: only a `v*` tag build uploads files.
 - `pages.yml` (Docs): push to `master` that changes `docs/**`. Builds VitePress and deploys GitHub Pages.
 - `codeql.yml` (CodeQL): push and pull requests to `master`, weekly, manual; JavaScript/TypeScript and Python.
 - `dependency-review.yml` (Dependency Review): pull requests to `master`, manual; fails on moderate or higher severity.

@@ -69,6 +69,6 @@ Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exc
 - The item hotkey presses plain Ctrl+C by default since #183, as upstream now always does. Neither that nor the `advanced` copy chord has been run against the current game build with this fork.
 - macOS Screen Recording consent and Linux compositor capture cannot be validated by CI.
 - On Linux Wayland, the overlay does not attach to a game window opened after start-up (#61).
-- Price data comes from upstream's `api.exiledexchange2.dev` service.
+- Price data comes from upstream's `api.exiledexchange2.dev` service. On 2026-12-11 at 20:30 UTC it had no prices for the new league ("not found" for "Conquerors of Wraeclast", empty lists for Standard); since #216 the price check window says "No price data" then.
 - The documentation pages were written from the code. Their statements about messages, defaults, paths and hosts have not been checked in the running app with the game, and no network capture was done.
 - Copies of v0.17.0-beta.1, whose release is deleted, share their package name, user-data directory, installer identity and bundle id with upstream's build ([assessment, appendix 3](archive/technical-assessment-2026-12-10.md)). Exile Emporium has its own, so copies of the beta are expected not to update in place on macOS and Windows (inferred, not tested). Old links to `foo-l/Exiled-Exchange-2` and the update feed of installed beta copies work only through GitHub's redirect from the old repository name ([`release.md`](release.md), "Rules").

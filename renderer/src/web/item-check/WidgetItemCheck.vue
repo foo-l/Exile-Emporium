@@ -41,15 +41,6 @@ export default {
           showNewStats: false,
           selectedStats: [
             { matcher: "#% maximum Player Resistances", decision: "w--" },
-            {
-              matcher: "Monsters reflect #% of Physical Damage",
-              decision: "d--",
-            },
-            {
-              matcher: "Monsters reflect #% of Elemental Damage",
-              decision: "d--",
-            },
-            { matcher: "Area contains two Unique Bosses", decision: "g--" },
           ],
         },
       };

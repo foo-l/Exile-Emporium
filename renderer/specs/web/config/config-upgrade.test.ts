@@ -181,6 +181,24 @@ describe("loading config.json", () => {
   });
 });
 
+describe("the default config", () => {
+  it("marks only map modifiers that the Path of Exile 2 stat data has", async () => {
+    const stats = fs.readFileSync(
+      path.join(__dirname, "../../../public/data/en/stats.ndjson"),
+      "utf8",
+    );
+    const itemCheck = (await defaults()).widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as unknown as { maps: { selectedStats: Array<{ matcher: string }> } };
+    const marks = itemCheck.maps.selectedStats.map((stat) => stat.matcher);
+
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.filter((matcher) => !stats.includes(`"${matcher}"`))).toEqual(
+      [],
+    );
+  });
+});
+
 describe("upgrading a saved config", () => {
   it("the current default config upgrades to itself", async () => {
     expect(await upgrade(await defaults())).toEqual(await defaults());

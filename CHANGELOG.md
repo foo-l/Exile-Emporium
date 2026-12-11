@@ -18,6 +18,7 @@ The first release under the name Exile Emporium.
 - A copy of 0.17.0-beta.1 is not expected to update itself to Exile Emporium on macOS and Windows, because the app id changed; not tested. Download the new package and remove the old app (#188).
 - The repository is now `foo-l/Exile-Emporium`, and the documentation is at <https://foo-l.github.io/Exile-Emporium/> (#190).
 - Every release file has one name style, `Exile-Emporium-<version>...`. The block map of the macOS zip no longer has dots in its name (#191).
+- The app icon is the game's Divine Orb, in place of the Perfect Jeweller's Orb that upstream's app uses (#198).
 
 ## [0.17.0-beta.1] - 2026-12-11
 

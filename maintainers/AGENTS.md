@@ -11,6 +11,7 @@ Records for running the fork: the current state, the record of every pull reques
 - `status.md` is the only file with the current state: the checkpoint, the next steps, what waits for the owner, the last observed state and the known limits.
 - `history.md` gets one row per pull request, in the table under "Phases 15 to 17". An upstream sync is also recorded under "Upstream syncs" (`upstream-sync.md`, step 5), a published release under "Releases".
 - `roadmap.md` holds what is ahead, in order. Finished work is in `history.md`.
+- `prerelease-plan.md` is the plan of the experimental pre-release line: the interface review, the feature research, the steps and the packaging. Its tables stay as written. A merged step gets its row in `history.md` with the step number in the phase column, and the next step is named in `status.md`.
 - The dependency update policy is not here: it is in `.github/CONTRIBUTING.md`, "Dependency updates".
 
 ## Upstream sync

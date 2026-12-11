@@ -35,9 +35,12 @@ The only published release, the pre-release v0.17.0-beta.1 of 2026-12-11, went o
 
 The statement that this product isn't affiliated with or endorsed by Grinding Gear Games in any way stays as it is.
 
+## The icon
+
+Since 2026-12-11 the app icon is the game's Divine Orb image, also shown on the About page, in the "ready" notice, in the title of `README.md` and as the icon of the documentation site. Until then it was the Perfect Jeweller's Orb, the icon of upstream's app. The owner turned down two rounds of icons drawn for the fork that day and decided to use an in-game currency icon. Game art is not covered by the MIT licence ([`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Game content").
+
 ## Still open
 
-- The app icon and the image in the title of `README.md` are game art, which the MIT licence does not cover. They wait for an icon made for the fork.
 - Screenshots in `docs/` may still show the old name.
 
 ## Why the fork needed its own name

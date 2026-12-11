@@ -1,4 +1,4 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exile Emporium
+# ![Divine Orb](./renderer/public/images/divine.png) Exile Emporium
 
 [![Build](https://img.shields.io/github/actions/workflow/status/foo-l/Exile-Emporium/main.yml?branch=master&label=build)](https://github.com/foo-l/Exile-Emporium/actions/workflows/main.yml)
 [![Latest fork release](https://img.shields.io/github/v/release/foo-l/Exile-Emporium?include_prereleases)](https://github.com/foo-l/Exile-Emporium/releases)

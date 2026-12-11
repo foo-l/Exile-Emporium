@@ -24,6 +24,29 @@ Adds 9(6-9) to 13(10-15) Cold Damage
 15% increased Light Radius
 `;
 
+// A waystone made up for the map check: the last modifier is the one the default config marks.
+export const WAYSTONE = `Item Class: Waystones
+Rarity: Rare
+Desolate Route
+Waystone (Tier 14)
+--------
+Revives Available: 2 (augmented)
+Pack Size: +34% (augmented)
+Rare Monsters: +28% (augmented)
+Waystone Drop Chance: +75% (augmented)
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Painful" (Tier: 1) }
+28(26-30)% increased Monster Damage
+{ Suffix Modifier "of Splitting" (Tier: 2) }
+Monsters fire 2 additional Projectiles
+{ Suffix Modifier "of Exposure" (Tier: 1) }
+-10(-12--9)% maximum Player Resistances
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
+`;
+
 // What the experimental OCR fallback hands over: every line read from the
 // game window, tooltip and unrelated interface text alike, with misreads.
 export const OCR_WINDOW_TEXT = `Clearfell Encampment

@@ -9,7 +9,7 @@ How the list was made (2026-12-11, `master` at `cd5291c6`):
 - `main/dist/main.js` and `main/dist/vision.js`: the packages in esbuild's metafile, built with the options of `main/build/script.mjs`.
 - `renderer/dist`: the packages in the output of the renderer's Vite build, plus the two CSS packages that `renderer/src/web/App.vue` imports.
 - `node_modules` in the package: the contents of `app.asar` in a macOS package built locally on 2026-12-10 (app version 0.16.3). Every package version in it matches `main/package-lock.json` at `cd5291c6`.
-- The OCR folder `cv-ocr`: `main/build/script.mjs`, `main/ocr-languages.json` and the version strings in the downloaded files.
+- The OCR folder `cv-ocr`: `main/build/script.mjs`, `main/ocr-languages.json` and the version strings in the downloaded files. The libraries inside the Tesseract files come from the build scripts and pinned submodules of tesseract.js-core 4.0.2, whose published files have the same SHA-256.
 
 The Windows and Linux packages were not opened; their contents are assumed to match the macOS package, because the build configuration is the same.
 
@@ -23,14 +23,15 @@ Every package has a `licenses` folder next to `app.asar`: `Exiled Exchange 2.app
 - `renderer-licenses.md`: the licence files of the packages bundled into `renderer/dist`, written by Vite's `build.license` option; the CSS packages are added by `renderer/src/assets/vite-plugin-css-licenses.ts`. Font Awesome's licence file in it carries the OFL-1.1 text for its fonts.
 - `OFL-1.1-Exo-2.txt`: the OFL-1.1 text with the Exo 2 copyright notice.
 - `CC-BY-4.0.txt`: the licence of the Font Awesome icons.
+- `OCR-RUNTIME-NOTICES.txt`: the copyright notices and licence texts of the libraries inside the Tesseract and OpenCV files of `cv-ocr`, with the source of each text.
 
-The OCR licences stay in `cv-ocr/licenses`.
+The Apache-2.0 text for Tesseract and OpenCV and Awakened PoE Trade's MIT text stay in `cv-ocr/licenses`.
 
 ## Needs a decision
 
 1. **The bundled Fontin font** in `renderer/src/assets/font`, copied into every package. The four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`): their metadata says "Copyright (c) Jos Buivenga, 2004. All rights reserved." and names no licence, and the folder has no licence file. Whether the fork may redistribute them is not known. This is an owner decision (`maintainers/status.md`). Friz Quadrata (`FrizQuadrataITC-Hinted.ttf`) is no longer bundled: it was removed in 0.17.0-beta.1 because no licence allowed redistributing it (its metadata says "Copyright (c) 1990-2005 ParaType Inc. All Rights Reserved" and names the licence at `http://www.paratype.com/eula`, a commercial EULA).
 2. **libuiohook, LGPL-3.0-or-later.** `uiohook-napi` is MIT, but its `binding.gyp` builds libuiohook as a static library into the prebuilt addon (`prebuilds/<platform>/node.napi.node`) that ships in the package. The libuiohook sources carry the LGPL-3.0-or-later header; they and the GPL-3.0 and LGPL-3.0 texts are in `app.asar` under `node_modules/uiohook-napi/libuiohook`. Whether that meets the LGPL-3.0 conditions for a statically linked library is not checked.
-3. **Notices inside the OCR runtime.** The build copies only the Apache-2.0 text and Awakened PoE Trade's MIT text into `cv-ocr/licenses`. The Tesseract WebAssembly file also contains Leptonica (which Tesseract requires) and code of libjpeg, libpng, libtiff and libwebp (from their messages in the file); the OpenCV build reports zlib 1.2.13 and protobuf 3.19.1. Their notices are not shipped.
+3. **Notices inside the OCR runtime.** `licenses/OCR-RUNTIME-NOTICES.txt` now ships the notices and licence texts of the libraries found inside the Tesseract and OpenCV files; "OCR runtime and models" names them and says how each was found. Not checked: the notices that single source files inside Tesseract, Leptonica and OpenCV carry, and code that leaves no text in the files.
 4. **Game art.** The app icon and other images are game art (see "Game content" below); the rename plans an icon made for the fork ([maintainers/name-proposal.md](./maintainers/name-proposal.md)).
 
 ## This app and its upstreams
@@ -92,13 +93,26 @@ Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron bin
 
 `main/build/script.mjs` downloads `cv-ocr.zip` from Awakened PoE Trade release v3.20.10007 (SHA-256 `56411068510acb1c666c7a6a74bfa6d1d27ebff2b4f305047c96ef9c1e7fc330`) and one model per app language from tessdata_fast, each checked against a pinned SHA-256. `electron-builder.yml` copies the folder as `cv-ocr` next to the app. The build also writes `cv-ocr/THIRD_PARTY_NOTICES.md` and `cv-ocr/licenses/`.
 
+How the libraries inside the two runtimes were found:
+
+- Tesseract. `tesseract-core-simd.js` and `.wasm` have the same SHA-256 as the files in the npm package `tesseract.js-core` 4.0.2. At tag `v4.0.2`, `build.sh` builds zlib, libtiff, OpenLibm, giflib, libpng, libjpeg, libwebp and Leptonica from pinned submodules, `build-with-docker.sh` names Emscripten 3.1.18, and the `CMakeLists.txt` of the Tesseract submodule links those libraries. The versions are those in the sources at the pinned commits. All but OpenLibm also left strings of their own in the file.
+- OpenCV. `opencv_js.wasm` carries its build information, which names Emscripten as the compiler and zlib and libprotobuf as third-party dependencies. The file holds no zlib or protobuf messages, no zlib checksum table, and source paths of OpenCV's core, imgproc and video modules only, so the linker probably dropped both; their notices ship all the same. The build information also names JPEG 2000 (OpenJPEG 2.4.0). It is not among the third-party dependencies, no text of it is in the file, and it is left out.
+- Both. Each `.wasm` file holds a `printf` string of musl and type names of libc++ and libc++abi.
+
 | Name | Version | Licence | Link |
 | --- | --- | --- | --- |
-| Tesseract OCR, as `tesseract-core-simd.js` and `.wasm` (file names and the `TesseractCore` export match tesseract.js-core) | 5.1.0-33-gbb1d (version string in the file) | Apache-2.0 | [tesseract](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE), [tesseract.js-core](https://github.com/naptha/tesseract.js-core/blob/master/LICENSE) |
-| Leptonica, inside the Tesseract file | not recorded | BSD-2-Clause-style Leptonica licence | [leptonica-license.txt](https://github.com/DanBloomberg/leptonica/blob/master/leptonica-license.txt) |
-| libjpeg, libpng, libtiff, libwebp, inside the Tesseract file | not recorded | their own licences (libwebp: BSD-3-Clause) | [libpng](https://github.com/pnggroup/libpng/blob/libpng18/LICENSE.md), [libwebp](https://github.com/webmproject/libwebp/blob/main/COPYING) |
+| Tesseract OCR, as `tesseract-core-simd.js` and `.wasm` (the same SHA-256 as the two files in the npm package `tesseract.js-core` 4.0.2) | 5.1.0-33-gbb1d (version string in the file) | Apache-2.0 | [tesseract](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE), [tesseract.js-core](https://github.com/naptha/tesseract.js-core/blob/master/LICENSE) |
+| Leptonica, inside the Tesseract file | 1.83.0 | BSD-2-Clause-style Leptonica licence | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| giflib, inside the Tesseract file | 5.1.4 | MIT | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| libjpeg of the Independent JPEG Group, inside the Tesseract file | 9a | IJG licence | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| libpng, inside the Tesseract file | 1.6.38.git | PNG Reference Library License version 2 | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| libtiff, inside the Tesseract file | 4.3.0 | libtiff licence | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| libwebp, inside the Tesseract file | 1.2.2 | BSD-3-Clause | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| zlib, inside the Tesseract file | 1.2.12 | zlib licence | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| OpenLibm, on the link line of the Tesseract build; not confirmed in the file | 0.8.0 | several (MIT, ISC, BSD-2-Clause and the FDLIBM notice) | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
 | OpenCV, as `opencv.js` and `opencv_js.wasm` | 4.7.0 (build information in the file) | Apache-2.0 | [opencv](https://github.com/opencv/opencv/blob/4.x/LICENSE) |
-| zlib and protobuf, inside the OpenCV file | 1.2.13 and 3.19.1 | zlib licence and BSD-3-Clause | [zlib](https://github.com/madler/zlib/blob/develop/LICENSE), [protobuf](https://github.com/protocolbuffers/protobuf/blob/main/LICENSE) |
+| zlib and protobuf, named as dependencies in the OpenCV build information; no code of either was found in the file | 1.2.13 and 3.19.1 | zlib licence and BSD-3-Clause | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
+| Emscripten runtime code, musl libc, and LLVM libc++ and libc++abi, inside the Tesseract and the OpenCV files | Emscripten 3.1.18 with musl 1.2.2 for Tesseract (its build script); not known for OpenCV | MIT or NCSA; MIT; Apache-2.0 with LLVM exceptions | [`OCR-RUNTIME-NOTICES.txt`](main/third-party-licenses/OCR-RUNTIME-NOTICES.txt) |
 | tessdata_fast models `eng`, `rus`, `chi_tra`, `kor`, `jpn`, `deu`, `spa`, `por`, `fra`, `tha` | commit `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0 | [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/blob/main/LICENSE) |
 | `heist-lock.bmp`, the image the Heist gem finder looks for: a 15 by 15 pixel crop of the game's lock icon | from the same archive | game art, see "Game content" | |
 

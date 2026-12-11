@@ -32,6 +32,8 @@ extraResources:
     to: "licenses/OFL-1.1-Exo-2.txt"
   - from: "third-party-licenses/CC-BY-4.0.txt"
     to: "licenses/CC-BY-4.0.txt"
+  - from: "third-party-licenses/OCR-RUNTIME-NOTICES.txt"
+    to: "licenses/OCR-RUNTIME-NOTICES.txt"
 extraMetadata:
   main: "main.js"
 nsis:

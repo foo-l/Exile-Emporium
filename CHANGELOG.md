@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.2] - 2026-12-11
+
+The first release under the name Exile Emporium.
+
 ### Added
 
 - The About page credits Exiled Exchange 2 and Awakened PoE Trade, and says that the app isn't affiliated with or endorsed by Grinding Gear Games (#189).
@@ -11,7 +15,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 ### Changed
 
 - The app is now called Exile Emporium. It has its own app id, installer and settings folder (`exile-emporium`). On its first start it copies the settings of Exiled Exchange 2 once and does not change them (#188, #189).
-- A copy of 0.17.0-beta.1 is not expected to update itself to Exile Emporium on macOS and Windows, because the app id changed; not tested. Download the new package and remove the old app (#188).
+- On macOS and Windows, a copy of 0.17.0-beta.1 is not replaced by Exile Emporium through its own update, because the app id changed (read from the updaters' code, not tested). Download the new package and remove the old app (#188).
 - The repository is now `foo-l/Exile-Emporium`, and the documentation is at <https://foo-l.github.io/Exile-Emporium/> (#190).
 - Every release file has one name style, `Exile-Emporium-<version>...`. The block map of the macOS zip no longer has dots in its name (#191).
 - The app icon is the game's Divine Orb, in place of the Perfect Jeweller's Orb that upstream's app uses (#198).
@@ -108,5 +112,6 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.1...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.2...master
+[0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2
 [0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.1

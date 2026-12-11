@@ -31,7 +31,7 @@ Run in `docs/`.
 - `themeConfig.appVersion` in `.vitepress/config.js` must equal `version` in `main/package.json`. It must stay in single quotes, unlike the rest of the file: `scripts/check-versions.py` (a root pre-commit hook) matches the text `appVersion: '<version>'`.
 - `guide/download.md` builds its links from `appVersion` and `themeConfig.github.releasesUrl`. The links name the tag `v<appVersion>`, never `/releases/latest`: GitHub's "latest" skips pre-releases, and the fork has only pre-releases so far.
 - The page shows its pre-release note by itself when `appVersion` contains `-`.
-- Until v0.17.0-beta.2: v0.17.0-beta.1 was published before the rename to Exile Emporium, so the download links keep its file names (`Exiled-Exchange-2-...`) and `download.md` opens with a notice about it. The section about Kvan7's app describes Exile Emporium and points to that notice. The version bump to v0.17.0-beta.2 switches the file names to `Exile-Emporium-...` and removes the first paragraph of the notice, the sentence that points to it, and this bullet. The second paragraph, for people who have 0.17.0-beta.1, stays until v0.17.0 (`maintainers/status.md`, "Next steps").
+- The section of `download.md` about Kvan7's app describes Exile Emporium. `README.md` and `download.md` carry no notice for people who have 0.17.0-beta.1, the release under the old name: the owner decided on 2026-12-11 that this text is only in the release notes of v0.17.0-beta.2.
 
 ## Pages that describe the code
 

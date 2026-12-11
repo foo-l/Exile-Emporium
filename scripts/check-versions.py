@@ -12,7 +12,7 @@ VERSION = r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?"
 def extract_version_from_readme():
     with open(ROOT / "README.md", "r") as file:
         content = file.read()
-    match = re.search(rf"Exiled-Exchange-2-Setup-({VERSION})\.exe", content)
+    match = re.search(rf"Exile-Emporium-Setup-({VERSION})\.exe", content)
     if match:
         return match.group(1)
     return None

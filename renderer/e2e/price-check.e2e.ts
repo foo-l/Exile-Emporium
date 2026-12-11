@@ -262,3 +262,18 @@ test("the marks in a listing row carry titles", async ({ page, host }) => {
   await expect(page.getByTitle("Online")).toHaveCount(2);
   await expect(page.getByTitle("No price note")).toHaveCount(2);
 });
+
+test("the Hidden toggle shows how many stats it holds and what the toggles do", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+
+  const hidden = page.getByRole("switch", { name: "Hidden (2)" });
+  await expect(hidden).toBeVisible();
+  await expect(hidden).toHaveAttribute("title", /hidden/i);
+  await expect(page.getByRole("switch", { name: "Mods" })).toHaveAttribute(
+    "title",
+    /.+/,
+  );
+});

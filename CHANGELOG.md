@@ -56,6 +56,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off (#139).
 - On macOS the app now starts after the first-run Accessibility prompt (#55).
 - With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines (#151).
+- A new install showed the map check notice about outdated marks, because three default marks were Path of Exile 1 modifiers; they are no longer in the defaults.
 - Input-hook listener errors are logged instead of stopping the app (#51).
 - On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
 - After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load (#152).

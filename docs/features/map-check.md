@@ -24,4 +24,4 @@ All modifiers can also be marked in Settings → Map check, for the profile that
 
 Click "Save" to keep the changes.
 
-A new install has a few marks in profile I from upstream's defaults. Three of them are not Path of Exile 2 modifiers, so the map check window shows a notice that the wording of some stats has changed. They are listed first in the settings, tagged "outdated", with a delete button; remove them to hide the notice.
+A new install has one mark in profile I: `#% maximum Player Resistances` as a warning. If a saved mark is no longer a Path of Exile 2 modifier, for example in settings that come from an older version, the map check window shows a notice that the wording of some stats has changed. Such marks are listed first in the settings, tagged "outdated", with a delete button; remove them to hide the notice.

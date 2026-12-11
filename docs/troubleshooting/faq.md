@@ -33,7 +33,7 @@ title: FAQ
 
 - **Will my language be supported?**
 
-  The interface languages are the ones under **Language** in **General**. The fork has no translation platform. Each language's texts are in `renderer/public/data/<language>/app_i18n.json` in the repository; changes go through a pull request on [GitHub](https://github.com/foo-l/Exiled-Exchange-2). Italian is planned for a later phase.
+  The interface languages are the ones under **Language** in **General**. The fork has no translation platform. Each language's texts are in `renderer/public/data/<language>/app_i18n.json` in the repository; changes go through a pull request on [GitHub](https://github.com/foo-l/Exile-Emporium). Italian is planned for a later phase.
 
 - **I downloaded a zip with a bunch of files, but no .exe inside?**
 
@@ -61,4 +61,4 @@ title: FAQ
 
 - **Where are the releases for this fork?**
 
-  This fork's releases and documentation are at <https://github.com/foo-l/Exiled-Exchange-2/releases> and <https://foo-l.github.io/Exiled-Exchange-2/>. The original project is Kvan7's Exiled Exchange 2 at <https://github.com/Kvan7/Exiled-Exchange-2/>, which builds on SnosMe's Awakened PoE Trade.
+  This fork's releases and documentation are at <https://github.com/foo-l/Exile-Emporium/releases> and <https://foo-l.github.io/Exile-Emporium/>. The original project is Kvan7's Exiled Exchange 2 at <https://github.com/Kvan7/Exiled-Exchange-2/>, which builds on SnosMe's Awakened PoE Trade.

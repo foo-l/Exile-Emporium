@@ -43,4 +43,4 @@ Any window whose title contains one of those words counts, for example the GeFor
 
 ## For maintainers
 
-What still needs to be measured in a live session is listed in [GeForce NOW feasibility](https://github.com/foo-l/Exiled-Exchange-2/blob/master/maintainers/gfn-feasibility.md).
+What still needs to be measured in a live session is listed in [GeForce NOW feasibility](https://github.com/foo-l/Exile-Emporium/blob/master/maintainers/gfn-feasibility.md).

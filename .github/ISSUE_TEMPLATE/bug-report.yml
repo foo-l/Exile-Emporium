@@ -5,30 +5,30 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report. This form is for this fork only; report security problems privately as described in the [security policy](https://github.com/foo-l/Exiled-Exchange-2/security/policy).
+        Thanks for taking the time to fill out this bug report. This form is for this fork only; report security problems privately as described in the [security policy](https://github.com/foo-l/Exile-Emporium/security/policy).
   - type: checkboxes
     id: faq
     attributes:
       label: FAQ
-      description: Please check the [FAQ](https://foo-l.github.io/Exiled-Exchange-2/troubleshooting/faq) before submitting an issue
+      description: Please check the [FAQ](https://foo-l.github.io/Exile-Emporium/troubleshooting/faq) before submitting an issue
       options:
-        - label: I have checked the [FAQ](https://foo-l.github.io/Exiled-Exchange-2/troubleshooting/faq) and my problem was not there
+        - label: I have checked the [FAQ](https://foo-l.github.io/Exile-Emporium/troubleshooting/faq) and my problem was not there
           required: true
   - type: checkboxes
     id: common-issues
     attributes:
       label: Common Issues
-      description: Please check the [Common Issues Page](https://foo-l.github.io/Exiled-Exchange-2/troubleshooting/) before submitting an issue
+      description: Please check the [Common Issues Page](https://foo-l.github.io/Exile-Emporium/troubleshooting/) before submitting an issue
       options:
-        - label: I have checked the [Common Issues Page](https://foo-l.github.io/Exiled-Exchange-2/troubleshooting/) and my problem was not there
+        - label: I have checked the [Common Issues Page](https://foo-l.github.io/Exile-Emporium/troubleshooting/) and my problem was not there
           required: true
   - type: checkboxes
     id: existing-issues
     attributes:
       label: Existing Issues
-      description: Please check the [pinned issues and existing issues](https://github.com/foo-l/Exiled-Exchange-2/issues?q=is%3Aissue) before submitting an issue
+      description: Please check the [pinned issues and existing issues](https://github.com/foo-l/Exile-Emporium/issues?q=is%3Aissue) before submitting an issue
       options:
-        - label: I have checked the [pinned issues and existing issues](https://github.com/foo-l/Exiled-Exchange-2/issues?q=is%3Aissue) and my problem was not there
+        - label: I have checked the [pinned issues and existing issues](https://github.com/foo-l/Exile-Emporium/issues?q=is%3Aissue) and my problem was not there
           required: true
   - type: dropdown
     id: common-bug
@@ -47,7 +47,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: What version of EE2 are you running? You can see this in Settings -> About
+      description: What version of Exile Emporium are you running? You can see this in Settings -> About
       options:
         - 0.17.0-beta.1
         - 0.16.3

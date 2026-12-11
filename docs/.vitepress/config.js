@@ -1,9 +1,9 @@
 import { defineConfig } from "vitepress";
 
-const BASE = "/Exiled-Exchange-2/";
+const BASE = "/Exile-Emporium/";
 
 export default defineConfig({
-  title: "Exiled Exchange 2",
+  title: "Exile Emporium",
   description: "App for price-checking items in Path of Exile 2",
   base: BASE,
   // Agent instruction files are for contributors, not site pages.
@@ -26,13 +26,13 @@ export default defineConfig({
     // logo: 'TODO', https://github.com/vuejs/vitepress/issues/1401
     appVersion: '0.17.0-beta.1',
     github: {
-      releasesUrl: "https://github.com/foo-l/Exiled-Exchange-2/releases",
+      releasesUrl: "https://github.com/foo-l/Exile-Emporium/releases",
     },
     socialLinks: [
       {
         text: "GitHub",
         color: "#181717",
-        link: "https://github.com/foo-l/Exiled-Exchange-2",
+        link: "https://github.com/foo-l/Exile-Emporium",
       },
     ],
     sidebar: [

@@ -1,4 +1,4 @@
-# Exiled Exchange 2 fork: history
+# Exile Emporium: history
 
 The record of the fork's work: every pull request with its validation, the reviews behind them, and what was decided. The current checkpoint, open work and the items waiting for the owner are in [`status.md`](status.md); what is ahead is in [`roadmap.md`](roadmap.md).
 

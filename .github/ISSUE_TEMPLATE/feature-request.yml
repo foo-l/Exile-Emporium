@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Every feature must follow Grinding Gear Games' Terms of Use and [developer policy](https://www.pathofexile.com/developer/docs): one hotkey press does one thing and sends at most one action to the game, nothing sends input to the game on its own, and the screen or clipboard is read at most once per press. To talk an idea through first, use [Discussions, Ideas](https://github.com/foo-l/Exiled-Exchange-2/discussions/categories/ideas).
+        Every feature must follow Grinding Gear Games' Terms of Use and [developer policy](https://www.pathofexile.com/developer/docs): one hotkey press does one thing and sends at most one action to the game, nothing sends input to the game on its own, and the screen or clipboard is read at most once per press. To talk an idea through first, use [Discussions, Ideas](https://github.com/foo-l/Exile-Emporium/discussions/categories/ideas).
   - type: textarea
     id: problem
     attributes:

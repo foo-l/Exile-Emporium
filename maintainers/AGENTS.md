@@ -10,7 +10,7 @@ Records for running the fork: the current state, every merged PR, the plan, the 
 - `upstream-sync.md`: the procedure for taking upstream changes, and the path table of files this fork moved.
 - `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the first release (the pre-release v0.17.0-beta.1) and what v0.17.0 waits for, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
 - `macos-qa.md`: manual macOS checklist for a release.
-- `name-proposal.md`: why the fork needs its own name, the names proposed and the owner's answers, and what a rename changes. The decision is open.
+- `name-proposal.md`: the fork's name, Exile Emporium (decided 2026-12-11): the checks made, what was renamed, what keeps the old name, what is still open, and the names proposed before.
 - `gfn-feasibility.md`: what is known and unverified about running the app with GeForce NOW, and what a live session must measure. Moved here from `docs/`; it is not a player page.
 - `archive/`: dated reviews; see [archive/AGENTS.md](archive/AGENTS.md).
 

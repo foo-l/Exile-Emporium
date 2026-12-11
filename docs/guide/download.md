@@ -10,6 +10,10 @@ const { theme } = useData()
 
 # Download
 
+> **0.17.0-beta.1 was published before the rename to Exile Emporium.** Its files and the app itself still say Exiled Exchange 2, and it uses the settings folder `exiled-exchange-2`, the same one as Kvan7's Exiled Exchange 2. The next pre-release carries the name Exile Emporium.
+>
+> If you have 0.17.0-beta.1: Exile Emporium is a separate app with its own settings folder, `exile-emporium`. On its first start it copies the settings from the `exiled-exchange-2` folder once and never changes that folder. On macOS and Windows, 0.17.0-beta.1 is not expected to update itself to Exile Emporium, because the app id changes (inferred from how the updaters work, not tested): download the new package and remove the old app. macOS asks for the Accessibility permission again for the new app. On Linux this is not tested.
+
 Download builds of this fork only from its <a :href="theme.github.releasesUrl">Releases page</a>. Do not use third-party mirrors. Current version: <a :href="`${theme.github.releasesUrl}/tag/v${theme.appVersion}`"><span class="bg-gray-100 border rounded px-1">{{ theme.appVersion }}</span></a>
 
 <p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game, and its Windows and Linux packages have not been started. Each setup page says what has been tried on that system.</p>
@@ -47,16 +51,16 @@ Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux]
 
 ## If you also use Kvan7's Exiled Exchange 2
 
-This fork has the same package name, settings folder and installer identity as Kvan7's Exiled Exchange 2. It uses and changes that app's settings, and installing it may replace an installed copy of that app. This has not been tried.
+Exile Emporium has its own app id, installer and settings folder. On its first start it copies the settings of Kvan7's Exiled Exchange 2 once and leaves that app's settings unchanged. Both apps react to the same hotkeys, so quit one before you use the other. Installing the two side by side has not been tried on Windows or Linux.
 
 ## Optional: settings from Awakened PoE Trade
 
 A new install does not need this. To reuse your Awakened PoE Trade settings:
 
-1. Start Exiled Exchange 2 once. In its tray menu, choose **Open config folder**. Keep that folder open.
+1. Start Exile Emporium once. In its tray menu, choose **Open config folder**. Keep that folder open.
 2. In Awakened PoE Trade's tray menu, choose **Open config folder** too.
 3. Quit both apps.
-4. Copy everything in the Awakened PoE Trade folder into the Exiled Exchange 2 folder, replacing the files there.
-5. Start Exiled Exchange 2.
+4. Copy everything in the Awakened PoE Trade folder into the Exile Emporium folder, replacing the files there.
+5. Start Exile Emporium.
 
 This has not been tried in this fork.

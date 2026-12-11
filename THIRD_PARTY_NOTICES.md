@@ -2,7 +2,7 @@
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
-This file lists what the packaged app contains that is not this fork's own code, and the licence each part is under. It covers the Windows, macOS and Linux packages that `main/electron-builder.yml` describes. Licence names are SPDX identifiers taken from each package's own `package.json`, or from the file or page linked in the row.
+This file lists what the packaged app, Exile Emporium, contains that is not this fork's own code, and the licence each part is under. It covers the Windows, macOS and Linux packages that `main/electron-builder.yml` describes. Licence names are SPDX identifiers taken from each package's own `package.json`, or from the file or page linked in the row.
 
 How the list was made (2026-12-11, `master` at `cd5291c6`):
 
@@ -15,7 +15,7 @@ The Windows and Linux packages were not opened; their contents are assumed to ma
 
 ## Licence texts in the package
 
-Every package has a `licenses` folder next to `app.asar`: `Exiled Exchange 2.app/Contents/Resources/licenses` on macOS, `resources/licenses` in the app folder on Windows and Linux. It holds:
+Every package has a `licenses` folder next to `app.asar`: `Exile Emporium.app/Contents/Resources/licenses` on macOS, `resources/licenses` in the app folder on Windows and Linux. It holds:
 
 - `LICENSE.txt`: this fork's [`LICENSE`](LICENSE).
 - `THIRD_PARTY_NOTICES.md`: this file.
@@ -32,7 +32,7 @@ The Apache-2.0 text for Tesseract and OpenCV and Awakened PoE Trade's MIT text s
 1. **The bundled Fontin font** in `renderer/src/assets/font`, copied into every package. The four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`): their metadata says "Copyright (c) Jos Buivenga, 2004. All rights reserved." and names no licence, and the folder has no licence file. Whether the fork may redistribute them is not known. This is an owner decision (`maintainers/status.md`). Friz Quadrata (`FrizQuadrataITC-Hinted.ttf`) is no longer bundled: it was removed in 0.17.0-beta.1 because no licence allowed redistributing it (its metadata says "Copyright (c) 1990-2005 ParaType Inc. All Rights Reserved" and names the licence at `http://www.paratype.com/eula`, a commercial EULA).
 2. **libuiohook, LGPL-3.0-or-later.** `uiohook-napi` is MIT, but its `binding.gyp` builds libuiohook as a static library into the prebuilt addon (`prebuilds/<platform>/node.napi.node`) that ships in the package. The libuiohook sources carry the LGPL-3.0-or-later header; they and the GPL-3.0 and LGPL-3.0 texts are in `app.asar` under `node_modules/uiohook-napi/libuiohook`. Whether that meets the LGPL-3.0 conditions for a statically linked library is not checked.
 3. **Notices inside the OCR runtime.** `licenses/OCR-RUNTIME-NOTICES.txt` now ships the notices and licence texts of the libraries found inside the Tesseract and OpenCV files; "OCR runtime and models" names them and says how each was found. Not checked: the notices that single source files inside Tesseract, Leptonica and OpenCV carry, and code that leaves no text in the files.
-4. **Game art.** The app icon and other images are game art (see "Game content" below); the rename plans an icon made for the fork ([maintainers/name-proposal.md](./maintainers/name-proposal.md)).
+4. **Game art.** The app icon and other images are game art (see "Game content" below); an icon made for the fork is still open ([maintainers/name-proposal.md](./maintainers/name-proposal.md)).
 
 ## This app and its upstreams
 
@@ -50,7 +50,7 @@ The fork's [`LICENSE`](LICENSE) is that MIT licence with Alexander Drozdov's cop
 | Electron | 45.6.1 | MIT | [electron/electron](https://github.com/electron/electron/blob/main/LICENSE) |
 | Chromium and its components (498 entries, among them FFmpeg and parts under LGPL) | as built into Electron 45.6.1 | several | `LICENSES.chromium.html` in the package |
 
-Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron binary. In the macOS package they are `Exiled Exchange 2.app/Contents/Resources/LICENSE.electron.txt` and `LICENSES.chromium.html` (observed); in the Windows and Linux packages they are expected in the install folder (not observed).
+Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron binary. In the macOS package they are `Exile Emporium.app/Contents/Resources/LICENSE.electron.txt` and `LICENSES.chromium.html` (observed before the rename, when the app was `Exiled Exchange 2.app`); in the Windows and Linux packages they are expected in the install folder (not observed).
 
 ## Native modules and their dependencies (`node_modules` in the package)
 

@@ -2,11 +2,11 @@
 title: OCR Guide
 ---
 
-Exiled Exchange 2 includes OCR for Heist gem recognition and an experimental item-text fallback. OCR runtime files and language models are bundled during the normal build; users do not need to install OCR software or download language data.
+Exiled Exchange 2 includes OCR for Heist gem recognition and an experimental item-text fallback. Both are off until you enable **Experimental screen OCR fallback** in General settings. OCR runtime files and language models are bundled during the normal build; users do not need to install OCR software or download language data.
 
 ## Heist gem OCR
 
-Each press of the Heist hotkey asks the operating system for images of the open windows and recognizes text only in the image of the game window.
+Each press of the Heist hotkey asks the operating system for images of the open windows and recognizes text only in the image of the game window. The hotkey works only while **Experimental screen OCR fallback** is enabled in General settings; with it off, EE2 does not register the hotkey and never reads the screen.
 
 1. Open the widget by clicking near the Settings button.
    ![](https://i.imgur.com/Y0RJune.png)

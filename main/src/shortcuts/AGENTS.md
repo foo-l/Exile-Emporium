@@ -17,6 +17,7 @@ Global hotkeys and what they do in the game: copying the item under the cursor, 
 - Send keys through the `GameInputPort` (`this.gameInput`, or the `input` argument), not `uIOhook.keyTap`, so tests can pass a fake.
 - Hotkeys the game reserves (`allShortcuts` in `updateActions`) are never registered; the advanced copy chord stays in that set.
 - One press reads the clipboard or the screen, never both, and the clipboard at most once (GGG developer policy). `HostClipboard` writes an empty text (a marker on Linux) before the copy chord instead of reading the old text, and never saves or restores the user's clipboard: saving it would be a read. After a failed `price-check` copy with `screenOcrEnabled`, send `ocrNotice: "press-again"`; the next press within 15 s runs `captureAndSendItemText` without the copy chord. With OCR off, send `ocrSuggestion` with the detected `HostEnvironment`.
+- The heist gem press (`ocr-text`) captures the screen only with `screenOcrEnabled`, checked at press time; the renderer also sends that hotkey only then.
 - `HostClipboard` accepts clipboard text as an item only when it starts with one of the `LANGUAGE_DETECTOR` lines; a new game language needs its lines there.
 - macOS pastes and selects with Meta where other platforms use Ctrl, and Linux has clipboard and chat-focus workarounds; keep each platform branch when changing these flows.
 

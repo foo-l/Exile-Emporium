@@ -100,6 +100,37 @@ test("the clipboard read delay is kept within its bounds and sent to the host", 
     .toMatchObject({ clipboardReadDelay: 300 });
 });
 
+test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async ({
+  page,
+}) => {
+  // the item search widget's menu button has only a search icon
+  await page.locator("button:has(i.fa-search):not([title])").click();
+  const search = page.getByPlaceholder("Search by name…");
+  const widget = search.locator(
+    "xpath=ancestor::div[.//button[normalize-space()='edit']][1]",
+  );
+  const openItemSearchSettings = async () => {
+    // the widget's actions show on hover
+    await widget.hover();
+    await widget.getByRole("button", { name: "edit", exact: true }).click();
+    await expect(
+      page.getByText("Perform an OCR for a Skill Gem"),
+    ).toBeVisible();
+  };
+  const note = page.getByText("This hotkey reads the screen.");
+
+  await openItemSearchSettings();
+  await expect(note).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await openGeneralSettings(page);
+  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await openItemSearchSettings();
+  await expect(note).toBeHidden();
+});
+
 test("the key that opens chat in game can be changed", async ({
   page,
   host,

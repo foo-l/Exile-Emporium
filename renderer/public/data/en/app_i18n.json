@@ -344,7 +344,8 @@
     "target_base_item": "Base Items",
     "too_many_": "Too many items found, enter the name more precisely.",
     "not_found": "No items found.",
-    "ocr_gems_key": "Perform an OCR for a Skill Gem"
+    "ocr_gems_key": "Perform an OCR for a Skill Gem",
+    "ocr_gems_needs_ocr": "This hotkey reads the screen. It works only with \"Experimental screen OCR fallback\" turned on in Settings → General."
   },
   "map_check": {
     "name": "Map check",
@@ -424,7 +425,7 @@
     "clipboard_read_delay": "Clipboard read delay",
     "clipboard_read_delay_hint": "After the copy keys, EE2 waits this long and then reads the clipboard once. Raise it if the game copies the item but EE2 does not find it. {min} to {max} ms, default {default}.",
     "screen_ocr_enabled": "Experimental screen OCR fallback",
-    "screen_ocr_hint": "When enabled, EE2 reads the game window only if item text cannot be copied. Screen capture requires OS permission on some platforms. OCR is experimental and may not recognize every item correctly.",
+    "screen_ocr_hint": "When enabled, EE2 reads the game window only if item text cannot be copied, or when you press the item search widget's Skill Gem OCR hotkey. Screen capture requires OS permission on some platforms. OCR is experimental and may not recognize every item correctly.",
     "screen_ocr_language": "OCR language",
     "screen_ocr_language_auto": "Same as app language",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",

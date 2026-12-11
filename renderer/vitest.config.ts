@@ -1,9 +1,11 @@
 import { defineConfig } from "vitest/config";
+import vue from "@vitejs/plugin-vue";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { makeIndexFilesPlugin } from "./src/assets/vite-plugin-make-indexes.ts";
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), makeIndexFilesPlugin()],
+  // vue(): Config.ts imports the widget registry, which imports .vue files.
+  plugins: [vue(), tsconfigPaths(), makeIndexFilesPlugin()],
   test: {
     globals: true,
     setupFiles: ["./specs/vitest.setup.ts"],

@@ -136,6 +136,10 @@ test("an error from the trade site is shown instead of results", async ({
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page.getByText("Invalid query")).toBeVisible();
+  await expect(page.getByText("Error: Invalid query")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Open in browser" }),
+  ).toBeVisible();
 });
 
 test("a search the trade site finds too complex comes with advice that can be followed", async ({
@@ -161,16 +165,51 @@ test("a search the trade site finds too complex comes with advice that can be fo
   ).toBeVisible();
 });
 
-test("an item copied in another game language is explained", async ({
+test("an item copied in another game language names both languages and opens General", async ({
   page,
   host,
 }) => {
   host.copyItem(GERMAN_ITEM);
 
   await expect(
+    page.getByText("The game and the app use different languages"),
+  ).toBeVisible();
+  await expect(
     page.getByText(
-      "POE2 is set to Deutsch but Exile Emporium is currently set to English",
+      "The game is in Deutsch, the app in English. Choose the same language in Settings > General.",
     ),
+  ).toBeVisible();
+  // reloading item data cannot fix a language mismatch, so the box offers only Settings
+  const errorBox = page
+    .getByRole("heading", {
+      name: "The game and the app use different languages",
+    })
+    .locator("..");
+  await expect(
+    errorBox.getByRole("button", {
+      name: /Reload fallback data|Update item data/,
+    }),
+  ).toHaveCount(0);
+  await expect(
+    errorBox.getByRole("button", { name: "Settings", exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.locator('select:has(option[value="de"])')).toBeVisible();
+});
+
+test("text that is not an item says it could not be read and what to do", async ({
+  page,
+  host,
+}) => {
+  host.copyItem("this is not an item");
+
+  await expect(
+    page.getByText("This text could not be read as an item"),
+  ).toBeVisible();
+  await expect(page.getByText("Press the item hotkey again")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update item data" }),
   ).toBeVisible();
 });
 
@@ -181,7 +220,8 @@ test("text recognized from the screen is reviewed, then price checked", async ({
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
 
   await expect(page.getByText("OCR is experimental")).toBeVisible();
-  const draft = page.locator("textarea:visible");
+  const draft = page.getByLabel("Recognized text");
+  await expect(draft).toHaveCSS("font-family", /mono/i);
   // only the tooltip is kept, not the interface text around it
   await expect(draft).toHaveValue(/^OBLIVION STRIKE\nRider Bow\n/);
   await expect(draft).not.toHaveValue(/Clearfell|@From/);
@@ -193,6 +233,25 @@ test("text recognized from the screen is reviewed, then price checked", async ({
     page.getByRole("button", { name: "57 to Accuracy Rating" }),
   ).toBeVisible();
   await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+});
+
+test("the OCR review box fills the free height and keeps the button in view at a large font size", async ({
+  page,
+  host,
+}) => {
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "30px";
+  });
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+
+  const draft = page.getByLabel("Recognized text");
+  await expect(draft).toBeVisible();
+  // eight rows at 30px are about 400px with padding; the box now takes the free height
+  const box = await draft.boundingBox();
+  expect(box?.height).toBeGreaterThan(450);
+  await expect(
+    page.getByRole("button", { name: "Continue to price check" }),
+  ).toBeInViewport();
 });
 
 test("a failed copy with OCR on asks for a second press, which reads the screen", async ({
@@ -217,11 +276,15 @@ test("a failed copy with OCR on asks for a second press, which reads the screen"
 test("item text typed into the widget menu is price checked", async ({
   page,
 }) => {
-  await page.getByPlaceholder("Price check (Ctrl + V)").fill(RARE_BOW);
-  await page.getByRole("button", { name: "Price check (Ctrl + V)" }).click();
+  await page
+    .getByPlaceholder("Paste the item text here (Ctrl + V)")
+    .fill(RARE_BOW);
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
 
   await expect(page.getByText("Category: Bow")).toBeVisible();
-  await expect(page.getByPlaceholder("Price check (Ctrl + V)")).toHaveValue("");
+  await expect(
+    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+  ).toHaveValue("");
 });
 
 test("a gone listing is marked Gone with the seller column on", async ({
@@ -261,4 +324,37 @@ test("the marks in a listing row carry titles", async ({ page, host }) => {
   await expect(page.getByText("5 exalted")).toBeVisible();
   await expect(page.getByTitle("Online")).toHaveCount(2);
   await expect(page.getByTitle("No price note")).toHaveCount(2);
+});
+
+test("the Hidden toggle shows how many stats it holds and what the toggles do", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+
+  const hidden = page.getByRole("switch", { name: "Hidden (2)" });
+  await expect(hidden).toBeVisible();
+  await expect(hidden).toHaveAttribute("title", /hidden/i);
+  await expect(page.getByRole("switch", { name: "Mods" })).toHaveAttribute(
+    "title",
+    /.+/,
+  );
+});
+
+test("two unknown modifiers show one Update item data button", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    `${RARE_BOW}{ Suffix Modifier "of Nonsense" (Tier: 3) }
+Gains 7 Banana Charges per Zorp
+{ Suffix Modifier "of Gibberish" (Tier: 2) }
+Wibbles 12% more Frobnicators
+`,
+  );
+
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Update item data" }),
+  ).toHaveCount(1);
 });

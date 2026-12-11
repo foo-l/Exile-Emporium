@@ -72,7 +72,10 @@
         <div v-else-if="ocrNotice" class="p-3">
           {{ t(`app.ocr_${ocrNotice}`) }}
         </div>
-        <div v-else-if="ocrDraft !== null" class="flex flex-col gap-2 p-3">
+        <div
+          v-else-if="ocrDraft !== null"
+          class="flex min-h-0 grow flex-col gap-2 p-3"
+        >
           <div>{{ t("app.ocr_review_hint") }}</div>
           <div v-if="ocrError" class="text-red-300">
             {{ t(`app.ocr_${ocrError}`) }}
@@ -99,11 +102,14 @@
                 </option>
               </select>
             </label>
-            <textarea
-              v-model="ocrDraft"
-              rows="8"
-              class="w-full rounded bg-gray-900 p-2"
-            />
+            <label class="flex min-h-0 grow flex-col gap-1"
+              >{{ t("app.ocr_text") }}
+              <textarea
+                v-model="ocrDraft"
+                rows="8"
+                class="min-h-24 w-full grow rounded bg-gray-900 p-2 font-mono"
+              />
+            </label>
             <button class="btn self-end" @click="handleOcrDraft">
               {{ t("app.price_check") }}
             </button>
@@ -113,7 +119,14 @@
           <ui-error-box class="m-4">
             <template #name>{{ t(item.error.name) }}</template>
             <template #actions
+              ><button
+                v-if="item.error.name === 'item.wrong_language'"
+                class="btn"
+                @click="openLanguageSettings"
+              >
+                {{ t("Settings") }}</button
               ><reload-trade-data
+                v-else
                 :item-text="item.error.rawText"
                 :pos="checkPosition"
             /></template>
@@ -508,6 +521,12 @@ export default defineComponent({
       wm.show(settings.wmId);
     }
 
+    function openLanguageSettings() {
+      const settings = wm.widgets.value.find((w) => w.wmType === "settings")!;
+      wm.setFlag(settings.wmId, "settings::page=general", true);
+      wm.show(settings.wmId);
+    }
+
     const iframeEl = shallowRef<HTMLIFrameElement | null>(null);
 
     function showBrowser(url: string) {
@@ -552,6 +571,7 @@ export default defineComponent({
       overlayKey,
       isLeagueSelected,
       openLeagueSelection,
+      openLanguageSettings,
     };
   },
 });

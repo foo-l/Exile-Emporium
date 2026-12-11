@@ -25,24 +25,24 @@
         @mousewheel.stop
       />
       <div v-if="config.showExp">
-        Exp
+        {{ t("leveling.exp_label") }}
         {{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
         <span
           class="font-semibold"
           :class="{
-            'text-red-600': expPenalty !== '100.0',
-            'text-green-600': expPenalty === '100.0',
+            'text-red-400': expPenalty !== '100.0',
+            'text-green-400': expPenalty === '100.0',
           }"
           >{{ expPenalty }}%</span
         >
       </div>
       <div>
-        Over:
+        {{ t("leveling.over_label") }}:
         <span
           class="font-semibold"
           :class="{
-            'text-red-600': overIdeal < 0,
-            'text-green-600': overIdeal === 0 || overIdeal === 1,
+            'text-red-400': overIdeal < 0,
+            'text-green-400': overIdeal === 0 || overIdeal === 1,
           }"
           >{{ overIdeal }}</span
         >

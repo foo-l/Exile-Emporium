@@ -8,6 +8,12 @@
         <div class="px-4 py-2">
           <div class="text-base">Exile Emporium</div>
           <p>{{ t("app_is_ready") }}</p>
+          <p v-if="keys.length" class="mt-1 flex gap-4 text-sm">
+            <span v-for="key in keys" :key="key.label">
+              <kbd :class="$style.keycap">{{ key.shortcut }}</kbd>
+              {{ t(key.label) }}
+            </span>
+          </p>
         </div>
       </div>
     </div>
@@ -16,20 +22,31 @@
 
 <script setup lang="ts">
 import { shallowRef } from "vue";
+import { readyKeys, type ReadyKey } from "./ready-keys";
 import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
+import type { PriceCheckWidget } from "./widgets";
+
+const READY_CARD_MS = 4000;
 
 const { t } = useI18n();
 
 const show = shallowRef(false);
+const keys = shallowRef<ReadyKey[]>([]);
 
 Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
   if (!show.value && AppConfig().showAttachNotification) {
+    const priceCheck = AppConfig<PriceCheckWidget>("price-check");
+    keys.value = readyKeys(
+      AppConfig().overlayKey,
+      priceCheck?.hotkey ?? null,
+      priceCheck?.hotkeyHold ?? "",
+    );
     show.value = true;
     setTimeout(() => {
       show.value = false;
-    }, 2500);
+    }, READY_CARD_MS);
   }
 });
 </script>
@@ -50,6 +67,10 @@ Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
   @apply text-gray-100;
   @apply rounded;
   box-shadow: 0px 0px 1px 2px rgb(255 255 255 / 20%);
+}
+
+.keycap {
+  @apply rounded border border-gray-500 bg-gray-700 px-1 font-sans;
 }
 
 .box::before {

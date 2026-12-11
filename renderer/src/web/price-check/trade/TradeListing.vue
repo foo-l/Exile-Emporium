@@ -117,13 +117,13 @@
   </div>
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
-    <p>Error: {{ error }}</p>
-    <div v-if="error && errorFix" class="rounded border p-1">
-      {{ errorFix }}
-    </div>
+    <p>{{ error }}</p>
+    <p v-if="error && errorFix">{{ errorFix }}</p>
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
-      <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
+      <button class="btn" @click="openTradeLink">
+        {{ t("Open in browser") }}
+      </button>
     </template>
   </ui-error-box>
 </template>

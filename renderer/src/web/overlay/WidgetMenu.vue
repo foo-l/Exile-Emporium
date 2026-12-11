@@ -11,6 +11,8 @@
         <template v-for="widget in widgets" :key="widget.wmId">
           <button
             @click="toggle(widget)"
+            :aria-label="widget.name"
+            :title="widget.name"
             :class="
               widget.wmWants === 'show' ? 'border-gray-500' : 'border-gray-800'
             "
@@ -26,7 +28,11 @@
         </template>
         <ui-popover>
           <template #target>
-            <button class="rounded px-2 py-1 leading-none text-gray-600">
+            <button
+              class="rounded px-2 py-1 leading-none text-gray-600"
+              :aria-label="t(':more')"
+              :title="t(':more')"
+            >
               <i class="fas fa-ellipsis-h"></i>
             </button>
           </template>
@@ -61,7 +67,7 @@
           class="block w-72 resize-y rounded bg-gray-700 px-2 py-1.5"
           rows="3"
           spellcheck="false"
-          :placeholder="t(':price_check')"
+          :placeholder="t(':paste_item_text')"
           @keydown.ctrl.enter.prevent="handleItemPaste"
           @keydown.meta.enter.prevent="handleItemPaste"
         ></textarea>
@@ -69,11 +75,11 @@
           <button
             class="rounded bg-gray-800 px-2 py-1 text-gray-100 disabled:text-gray-500"
             :disabled="!manualItemText.trim()"
-            :aria-label="t(':price_check')"
-            :title="t(':price_check')"
+            :aria-label="t('price_check.name')"
+            :title="t('price_check.name')"
             @click="handleItemPaste"
           >
-            <i class="fas fa-search mr-1" />{{ t(":price_check") }}
+            <i class="fas fa-search mr-1" />{{ t("price_check.name") }}
           </button>
         </div>
       </div>
@@ -96,6 +102,12 @@ import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
 import { createManualItemTextPayload } from "./manual-item-text";
+
+// widgets that have an icon for a title and no trNameKey of their own
+const ICON_ONLY_NAME_KEYS: Record<string, string> = {
+  "settings": "settings.title",
+  "item-search": "item_search.name",
+};
 
 export default defineComponent({
   widget: {
@@ -130,6 +142,12 @@ export default defineComponent({
     const { t } = useI18nNs("widget_menu");
     const manualItemText = ref("");
     const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
+    const typeNameOf = (wmType: string) => {
+      const key =
+        registry.getWidgetComponent(wmType)?.widget.trNameKey ??
+        ICON_ONLY_NAME_KEYS[wmType];
+      return key ? t(key) : undefined;
+    };
     const widgets = computed(() => {
       return wm.widgets.value
         .filter(
@@ -141,12 +159,18 @@ export default defineComponent({
           const regexMatch = widget.wmTitle.match(
             /^(?:\{icon=(?<icon>[^}]+)\}\s*)?(?<title>.*)$/,
           );
+          const typeName = typeNameOf(widget.wmType);
+          const title = regexMatch?.groups!.title;
+          // the number tells two untitled widgets of one type apart
+          const fallback = typeName
+            ? `${typeName} #${widget.wmId}`
+            : `#${widget.wmId}`;
           return {
             wmId: widget.wmId,
+            // the title, else the type name, names the button; the icon alone is no name
+            name: title || fallback,
             wmWants: widget.wmWants,
-            title:
-              regexMatch?.groups!.title ||
-              (!regexMatch?.groups!.icon ? `#${widget.wmId}` : undefined),
+            title: title || (!regexMatch?.groups!.icon ? fallback : undefined),
             icon: regexMatch?.groups!.icon,
           };
         });

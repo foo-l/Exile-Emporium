@@ -15,7 +15,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Price check, Auto-hide Mode**: `Ctrl + D` by default. Opens the price check for the item under the cursor. The window closes when you move the mouse away, unless you hold the first key (`Ctrl` or `Alt`) while you move into it.
 - **Price check, Open without auto-hide**: `Ctrl + Alt + D` by default. Opens the price check and keeps it open.
 - **Overlay**: `Shift + Space` by default, required. Switches between the game and the clickable overlay.
-- **Map check** and **Item info**: one hotkey, shown twice, unbound by default. Opens the item window: map modifiers for a map, item info for other items.
+- **Map check / Item info**: one hotkey, unbound by default. Opens the item window: map modifiers for a map, item info for other items.
 - **Grid for Delve Chart**: unbound by default. Shows a grid over the Delve chart, a Path of Exile 1 feature.
 - **Stash tab scrolling**: "Ctrl + MouseWheel" (default) or "Disabled". With `Ctrl` held and the cursor outside the stash panel, the mouse wheel switches stash tabs: the app presses the left or right arrow key in the game.
 
@@ -26,23 +26,36 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 
 ## General
 
+The page has four headings.
+
+### Interface
+
 - **Language**: the interface language, and the language the app expects in copied item text. Set it to the game's language. English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Brazilian Portuguese, French or Thai.
 - **Preferred trade site** (only for languages other than English): the trade site of your language, or `www.pathofexile.com`.
 - **Realm** (only for Traditional Chinese): the international trade site or the Garena one (`pathofexile.tw`).
-- **Font size**: the overlay's text size in pixels, 16 by default.
+- **Font size**: the overlay's text size in pixels, 16 by default, 10 to 30. A value outside that range is brought back into it.
+
+### Item reading
+
 - **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
 - **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.
+
+### Game files
+
 - **PoE log file**: the path of the game's `Client.txt`. Empty means the app looks in the usual places.
+- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu.
 - **PoE config file**: the path of the game's `poe2_production_Config.ini`. Empty means the app looks in the usual places. See [no stats](/troubleshooting/no-stats).
+
+### Overlay window
+
 - **Background when the Overlay is clickable**: a CSS colour, or **Transparent**.
 - **Clicking on the background focuses the game** (only when the background is not transparent): on by default.
 - **Show a notification when the Overlay detects a PoE window**: on by default.
 - **Always fully close the overlay instead of hiding it**: off by default.
 - **Fully hide overlay when it loses focus instead of making it transparent.**: off by default. The hint says it may help performance on some systems but can cause flickering.
 - **PoE window title** (restart required): empty by default, which means the app detects a running Path of Exile 1, Path of Exile 2 or GeForce NOW window. Enter a title to choose the window yourself. Items are always read and priced as Path of Exile 2.
-- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu.
 - **Enable experimental features**: off by default. Shows two more switches:
   - **Item Data Collection**: adds the Library widget, which records items to a file, to the widget menu. See [Item Data](/features/item-data).
   - **Use beta.craftofexile.com**: the Craft of Exile hotkey opens the beta site.
@@ -56,7 +69,6 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Primary base currency**: the currency prices are converted to. The choices come from the price data.
 - **Always select "Stock" filter**: off by default.
 - **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).
-- **Show price prediction** (`www.poeprices.info`): off by default. Does nothing: the price prediction is switched off in this version.
 - **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
 - **Default all filters to enabled**: off by default.

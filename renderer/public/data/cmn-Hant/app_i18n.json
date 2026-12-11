@@ -71,8 +71,8 @@
     "augment_sockets": "插槽：{0}",
     "sentinel_charge": "充能：{0}",
     "find_in_stash": "在倉庫中尋找",
-    "parse_error": "解析物品時發生錯誤",
-    "parse_error_help": "這可能是一個錯誤，你可以在 GitHub 上報告。",
+    "parse_error": "無法將此文字辨識為物品",
+    "parse_error_help": "請在游標位於物品上時再按一次物品快捷鍵。若持續失敗，請在 GitHub 上回報。",
     "unknown": "未知物品",
     "unknown_help": "如果這個物品是在本聯盟中推出的，可能會在下一次應用程序更新中被支持。",
     "identification": "您正在嘗試價格檢查未鑑定的獨特物品，其基礎類型為“{0}”。是哪一個？",
@@ -252,7 +252,9 @@
     "hide": "隱藏",
     "edit": "編輯",
     "move": "移動",
-    "delete": "刪除"
+    "delete": "刪除",
+    "done": "完成",
+    "hold_to_delete": "按住刪除"
   },
   "updates": {
     "maybe_outdated": "您的版本可能已過時",

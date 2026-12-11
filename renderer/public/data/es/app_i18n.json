@@ -69,8 +69,8 @@
     "augment_sockets": "Zócalo: {0}",
     "sentinel_charge": "Carga: {0}",
     "find_in_stash": "Encontrar en el alijo",
-    "parse_error": "Se produjo un error al analizar el objeto",
-    "parse_error_help": "Esto probablemente sea un error. Puedes informarlo en GitHub.",
+    "parse_error": "Este texto no se pudo leer como un objeto",
+    "parse_error_help": "Pulsa de nuevo la tecla de objeto con el puntero sobre un objeto. Si sigue fallando, infórmalo en GitHub.",
     "unknown": "Objeto desconocido",
     "unknown_help": "Si este objeto se introdujo en esta liga, probablemente será compatible en la próxima actualización.",
     "identification": "Estás intentando evaluar un objeto único no identificado con tipo base \"{0}\". ¿Cuál es?",
@@ -250,7 +250,9 @@
     "hide": "ocultar",
     "edit": "editar",
     "move": "mover",
-    "delete": "eliminar"
+    "delete": "eliminar",
+    "done": "hecho",
+    "hold_to_delete": "mantener para eliminar"
   },
   "updates": {
     "maybe_outdated": "Puede que tengas una versión desactualizada",
@@ -342,7 +344,7 @@
     "results_warn_title": "Precio probablemente demasiado alto",
     "results_warn_message": "El sitio de comercio oculta resultados entre {0} y {1} ex",
     "stock": "Existencias",
-    "item_level": "Nivel del objeto",
+    "item_level": "Nv. obj.",
     "fix_complex_query": "Use menos filtros o inicie sesión con el navegador integrado",
     "likely_price_fixed": "En su mayoría, moneda no estándar: ",
     "filter_exalt_divine": "Filtrar por Exaltado/Divino",
@@ -485,8 +487,8 @@
     "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",
     "exp_tracking": "Rastreador de experiencia",
     "show_exp": "Mostrar porcentaje de ganancia de experiencia",
-    "exp_tracking_help_tldr": "En resumen: intenta mantener 'Más de' en 0 o 1",
-    "exp_tracking_help": "El widget de seguimiento de XP muestra tu nivel actual, el multiplicador de experiencia actual y qué tan cerca estás de tener un nivel inferior al recomendado. La penalización de XP se aplica inmediatamente si tienes un nivel superior al recomendado, y cuando tienes un nivel inferior al recomendado por ⌊ nivel/16 + 3 ⌋. El valor \"Superior al recomendado\" indica cuántos niveles supera tu nivel actual el límite inferior de la \"zona segura\". Generalmente, 0 o 1 significa que estás eliminando a los monstruos de mayor nivel que puedes sin incurrir en la penalización por nivel inferior",
+    "exp_tracking_help_tldr": "En resumen: intenta mantener 'Over' en 0 o 1",
+    "exp_tracking_help": "El widget de seguimiento de XP muestra tu nivel actual, el multiplicador de experiencia actual y qué tan cerca estás de tener un nivel inferior al recomendado. La penalización de XP se aplica inmediatamente si tienes un nivel superior al recomendado, y cuando tienes un nivel inferior al recomendado por ⌊ nivel/16 + 3 ⌋. El valor \"Over\" indica cuántos niveles supera tu nivel actual el límite inferior de la \"zona segura\". Generalmente, 0 o 1 significa que estás eliminando a los monstruos de mayor nivel que puedes sin incurrir en la penalización por nivel inferior",
     "exp_inspire": "Basado en ",
     "exp_astrict": "*Los porcentajes de ganancia de experiencia, cuando se supera el nivel 95, o el nivel del monstruo supera el 70, o potencialmente cuando no se alcanza el 100% de ganancia de experiencia, pueden no estar completamente probados y ser precisos."
   },

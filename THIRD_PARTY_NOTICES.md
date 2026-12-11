@@ -13,14 +13,25 @@ How the list was made (2026-12-11, `master` at `cd5291c6`):
 
 The Windows and Linux packages were not opened; their contents are assumed to match the macOS package, because the build configuration is the same.
 
+## Licence texts in the package
+
+Every package has a `licenses` folder next to `app.asar`: `Exiled Exchange 2.app/Contents/Resources/licenses` on macOS, `resources/licenses` in the app folder on Windows and Linux. It holds:
+
+- `LICENSE.txt`: this fork's [`LICENSE`](LICENSE).
+- `THIRD_PARTY_NOTICES.md`: this file.
+- `main-licenses.md`: the licence files of the packages bundled into `main.js` and `vision.js`, written by `main/build/script.mjs` from esbuild's metafile.
+- `renderer-licenses.md`: the licence files of the packages bundled into `renderer/dist`, written by Vite's `build.license` option; the CSS packages are added by `renderer/src/assets/vite-plugin-css-licenses.ts`. Font Awesome's licence file in it carries the OFL-1.1 text for its fonts.
+- `OFL-1.1-Exo-2.txt`: the OFL-1.1 text with the Exo 2 copyright notice.
+- `CC-BY-4.0.txt`: the licence of the Font Awesome icons.
+
+The OCR licences stay in `cv-ocr/licenses`.
+
 ## Needs a decision
 
 1. **Two bundled fonts** in `renderer/src/assets/font`, copied into every package. `FrizQuadrataITC-Hinted.ttf`: its metadata says "Copyright (c) 1990-2005 ParaType Inc. All Rights Reserved" and names the licence at `http://www.paratype.com/eula`, a commercial EULA. The four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`): their metadata says "Copyright (c) Jos Buivenga, 2004. All rights reserved." and names no licence, and the folder has no licence file. Whether the fork may redistribute them is not known. This is an owner decision (`maintainers/status.md`).
 2. **libuiohook, LGPL-3.0-or-later.** `uiohook-napi` is MIT, but its `binding.gyp` builds libuiohook as a static library into the prebuilt addon (`prebuilds/<platform>/node.napi.node`) that ships in the package. The libuiohook sources carry the LGPL-3.0-or-later header; they and the GPL-3.0 and LGPL-3.0 texts are in `app.asar` under `node_modules/uiohook-napi/libuiohook`. Whether that meets the LGPL-3.0 conditions for a statically linked library is not checked.
-3. **Licence texts of bundled code are not shipped.** The packages in `app.asar/node_modules` keep their own files, in most cases with a licence file, but esbuild and Vite copy the code of the bundled packages into `main.js`, `vision.js` and `renderer/dist` without their licence texts: only comlink's `@license` comment survives in `main.js` and `vision.js`, and the renderer output has none. MIT, ISC, BSD and Apache-2.0 ask for the notice to go with every copy. This file is not in the package either, and the app's own [`LICENSE`](LICENSE) is in it only as `cv-ocr/licenses/LICENSE-Awakened-PoE-Trade-MIT.txt`.
-4. **Fonts and icons under OFL-1.1 and CC-BY-4.0.** Exo 2 and the Font Awesome Free web fonts are OFL-1.1, which asks for the licence to go with the fonts; the Font Awesome icons are CC-BY-4.0, which asks for attribution. Neither text is in the package.
-5. **Notices inside the OCR runtime.** The build copies only the Apache-2.0 text and Awakened PoE Trade's MIT text into `cv-ocr/licenses`. The Tesseract WebAssembly file also contains Leptonica (which Tesseract requires) and code of libjpeg, libpng, libtiff and libwebp (from their messages in the file); the OpenCV build reports zlib 1.2.13 and protobuf 3.19.1. Their notices are not shipped.
-6. **Game art.** The app icon and other images are game art (see "Game content" below); the README's name proposal plans an icon made for the fork.
+3. **Notices inside the OCR runtime.** The build copies only the Apache-2.0 text and Awakened PoE Trade's MIT text into `cv-ocr/licenses`. The Tesseract WebAssembly file also contains Leptonica (which Tesseract requires) and code of libjpeg, libpng, libtiff and libwebp (from their messages in the file); the OpenCV build reports zlib 1.2.13 and protobuf 3.19.1. Their notices are not shipped.
+4. **Game art.** The app icon and other images are game art (see "Game content" below); the README's name proposal plans an icon made for the fork.
 
 ## This app and its upstreams
 

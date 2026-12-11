@@ -2,44 +2,41 @@
 title: Quick Start
 ---
 
-#### First of all, how does it work? {:style="margin-top: 0;"}
+# Quick Start
 
-When you press `Ctrl + C` Path of Exile 2 copies the item's text (under cursor, if any) to the clipboard.
-All that remains is to parse text in Exiled Exchange 2 and show to you in a fancy way.
+## How a price check works
 
-If copying item text fails, you can opt in to **Experimental screen OCR fallback** in General settings. After a failed copy, press the normal price-check hotkey once more to read the item from the screen; you review the OCR output before continuing. See the [OCR guide](/features/ocr).
+1. Hover an item in Path of Exile 2 and press the price-check hotkey, `Ctrl + D` by default.
+2. The app presses the game's copy keys for you: `Ctrl + Alt + C` by default. If you changed the game's key for advanced item descriptions and the app found and read the game's config file, it uses that key in place of `Alt`; otherwise it uses `Alt`. In the "CrossOver/Wine compatibility" item copy mode it presses `Ctrl + C`. The `Alt` key is meant to make the copy include the full modifier text. No one has checked that this still works in the current game, and Kvan7's current development code sends plain `Ctrl + C`.
+3. The app waits a moment (**Clipboard read delay** in Settings → General, 150 ms by default), reads the clipboard once and shows the item in the price-check window.
 
-### Usage
+A price check replaces whatever was on your clipboard. Hotkeys work only while the game window has focus. On macOS, `Ctrl` is the Control key, not Command.
 
-- Default hotkeys
-  {:.no-list}
-  - Press `Ctrl + D` to check the price of the item\
-    _Hold CTRL if you do not want the window to close. As soon as the cursor is within the window, you can release CTRL._{:.text-sm}
-  - Press `Ctrl + Alt + D` to check the price of the item\
-    _Opens a window, but does not hide it automatically when moving the mouse_{:.text-sm}
-  - `Alt + W` to open the item on Wiki
-  - `Shift + Space` to access overlay with widgets
-- Default chat commands
-  - Press `F5` to go to hideout
-  - Press `F9` to exit to Character selection screen
-- Other
-  - `Ctrl + MouseWheel` to scroll through stash tabs
+### When the copy fails
 
----
+The price-check window says that the item text could not be copied. You can then turn on **Experimental screen OCR fallback** in Settings → General. It is off by default.
 
-Some functions don't have hotkeys assigned by default to avoid conflicts on your system.
-You can set them and change default hotkeys in the [Settings](/troubleshooting/faq).
+With OCR on, a failed copy works like this: press the same price-check hotkey again within 15 seconds. That press reads the item from the screen instead of the clipboard. Check the recognized text, correct it if needed, and continue. Only the two price-check hotkeys do this. See [OCR](/features/ocr) and [Nothing happens when I price check](/troubleshooting/nothing-happens).
 
-### Price Check Window
+## Default hotkeys
 
-When Price checking this item:
-![Item Example](/images/example-item-2.png)
+- `Ctrl + D`: price check. Moving the mouse away closes the window. To keep it open, hold `Ctrl` and move the cursor into the window; then you can release `Ctrl`.
+- `Ctrl + Alt + D`: price check in a window that stays open when you move the mouse.
+- `Shift + Space`: open or close the overlay with its widgets.
+- `F5`: go to your hideout (`/hideout`).
+- `F9`: go to character selection (`/exit`).
+- `Ctrl` + mouse wheel: switch stash tabs.
 
-the following window will appear:
-![Pricing Example](/images/example-item-2-window.png)
+Other actions have no hotkey by default, so they do not clash with other programs. To set or change hotkeys, press `Shift + Space`, click the cog button in the overlay menu and open **Hotkeys**. Every setting is listed in [Settings](/reference/settings).
 
-The app does not magically check the price of your item. You tick the checkboxes and relevant filters for the item yourself. Choose stats that synergize well, **this knowledge only comes from playing different build archetypes**.
+## The price-check window
 
-You may notice that some stats from the item are missing, this is because they have been grouped into "pseudo" stats. For example, the elemental resistance from 3 mods on this ring have been grouped together into one pseudo total elemental resistance stat with a value of all the mods combined.
+When you price check an item, a window like this appears:
 
-The numbers on the side of each filter indicate the min-max range to search for on the trade site. They are automatically filled in with a slight decrease in the actual roll so that you can find items on the trade. You can always adjust them manually if you have a perfectly rolled T1 mod, for example.
+![Price check of rare boots](/images/RareCheck.png)
+
+The app does not decide which stats matter. You tick the stats and filters to search for. Which stats are worth searching for comes from knowing the game's builds.
+
+Some of the item's stats are grouped into "pseudo" stats. For example, the resistances from several modifiers are added up into one "total Elemental Resistance" stat.
+
+The numbers next to each stat are the minimum and maximum to search for on the trade site. The app fills in the minimum a little below the item's roll, so that the search finds similar items. You can change them.

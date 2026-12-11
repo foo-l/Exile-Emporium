@@ -134,7 +134,7 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | `docs/.vitepress/LargeDemo.csv` | removed | 2026-12-11 |
 | `docs/reference-images/*` | `docs/images/*` | 2026-12-11 |
 | `docs/reference-images/*.pdn` | removed | 2026-12-11 |
-| `docs/reference-images/` (unused images) | removed: `DefaultMapRollSearch`, `DumpSortSettings`, `StashSearch1` to `StashSearch4`, `StashSearchSettings1`, `Stopwatch`, `XpWidget2`, `anoint`, `axeWeapon`, `bulk`, `cheatSheetSynd`, `eleRes`, `example-item`, `example-item-window`, `map`, `minCheatSheet`, `toolbar-config` (all `.png`) | 2026-12-11 |
+| `docs/reference-images/` (unused images) | removed: `DefaultMapRollSearch`, `DumpSortSettings`, `StashSearch1` to `StashSearch4`, `StashSearchSettings1`, `Stopwatch`, `XpWidget2`, `anoint`, `axeWeapon`, `bulk`, `cheatSheetSynd`, `eleRes`, `example-item`, `example-item-window`, `example-item-2`, `example-item-2-window`, `map`, `minCheatSheet`, `toolbar-config` (all `.png`) | 2026-12-11 |
 | `docs/reference-images/HoverImageStrip.png` | removed (it showed the PoE1 Syndicate sheet; `docs/images/SecondImageStrip.png` shows the same hover) | 2026-12-11 |
 
 ## Not covered

@@ -41,7 +41,10 @@ export default defineConfig({
         items: [
           { text: "Download", link: "/guide/download" },
           { text: "Quick Start", link: "/guide/quick-start" },
+          { text: "Windows Setup", link: "/guide/windows" },
           { text: "macOS Setup", link: "/guide/macos" },
+          { text: "Linux Setup", link: "/guide/linux" },
+          { text: "GeForce NOW", link: "/guide/geforce-now" },
         ],
       },
       {

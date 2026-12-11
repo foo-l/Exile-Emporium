@@ -163,6 +163,30 @@ export function jsonResponse(
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+// A bulk exchange reply. Each listing is [currency paid, amount paid,
+// items got, number of offers].
+export function exchangeResponse(
+  listings: Array<[string, number, number?, number?]>,
+  total = listings.length,
+): Response {
+  const result = listings.map(([currency, pay, get = 1, offers = 1], i) => ({
+    id: `x${i}`,
+    listing: {
+      indexed: new Date().toISOString(),
+      offers: Array(offers).fill({
+        exchange: { currency, amount: pay },
+        item: { amount: get, stock: 100 },
+      }),
+      account: { name: `seller${i}`, lastCharacterName: `char${i}` },
+    },
+  }));
+  return jsonResponse({
+    id: "bulk1",
+    result: Object.fromEntries(result.map((r) => [r.id, r])),
+    total,
+  });
+}
+
 // For tests of trade requests: fake timers, the app's starting limiters
 // (module state) and a fresh Host.proxy mock in every test.
 export function setupTradeRequests() {

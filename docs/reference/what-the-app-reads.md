@@ -14,19 +14,19 @@ The app never reads game memory or network traffic, and it never changes game fi
 
 **The clipboard**, once per press of an item hotkey: the price check, the item window (**Map check** / **Item info**), the **Item info** action keys and the Library's **Log item to csv** key. The app sends the copy keys, waits for **Clipboard read delay**, and reads the clipboard once. Chat commands and stash search put text into the clipboard to paste it, but do not read it.
 
-**The screen**, only in two cases:
+**The screen**, only while **Experimental screen OCR fallback** is on in **General**. It is off by default. Then the app reads the screen in two cases:
 
-- The price-check press after a failed copy, within 15 seconds, when **Experimental screen OCR fallback** is on in **General**. It is off by default. That press reads the screen instead of the clipboard.
-- Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default. It reads the screen even when the OCR fallback is off.
+- The price-check press after a failed copy, within 15 seconds. That press reads the screen instead of the clipboard.
+- Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default, and the app does not register it while the OCR fallback is off.
 
 In both cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. The images are not stored or sent anywhere. See the [OCR guide](/features/ocr).
 
 **Window titles** of the open windows, without their contents, to find the game window:
 
-- When the app starts, and then every 5 seconds until it finds a game window.
-- After a failed copy with the OCR fallback off, to tell whether you play through GeForce NOW.
+- When the app starts, and then every 5 seconds until it finds a game window. The app skips this when **PoE window title** is set.
+- After a failed price-check copy with the OCR fallback off, to tell whether you play through GeForce NOW. This happens even when **PoE window title** is set.
 
-The app skips this when **PoE window title** is set. On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
+On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
 
 **The game window's position, size and focus**, to place the overlay and to turn the hotkeys on only while the game has focus.
 
@@ -48,17 +48,17 @@ The app skips this when **PoE window title** is set. On macOS it lists titles on
 
 The app's own log stays in memory and is not written to disk.
 
-**Key presses to the game**, only in response to your own key press or mouse wheel: the copy keys, the keys that type a chat command, the keys that fill in the stash search (`Ctrl + F`, paste, `Enter`), and the arrow keys for stash scrolling.
+**Key presses to the game**, only in response to your own key press, mouse wheel or click: the copy keys, the keys that type a chat command, the keys that fill in the stash search (`Ctrl + F`, paste, `Enter`), and the arrow keys for stash scrolling. The stash search keys are also sent when you click an entry in a Stash search widget, or **Find in Stash** or the price note button in the item window.
 
 ## Internet addresses
 
 | Address | What and when |
 | --- | --- |
 | The trade site of your language: `www.pathofexile.com`, `ru.pathofexile.com`, `jp.pathofexile.com`, `de.pathofexile.com`, `es.pathofexile.com`, `br.pathofexile.com`, `fr.pathofexile.com`, `th.pathofexile.com`, `pathofexile.tw` (Garena) or `poe.kakaogames.com` (Korean) | The league list, when the app starts and when you press **Refresh** or **Retry**. Searches and their results, when you price check an item: the app sends the search filters it built from the item, not the copied text. |
-| `www.pathofexile.com`, whatever your language | The trade site's lists of item names and stats: when you press **Reload fallback data**, and in the background every 30 minutes if the app needed them in the last hour and last downloaded them more than 2 hours ago. |
-| `api.exiledexchange2.dev`, run by Kvan7, the author of the upstream Exiled Exchange 2 | Price data (in poe.ninja's format) for price trends and currency rates: after you price check an item or use the Item search widget, then at most every 31 minutes while you keep checking items, and when you change the league or the primary currency. Only for the leagues the trade site lists on the international realm, not for private leagues. |
+| `www.pathofexile.com`, whatever your language | The trade site's lists of item names and stats: when the app starts, when you change **Language**, when you press **Reload fallback data**, and in the background every 30 minutes if the app needed them in the last hour and last downloaded them more than 2 hours ago. |
+| `api.exiledexchange2.dev`, run by Kvan7, the author of the upstream Exiled Exchange 2 | Price data (in poe.ninja's format) for price trends and currency rates: when the app starts, as soon as the league list has loaded; when you change the league or the primary currency; and, while you have price checked an item or used the Item search widget in the last 20 minutes, whenever the data is more than 31 minutes old. Only for the leagues the trade site lists on the international realm, not for private leagues. |
 | `web.poecdn.com`, GGG's image server | Item and currency images shown in the overlay, when they are shown. |
-| GitHub, this fork's releases | The update check: when the app starts, every 16 hours, and when you press **Check now**. The Windows installer and the Linux AppImage also download a new version, unless the app was started with `--no-updates`. The macOS and portable Windows builds never download one. |
+| GitHub, this fork's releases | The update check: when the app starts, every 16 hours, and when you press **Check now**. The Windows installer, the Linux AppImage and the macOS app also download a new version, unless the app was started with `--no-updates`. macOS updates are experimental; see [Download](/guide/download). The portable Windows build never downloads one. |
 
 With **Enable builtin browser** on, or after you press **Browser** in a message box, the built-in browser loads the trade site pages you open. The app sends its trade requests with that browser's cookies, so after you sign in there they carry your trade site session (POESESSID).
 

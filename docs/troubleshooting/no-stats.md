@@ -6,8 +6,6 @@ title: There are no stats to select from when price checking
 
 If the price check shows no stats, or only the basic properties of a weapon or armour, the app found no modifier lines it could use in the copied text.
 
-![Example with no stats](/images/no-stats.png)
-
 ## Check what the game copies
 
 Hover the item in the game, press the copy keys yourself and paste into a text editor. With **Item copy mode** "Advanced descriptions" (the default), the copy keys are `Ctrl` + the game's show-mods key + `C`; that is `Ctrl + Alt + C` for most players. The pasted text should contain the item's modifier lines.

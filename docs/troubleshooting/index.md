@@ -18,7 +18,7 @@ Problems with their own page:
 - [Private leagues](/troubleshooting/private-leagues)
 - [FAQ](/troubleshooting/faq)
 
-Messages on this page:
+On this page:
 
 - [Unknown Item](#unknown-item)
 - [An error occurred while parsing the item](#an-error-occurred-while-parsing-the-item)
@@ -30,8 +30,9 @@ Messages on this page:
 - [Messages from the experimental OCR fallback](#messages-from-the-experimental-ocr-fallback)
 - [Error while checking for updates](#error-while-checking-for-updates)
 - [Accessibility permission required (macOS)](#accessibility-permission-required-macos)
-- [PoE2 window - No access](#poe2-window-no-access)
+- [PoE2 window - No access (Windows)](#poe2-window-no-access-windows)
 - [Messages only in the log](#messages-only-in-the-log)
+- [Linux: reports on the upstream projects](#linux-reports-on-the-upstream-projects)
 - [Trade site request failed: Unexpected token ... is not valid JSON](#trade-site-request-failed-unexpected-token-is-not-valid-json)
 
 ## Unknown Item
@@ -93,7 +94,7 @@ On macOS the message adds "macOS may ask you to allow Screen Recording." On Linu
 
 **Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW" or the word "GFN". Another window with such a title also triggers this message.
 
-**Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the [OCR fallback](/features/ocr) is the only way to read items. Nothing in this fork has been tried with GeForce NOW.
+**Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the app has two other ways to read items: the [OCR fallback](/features/ocr), or typing the item text into the **Price check (Ctrl + V)** box in the overlay's widget menu. Nothing in this fork has been tried with GeForce NOW.
 
 ## Messages from the experimental OCR fallback
 
@@ -124,11 +125,11 @@ In **About**:
 > You may have an outdated version\
 > Error while checking for updates
 
-**Cause:** the update check on GitHub failed. Possible reasons: no internet connection, GitHub cannot be reached, or the fork has no published release to compare with. As of December 2026 the fork has published no release, so this message is expected. This has not been confirmed in a running build.
+**Cause:** the update check on GitHub, or the download of a new version, failed. Possible reasons: no internet connection, GitHub cannot be reached, or the fork has no published release to compare with. As of December 2026 the fork has published no release, so this message is expected. This has not been confirmed in a running build. On macOS, automatic updates are experimental (see [Download](/guide/download)); a failed macOS update also ends in this message.
 
 **Fix:** press **Open the Downloads page** and compare the newest release with the version shown in **About**.
 
-Other update messages in **About**: "You can download it from GitHub" means this build cannot update itself (macOS and the portable Windows build). "You have disabled automatic updates download" means the app was started with `--no-updates` (see [Command-line options](/reference/command-line)).
+Other update messages in **About**: "You can download it from GitHub" means this build cannot update itself (the portable Windows build). "You have disabled automatic updates download" means the app was started with `--no-updates` (see [Command-line options](/reference/command-line)).
 
 ## Accessibility permission required (macOS)
 
@@ -140,9 +141,9 @@ A dialog at start:
 
 **Fix:** press **Open Accessibility Settings** and turn the app on in **System Settings > Privacy & Security > Accessibility**. The app waits up to one minute for the permission, then asks again. **Quit** closes the app. See [macOS setup](/guide/macos).
 
-## PoE2 window - No access
+## PoE2 window - No access (Windows)
 
-A dialog:
+A dialog on Windows:
 
 > Path of Exile 2 is running with administrator rights.
 >
@@ -167,12 +168,21 @@ These problems show no message in the app. Look for the line in **Debug**.
 | `Hotkey "..." reserved by the game will not be registered.` | The hotkey is one the game or the app's own key presses need: `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + F`, `Ctrl + Enter`, `Home`, `Delete`, `Enter`, the arrow keys Up, Left and Right, the item copy keys, the chat key, or `Ctrl` + the chat key. | Choose another hotkey. |
 | `It is not possible to use the same hotkey "..." for multiple actions.` | Two actions have the same hotkey. Both lose it, except the overlay key. | Give each action its own hotkey. |
 | `Failed to register a shortcut "...". It is already registered by another application.` | Another program owns that key combination. | Choose another hotkey, or change it in the other program. |
-| `Found 2 log files, please enter one into settings:` or `No log file found` | The app looks for `Client.txt` at two places and found both, or neither. | Set **PoE log file** in **General**. |
+| `Found 2 log files, please enter one into settings:` or `No log file found` | Only with **Allow reading of Client.txt file** on and **PoE log file** empty. The app looks for `Client.txt` in the usual places (two on Windows and Linux, one on macOS) and found two, or none. | Set **PoE log file** in **General**. |
 | `Multiple game windows were found; using the Path of Exile 2 default.` | More than one game window is open. | Set **PoE window title** in **General**, then restart the app. |
-| `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game. | Start the game, or set **PoE window title**. |
+| `No supported game window is open yet; EE2 attaches when one opens.` | No window title matched a game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
+| `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game, and the app does not check again, for example on Linux Wayland. | Start the game before the app, or set **PoE window title** and restart the app. |
 | `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. | Use the app with Path of Exile 2. |
 | `macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting.` | Without Screen Recording permission, macOS does not give the app window titles. | Grant Screen Recording and restart the app, or set **PoE window title**. |
 | `Window detection is unavailable in this session` | Window titles are not available, for example on Linux Wayland with OCR off. | Set **PoE window title** in **General**. |
+
+## Linux: reports on the upstream projects
+
+Nothing in this fork has been tried on Linux. These reports are from the upstream projects and may still apply:
+
+- [Screen is black](https://github.com/SnosMe/awakened-poe-trade/issues/185)
+- [Some issues with running in Wayland](https://github.com/Kvan7/Exiled-Exchange-2/issues/673)
+- [Tray icon is not shown](https://github.com/SnosMe/awakened-poe-trade/issues/106)
 
 ## Trade site request failed: Unexpected token ... is not valid JSON
 

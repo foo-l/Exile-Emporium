@@ -28,7 +28,7 @@ Open the overlay (`Shift + Space` by default), click the cog button, and open **
 
 - Click into the game so that it has focus, then try again.
 - Look for a line about the hotkey being reserved, used twice, or taken by another program. See [Messages only in the log](/troubleshooting/#messages-only-in-the-log).
-- Check which window the app chose. Its `[GameWindow]` lines at start say so. If it chose the wrong window, or none, set **PoE window title** in **General** to the game window's title and restart the app.
+- Check which window the app chose. With **PoE window title** empty, a `[GameWindow]` line at start names the game it found, or says that it found none, found several, or could not look; it does not show the window title. With a title set, there is no such line. If the app chose the wrong window, or none, set **PoE window title** in **General** to the game window's title and restart the app.
 
 **`No item text found` with `clipboard length: 0`** (on Linux: the length of the placeholder). The game copied nothing. Test the game alone:
 
@@ -52,4 +52,4 @@ Close them one at a time, or change their keys, until the game copies the item. 
 
 ## If the copy cannot work
 
-The [experimental OCR fallback](/features/ocr) reads the item from the screen on the next press. It is off by default and has to be turned on in **General**.
+The [experimental OCR fallback](/features/ocr) reads the item from the screen on the next press. It is off by default and has to be turned on in **General**. You can also paste or type the item text into the **Price check (Ctrl + V)** box in the overlay's widget menu and press **Price check**.

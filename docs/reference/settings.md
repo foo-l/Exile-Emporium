@@ -32,7 +32,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Font size**: the overlay's text size in pixels, 16 by default.
 - **Item copy mode**: "Advanced descriptions (Ctrl + show-mods key + C)" (default) or "CrossOver/Wine compatibility (Ctrl + C)". The keys the app presses to make the game copy an item.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
-- **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. See the [OCR guide](/features/ocr).
+- **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.
 - **PoE log file**: the path of the game's `Client.txt`. Empty means the app looks in the usual places.
 - **PoE config file**: the path of the game's `poe2_production_Config.ini`. Empty means the app looks in the usual places. See [no stats](/troubleshooting/no-stats).
@@ -42,9 +42,9 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Always fully close the overlay instead of hiding it**: off by default.
 - **Fully hide overlay when it loses focus instead of making it transparent.**: off by default. The hint says it may help performance on some systems but can cause flickering.
 - **PoE window title** (restart required): empty by default, which means the app detects a running Path of Exile 1, Path of Exile 2 or GeForce NOW window. Enter a title to choose the window yourself. Items are always read and priced as Path of Exile 2.
-- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on shows the XP tracker widget, turning it off hides it.
+- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu. If you turn it off and on again without changing **PoE log file**, the app reads the log again only after a restart.
 - **Enable experimental features**: off by default. Shows two more switches:
-  - **Item Data Collection**: turns on the Library widget, which records items to a file. See [Item Data](/features/item-data).
+  - **Item Data Collection**: adds the Library widget, which records items to a file, to the widget menu. See [Item Data](/features/item-data).
   - **Use beta.craftofexile.com**: the Craft of Exile hotkey opens the beta site.
 
 ## Price check
@@ -56,6 +56,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Primary base currency**: the currency prices are converted to. The choices come from the price data.
 - **Always select "Stock" filter**: off by default.
 - **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).
+- **Show price prediction** (`www.poeprices.info`): off by default. Does nothing: the price prediction is switched off in this version.
 - **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
 - **Default all filters to enabled**: off by default.
@@ -81,8 +82,8 @@ All unbound by default. Each hotkey copies the item under the cursor, like the p
 - **Open item on wiki**: opens the item on poe2wiki.net in your browser.
 - **Open item on PoEDB**: opens the item on poe2db.tw in your browser.
 - **Open base item on Craft of Exile** (only with English): opens Craft of Exile in your browser, with the item text in the address.
-- **Find in Stash**: types the item's name into the game's stash search.
-- **Filter by**: types the item's price note into the stash search: "Price Only" or "Price and Item" (default), which adds the item's name. Does nothing for an item without a note.
+- **Find in Stash**: types the item's base type, in quotes, into the game's stash search. For an identified unique item it types the unique's name.
+- **Filter by**: types the item's price note, in quotes, into the stash search: "Price Only" or "Price and Item" (default). "Price and Item" adds the base type or unique name as above when the note and the name together are under 51 characters. Does nothing for an item without a note.
 - **Open item in FilterBlade.xyz** (only with English): opens FilterBlade in your browser with the item text in the address. FilterBlade shows your selected startup filter.
 
 ## Leveling
@@ -113,7 +114,7 @@ Open these with **edit** in the widget's menu.
 
 - **Stash search**: the widget title, and a list of entries. Each entry has a search text or regex (the field turns red above 250 characters), a friendly name and a hotkey. Drag entries to reorder them. In the widget itself, the **Keys** switch turns that widget's hotkeys on or off; it appears only when an entry has a hotkey. See [Stash search](/features/stash-search).
 - **Stopwatch**: **Start and Pause** and **Reset** hotkeys, unbound by default. See [Widgets](/features/widgets).
-- **Item search**: **Perform an OCR for a Skill Gem**, unbound by default. Each press captures the game window and looks for Heist skill gem names, a Path of Exile 1 feature. It reads the screen even when the OCR fallback in **General** is off.
+- **Item search**: **Perform an OCR for a Skill Gem**, unbound by default. Each press captures the game window and looks for Heist skill gem names, a Path of Exile 1 feature. The key works only while **Experimental screen OCR fallback** is on in **General**; while it is off, the app does not register the key, and this settings window shows a note saying so.
 - **Library** (needs **Item Data Collection**): **Log item to csv** hotkey, **Output Folder** (empty means `csv-data` in the config folder), and which modifiers to keep: explicit, implicit, enchant and augment.
 
 Some widgets are edited in place instead:

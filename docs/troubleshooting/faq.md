@@ -12,7 +12,6 @@ title: FAQ
 - **Where can I find the logs?**
 
   In the settings, under **Debug**. **Copy log** copies the whole log. The log is kept in memory only and starts empty each time the app starts.
-  ![logs](/images/logs.png)
 
 - **Is this app approved by GGG? Can I get banned for using it?**
 
@@ -42,7 +41,7 @@ title: FAQ
 
 - **Some items cannot be price checked.**
 
-  The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The [experimental OCR fallback](/features/ocr) is the only other way.
+  The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The other ways are the [experimental OCR fallback](/features/ocr), or typing the item text into the **Price check (Ctrl + V)** box in the overlay's widget menu.
 
 - **What does the coloured dot next to a listing's time mean?**
 
@@ -54,7 +53,7 @@ title: FAQ
 
 - **How do I turn off automatic updates?**
 
-  Start the app with `--no-updates` (see [Command-line options](/reference/command-line)). This stops the download only: the app still checks for updates. The macOS and portable Windows builds never download updates.
+  Start the app with `--no-updates` (see [Command-line options](/reference/command-line)). This stops the download only: the app still checks for updates. The portable Windows build never downloads updates. macOS updates are experimental; see [Download](/guide/download).
 
 - **Why does a sound play when I price check an item?**
 

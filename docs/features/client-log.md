@@ -13,7 +13,7 @@ The app writes `client-log.ndjson` only when both of these are on in General set
 
 The file goes to the [Item Data](/features/item-data) output folder: the `csv-data` folder inside the config folder (tray menu, "Open config folder") unless you set another one. The app reads only the lines the game adds while the app runs, and it starts the file over each time it opens it, such as at each app start. Copy the file elsewhere to keep it.
 
-Two known problems, to be fixed separately: the app does not create the output folder for this file, so nothing is written until the folder exists (starting an Item Data session once creates it); and the first event after each opening of the file is not written.
+One known problem, to be fixed separately: the app does not create the output folder for this file, so nothing is written until the folder exists (starting an Item Data session once creates it).
 
 ## Example
 

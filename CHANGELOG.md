@@ -50,6 +50,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
 - A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file (#138).
 - The client-log file lost the first events written after it was opened; they are now kept.
+- The client-log file was not written on a new install until an Item Data session had created the output folder; the app now creates the folder.
 - A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off (#139).
 - On macOS the app now starts after the first-run Accessibility prompt (#55).
 - With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines.

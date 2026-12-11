@@ -5,6 +5,8 @@
   "reopen_settings": "{0} を押して編集を続行してください。",
   "seconds": "秒",
   "league": "リーグ",
+  "no_price_data": "価格データなし",
+  "no_price_data_hint": "価格サービスにはまだこのリーグの価格がありません。トレードサイトでの検索は引き続き使えます。",
   "realm": "レルム",
   "realm_intl": "インターナショナル",
   "app": {

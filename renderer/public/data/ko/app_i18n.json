@@ -5,6 +5,8 @@
   "reopen_settings": "{0}을 눌러서 편집을 계속하세요.",
   "seconds": "초",
   "league": "리그",
+  "no_price_data": "시세 데이터 없음",
+  "no_price_data_hint": "시세 서비스에 아직 이 리그의 시세가 없습니다. 거래 사이트 검색은 계속 사용할 수 있습니다.",
   "app": {
     "leagues_loading": "리그를 불러오는 중…",
     "leagues_failed": "리그 불러오기를 실패하였습니다",

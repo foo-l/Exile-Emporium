@@ -5,6 +5,8 @@
   "reopen_settings": "Drücke {0}, um die Bearbeitung fortzusetzen.",
   "seconds": "Sekunden",
   "league": "Liga",
+  "no_price_data": "Keine Preisdaten",
+  "no_price_data_hint": "Der Preisdienst hat für diese Liga noch keine Preise. Suchen auf der Handelsseite funktionieren weiterhin.",
   "realm": "Realm",
   "realm_intl": "International",
   "app": {

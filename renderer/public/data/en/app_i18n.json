@@ -5,6 +5,8 @@
   "reopen_settings": "Press {0} to continue editing.",
   "seconds": "seconds",
   "league": "League",
+  "no_price_data": "No price data",
+  "no_price_data_hint": "The price service has no prices for this league yet. Searches on the trade site still work.",
   "realm": "Realm",
   "realm_intl": "International",
   "Add": "Add",

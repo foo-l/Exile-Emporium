@@ -5,6 +5,8 @@
   "reopen_settings": "Pressione {0} para continuar editando.",
   "seconds": "Segundos",
   "league": "Liga",
+  "no_price_data": "Sem dados de preço",
+  "no_price_data_hint": "O serviço de preços ainda não tem preços para esta liga. As pesquisas no site de comércio continuam funcionando.",
   "realm": "Reino",
   "realm_intl": "Internacional",
   "app": {

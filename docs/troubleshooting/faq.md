@@ -43,6 +43,10 @@ title: FAQ
 
   The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The other ways are the [experimental OCR fallback](/features/ocr), or typing the item text into the **Paste the item text here (Ctrl + V)** box in the overlay's widget menu.
 
+- **The window header says "No price data". Is something broken?**
+
+  No. The price service has no prices for the selected league yet, which is usual on the first day of a league. The app asks again every few minutes. Until then there is no exchange rate, price estimate or trend, but searches on the trade site work as always.
+
 - **What does the coloured dot next to a listing's time mean?**
 
   It is the seller's status: pink is online, orange is AFK, red is offline. Listings with no dot are instant buyouts.

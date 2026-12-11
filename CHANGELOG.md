@@ -65,6 +65,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit (#118).
 - On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip (#141).
 - Some rolls were shown one step too low, for example 2.06 attacks per second for a weapon with 2.07.
+- With screen OCR on, a browser tab whose title contains the game's title, such as a trade site tab, could be read in place of the game window; the window with exactly the game's title is now used first.
 - German items with a dexterity requirement could fail to parse (#142).
 
 ### Security

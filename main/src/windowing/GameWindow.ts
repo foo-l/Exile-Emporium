@@ -186,12 +186,17 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       },
     });
     const configuredTitle = this.windowTitle.trim().toLocaleLowerCase();
+    const matches = configuredTitle
+      ? sources.filter((candidate) =>
+          candidate.name.toLocaleLowerCase().includes(configuredTitle),
+        )
+      : [];
     const source =
-      (configuredTitle
-        ? sources.find((candidate) =>
-            candidate.name.toLocaleLowerCase().includes(configuredTitle),
-          )
-        : undefined) ??
+      // A browser tab can contain the game's title; the game's own window has exactly it.
+      matches.find(
+        (candidate) => candidate.name.toLocaleLowerCase() === configuredTitle,
+      ) ??
+      matches[0] ??
       (process.platform === "linux" && sources.length === 1
         ? sources[0]
         : undefined);

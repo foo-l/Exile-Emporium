@@ -18,5 +18,5 @@ Finding and tracking the game window, and the transparent overlay window on top 
 
 ## Tests
 
-- `main/specs/game-window.test.ts` covers `GameWindow.ts` with Electron and `electron-overlay-window` mocked, including that detection never lists windows without permission or polls on Wayland (`npx vitest run specs/game-window.test.ts` in `main`). Its one `it.fails` is a known bug.
+- `main/specs/game-window.test.ts` covers `GameWindow.ts` with Electron and `electron-overlay-window` mocked, including that detection never lists windows without permission or polls on Wayland (`npx vitest run specs/game-window.test.ts` in `main`).
 - `renderer/specs/host-environment.test.ts` covers title resolution (`npm test --prefix renderer -- run specs/host-environment.test.ts`). The other files, and window behaviour on a real system, need a manual check in the running app.

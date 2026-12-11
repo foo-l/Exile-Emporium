@@ -235,8 +235,7 @@ describe("GameWindow.captureScreenshot", () => {
     );
   });
 
-  // bug: the first source whose title contains the game title wins, so OCR can read a browser tab
-  it.fails("returns the game, not a browser tab named after it", async () => {
+  it("returns the game, not a browser tab named after it", async () => {
     const game = await attached("Path of Exile 2");
     getSources.mockResolvedValue([
       source("Path of Exile 2 - Trade - Google Chrome", "chrome"),

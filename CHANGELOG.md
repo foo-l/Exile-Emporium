@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.2] - 2026-12-11
+
+The first release under the name Exile Emporium.
+
 ### Added
 
 - The About page credits Exiled Exchange 2 and Awakened PoE Trade, and says that the app isn't affiliated with or endorsed by Grinding Gear Games (#189).
@@ -106,5 +110,6 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.1...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.2...master
+[0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2
 [0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.1

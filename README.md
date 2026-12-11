@@ -8,8 +8,6 @@ Path of Exile 2 overlay for price checking items and other in-game tools. Window
 
 > **The only release so far is a pre-release (beta), 0.17.0-beta.1.** It has not been run against the game, and its Windows and Linux packages have not been started. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
 
-> **0.17.0-beta.1 was published before the rename to Exile Emporium.** Its files and the app itself still say Exiled Exchange 2, and it uses the settings folder `exiled-exchange-2`, the same one as Kvan7's app. Its installer has the same identity as Kvan7's app, so installing it may replace an installed copy of that app (not tried). The next pre-release carries the name Exile Emporium.
->
 > If you have 0.17.0-beta.1: Exile Emporium is a separate app with its own settings folder, `exile-emporium`. On its first start it copies the settings from the `exiled-exchange-2` folder once and never changes that folder. On macOS and Windows, 0.17.0-beta.1 is not expected to update itself to Exile Emporium, because the app id changes (inferred from how the updaters work, not tested): download the new package and remove the old app. macOS asks for the Accessibility permission again for the new app. On Linux this is not tested.
 
 ## About this fork
@@ -22,7 +20,7 @@ The fork got its own name, Exile Emporium, on 2026-12-11. What was renamed and w
 
 ## Install and start
 
-1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exile-Emporium/releases) (current package version `0.17.0-beta.1`, e.g., `Exiled-Exchange-2-Setup-0.17.0-beta.1.exe` on Windows, `Exiled-Exchange-2-0.17.0-beta.1-universal.dmg` on macOS, or `Exiled-Exchange-2-0.17.0-beta.1.AppImage` on Linux).
+1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exile-Emporium/releases) (current package version `0.17.0-beta.2`, e.g., `Exile-Emporium-Setup-0.17.0-beta.2.exe` on Windows, `Exile-Emporium-0.17.0-beta.2-universal.dmg` on macOS, or `Exile-Emporium-0.17.0-beta.2.AppImage` on Linux).
 2. Install or launch the app.
 3. Start Path of Exile 2. Follow any operating system permission prompts shown by the app.
 4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exile-Emporium/guide/quick-start).

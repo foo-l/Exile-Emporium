@@ -15,4 +15,4 @@ The notepad widget (`notepad`): free text notes on the overlay. It is multi-inst
 
 ## Tests
 
-- No automated tests.
+- `renderer/e2e/widgets.e2e.ts`: adding a notepad from the menu, its saved text, and the one second press on delete.

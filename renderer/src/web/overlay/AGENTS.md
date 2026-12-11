@@ -21,4 +21,4 @@ The overlay window and its widget manager: which widgets exist, where they sit, 
 
 ## Tests
 
-- `renderer/specs/manual-item-text.test.ts`. `renderer/e2e` drives the overlay through the price check, settings and widget menu.
+- `renderer/specs/manual-item-text.test.ts`. `renderer/e2e` drives the overlay through the price check, settings and widget menu; `renderer/e2e/widgets.e2e.ts` shows and hides widgets from the menu and covers the image strip and the delve grid.

@@ -46,8 +46,8 @@
     <div class="mb-1">
       <div class="mb-1 flex-1">{{ t(":item_copy_mode") }}</div>
       <select v-model="itemCopyMode" class="rounded bg-gray-700 p-1">
-        <option value="advanced">{{ t(":item_copy_mode_advanced") }}</option>
         <option value="plain">{{ t(":item_copy_mode_compatibility") }}</option>
+        <option value="advanced">{{ t(":item_copy_mode_advanced") }}</option>
       </select>
     </div>
     <div class="mb-4 italic text-gray-500">

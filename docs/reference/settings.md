@@ -30,7 +30,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Preferred trade site** (only for languages other than English): the trade site of your language, or `www.pathofexile.com`.
 - **Realm** (only for Traditional Chinese): the international trade site or the Garena one (`pathofexile.tw`).
 - **Font size**: the overlay's text size in pixels, 16 by default.
-- **Item copy mode**: "Advanced descriptions (Ctrl + show-mods key + C)" (default) or "CrossOver/Wine compatibility (Ctrl + C)". The keys the app presses to make the game copy an item.
+- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
 - **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.

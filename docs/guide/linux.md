@@ -27,7 +27,7 @@ With OCR on, a failed copy is followed by a screen read on the next press (see [
 
 ## Item copy and chat
 
-- If the item copy fails under Proton or Wine, try **Item copy mode** "CrossOver/Wine compatibility (Ctrl + C)" in Settings → General.
+- If the item copy fails under Proton or Wine, check that **Item copy mode** in Settings → General is "Plain (Ctrl + C)", the default.
 - Before each copy, the app puts a placeholder text on the clipboard, so a later read cannot see an old item. If the copy fails, your clipboard holds a text that starts with `__EE2_FORCE_EMPTY_`.
 - Chat commands wait 150 ms after opening the chat box before they type, because Proton focuses it late. After a command that starts with `/`, the app does not reopen the chat.
 

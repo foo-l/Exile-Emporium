@@ -8,13 +8,13 @@ If the price check shows no stats, or only the basic properties of a weapon or a
 
 ## Check what the game copies
 
-Hover the item in the game, press the copy keys yourself and paste into a text editor. With **Item copy mode** "Advanced descriptions" (the default), the copy keys are `Ctrl` + the game's show-mods key + `C`; that is `Ctrl + Alt + C` for most players. The pasted text should contain the item's modifier lines.
+Hover the item in the game, press the copy keys yourself and paste into a text editor. With **Item copy mode** "Plain" (the default), the copy keys are `Ctrl + C`. With "Advanced descriptions" they are `Ctrl` + the game's show-mods key + `C`; that is `Ctrl + Alt + C` for most players. The pasted text should contain the item's modifier lines.
 
 If the modifier lines are there when you press the keys yourself, the app presses different keys. If they are missing, another program may use the key combination; see [Nothing happens](/troubleshooting/nothing-happens).
 
 ## The show-mods key
 
-The show-mods key is the game's "show advanced item descriptions" key. The app reads it from the game's config file, `poe2_production_Config.ini`, when the app starts and when you change the **PoE config file** setting. If it cannot find or read the key, it uses `Alt`. After you change the key in the game, restart the app: it does not read the file again on its own.
+The show-mods key is the game's "show advanced item descriptions" key. The app presses it only in the "Advanced descriptions" item copy mode. The app reads it from the game's config file, `poe2_production_Config.ini`, when the app starts and when you change the **PoE config file** setting. If it cannot find or read the key, it uses `Alt`. After you change the key in the game, restart the app: it does not read the file again on its own.
 
 Open the overlay (`Shift + Space` by default), click the cog button, open **Debug** and look for these lines:
 
@@ -33,6 +33,6 @@ When the setting is empty, the app looks for the file here. These paths come fro
 
 On Linux, if both files exist, the app uses neither and logs the "Failed to find" line. Set the path yourself.
 
-## CrossOver/Wine compatibility mode
+## Plain mode
 
-**Item copy mode** "CrossOver/Wine compatibility" presses only `Ctrl + C`, without the show-mods key. As the setting's hint says, turn on "Advanced Mod Descriptions" in the game's options to include full modifier details.
+**Item copy mode** "Plain", the default, presses only `Ctrl + C`, without the show-mods key. As the setting's hint says, if the copied text lacks modifier details, turn on "Advanced Mod Descriptions" in the game's options, or choose "Advanced descriptions".

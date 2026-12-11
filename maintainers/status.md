@@ -59,7 +59,7 @@ Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exc
 - macOS automatic updates (#127) were tried once with a local test build on Apple silicon, not yet from a GitHub release. The blockmap of the macOS zip is uploaded under a name with dots (`Exiled.Exchange.2-…`), so a macOS update may download the whole zip; not tested.
 - OCR has no tooltip cropping or image preprocessing; misreads on a real frame are expected and the review step is required. Recognition accuracy on game tooltips has not been measured for any language (#8, #54, #65).
 - OCR interface strings exist in English only.
-- Whether the default `advanced` copy chord still copies in the current game build is unverified; upstream now always sends plain Ctrl+C.
+- The item hotkey presses plain Ctrl+C by default since #183, as upstream now always does. Neither that nor the `advanced` copy chord has been run against the current game build with this fork.
 - macOS Screen Recording consent and Linux compositor capture cannot be validated by CI.
 - On Linux Wayland, the overlay does not attach to a game window opened after start-up (#61).
 - Price data comes from upstream's `api.exiledexchange2.dev` service.

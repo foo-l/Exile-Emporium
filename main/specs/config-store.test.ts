@@ -318,7 +318,8 @@ describe("ConfigStore", () => {
     createStore().save("NEW");
 
     await waitForFile(cfgPath, "NEW");
-    expect(rename).toHaveBeenCalledTimes(3);
+    // The third rename is a real one: on a real Windows machine it can meet a real lock and be retried.
+    expect(rename.mock.calls.length).toBeGreaterThanOrEqual(3);
     expect(app.exit).not.toHaveBeenCalled();
     expect(await aptDataFiles()).toEqual(["config.json"]);
   });

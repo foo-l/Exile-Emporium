@@ -70,8 +70,8 @@
     "augment_sockets": "Fassungen: {0}",
     "sentinel_charge": "Ladung: {0}",
     "find_in_stash": "Im Versteck finden",
-    "parse_error": "Ein Fehler ist beim Parsen des Gegenstands aufgetreten",
-    "parse_error_help": "Dies ist wahrscheinlich ein Fehler. Du kannst ihn auf GitHub melden.",
+    "parse_error": "Dieser Text konnte nicht als Gegenstand gelesen werden",
+    "parse_error_help": "Drücke die Gegenstands-Taste noch einmal, während der Mauszeiger über einem Gegenstand ist. Wenn es weiter fehlschlägt, melde es auf GitHub.",
     "unknown": "Unbekannter Gegenstand",
     "unknown_help": "Wenn dieser Gegenstand in dieser Liga eingeführt wurde, wird er wahrscheinlich im nächsten Update unterstützt.",
     "identification": "Du versuchst, einen nicht identifizierten einzigartigen Gegenstand mit Basistyp \"{0}\" zu bewerten. Welcher ist es?",
@@ -252,7 +252,9 @@
     "hide": "verbergen",
     "edit": "bearbeiten",
     "move": "verschieben",
-    "delete": "löschen"
+    "delete": "löschen",
+    "done": "fertig",
+    "hold_to_delete": "zum Löschen halten"
   },
   "updates": {
     "maybe_outdated": "Möglicherweise hast du eine veraltete Version",
@@ -303,7 +305,7 @@
   },
   "map_check": {
     "name": "Kartenprüfung",
-    "has_outdated": "Die Formulierung einiger Werte wurde geändert. Überprüfe und aktualisiere gefährliche Kartenmodifikationen in den Einstellungen. (Diese Nachricht wird ausgeblendet, sobald du alle veralteten Werte entfernt haben)",
+    "has_outdated": "Die Formulierung einiger Werte wurde geändert. Überprüfe und aktualisiere gefährliche Kartenmodifikationen in den Einstellungen. (Diese Nachricht wird ausgeblendet, sobald du alle veralteten Werte entfernt hast)",
     "no_mods": "Das Objekt hat keine Modifikatoren.",
     "profile": "Profil",
     "search_selected": "Nur ausgewählte",

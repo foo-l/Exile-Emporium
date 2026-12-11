@@ -75,8 +75,8 @@
     "find_same_price_type": "Filtrer par :",
     "price": "Prix uniquement",
     "price_and_item": "Prix et objet",
-    "parse_error": "Une erreur est survenue lors de l'analyse de l'objet",
-    "parse_error_help": "Ceci est probablement un bug, vous pouvez le signaler sur GitHub.",
+    "parse_error": "Ce texte n'a pas pu être lu comme un objet",
+    "parse_error_help": "Appuyez de nouveau sur la touche d'objet, le pointeur placé sur un objet. Si cela échoue encore, signalez-le sur GitHub.",
     "unknown": "Objet inconnu",
     "unknown_help": "Si cet objet a été introduit dans cette ligue, il sera probablement pris en charge dans la prochaine mise à jour de l'application.",
     "identification": "Vous essayez de vérifier le prix d'un objet unique non identifié de base « {0} ». Lequel ?",
@@ -252,7 +252,9 @@
     "hide": "masquer",
     "edit": "modifier",
     "move": "déplacer",
-    "delete": "supprimer"
+    "delete": "supprimer",
+    "done": "terminé",
+    "hold_to_delete": "maintenir pour supprimer"
   },
   "updates": {
     "maybe_outdated": "Vous pourriez avoir une version obsolète",

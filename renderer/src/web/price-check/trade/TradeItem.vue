@@ -23,8 +23,13 @@
       <span
         v-if="result.listedTimes > 2"
         class="-mr-2 rounded bg-gray-400 px-1 text-gray-800"
+        :title="t(':seller_listings', [result.listedTimes])"
         ><span class="font-sans">×</span> {{ result.listedTimes }}</span
-      ><i v-else-if="!result.hasNote" class="fas fa-question" />
+      ><i
+        v-else-if="!result.hasNote"
+        class="fas fa-question"
+        :title="t(':no_price_note')"
+      />
     </td>
     <td v-if="item.stackSize" class="px-2 text-right">
       {{ result.stackSize }}
@@ -49,7 +54,7 @@
       {{ result.quality }}
     </td>
     <td class="whitespace-nowrap pl-4 pr-2">
-      <div class="inline-flex items-center">
+      <div class="inline-flex items-center" :title="statusTitle">
         <div
           class="account-status"
           :class="
@@ -161,6 +166,13 @@ export default defineComponent({
     const target = ref<HTMLElement>(null!);
     const content = ref<HTMLElement>(null!);
     const { t } = useI18nNs("trade_result");
+    const statusTitle = computed(() =>
+      t(
+        props.result.isInstantBuyout
+          ? ":instant_buyout"
+          : `:status_${props.result.accountStatus}`,
+      ),
+    );
     let instance: Instance;
 
     // Shift Key Detection
@@ -217,6 +229,7 @@ export default defineComponent({
     });
     return {
       t,
+      statusTitle,
       target,
       content,
       isHovered,

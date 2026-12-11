@@ -228,3 +228,22 @@ test("a gone listing is marked Gone with the seller column on", async ({
   await expect(page.getByText("seller_r1")).toBeVisible();
   await expect(page.getByText("Gone", { exact: true })).toHaveCount(2);
 });
+
+test("a search with no result says what to change", async ({ page, host }) => {
+  host.listings = [];
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(
+    page.getByText("No listings match. Untick a stat or widen min and max."),
+  ).toBeVisible();
+});
+
+test("the marks in a listing row carry titles", async ({ page, host }) => {
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect(page.getByTitle("Online")).toHaveCount(2);
+  await expect(page.getByTitle("No price note")).toHaveCount(2);
+});

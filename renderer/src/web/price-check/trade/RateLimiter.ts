@@ -86,15 +86,18 @@ export class RateLimiter {
     let simulation: Array<{ max: number; window: number; stack: number[] }>;
     {
       const now = Date.now();
-      simulation = Array.from(limiters).map((l) => ({
-        max: l.max,
-        window: l.window,
-        stack: ignoreState
-          ? []
-          : l.stack
-              .map((entry) => entry.releasedAt - now)
-              .sort((a, b) => a - b),
-      }));
+      simulation = Array.from(limiters)
+        // a limiter that can never free a slot would make the loop below endless
+        .filter((l) => l.max > 0 && Number.isFinite(l.window))
+        .map((l) => ({
+          max: l.max,
+          window: l.window,
+          stack: ignoreState
+            ? []
+            : l.stack
+                .map((entry) => entry.releasedAt - now)
+                .sort((a, b) => a - b),
+        }));
     }
 
     let total = 0;

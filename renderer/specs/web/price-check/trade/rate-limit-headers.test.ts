@@ -52,6 +52,7 @@ describe("adjustRateLimits", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("keeps the limiters when the response has no rate limit headers", async () => {
@@ -217,17 +218,36 @@ describe("adjustRateLimits", () => {
     expect(sent).toBe(true);
   });
 
-  // bug: a rule without its limit header creates RateLimiter(0, NaN); estimateTime then loops forever, so this test never calls it
-  it.fails("ignores a rule whose limit header is missing", () => {
+  it("ignores a rule whose limit header is missing, and logs it once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const limiters = new Set([new RateLimiter(1, 5)]);
     const headers = new Headers({ "x-rate-limit-rules": "Ip" });
 
+    adjustRateLimits(limiters, headers);
     adjustRateLimits(limiters, headers);
 
     const invalid = [...limiters].filter(
       (l) => !(l.max > 0 && Number.isFinite(l.window)),
     );
     expect(invalid).toEqual([]);
+    // with no usable rule, the limiter in use stays
+    expect(describeLimits(limiters)).toEqual([{ max: 1, window: 5, stack: 0 }]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips a malformed limit and applies the other rules", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const limiters = new Set([new RateLimiter(1, 5)]);
+
+    adjustRateLimits(
+      limiters,
+      rateLimitHeaders({
+        Account: ["3:5:60", "1:5:0"],
+        Ip: ["7:abc:60", "0:15:0"],
+      }),
+    );
+
+    expect(describeLimits(limiters)).toEqual([{ max: 3, window: 7, stack: 1 }]);
   });
 });
 

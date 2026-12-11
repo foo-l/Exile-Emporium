@@ -18,6 +18,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -31,43 +32,17 @@ let tray: AppTray;
 
 (async () => {
   if (process.platform === "darwin") {
-    async function ensureAccessibilityPermission(): Promise<boolean> {
-      if (systemPreferences.isTrustedAccessibilityClient(false)) return true;
-
-      while (!systemPreferences.isTrustedAccessibilityClient(false)) {
-        const { response } = await dialog.showMessageBox({
-          type: "warning",
-          title: "Accessibility permission required",
-          message: "Exile Emporium needs Accessibility permission to run.",
-          detail:
-            "In System Settings, open Privacy & Security > Accessibility and enable Exile Emporium. You may need to unlock the settings and add the app with the + button. Granting access lets Exile Emporium detect game hotkeys and copy item descriptions.",
-          buttons: ["Open Accessibility Settings", "Quit"],
-          defaultId: 0,
-          cancelId: 1,
-        });
-
-        if (response !== 0) return false;
-
+    const hasPermission = await ensureAccessibilityPermission({
+      isTrusted: () => systemPreferences.isTrustedAccessibilityClient(false),
+      requestListing: () => {
         systemPreferences.isTrustedAccessibilityClient(true);
-        try {
-          await shell.openExternal(
-            "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-          );
-        } catch {
-          // The dialog includes the manual path if this deep link is unavailable.
-        }
-
-        const granted = await waitUntil(
-          () => systemPreferences.isTrustedAccessibilityClient(false),
-          60_000,
-          1_000,
-        );
-        if (granted) return true;
-      }
-
-      return true;
-    }
-    const hasPermission = await ensureAccessibilityPermission();
+      },
+      showMessageBox: async (options) => await dialog.showMessageBox(options),
+      openSettings: async (url) => {
+        await shell.openExternal(url);
+      },
+      waitUntil,
+    });
     if (!hasPermission) {
       console.warn("Accessibility permission not granted, exiting");
       app.quit();

@@ -1,0 +1,36 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it } from "vitest";
+
+const root = path.join(__dirname, "..", "..");
+const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
+const readJson = (file: string) =>
+  JSON.parse(read(file)) as Record<string, unknown>;
+
+// An upstream sync can bring upstream's name back.
+describe("app identity", () => {
+  it("names the main package exile-emporium, without a productName", () => {
+    const pkg = readJson("main/package.json");
+    expect(pkg.name).toBe("exile-emporium");
+    expect(pkg).not.toHaveProperty("productName");
+  });
+
+  it("names the renderer package exile-emporium", () => {
+    expect(readJson("renderer/package.json").name).toBe("exile-emporium");
+  });
+
+  it("packages as Exile Emporium with its own app id and update feed", () => {
+    const builder = read("main/electron-builder.yml");
+    expect(builder).toContain("appId: io.github.foo-l.exile-emporium");
+    expect(builder).toContain('productName: "Exile Emporium"');
+    expect(builder).toContain("repo: Exile-Emporium");
+  });
+
+  it("keeps upstream's settings folder as the legacy folder, apart from its own", () => {
+    const legacy = /LEGACY_DATA_DIR = \["([^"]+)"/.exec(
+      read("main/src/host-files/ConfigStore.ts"),
+    )?.[1];
+    expect(legacy).toBe("exiled-exchange-2");
+    expect(legacy).not.toBe(readJson("main/package.json").name);
+  });
+});

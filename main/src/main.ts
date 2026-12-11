@@ -38,9 +38,9 @@ let tray: AppTray;
         const { response } = await dialog.showMessageBox({
           type: "warning",
           title: "Accessibility permission required",
-          message: "Exiled Exchange 2 needs Accessibility permission to run.",
+          message: "Exile Emporium needs Accessibility permission to run.",
           detail:
-            "In System Settings, open Privacy & Security > Accessibility and enable Exiled Exchange 2. You may need to unlock the settings and add the app with the + button. Granting access lets EE2 detect game hotkeys and copy item descriptions.",
+            "In System Settings, open Privacy & Security > Accessibility and enable Exile Emporium. You may need to unlock the settings and add the app with the + button. Granting access lets Exile Emporium detect game hotkeys and copy item descriptions.",
           buttons: ["Open Accessibility Settings", "Quit"],
           defaultId: 0,
           cancelId: 1,
@@ -141,11 +141,11 @@ let tray: AppTray;
             logger.write(
               poeWindow.isTracking
                 ? "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default."
-                : "info [GameWindow] No supported game window is open yet; EE2 attaches when one opens.",
+                : "info [GameWindow] No supported game window is open yet; Exile Emporium attaches when one opens.",
             );
           } else if (target.resolution === "permission-required") {
             logger.write(
-              "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart EE2 to detect and attach to the game window.",
+              "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart Exile Emporium to detect and attach to the game window.",
             );
           } else if (target.resolution === "unavailable") {
             logger.write(

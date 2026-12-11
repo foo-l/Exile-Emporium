@@ -53,7 +53,7 @@ Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux]
 
 This section does not describe 0.17.0-beta.1. For that build, see the notice at the top of this page.
 
-Exile Emporium has its own app id, installer and settings folder. On its first start it copies the settings of Kvan7's Exiled Exchange 2 once and leaves that app's settings unchanged. Both apps react to the same hotkeys, so quit one before you use the other. Installing the two side by side has not been tried on Windows or Linux.
+Exile Emporium has its own app id, installer and settings folder. On its first start it copies the settings of Kvan7's Exiled Exchange 2 once and leaves that app's settings unchanged. Both apps react to the same hotkeys, so quit one before you use the other. Installing the two side by side has not been tried.
 
 ## Optional: settings from Awakened PoE Trade
 

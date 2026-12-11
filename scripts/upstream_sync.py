@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Merge upstream's dev branch into a sync branch and open the pull request.
+"""Merge upstream's dev branch into a sync branch, push it and open an issue.
 
 Automates maintainers/upstream-sync.md. Standard library only. The merged tree
-is never run: no npm, no tests (the Test workflow does that in its own run).
+is never run: no npm, no tests. The script opens no pull request and merges
+nothing: a person opens the pull request from the branch, so its checks start.
 """
 
 import argparse
@@ -19,6 +20,8 @@ REPO = "foo-l/Exile-Emporium"
 UPSTREAM_URL = "https://github.com/Kvan7/Exiled-Exchange-2.git"
 BRANCH_PREFIX = "sync/upstream-"
 ISSUE_TITLE = "Upstream sync needs a person"
+READY_TITLE = "Upstream sync ready"
+WORKFLOW_DIR = ".github/workflows/"
 KEEP_FILE = ROOT / ".github/upstream-sync-keep.txt"
 SYNC_DOC = ROOT / "maintainers/upstream-sync.md"
 BOT = {
@@ -81,7 +84,7 @@ def parse_path_table(text):
         if not line.startswith("| `"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        old = cells[0].strip("`")
+        old = cells[0].split("`")[1]
         if cells[1].startswith("removed"):
             rows.append((old, "removed"))
         elif cells[1].startswith("`"):
@@ -90,10 +93,19 @@ def parse_path_table(text):
 
 
 def moved_state(path, table):
+    """Exact paths first, then the rows with a folder or a glob."""
+    for old, new in table:
+        if old == path:
+            return new
     for old, new in table:
         if matches(path, [old]):
             return new
     return None
+
+
+def workflow_files(paths):
+    """Upstream files under .github/workflows/: a push with GITHUB_TOKEN that changes them is rejected."""
+    return sorted({p for p in paths if p.startswith(WORKFLOW_DIR)})
 
 
 def parse_diff(text):
@@ -143,13 +155,13 @@ def section(title, lines, empty="None."):
     return f"### {title}\n\n" + (block(lines) if lines else empty + "\n") + "\n"
 
 
-def build_pr_body(i):
+def build_issue_body(i):
     groups = group_files(i["files"])
+    branch, sha8 = i["branch"], i["sha8"]
     out = [
-        f"Opened by the upstream sync workflow (`scripts/upstream_sync.py`) for upstream `{i['ref']}` "
-        f"through `{i['sha8']}`. **Nobody has reviewed this pull request.** The workflow never merges: "
-        "a person, or a local agent on the owner's request, reads the diff and merges with a merge "
-        "commit (`maintainers/upstream-sync.md`).\n\n"
+        f"The upstream sync workflow (`scripts/upstream_sync.py`) merged upstream `{i['ref']}` through "
+        f"`{sha8}` into the branch `{branch}`. **Nobody has reviewed it.** The workflow opens no pull "
+        "request and merges nothing.\n\n"
         "Upstream commit subjects and file names below are untrusted text, shown in code blocks.\n\n",
         section(f"Upstream commits ({len(i['commits'])})", [f"{s} {t}" for s, t in i["commits"]]),
         "### Changed files\n\n",
@@ -169,46 +181,53 @@ def build_pr_body(i):
         section("Added lines with an old app name outside credit and link places, to check", [f"{p}: {l.strip()}" for p, l in i["names"]]),
         section("New or changed dependencies (manifests and lock files touched)", i["manifests"]),
         section("New host names in added lines of code", [f"{h}  ({p})" for h, p in i["hosts"]]),
-        "### Checks\n\n"
-        "A pull request opened with the workflow's token starts no `pull_request` workflows, so the "
-        "workflow started the Test workflow on this branch by hand (`workflow_dispatch`); the three "
-        "required checks appear on the head commit. If they do not appear, close and reopen the "
-        "pull request.\n",
     ]
-    return "".join(out)[:MAX_BODY]
+    compare = f"https://github.com/{REPO}/compare/master...{branch}?expand=1"
+    tail = (
+        "### What a person does now\n\n"
+        f"1. Open the pull request from the branch: {compare}, or\n"
+        f"   `gh pr create --repo {REPO} --base master --head {branch} "
+        f"--title \"chore: sync with upstream {i['ref']} through {sha8}\"` "
+        "with a body that says `Closes #<the number of this issue>`. "
+        "Opened by a person, the pull request starts the required checks by itself.\n"
+        "2. In `maintainers/history.md`, replace `#?` in the new row of \"Upstream syncs\" by the pull request number.\n"
+        "3. Read the diff and follow `maintainers/upstream-sync.md` from step 3.\n"
+        "4. Merge with a merge commit, never squash or rebase, once the three required checks pass.\n"
+    )
+    return "".join(out)[: MAX_BODY - len(tail)] + "\n" + tail
 
 
-def build_issue_text(sha8, ref, conflicts):
+def build_person_text(sha8, ref, headline, items):
     return (
-        f"The upstream sync for `{ref}` through `{sha8}` has conflicts that the workflow does not settle. "
+        f"The upstream sync for `{ref}` through `{sha8}`: {headline} "
         "Nothing was pushed. A person or a local agent must do this sync by hand with "
-        "`maintainers/upstream-sync.md`.\n\nConflicting files (untrusted names):\n\n"
-        + block(conflicts)
+        "`maintainers/upstream-sync.md`.\n\nFiles (untrusted names):\n\n"
+        + block(items)
     )
 
 
-def add_history_row(text, number, sha8, prev, count):
+def add_history_row(text, sha8, prev, count):
     after = f"`{prev}`" if prev else "the previous sync"
     row = (
-        f"| #{number} | `{sha8}`, {count} commits after {after} | the GitHub checks of the pull request "
-        "| everything else: opened by the sync workflow, not reviewed when the row was written |"
+        f"| #? | `{sha8}`, {count} commits after {after} | the GitHub checks of the pull request "
+        "| everything else: prepared by the sync workflow, not reviewed when the row was written |"
     )
     lines = text.split("\n")
     start = lines.index("## Upstream syncs")
-    last = max(n for n in range(start, len(lines)) if lines[n].startswith("| #") or n == start)
+    last = start
     for n in range(start + 1, len(lines)):
         if lines[n].startswith("## "):
             break
-        if lines[n].startswith("| #"):
+        if lines[n].startswith("|"):
             last = n
     lines.insert(last + 1, row)
     return "\n".join(lines)
 
 
-def set_status_line(text, number, sha8, ref, prev):
+def set_status_line(text, sha8, ref, prev):
     new = (
-        f"- **Upstream:** the fork is 0 commits behind `upstream/{ref}` once the sync PR "
-        f"(#{number}, `{sha8}`) is merged; before it, `{prev or 'the previous sync'}`."
+        f"- **Upstream:** the fork is 0 commits behind `upstream/{ref}` once the sync pull request "
+        f"(`{sha8}`) is merged; before it, `{prev or 'the previous sync'}`."
     )
     return re.sub(r"^- \*\*Upstream:\*\*.*$", lambda _: new, text, count=1, flags=re.M)
 
@@ -220,9 +239,10 @@ def self_test():
     assert not matches("docs/README.md", whole) and not matches(".githubx/a", whole)
     g = group_files(["renderer/public/data/en/a.json", "dataParser/x.py", "main/src/a.ts", "docs/a.md", "ipc/t.ts"])
     assert g == {"game data": ["renderer/public/data/en/a.json", "dataParser/x.py"], "code": ["main/src/a.ts", "ipc/t.ts"], "other": ["docs/a.md"]}
-    table = parse_path_table("| a | b |\n| `docs/a.md` | `docs/f/a.md` (x) | d |\n| `Z.md` | removed (y) | d |\n| `img/*` | `images/*` | d |\n")
+    table = parse_path_table("| a | b |\n| `docs/a.md` | `docs/f/a.md` (x) | d |\n| `Z.md` | removed (y) | d |\n| `img/*` | `images/*` | d |\n| `img/map.png` | removed | d |\n| `d/` (unused) | removed: `x` | d |\n")
     assert moved_state("docs/a.md", table) == "docs/f/a.md" and moved_state("Z.md", table) == "removed"
     assert moved_state("img/x.png", table) == "images/*" and moved_state("q", table) is None
+    assert moved_state("img/map.png", table) == "removed" and moved_state("d/a", table) == "removed"
     diff = (
         "diff --git a/main/a.ts b/main/a.ts\n--- a/main/a.ts\n+++ b/main/a.ts\n@@ -1 +1,2 @@\n"
         "-fetch('https://old.example.com/x')\n+fetch('https://evil.example.org/x')\n+++ not a header\n"
@@ -234,20 +254,28 @@ def self_test():
     assert new_hosts(added, removed) == [("evil.example.org", "main/a.ts"), ("github.com", "main/a.ts")]
     nasty = "fix `x`\n```\n@everyone #1 <b>\u202e" + "a" * 500
     assert "`" not in clean(nasty) and "\n" not in clean(nasty) and len(clean(nasty)) == 200
-    body = build_pr_body({
-        "ref": "dev", "sha8": "abcd1234", "commits": [("abc1234", "evil ```\n@everyone")],
+    body = build_issue_body({
+        "ref": "dev", "sha8": "abcd1234", "branch": "sync/upstream-abcd1234", "commits": [("abc1234", "evil ```\n@everyone")],
         "files": ["a.md"], "kept": [(".github/x", "whole file")], "moved": [("docs/a.md", "docs/f/a.md")],
         "keep_clean": [], "names": [("a.md", "Exiled Exchange 2")], "manifests": ["main/package.json"],
         "hosts": [("h.example", "main/a.ts")],
     })
-    assert "Nobody has reviewed" in body and "workflow_dispatch" in body and "close and reopen" in body
-    assert body.count("```") % 2 == 0 and "evil '''" in body and "docs/a.md  ->  docs/f/a.md" in body
+    assert "Nobody has reviewed" in body and "opens no pull request" in body and "workflow_dispatch" not in body
+    assert "compare/master...sync/upstream-abcd1234?expand=1" in body and "gh pr create --repo foo-l/Exile-Emporium --base master --head sync/upstream-abcd1234" in body
+    assert "Closes #" in body and "merge commit" in body
+    assert body.count("```") % 2 == 0 and "evil " + "'" * 3 in body and "docs/a.md  ->  docs/f/a.md" in body
     assert "None." in body and "abc1234 evil" in body
-    assert "abcd1234" in build_issue_text("abcd1234", "dev", ["x/`y"]) and "x/'y" in build_issue_text("a", "dev", ["x/`y"])
+    huge = build_issue_body({**{k: [] for k in ("kept", "moved", "keep_clean", "names", "manifests", "hosts")}, "ref": "dev", "sha8": "a", "branch": "b", "commits": [], "files": ["x" * 190] * 5000})
+    assert len(huge) <= MAX_BODY and "What a person does now" in huge
+    assert "abcd1234" in build_person_text("abcd1234", "dev", "h.", ["x/`y"]) and "x/'y" in build_person_text("a", "dev", "h.", ["x/`y"])
+    assert workflow_files(["a/b", ".github/workflows/x.yml", ".github/ISSUE_TEMPLATE/a.yml", ".github/workflows/x.yml"]) == [".github/workflows/x.yml"]
+    assert workflow_files([]) == [] and workflow_files(["scripts/x.py"]) == []
     hist = "## Upstream syncs\n\n| PR |\n| -- |\n| #1 | `aaaaaaaa`, x |\n\n## Next\n| #9 |\n"
-    out = add_history_row(hist, 5, "bbbbbbbb", "aaaaaaaa", 3)
-    assert out.index("| #5 | `bbbbbbbb`, 3 commits after `aaaaaaaa`") == out.index("| #1 |") + len("| #1 | `aaaaaaaa`, x |\n")
-    assert "- **Upstream:** the fork is 0 commits behind `upstream/dev` once the sync PR (#5, `bbbbbbbb`)" in set_status_line("a\n- **Upstream:** old\nb", 5, "bbbbbbbb", "dev", "aaaaaaaa")
+    out = add_history_row(hist, "bbbbbbbb", "aaaaaaaa", 3)
+    assert out.index("| #? | `bbbbbbbb`, 3 commits after `aaaaaaaa`") == out.index("| #1 |") + len("| #1 | `aaaaaaaa`, x |\n")
+    empty = add_history_row("## Upstream syncs\n\n| PR |\n| -- |\n\n## Next\n| #9 |\n", "bbbbbbbb", None, 3)
+    assert empty.index("| #? |") < empty.index("## Next") and empty.index("| -- |") < empty.index("| #? |")
+    assert "- **Upstream:** the fork is 0 commits behind `upstream/dev` once the sync pull request (`bbbbbbbb`)" in set_status_line("a\n- **Upstream:** old\nb", "bbbbbbbb", "dev", "aaaaaaaa")
     print("self-test passed")
 
 
@@ -255,8 +283,8 @@ def self_test():
 
 
 def run(args, cwd=ROOT, token=None, check=True):
-    # the token reaches only the calls that push or use the API
-    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
+    # the token reaches only the gh calls and the push, as GH_TOKEN; no subprocess sees SYNC_TOKEN
+    env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "SYNC_TOKEN")}
     env.update(BOT)
     if token:
         env["GH_TOKEN"] = token
@@ -314,23 +342,38 @@ def settle(wd, path, stages, whole, hunks, table):
     return ("left", path)
 
 
-def existing_work(token, repo):
-    prs = gh(token, "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "headRefName", "--jq", ".[].headRefName")
-    refs = gh(token, "api", f"repos/{repo}/git/matching-refs/heads/{BRANCH_PREFIX}", "--jq", ".[].ref")
-    return [b for b in (prs + refs).split() if BRANCH_PREFIX in b]
+def existing_work(token, repo, sha8):
+    """("waiting", what) when a sync is waiting for a person, ("stray", branches) for a branch with
+    nothing that waits on it, None when the way is free."""
+    prs = gh(token, "pr", "list", "--repo", repo, "--state", "open", "--limit", "100", "--json", "headRefName", "--jq", ".[].headRefName").split()
+    prs = [b for b in prs if b.startswith(BRANCH_PREFIX)]
+    ready = open_issues(token, repo, READY_TITLE)
+    person = [n for n in open_issues(token, repo, ISSUE_TITLE) if sha8 in issue_text(token, repo, n)]
+    if prs or ready or person:
+        return "waiting", [*prs, *[f"issue {n}" for n in ready + person]]
+    refs = gh(token, "api", f"repos/{repo}/git/matching-refs/heads/{BRANCH_PREFIX}", "--jq", ".[].ref").split()
+    return ("stray", [r.removeprefix("refs/heads/") for r in refs]) if refs else None
 
 
-def report_conflicts(token, repo, sha8, ref, conflicts, dry):
-    text = build_issue_text(sha8, ref, conflicts)
+def open_issues(token, repo, prefix):
+    jq = f'.[] | select(.title | startswith("{prefix}")) | .number'
+    return gh(token, "issue", "list", "--repo", repo, "--state", "open", "--search", f'"{prefix}" in:title', "--json", "number,title", "--jq", jq).split()
+
+
+def issue_text(token, repo, number):
+    return gh(token, "issue", "view", number, "--repo", repo, "--json", "title,comments", "--jq", '[.title, .comments[].body] | join("\n")')
+
+
+def report_person(token, repo, sha8, ref, headline, items, dry):
+    """One issue "needs a person"; a comment on the open one when it does not name sha8 yet."""
+    text = build_person_text(sha8, ref, headline, items)
     print(f"--- issue text ---\n{text}")
     if dry:
         return
-    issues = gh(token, "issue", "list", "--repo", repo, "--state", "open", "--search", f'"{ISSUE_TITLE}" in:title', "--json", "number,title", "--jq", ".[] | select(.title | startswith(\"" + ISSUE_TITLE + "\")) | .number").split()
+    issues = open_issues(token, repo, ISSUE_TITLE)
     if not issues:
         gh(token, "issue", "create", "--repo", repo, "--title", f"{ISSUE_TITLE}: upstream {ref} through {sha8}", "--body", text)
-        return
-    seen = gh(token, "issue", "view", issues[0], "--repo", repo, "--json", "title,comments", "--jq", "[.title, .comments[].body] | join(\"\\n\")")
-    if sha8 in seen:
+    elif sha8 in issue_text(token, repo, issues[0]):
         print(f"issue {issues[0]} already names {sha8}; nothing to add")
     else:
         gh(token, "issue", "comment", issues[0], "--repo", repo, "--body", text)
@@ -358,9 +401,21 @@ def sync(args):
     if not ahead:
         return print("nothing to sync")
     print(f"upstream {ref} is {ahead} commits ahead, head {sha8}")
-    if open_work := existing_work(token, repo):
-        return print(f"one sync at a time: {', '.join(open_work)} exists; stopping")
     branch = f"{BRANCH_PREFIX}{sha8}"
+    if work := existing_work(token, repo, sha8):
+        kind, items = work
+        if kind == "waiting":
+            return print(f"a sync is waiting ({', '.join(items)}); stopping")
+        return report_person(
+            token, repo, sha8, ref, "a sync branch is left behind and nothing waits on it. "
+            "Delete the branch to let the sync run again.", items, dry,
+        )
+    touched = workflow_files(git(ROOT, "log", "--name-only", "--format=", f"{base}..{sha}", "--", WORKFLOW_DIR).stdout.splitlines())
+    if touched:
+        return report_person(
+            token, repo, sha8, ref, "upstream commits change workflow files, which a push with the "
+            "workflow token cannot carry.", touched, dry,
+        )
     whole, hunks = parse_keep(KEEP_FILE.read_text())
     table = parse_path_table(SYNC_DOC.read_text())
 
@@ -389,7 +444,9 @@ def merge_and_open(args, wd, base, sha, branch, whole, hunks, table, token, repo
         {"kept": kept, "moved": moved, "left": left}[kind].append(item)
     if left:
         git(wd, "merge", "--abort")
-        return report_conflicts(token, repo, sha8, ref, left, dry)
+        return report_person(
+            token, repo, sha8, ref, "there are conflicts that the workflow does not settle.", left, dry,
+        )
 
     git(wd, "commit", "-q", "-m", f"Merge upstream {ref} through {sha8}")
     head = git(wd, "rev-parse", "HEAD").stdout.strip()
@@ -397,45 +454,44 @@ def merge_and_open(args, wd, base, sha, branch, whole, hunks, table, token, repo
     added, removed = parse_diff(git(wd, "diff", "-U0", "--no-color", base, head).stdout)
     kept_paths = {p for p, _ in kept} | {p for p, _ in moved}
     commits = [tuple(l.split(" ", 1)) for l in git(wd, "log", "--no-merges", "--reverse", "--format=%h %s", f"{base}..{sha}").stdout.splitlines()]
-    body = build_pr_body({
-        "ref": ref, "sha8": sha8, "commits": commits, "files": files, "kept": kept, "moved": moved,
+    body = build_issue_body({
+        "ref": ref, "sha8": sha8, "branch": branch, "commits": commits, "files": files, "kept": kept, "moved": moved,
         "keep_clean": [f for f in files if f not in kept_paths and matches(f, whole + hunks)],
         "names": old_name_lines(added),
         "manifests": [f for f in files if MANIFEST.search(f) or LOCKFILE.search(f)]
         + [f"{p}: {l.strip()}" for p, ls in added.items() if MANIFEST.search(p) for l in ls],
         "hosts": new_hosts(added, removed),
     })
-    title = f"chore: sync with upstream {ref} through {sha8}"
-    print(f"--- pull request: {title} ---\n{body}")
+    title = f"{READY_TITLE}: {ref} through {sha8}"
+    print(f"--- issue: {title} ---\n{body}")
 
-    number = "0"
-    if not dry:
-        git_push(wd, branch, token)
-        body_file = Path(tempfile.mkdtemp()) / "body.md"
-        body_file.write_text(body)
-        url = gh(token, "pr", "create", "--repo", repo, "--base", "master", "--head", branch, "--title", title, "--body-file", str(body_file)).strip()
-        number = url.rsplit("/", 1)[-1]
     prev = last_synced(wd)
     count = git(wd, "rev-list", "--count", "--no-merges", f"{prev}..{sha}", check=False).stdout.strip() if prev else ""
     for rel, edit in (
-        ("maintainers/history.md", lambda t: add_history_row(t, number, sha8, prev, count or "some")),
-        ("maintainers/status.md", lambda t: set_status_line(t, number, sha8, ref, prev)),
+        ("maintainers/history.md", lambda t: add_history_row(t, sha8, prev, count or "some")),
+        ("maintainers/status.md", lambda t: set_status_line(t, sha8, ref, prev)),
     ):
         path = Path(wd) / rel
         path.write_text(edit(path.read_text()))
     git(wd, "add", "maintainers/history.md", "maintainers/status.md")
     git(wd, "commit", "-q", "-m", "docs: record the upstream sync")
     print(git(wd, "diff", "--stat", "HEAD~1", "HEAD").stdout)
-    if not dry:
-        git_push(wd, branch, token)
-        # a pull request opened with GITHUB_TOKEN starts no pull_request workflows
-        gh(token, "workflow", "run", "test.yml", "--repo", repo, "--ref", branch)
-        print(f"opened pull request {number} and started the Test workflow on {branch}")
+    if dry:
+        return
+    git_push(wd, branch, token)
+    try:
+        body_file = Path(tempfile.mkdtemp()) / "body.md"
+        body_file.write_text(body)
+        url = gh(token, "issue", "create", "--repo", repo, "--title", title, "--body-file", str(body_file)).strip()
+    except SystemExit:
+        git_push(wd, branch, token, delete=True)  # no issue, so nothing would tell anyone about the branch
+        raise
+    print(f"pushed {branch}; opened {url}")
 
 
-def git_push(wd, branch, token):
+def git_push(wd, branch, token, delete=False):
     helper = ["-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential"]
-    run(["git", *NO_HOOKS, *helper, "push", "origin", branch], cwd=wd, token=token)
+    run(["git", *NO_HOOKS, *helper, "push", "origin", *(["--delete"] if delete else []), branch], cwd=wd, token=token, check=not delete)
 
 
 def main():

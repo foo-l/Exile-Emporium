@@ -15,6 +15,12 @@ repos:
         language: python
         files: \.(js|md|yml|json)$
 
+    -   id: no-merge-in-automation
+        name: No merge command and no pull-request write in workflows and scripts
+        entry: 'gh\s+pr\s+merge|enablePullRequestAutoMerge|mergePullRequest|pulls/[^\s/"'']+/merge|pull-requests:\s*write'
+        language: pygrep
+        files: ^(\.github/workflows/|\.github/actions/|scripts/)
+
     -   id: lint-fix-main
         name: Lint Fix Main Project
         entry: npm run fix --prefix ./main

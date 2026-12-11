@@ -2,18 +2,16 @@ name: Upstream sync
 
 # GitHub has no event for a push to a repository one does not own, so a cheap
 # poll stands in for it: one API call every 30 minutes that ends the run in a
-# few seconds when upstream has nothing new. A real event source can start the
-# run at once with a repository_dispatch of type upstream-push.
+# few seconds when upstream has nothing new. The run pushes a branch and opens
+# an issue. It opens no pull request and merges nothing: a person does that.
 on:
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [upstream-push]
 
 permissions: {}
 
-# One sync at a time; a run that is waiting is not cancelled.
+# one run at a time; a newer queued run replaces an older queued one
 concurrency:
   group: upstream-sync
   cancel-in-progress: false
@@ -26,30 +24,45 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # push the sync branch
-      pull-requests: write # open the pull request
-      issues: write # report a conflict that needs a person
-      actions: write # start the Test workflow on the branch
+      issues: write # open the "ready" issue or report a conflict that needs a person
     steps:
       # before any checkout: master...Kvan7:dev counts the commits of upstream dev that master lacks
-      - name: Is upstream ahead?
+      - name: Is upstream ahead, and is a sync already waiting?
         id: compare
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           ahead=$(gh api "repos/${REPO}/compare/master...Kvan7:dev" --jq .ahead_by)
-          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
-          if [ "${ahead}" = "0" ]; then echo "nothing to sync"; else echo "upstream dev is ${ahead} commits ahead"; fi
-      - if: steps.compare.outputs.ahead != '0'
+          if [ "${ahead}" = "0" ]; then
+            echo "nothing to sync"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          branches=$(gh api "repos/${REPO}/git/matching-refs/heads/sync/upstream-" --jq length)
+          waiting=0
+          if [ "${branches}" != "0" ]; then
+            ready=$(gh issue list --repo "${REPO}" --state open --search '"Upstream sync ready" in:title' --json title --jq '[.[] | select(.title | startswith("Upstream sync ready"))] | length')
+            prs=$(gh pr list --repo "${REPO}" --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("sync/upstream-"))] | length')
+            waiting=$((ready + prs))
+          fi
+          if [ "${waiting}" != "0" ]; then
+            echo "upstream dev is ${ahead} commits ahead; a sync is already waiting"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "upstream dev is ${ahead} commits ahead"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.run == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: master
           fetch-depth: 0
           persist-credentials: false
-      - if: steps.compare.outputs.ahead != '0'
+      - if: steps.compare.outputs.run == 'true'
         run: python3 scripts/upstream_sync.py --self-test
       # the token is read by the script only for the calls that push or use the API
-      - if: steps.compare.outputs.ahead != '0'
+      - if: steps.compare.outputs.run == 'true'
         env:
           SYNC_TOKEN: ${{ github.token }}
         run: python3 scripts/upstream_sync.py

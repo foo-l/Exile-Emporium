@@ -68,6 +68,13 @@ export class FileWriter {
           this.logger.write("error [FileWriter] Invalid session start event.");
           return;
         }
+        // The name is typed in the library widget: refuse "../", folders and absolute paths.
+        if (path.basename(e.name) !== e.name) {
+          this.logger.write(
+            "error [FileWriter] Session name must not contain a path.",
+          );
+          return;
+        }
 
         await this.writeSessionStart(e.name, e.header);
       } else {

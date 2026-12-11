@@ -152,15 +152,11 @@ describe("FileWriter", () => {
     },
   );
 
-  // bug: the session name is joined into the path as given, so "../" leaves the output folder
-  it.fails(
-    "keeps a session named ../../evil inside the output folder",
-    async () => {
-      const { write } = await createWriter(true, path.join(dir, "a", "b"));
-      await write(start("../../evil", "a,b"));
-      await write(end);
+  it("keeps a session named ../../evil inside the output folder", async () => {
+    const { write } = await createWriter(true, path.join(dir, "a", "b"));
+    await write(start("../../evil", "a,b"));
+    await write(end);
 
-      expect(existsSync(path.join(dir, "evil.csv"))).toBe(false);
-    },
-  );
+    expect(existsSync(path.join(dir, "evil.csv"))).toBe(false);
+  });
 });

@@ -2,6 +2,10 @@ import path from "path";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { makeIndexFilesPlugin } from "./src/assets/vite-plugin-make-indexes";
+import { cssLicensesPlugin } from "./src/assets/vite-plugin-css-licenses";
+
+// the licence texts of the bundled packages; electron-builder ships it in resources/licenses
+const LICENSE_FILE = "licenses.md";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -9,6 +13,7 @@ export default defineConfig({
     target: "esnext",
     assetsInlineLimit: 0,
     sourcemap: true,
+    license: { fileName: LICENSE_FILE },
   },
   optimizeDeps: {
     esbuildOptions: { target: "esnext" },
@@ -22,6 +27,7 @@ export default defineConfig({
       },
     }),
     makeIndexFilesPlugin(),
+    cssLicensesPlugin(LICENSE_FILE),
   ],
   resolve: {
     alias: {

@@ -7,6 +7,7 @@ npmRebuild: false
 toolsets:
   appimage: 1.0.3
 artifactBuildCompleted: "build/apprun-patch.test.mjs"
+afterPack: "build/check-resources.mjs"
 afterSign: "build/mac-requirement.mjs"
 files:
   - "package.json"
@@ -18,6 +19,18 @@ files:
 extraResources:
   - from: "build/cv-ocr"
     to: "cv-ocr"
+  - from: "../LICENSE"
+    to: "licenses/LICENSE.txt"
+  - from: "../THIRD_PARTY_NOTICES.md"
+    to: "licenses/THIRD_PARTY_NOTICES.md"
+  - from: "dist/licenses.md"
+    to: "licenses/main-licenses.md"
+  - from: "../renderer/dist/licenses.md"
+    to: "licenses/renderer-licenses.md"
+  - from: "third-party-licenses/OFL-1.1-Exo-2.txt"
+    to: "licenses/OFL-1.1-Exo-2.txt"
+  - from: "third-party-licenses/CC-BY-4.0.txt"
+    to: "licenses/CC-BY-4.0.txt"
 extraMetadata:
   main: "main.js"
 nsis:

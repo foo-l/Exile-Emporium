@@ -6,6 +6,7 @@ import { createHash } from 'crypto'
 import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
+import { bundledLicences } from './licenses.mjs'
 import { unzip } from './unzip.mjs'
 
 const isDev = !process.argv.includes('--prod')
@@ -86,7 +87,8 @@ const visionBuild = await esbuild.build({
   entryPoints: ['src/vision/link-worker.ts'],
   bundle: true,
   platform: 'node',
-  outfile: 'dist/vision.js'
+  outfile: 'dist/vision.js',
+  metafile: true
 })
 
 const mainContext = await esbuild.context({
@@ -96,6 +98,7 @@ const mainContext = await esbuild.context({
   platform: 'node',
   external: ['electron', 'uiohook-napi', 'electron-overlay-window'],
   outfile: 'dist/main.js',
+  metafile: true,
   define: {
     'process.env.STATIC': (isDev) ? '"../build/icons"' : '"."',
     'process.env.VITE_DEV_SERVER_URL': (isDev) ? '"http://localhost:5173"' : 'null'
@@ -113,6 +116,8 @@ const mainContext = await esbuild.context({
 if (isDev) {
   await mainContext.watch()
 } else {
-  await mainContext.rebuild()
+  const mainBuild = await mainContext.rebuild()
   mainContext.dispose()
+  // electron-builder ships it in resources/licenses
+  await fs.writeFile('dist/licenses.md', bundledLicences([visionBuild.metafile, mainBuild.metafile]))
 }

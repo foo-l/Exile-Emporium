@@ -1,0 +1,55 @@
+name: Upstream sync
+
+# GitHub has no event for a push to a repository one does not own, so a cheap
+# poll stands in for it: one API call every 30 minutes that ends the run in a
+# few seconds when upstream has nothing new. A real event source can start the
+# run at once with a repository_dispatch of type upstream-push.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [upstream-push]
+
+permissions: {}
+
+# One sync at a time; a run that is waiting is not cancelled.
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Upstream sync
+    if: github.repository == 'foo-l/Exile-Emporium'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the sync branch
+      pull-requests: write # open the pull request
+      issues: write # report a conflict that needs a person
+      actions: write # start the Test workflow on the branch
+    steps:
+      # before any checkout: master...Kvan7:dev counts the commits of upstream dev that master lacks
+      - name: Is upstream ahead?
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ahead=$(gh api "repos/${REPO}/compare/master...Kvan7:dev" --jq .ahead_by)
+          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
+          if [ "${ahead}" = "0" ]; then echo "nothing to sync"; else echo "upstream dev is ${ahead} commits ahead"; fi
+      - if: steps.compare.outputs.ahead != '0'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+      - if: steps.compare.outputs.ahead != '0'
+        run: python3 scripts/upstream_sync.py --self-test
+      # the token is read by the script only for the calls that push or use the API
+      - if: steps.compare.outputs.ahead != '0'
+        env:
+          SYNC_TOKEN: ${{ github.token }}
+        run: python3 scripts/upstream_sync.py

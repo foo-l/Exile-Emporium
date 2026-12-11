@@ -1,0 +1,23 @@
+# Files where an upstream merge conflict is settled with the fork's side.
+# Read by scripts/upstream_sync.py; the procedure is maintainers/upstream-sync.md.
+# One pattern per line. A trailing "/" is a folder prefix, anything else is a
+# glob (fnmatch; "*" also matches "/"). A fork-side deletion is kept too.
+# A leading "~" settles only the conflicting parts of the file with the fork's
+# side and keeps every other upstream change in it.
+
+.github/
+README.md
+AGENTS.md
+CHANGELOG.md
+AI_POLICY.md
+maintainers/
+main/electron-builder.yml
+main/src/AppUpdater.ts
+dataParser/tests/conftest.py
+dataParser/requirements-dev.txt
+
+# the version fields live in the same files as upstream's dependency changes
+~main/package.json
+~main/package-lock.json
+~docs/.vitepress/config.js
+~dataParser/pyproject.toml

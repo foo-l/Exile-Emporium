@@ -1,6 +1,23 @@
 # Upstream sync
 
-How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. Two scheduled cloud agents follow this file: one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch. The second one is disabled after that week. A person or an agent can follow it by hand at any time.
+How changes from the original project, [`Kvan7/Exiled-Exchange-2`](https://github.com/Kvan7/Exiled-Exchange-2), come into this fork. The workflow [`upstream-sync.yml`](../.github/workflows/upstream-sync.yml) runs steps 1, 2 and 5 and the mechanical part of step 3 with [`scripts/upstream_sync.py`](../scripts/upstream_sync.py). It starts every 30 minutes (minutes 17 and 47, a poll, because GitHub has no event for a push to a repository one does not own), by hand (`workflow_dispatch`), or by a `repository_dispatch` of type `upstream-push`. A person or an agent can follow this file by hand at any time.
+
+## Who does what
+
+The workflow:
+
+- asks the compare endpoint whether upstream `dev` has commits that `master` lacks, and ends in seconds when it has none;
+- stops when a `sync/upstream-*` branch or pull request exists (one sync at a time);
+- merges upstream `dev` into `sync/upstream-<short sha>`, settles the conflicts that the list in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt) covers by taking the fork's side, and keeps the fork's state for a file that upstream changed and the fork moved or removed (listed in the pull request text, with the new path from the path table below);
+- on any other conflict pushes nothing and opens one issue (or comments on the open one) that says a person or a local agent must do the sync by hand;
+- otherwise pushes the branch, opens the pull request with its text (commits, changed files, kept files, old names, dependencies, new host names), adds the row in `history.md` and the `Upstream` line in `status.md`, and starts the Test workflow on the branch, because a pull request opened with `GITHUB_TOKEN` starts no `pull_request` workflows.
+
+The workflow never merges and never runs the merged code. A person, or a local agent on the owner's request, does what is left:
+
+- reads the diff and the pull request text, as in step 6, with the lists in the text as the places to look;
+- makes the adaptations the script cannot, such as the list of nameless uniques in the data contract test after a data update, the new keys for `app-i18n-gaps.json`, a change ported to a moved file, and a change that goes against a product rule;
+- runs the checks of step 4 that the GitHub checks do not cover;
+- merges with a merge commit once the three required checks pass.
 
 Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
@@ -8,7 +25,7 @@ Read [`AGENTS.md`](../AGENTS.md) first. Its rules apply to every step here.
 
 - Upstream is read-only. Fetch from it. Never push to it, comment on it, or open an issue or pull request there.
 - Changes reach `master` only through a pull request on `foo-l/Exile-Emporium`.
-- One sync at a time: a run first checks for an open sync pull request (step 1) or a `sync/upstream-` branch that an earlier run left on the fork (`git ls-remote --heads origin 'sync/upstream-*'`), and continues that one instead of opening a second.
+- One sync at a time: a run first checks for an open sync pull request (step 1) or a `sync/upstream-` branch that an earlier run left on the fork (`git ls-remote --heads origin 'sync/upstream-*'`). The workflow then stops; a person continues that one instead of opening a second.
 - A sync pull request is merged with a merge commit. Never squash or rebase it: the next run knows what is already in the fork from the commit history.
 - Merge only when every check on the pull request has passed and the final diff has been read. If anything is unclear, leave the pull request open as a draft with a comment that says what is unclear.
 - In pull request text, write "upstream issue 123" or "upstream pull request 123", not `#123`, and do not write `@name`.
@@ -50,14 +67,11 @@ Read each upstream commit and its diff. For each one, choose and write down:
 
 Check for duplicates before taking a fix: search [`maintainers/archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md) and `git log --grep` on the fork for the same issue, and read the fork's current code at that place. If the fork solved the same problem another way, keep the fork's solution and take only the upstream tests that still apply.
 
-Always keep the fork's side for:
+Always keep the fork's side for the files in [`.github/upstream-sync-keep.txt`](../.github/upstream-sync-keep.txt). The workflow reads that list; it is the only place that names them. It covers `.github/`, `README.md`, `AGENTS.md`, `CHANGELOG.md`, `AI_POLICY.md` (which this fork removed), `maintainers/`, the release and update settings (`main/electron-builder.yml`, `main/src/AppUpdater.ts`) and the fork's dataParser test setup (`conftest.py`, `requirements-dev.txt`). Four files with a leading `~` there settle only their conflicting parts with the fork's side: they hold a version, and upstream's dependency changes in them must still come in. Check them by hand. The rest cannot be a file list:
 
-- `.github/` (workflows, issue templates, funding, dependabot)
-- `README.md`, `AGENTS.md`, `CHANGELOG.md`, and the documentation site's links and names
-- the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
-- `AI_POLICY.md`, which this fork removed
-- release and update settings: `main/electron-builder.yml`, `main/src/AppUpdater.ts`, and every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
-- the fork's dataParser test setup: `dataParser/tests/conftest.py`, the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, `dataParser/requirements-dev.txt`, and the fork's fixes to the tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
+- the documentation site's links and names
+- every version field that `scripts/check-versions.py` compares (`version` in `main/package.json`, `version` and `packages[""].version` in `main/package-lock.json`, `appVersion` in `docs/.vitepress/config.js`, the README, and the bug form), so an upstream version bump does not change the fork's version
+- the `[project]`, `[dependency-groups]` and pytest parts of `dataParser/pyproject.toml`, and the fork's fixes to the dataParser tests (the `gamedata` marker, skips for expected files that were never committed, `os.path.join` paths)
 - anything that would go against the product rules in `AGENTS.md` (OCR off by default, no separate capture action, no Italian in parts, GeForce NOW only)
 - the fork's name, Exile Emporium, wherever upstream writes "Exiled Exchange 2", "EE2", "exiled-exchange-2" or "流亡交易所" as the app's name: `renderer/public/data/*/app_i18n.json`, `renderer/index.html`, `renderer/src/web/settings/about.vue`, `renderer/src/web/overlay/LoadingAnimation.vue`, `renderer/src/web/price-check/PriceCheckWindow.vue`, `renderer/src/web/library/settings-library.vue`, `main/electron-builder.yml`, `main/package.json`, `renderer/package.json`, the root `package.json`, `main/src/main.ts`, `main/src/AppTray.ts`, `main/src/windowing/OverlayWindow.ts`, `README.md` and `docs/`. Take upstream's change to the rest of those lines. Tests fail when the old name comes back, but only for some of these files. `renderer/specs/app-name.test.ts` reads `renderer/index.html` and the `app_i18n.json` files. `main/specs/app-identity.test.ts` reads `name` in `main/package.json` and `renderer/package.json`, `appId`, `productName` and `repo` in `main/electron-builder.yml`, and `main/src/main.ts`, `main/src/AppTray.ts` and `main/src/windowing/OverlayWindow.ts`. `renderer/e2e/settings.e2e.ts` reads the name on the About page. `LoadingAnimation.vue`, `PriceCheckWindow.vue`, `settings-library.vue`, the root `package.json`, `README.md` and `docs/` have no such test, and upstream can add the name in a file that is not listed here. So, when the merge has no conflicts left, search the lines it adds: `git diff origin/master | grep -E '^\+.*(Exiled Exchange 2|EE2|exiled-exchange-2|流亡交易所)'`. A hit that names upstream's app or repository stays
 

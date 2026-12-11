@@ -15,7 +15,7 @@ The map mod check shown inside the item info widget for map-like items: the user
 - Marked mods are saved by matcher string. A saved matcher with a `d`, `w` or `g` decision in the current profile that `STAT_BY_MATCH_STR` no longer finds is shown as outdated (`isOutdated`), so changing matcher text in the generated stat data affects saved configs.
 - The editor lists mods from `STATS_ITERATOR("AreaMods")` with the `fromAreaMods`, `fromUberAreaMods` and `fromHeistAreaMods` flags of the generated stat data.
 - Defaults for `MapCheckConfig` are in `initInstance` of `WidgetItemCheck.vue`; its migrations are item-check steps in `upgradeConfig`.
-- Strings use `map_check.*` keys in `app_i18n.json`. User docs: `docs/map-check.md`.
+- Strings use `map_check.*` keys in `app_i18n.json`. User docs: `docs/features/map-check.md`.
 
 ## Tests
 

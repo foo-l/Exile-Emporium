@@ -12,7 +12,7 @@ The XP tracker widget (`experience-tracker`): shows the experience penalty of th
 
 - `settings-leveling.vue` sits in the global menu of `menuByType` in `renderer/src/web/settings/SettingsWindow.vue`, not on a per-widget page.
 - The widget needs `readClientLog`, a top-level config field that is off by default. A watch in `SettingsWindow.vue` hides the widget from the menu while it is off; update it if the widget type changes.
-- Settings strings use the `leveling` namespace (`useI18nNs`) in `app_i18n.json`; the log file and opt-in labels reuse `settings.*` keys. User docs: `docs/xp-tracker.md`.
+- Settings strings use the `leveling` namespace (`useI18nNs`) in `app_i18n.json`; the log file and opt-in labels reuse `settings.*` keys. User docs: `docs/features/xp-tracker.md`.
 
 ## Tests
 

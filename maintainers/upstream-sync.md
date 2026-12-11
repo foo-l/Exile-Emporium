@@ -107,6 +107,34 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | `exiled-exchange-2.code-workspace` | removed | 2026-12-11 |
 | `dataParser/ee2-data-builder.code-workspace` | removed | 2026-12-11 |
 | `dataParser/copymain.sh` | removed (copied into the original maintainer's folders) | 2026-12-11 |
+| `docs/download.md` | `docs/guide/download.md` | 2026-12-11 |
+| `docs/quick-start.md` | `docs/guide/quick-start.md` | 2026-12-11 |
+| `docs/price-check.md` | `docs/features/price-check.md` | 2026-12-11 |
+| `docs/item-info.md` | `docs/features/item-info.md` | 2026-12-11 |
+| `docs/map-check.md` | `docs/features/map-check.md` | 2026-12-11 |
+| `docs/stash-search.md` | `docs/features/stash-search.md` | 2026-12-11 |
+| `docs/chat-commands.md` | `docs/features/chat-commands.md` | 2026-12-11 |
+| `docs/ocr-guide.md` | `docs/features/ocr.md` | 2026-12-11 |
+| `docs/widgets.md` | `docs/features/widgets.md` | 2026-12-11 |
+| `docs/extra-widgets.md` | `docs/features/widgets.md` (merged after the widget controls) | 2026-12-11 |
+| `docs/xp-tracker.md` | `docs/features/xp-tracker.md` | 2026-12-11 |
+| `docs/item-data.md` | `docs/features/item-data.md` | 2026-12-11 |
+| `docs/client-log-parser.md` | `docs/features/client-log.md` | 2026-12-11 |
+| `docs/issues.md` | `docs/troubleshooting/index.md` | 2026-12-11 |
+| `docs/invalid-json.md` | `docs/troubleshooting/index.md` (merged as its last section) | 2026-12-11 |
+| `docs/nothing-happens.md` | `docs/troubleshooting/nothing-happens.md` | 2026-12-11 |
+| `docs/no-item-mods.md` | `docs/troubleshooting/no-stats.md` | 2026-12-11 |
+| `docs/failed-load-leagues.md` | `docs/troubleshooting/leagues.md` | 2026-12-11 |
+| `docs/private-leagues.md` | `docs/troubleshooting/private-leagues.md` | 2026-12-11 |
+| `docs/complex-query.md` | `docs/troubleshooting/complex-query.md` | 2026-12-11 |
+| `docs/faq.md` | `docs/troubleshooting/faq.md` | 2026-12-11 |
+| `docs/cmd-flags.md` | `docs/reference/command-line.md` | 2026-12-11 |
+| `docs/index-page.md` | removed (the sidebar lists every page) | 2026-12-11 |
+| `docs/features.md` | removed (a screenshot gallery linking the feature pages) | 2026-12-11 |
+| `docs/.vitepress/LargeDemo.csv` | removed | 2026-12-11 |
+| `docs/reference-images/*` | `docs/images/*` | 2026-12-11 |
+| `docs/reference-images/*.pdn` | removed | 2026-12-11 |
+| `docs/reference-images/` (unused images) | removed: `DefaultMapRollSearch`, `DumpSortSettings`, `StashSearch1` to `StashSearch4`, `StashSearchSettings1`, `Stopwatch`, `XpWidget2`, `anoint`, `axeWeapon`, `bulk`, `cheatSheetSynd`, `eleRes`, `example-item`, `example-item-window`, `map`, `minCheatSheet`, `toolbar-config` (all `.png`) | 2026-12-11 |
 
 ## Not covered
 

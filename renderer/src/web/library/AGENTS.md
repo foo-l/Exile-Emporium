@@ -14,7 +14,7 @@ The item data widget (`library`), an alpha feature: during a session, each item 
 - In `renderer/src/web/settings/SettingsWindow.vue`, `menuByType` opens `settings-library.vue` and a watch shows or hides the widget with the alpha toggle of `renderer/src/web/settings/general.vue`.
 - Sessions and lines go to main as `CLIENT->MAIN::write-data` (`session`, `log-item`); `main/src/host-files/FileWriter.ts` writes only while `libraryAlpha` is on in the host config.
 - `getConfigForHost` in `renderer/src/web/Config.ts` turns `logItemKey` into a `copy-item` shortcut (target `log-item`) and passes `libraryOutputPath` to main.
-- Translated strings use the `library` namespace in `app_i18n.json`. User docs: `docs/item-data.md`.
+- Translated strings use the `library` namespace in `app_i18n.json`. User docs: `docs/features/item-data.md`.
 
 ## Tests
 

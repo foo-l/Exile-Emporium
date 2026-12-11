@@ -10,7 +10,7 @@ const { theme } = useData()
 
 # Download
 
-> **0.17.0-beta.1 was published before the rename to Exile Emporium.** Its files and the app itself still say Exiled Exchange 2, and it uses the settings folder `exiled-exchange-2`, the same one as Kvan7's Exiled Exchange 2. The next pre-release carries the name Exile Emporium.
+> **0.17.0-beta.1 was published before the rename to Exile Emporium.** Its files and the app itself still say Exiled Exchange 2, and it uses the settings folder `exiled-exchange-2`, the same one as Kvan7's Exiled Exchange 2. Its installer has the same identity as Kvan7's app, so installing it may replace an installed copy of that app (not tried). The next pre-release carries the name Exile Emporium.
 >
 > If you have 0.17.0-beta.1: Exile Emporium is a separate app with its own settings folder, `exile-emporium`. On its first start it copies the settings from the `exiled-exchange-2` folder once and never changes that folder. On macOS and Windows, 0.17.0-beta.1 is not expected to update itself to Exile Emporium, because the app id changes (inferred from how the updaters work, not tested): download the new package and remove the old app. macOS asks for the Accessibility permission again for the new app. On Linux this is not tested.
 
@@ -50,6 +50,8 @@ Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux]
 - GeForce NOW may not copy item text back to your computer. See [GeForce NOW](/guide/geforce-now).
 
 ## If you also use Kvan7's Exiled Exchange 2
+
+This section does not describe 0.17.0-beta.1. For that build, see the notice at the top of this page.
 
 Exile Emporium has its own app id, installer and settings folder. On its first start it copies the settings of Kvan7's Exiled Exchange 2 once and leaves that app's settings unchanged. Both apps react to the same hotkeys, so quit one before you use the other. Installing the two side by side has not been tried on Windows or Linux.
 

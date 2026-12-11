@@ -1,0 +1,117 @@
+{
+  "configVersion": 22,
+  "overlayKey": "Shift + Space",
+  "overlayBackground": "rgba(129, 139, 149, 0.15)",
+  "overlayBackgroundClose": true,
+  "overlayAlwaysClose": false,
+  "restoreClipboard": false,
+  "showAttachNotification": true,
+  "commands": [
+    { "text": "/hideout", "hotkey": "F5", "send": true },
+    { "text": "/exit", "hotkey": "F9", "send": true }
+  ],
+  "clientLog": null,
+  "gameConfig": null,
+  "windowTitle": "Path of Exile 2",
+  "logKeys": false,
+  "accountName": "",
+  "stashScroll": true,
+  "language": "en",
+  "preferredTradeSite": "default",
+  "realm": "pc-ggg",
+  "fontSize": 16,
+  "widgets": [
+    {
+      "wmId": 1,
+      "wmType": "menu",
+      "wmTitle": "",
+      "wmWants": "show",
+      "wmZorder": 1,
+      "wmFlags": ["invisible-on-blur", "menu::skip"],
+      "alwaysShow": false
+    },
+    {
+      "wmId": 2,
+      "wmType": "settings",
+      "wmTitle": "{icon=fa-cog}",
+      "wmWants": "hide",
+      "wmZorder": "exclusive",
+      "wmFlags": ["invisible-on-blur", "ignore-ui-visibility"]
+    },
+    {
+      "wmId": 3,
+      "wmType": "item-search",
+      "wmTitle": "{icon=fa-search}",
+      "wmWants": "hide",
+      "wmZorder": null,
+      "wmFlags": ["invisible-on-blur"],
+      "ocrGemsKey": null
+    },
+    {
+      "wmId": 4,
+      "wmType": "stash-search",
+      "wmTitle": "Map rolling",
+      "wmWants": "hide",
+      "wmZorder": null,
+      "wmFlags": ["invisible-on-blur"],
+      "enableHotkeys": true,
+      "entries": []
+    },
+    {
+      "wmId": 5,
+      "wmType": "price-check",
+      "wmTitle": "",
+      "wmWants": "hide",
+      "wmZorder": "exclusive",
+      "wmFlags": ["hide-on-blur", "menu::skip"],
+      "hotkey": "C",
+      "hotkeyHold": "Ctrl",
+      "hotkeyLocked": "Ctrl + Alt + D",
+      "autoFillEmptyRuneSockets": false
+    },
+    {
+      "wmId": 6,
+      "wmType": "item-check",
+      "wmTitle": "",
+      "wmWants": "hide",
+      "wmZorder": "exclusive",
+      "wmFlags": ["hide-on-blur", "menu::skip"],
+      "hotkey": null,
+      "wikiKey": null,
+      "poedbKey": null,
+      "craftOfExileKey": null,
+      "stashSearchKey": null
+    },
+    {
+      "wmId": 7,
+      "wmType": "image-strip",
+      "wmTitle": "Cheat sheets",
+      "wmWants": "hide",
+      "wmZorder": null,
+      "wmFlags": ["invisible-on-blur"],
+      "images": [{ "id": 1, "url": "syndicate.jpg" }]
+    },
+    {
+      "wmId": 8,
+      "wmType": "delve-grid",
+      "wmTitle": "",
+      "wmWants": "hide",
+      "wmZorder": null,
+      "wmFlags": ["hide-on-focus", "menu::skip"],
+      "toggleKey": null
+    },
+    {
+      "wmId": 9,
+      "wmType": "filter-generator",
+      "wmTitle": "{icon=fa-filter}",
+      "wmWants": "hide",
+      "wmZorder": null,
+      "wmFlags": ["invisible-on-blur"],
+      "filtersFolder": "",
+      "entries": []
+    }
+  ],
+  "enableAlphas": false,
+  "alphas": [],
+  "tipsFrequency": 3
+}

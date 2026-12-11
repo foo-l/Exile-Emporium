@@ -6,6 +6,7 @@ Tests of the config upgrades in `src/web/Config.ts`: a `config.json` saved by an
 
 - `config-upgrade.test.ts`: loads the real `Config.ts` (`vi.unmock`), gives it a saved file through the mocked `Host.getConfig`, and reads the result with `AppConfig()`.
 - `upstream-v35.json`: a config saved by upstream v0.16.0 (configVersion 35), with a few user changes. The tests derive other versions from it.
+- `v22.json`: a config saved by v0.7.0 (configVersion 22), with the filter generator widget that step 26 removes. The property test also starts it at versions 16 to 29.
 
 ## Rules
 

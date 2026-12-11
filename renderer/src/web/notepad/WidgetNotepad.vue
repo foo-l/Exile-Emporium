@@ -86,8 +86,8 @@ export default defineComponent({
       const config = props.config;
       config.anchor = {
         pos: "tl",
-        x: Math.random() * (5 - 1) + 1,
-        y: Math.random() * (12 - 8) + 16,
+        x: Math.random() * 4 + 5,
+        y: Math.random() * 4 + 40,
       };
       config.wmTitle = "Notepad";
       config.notepadBody = "";

@@ -14,51 +14,7 @@ This is [foo-l](https://github.com/foo-l)'s personal fork of [Exiled Exchange 2]
 
 The upstream project remains at [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2). Contributions to this fork should target this repository only.
 
-## Name proposal
-
-**Nothing is renamed yet.** The app, the packages, the installers and this repository are still called Exiled Exchange 2. This section proposes a name for the fork; the decision is open.
-
-### Why the fork needs its own name
-
-- The fork has the same product name, package name (`exiled-exchange-2`), default application ID and settings folder as the upstream app. Installed side by side, the two would look the same and share one settings folder.
-- The MIT licence covers the code, not the name. The usual advice for a fork that publishes its own releases is to take a new name and keep the credit to the original ([FOSSmarks](https://fossmarks.org/), [Producing Open Source Software](https://producingoss.com/en/forks.html)).
-- No fork release exists, so a rename now needs no migration of user settings. After a first release it would.
-
-### Proposed name: Cambist
-
-A cambist is a dealer or expert in exchange, and also a manual of exchange rates ([Dictionary.com](https://www.dictionary.com/browse/cambist)). The name keeps the idea of "exchange" and "trade" from the two projects this fork comes from, without reusing their names. It would be shown as "Cambist, a price check overlay for Path of Exile 2".
-
-Checked on 2026-12-10:
-
-| Where                                                             | Result                                                                                                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lists of Path of Exile community tools                            | No tool called Cambist                                                                                                                                                                                 |
-| GitHub repositories, "cambist" with "poe", "path of exile", "overlay" | None                                                                                                                                                                                                   |
-| npm                                                               | `cambist` is not registered                                                                                                                                                                            |
-| Web search                                                        | A forex broker (Cambist Markets), a Swedish maker of coin dispensers (Cambist AB), a currency conversion product of a stock market site, a NuGet package from 2014, and an item in the game Neverwinter |
-
-Not checked: trademark registers and domain names.
-
-### Alternatives
-
-| Name    | Meaning                        | Other uses found                                                                                |
-| ------- | ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Baratto | Italian for "barter"           | Italian swap apps and sites (Il Baratto, baratto.it), a small Telegram exchange rate bot        |
-| Vendue  | An old word for a public auction | A Shopify auction app launched in November 2026, an iOS app, an auction site for business services |
-
-Neither is registered on npm, and no GitHub repository pairs either name with "poe".
-
-### Names ruled out
-
-- Orbwise: a Path of Exile 2 site with its own price check already uses it ([orbwise.org](https://orbwise.org/)).
-- Assayer, Pennyweight, Tradewright, Touchstone, Loupe: each is already the name of a software product, a package or a GitHub organisation.
-- Names taken from the game. Several are already used by other community tools (Waystone, Reliquary, Chiseled, Oriath Scales), and Grinding Gear Games' terms of use claim the in-game names.
-
-### What a rename would change, and what stays
-
-It would change `productName` in `main/electron-builder.yml`, the package `name` in `main/package.json` and `renderer/package.json`, the application ID, the settings folder, the installer file names, the repository name and the documentation address. The app icon and the image in the title of this page are game art, which the MIT licence does not cover; they would be replaced by an icon made for the fork. Grinding Gear Games asks that a tool is not presented as if it were official ([developer docs](https://www.pathofexile.com/developer/docs)). The full list is in appendix 3 of [the technical assessment](./maintainers/archive/technical-assessment-2026-12-10.md).
-
-It would not change the licence file and its copyright notice, the credit to Exiled Exchange 2 and Awakened PoE Trade, or the statement that this product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+The fork will get its own name before its first release; until then the app, the packages and this repository are still called Exiled Exchange 2. The state of that decision is in [maintainers/name-proposal.md](./maintainers/name-proposal.md).
 
 ## Install and start
 

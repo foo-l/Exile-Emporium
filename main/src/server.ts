@@ -20,7 +20,7 @@ import type { Logger } from "./RemoteLogger";
 
 export const server = createServer();
 const websocketServer = new WebSocketServer({ noServer: true });
-let lastActiveClient: WebSocket;
+let lastActiveClient: WebSocket | undefined;
 
 addFileUploadRoutes(server);
 
@@ -92,7 +92,8 @@ export function sendEventTo(
       client.send(msg);
     }
   } else {
-    lastActiveClient.send(msg);
+    // no client yet (the overlay page has not connected): nothing to send to
+    lastActiveClient?.send(msg);
   }
 }
 

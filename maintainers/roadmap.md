@@ -151,6 +151,13 @@ What v0.17.0, the first normal release, needs. It waits for these, not for the r
 
 The interface review, the feature research, the steps and the packaging of the pre-release are in [`prerelease-plan.md`](prerelease-plan.md), written on 2026-12-11. The review keeps the current look and feel. Open: the owner's answers to the questions of its section 7. The steps that wait for one of those answers are named there.
 
+## Deferred plans
+
+Written on 2026-12-11 at the owner's request and not started. Each names what was done in its place and when to take it up.
+
+- **Path of Exile 1 support**: [`poe1-plan.md`](poe1-plan.md). Full support is about 9 to 18 person-weeks plus a lasting cost on every upstream sync. In its place the app says that it prices Path of Exile 2 items only when it finds a Path of Exile 1 window.
+- **An own price service**: [`price-service-plan.md`](price-service-plan.md). About 2 to 4 days of work, then uptime, poe.ninja's terms and a public contact are the fork's. In its place the price check window says when no price could be loaded.
+
 ## Backlog
 
 Open leads from the archived reviews, each checked against `history.md` and the current code on 2026-12-10. Not ordered. The other Part B items of the assessment (appendix 1, section 8, and the appendix 2 bug table) are unconfirmed source-reading leads; they are not tracked here.

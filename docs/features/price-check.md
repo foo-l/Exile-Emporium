@@ -25,6 +25,10 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Stat Filters](#stat-filters)
   - [Basic Structure](#basic-structure)
   - [Tags](#tags)
+  - [Pseudos](#pseudos)
+  - [Property Filters](#property-filters)
+  - [Uniques](#uniques)
+  - [Changed Values](#changed-values)
   - [Hidden Filters](#hidden-filters)
 - [Additional Filters/Info](#additional-filters-info)
 - [Online Filters](#online-filters)
@@ -62,11 +66,16 @@ The screenshot is from an older version: the "Rune" tag is now called "Augment".
 
 ## Window Header
 
+![Window header with the exchange rate open](/images/windowHeader.png)
+
 Shows the selected trade league, the price of a Divine Orb in your primary base currency, and a close button. Click the league name to open the price check settings and change the league. Click the exchange rate to see what 0.1 to 0.9 Divine Orbs are worth.
 
 The rate comes from the price data the app loads from upstream's price service, `api.exiledexchange2.dev`, which serves poe.ninja data. Change the primary base currency in the price check settings.
 
 ## Name Block
+
+![Name block set to the item class](/images/namePlate.png)
+![Name block set to the base type and to corrupted](/images/namePlate2.png)
 
 Displays the item class or the base type on the left and the corruption status on the right. Clicking the left part switches between searching by item class and by base type. Clicking the right part switches between corrupted and not corrupted.
 
@@ -74,7 +83,7 @@ For a unique, the left part shows the unique's name, and clicking it does nothin
 
 ## Item Properties
 
-<!-- TODO: add image -->
+![Item property filters](/images/itemProps.png)
 
 Almost all the various filters on the left panel of the trade site. Basically any that are not dependent 100% on the stat filters like DPS & defense stats.
 They can be enabled/disabled by clicking on them, and any that display a number can be changed via clicking the number and entering a new value or clicking a scrolling.
@@ -101,15 +110,19 @@ Current filters, as labelled in the window:
 
 ## Item Editor
 
-<!-- TODO: add image -->
+![The item editor with the augment list](/images/itemEditor.png)
 
 Allows adding augments into the sockets of weapons and armour, or applying catalysts to rings, amulets, and jewels. It is not available for uniques. Hover the socket or catalyst icon to the right of the stats toggle to open it.
 
 The **main purpose** of this is to check if it is worth adding some augment or catalyst to an item **before** spending the currency on it. The editor shows the estimated cost of the augments or catalysts at its top. The cost is shown only inside the editor.
 
+A stat that an augment or catalyst from the editor changes shows the icon of that augment or catalyst next to its value:
+
+![Attacks per Second with the icon of the augment that raised it](/images/attackSpeedInc.png)
+
 ### Augments
 
-<!-- TODO: add image -->
+![Augment categories and sockets](/images/augments.png)
 
 Augments can be viewed in a couple different categories, then able to be applied by selecting an augment and clicking the socket to apply it to. This will update all the stat filters to account for the new modifier. If there is already a socket with an augment, clicking on it with a selected augment will replace the existing one & remove its stats from the filters.
 
@@ -117,7 +130,7 @@ Augments can be viewed in a couple different categories, then able to be applied
 
 For certain socketables that are used extremely frequently, you can choose to have them auto-applied to specific item categories, item type (weapon, armour, caster) or all items. The general idea is most martial weapons will, by default, want to socket in Greater Iron Runes, so it can show that DPS without socketing them (useful when IDing random rares). Alternatively, when crafting a lot of one general item, you can auto apply the socketables you plan to use to check if it is good enough to use them on.
 
-<!-- TODO: add image -->
+![The "Save for:" list](/images/auto-apply.png)
 
 At the bottom of the item editor is the section for saving currently applied augments. The "Save for:" dropdown selects which items these augments are applied to: the item's class, Caster Weapons (wands and staves), Martial Weapons, Armours, or Default (all items). Narrower choices take precedence over broader ones (for example, if Martial Weapons has augment A saved and the class Swords has augment B, checking a sword applies augment B).
 
@@ -127,23 +140,23 @@ Nothing is saved on a new install. Saved augments are applied only to non-unique
 
 To clear saved augments without price checking an item, open the price check settings, expand "Advanced settings" at the bottom, and click the `x` next to an entry under "Saved Augments".
 
-<!-- TODO: add image -->
+![Saved augments in the price check settings](/images/augmentRemoveSettings.png)
 
 ### Catalysts
 
-<!-- TODO: add image -->
+![The catalyst list](/images/catalyst.png)
 
 Catalysts can be applied to rings, amulets, and jewels to increase some of the modifiers on them. Since these are applied in common increments, there is a simple selector at the top to choose how much quality to apply, at common breakpoints. The cost calculation for these assumes you are very unlucky and only get 1 quality per catalyst. Statistically for 20 quality this is almost impossible so assume the cost will be less than what is displayed.
 
 ## Stat Filters
 
-<!-- TODO: add image -->
+![Stat filters](/images/itemStats.png)
 
 Each stat filter corresponds to (usually) one stat filter line on the trade site. There are a couple special cases but save for pseudos, it should almost match.
 
 ### Basic Structure
 
-<!-- TODO: add image -->
+![One stat filter](/images/singleStatFilter.png)
 
 As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used.
 
@@ -155,9 +168,38 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 
 ### Tags
 
-<!-- TODO: add image -->
+![Tags under a stat filter](/images/statTags.png)
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
+
+### Pseudos
+
+A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The filters for the exact stats are still there, under [Hidden Filters](#hidden-filters).
+
+### Property Filters
+
+![Property filters of a weapon](/images/weaponFilters.png)
+
+Some rows are properties of the item, not modifiers: Physical DPS, Attacks per Second, Critical Hit Chance, Armour, Evasion Rating and others. They are the weapon and equipment filters of the trade site.
+
+The Elemental DPS row also has a button for each kind of elemental damage the item deals, and "Any":
+
+![Elemental DPS with the buttons Any and Lightning](/images/elementalDamage.png)
+
+- Click a damage type to search with the DPS of that type only. The search then leaves out every item that adds damage of another elemental type, even a small amount.
+- Right-click a damage type to leave out items with other elemental damage without asking for a minimum Elemental DPS.
+
+### Uniques
+
+![A slider under a stat of a unique](/images/uniqueSlider.png)
+
+A stat of a unique that can roll a range has a slider under it. The slider shows the range and where this item's roll is in it; drag it to set the minimum or maximum of the filter. A stat that not every copy of the unique has is tagged `variant`.
+
+### Changed Values
+
+![The label Q 20% next to a value](/images/qualityNotice.png)
+
+The label "Q 20%" next to Armour, Evasion Rating, Energy Shield, Total DPS or Physical DPS means the value is calculated for 20% quality, or for the item's own quality when that is higher. It shows on items that are not corrupted, mirrored or sanctified.
 
 ### Hidden Filters
 

@@ -1,6 +1,6 @@
 # renderer/specs/web/background/
 
-Tests of `src/web/background`: the league list (`leagues.test.ts`), poe.ninja price downloads, lookups and currency math (`poeninja.test.ts`), and the pure price helpers (`prices.test.ts`).
+Tests of `src/web/background`: the league list (`leagues.test.ts`), poe.ninja price downloads, lookups and currency math (`poeninja.test.ts`), the pure price helpers (`prices.test.ts`), and the trade site's item and stat lists behind "Reload fallback data" (`trade-data.test.ts`, which needs only `Host.proxy`).
 
 ## Rules
 

@@ -208,3 +208,26 @@ test("item text typed into the widget menu is price checked", async ({
   await expect(page.getByText("Category: Bow")).toBeVisible();
   await expect(page.getByPlaceholder("Price check (Ctrl + V)")).toHaveValue("");
 });
+
+// bug: the Gone badge in the seller cell is guarded by !showSeller, so it never shows
+test.fail(
+  "a gone listing is marked Gone with the seller column on",
+  async ({ page, host }) => {
+    host.listings = host.listings.map((listing) => ({
+      ...listing,
+      gone: true,
+    }));
+    await page.locator("button:has(i.fa-cog)").first().click();
+    await page
+      .getByRole("button", { name: "Price check", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Account name" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+
+    host.copyItem(RARE_BOW);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+
+    await expect(page.getByText("seller_r1")).toBeVisible();
+    await expect(page.getByText("Gone", { exact: true })).toHaveCount(2);
+  },
+);

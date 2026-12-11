@@ -1,6 +1,6 @@
 # .github/
 
-GitHub settings for the fork: issue templates, Dependabot, the Copilot agent profile, and the CI in `workflows/`. No app code.
+GitHub settings for the fork: issue templates, Dependabot, funding, the Copilot agent profile, and the CI in `workflows/`. No app code.
 
 ## Key files
 

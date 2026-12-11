@@ -51,7 +51,7 @@ Check for duplicates before taking a fix: search [`maintainers/archive/upstream-
 
 Always keep the fork's side for:
 
-- `.github/` (workflows, issue templates, dependabot)
+- `.github/` (workflows, issue templates, funding, dependabot)
 - `README.md`, `AGENTS.md`, `SECURITY.md`, and the documentation site's links and names
 - the maintainer files: `maintainers/status.md`, `maintainers/history.md`, `maintainers/roadmap.md`, `maintainers/upstream-sync.md`, `maintainers/macos-qa.md`, and `maintainers/archive/`
 - `AI_POLICY.md`, which this fork removed
@@ -106,7 +106,6 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | `exiled-exchange-2.code-workspace` | removed | 2026-12-11 |
 | `dataParser/ee2-data-builder.code-workspace` | removed | 2026-12-11 |
 | `dataParser/copymain.sh` | removed (copied into the original maintainer's folders) | 2026-12-11 |
-| `.github/FUNDING.yml` | removed (its Sponsor button went to the Patreon of Awakened PoE Trade) | 2026-12-11 |
 
 ## Not covered
 

@@ -6,7 +6,7 @@ Vitest unit tests. `Parser/` tests `src/parser` and `web/` tests `src/web`; top-
 
 - `vitest.setup.ts`: loaded before every test file. Mocks `@/web/Config` and `Host` from `@/web/background/IPC`; exports `setupTests(configOverrides)`, which sets the mocked config and serves `public/` through a fake `fetch` and client string loader.
 - `helper.ts`: builders for test items, stats, modifiers and filter contexts.
-- `data/`: the trade site stat and item lists returned by the mocked `Host.proxy`, and the data loader test.
+- `data/`: the trade site stat and item lists returned by the mocked `Host.proxy`, the data loader test, `public-data-contract.test.ts` (what the loader expects of `public/data` in every language) and `languages.test.ts` (`init` for every language).
 
 ## Rules
 

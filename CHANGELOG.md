@@ -10,6 +10,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- OCR fallback: an item read from the screen is price checked at once, without the review step in between. The result says that it was read from the screen, and a "Review text" button shows the recognized text to correct and search again. The review still comes first when no item can be read from the text (#223).
 - Changes of Exiled Exchange 2 now come from its `master` branch, the one it releases from, and no longer from its unreleased `dev` branch. The fork holds everything of both branches up to 2026-12-11 (#217, #219).
 - When no prices could be loaded for the selected league (usual on the first day of a league, when the price service has none yet), the price check window shows "No price data" with a tooltip, instead of nothing. Searches on the trade site are not affected (#216).
 - An item copied in another game language now says "The game and the app use different languages", names both languages, and a Settings button opens Settings > General (#213).
@@ -35,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback: the window with the recognized text closed as soon as the pointer moved towards its button. When that text is shown because no item could be read from it, the overlay now takes the focus; `Esc` or a click on the game goes back (#223).
 - macOS with GeForce NOW: without Screen Recording permission the app waited for a window titled exactly "Path of Exile 2" and never appeared over the GeForce NOW window, which is titled "Path of Exile 2 on GeForce NOW". The app now sees that the GeForce NOW app is running, without any permission, and uses that title; if GeForce NOW starts later, the app restarts itself once (#222).
 - macOS: on a Mac where the app had no Accessibility permission yet, 0.17.0-beta.2 and 0.17.0-beta.3 started with nothing on screen, because the permission dialog was asked for before the app was ready. The dialog now shows, and a start that fails shows an error and quits (#220).
 - The font size setting is kept between 10 and 30 px; typing 0 or leaving it empty no longer makes the interface unusable, also for a setting saved by an earlier version. You can type a size such as 14 digit by digit (#213).

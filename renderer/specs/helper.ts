@@ -1,11 +1,15 @@
+import { afterEach, beforeEach, vi } from "vitest";
 import { resolveFirstStatRef } from "@/assets/data";
 import { ItemCategory } from "@/parser";
 import { ParsedModifier } from "@/parser/advanced-mod-desc";
 import { ModifierType, StatCalculated } from "@/parser/modifiers";
 import { createVirtualItem, ParsedItem } from "@/parser/ParsedItem";
 import { ParsedStat } from "@/parser/stat-translations";
+import { Host } from "@/web/background/IPC";
 import { FiltersCreationContext } from "@/web/price-check/filters/create-stat-filters";
 import { FilterTag, StatFilter } from "@/web/price-check/filters/interfaces";
+import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 
 export function createTestStatFilter(): StatFilter {
   return {
@@ -148,4 +152,33 @@ export function createFilterCreationContext(
       ? simpleStats.map((e) => makeCalcStat(e.ref, e.value, { type: e.type }))
       : statsByType,
   };
+}
+
+// A trade site reply for the mocked Host.proxy.
+export function jsonResponse(
+  body: unknown,
+  status = 200,
+  headers: Record<string, string> = {},
+): Response {
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+// For tests of trade requests: fake timers, the app's starting limiters
+// (module state) and a fresh Host.proxy mock in every test.
+export function setupTradeRequests() {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    for (const rules of Object.values(RATE_LIMIT_RULES)) {
+      rules.clear();
+      rules.add(new RateLimiter(1, 5));
+    }
+    vi.mocked(Host.proxy).mockReset();
+  });
+
+  afterEach(async () => {
+    // runs the cache expiry timers, so no answer is cached for the next test
+    await vi.runAllTimersAsync();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 }

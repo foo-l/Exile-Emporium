@@ -1,15 +1,24 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import { init } from "@/assets/data";
-import { parseClipboard } from "@/parser";
+import { ItemCategory, parseClipboard } from "@/parser";
 import { createFilters } from "@/web/price-check/filters/create-item-filters";
+import type {
+  ItemFilters,
+  StatFilter,
+  StatFilterRoll,
+} from "@/web/price-check/filters/interfaces";
 import {
   __testExports,
   createTradeRequest,
   DisplayItemLine,
 } from "@/web/price-check/trade/pathofexile-trade";
-import { createTestCreateOptions } from "@specs/helper";
+import {
+  createTestCreateOptions,
+  createTestItem,
+  createTestStatFilter,
+} from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 
 function getFetchResult(idPrefix: string) {
@@ -164,5 +173,115 @@ Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to r
     expect(unrevealedFilter(body)?.value).toEqual({ min: 3 });
     expect(unrevealedFilter(body, "prefix_")).toBeUndefined();
     expect(unrevealedFilter(body, "suffix_")).toBeUndefined();
+  });
+});
+
+describe("createTradeRequest", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function filters(
+    trade: Partial<ItemFilters["trade"]> = {},
+    searchExact: ItemFilters["searchExact"] = {},
+  ): ItemFilters {
+    return {
+      searchExact,
+      trade: {
+        offline: false,
+        onlineInLeague: false,
+        listingType: "available",
+        listed: null,
+        currency: null,
+        league: "Standard",
+        collapseListings: "app",
+        ...trade,
+      },
+    };
+  }
+  function stat(
+    tradeId: string[],
+    roll: Partial<StatFilterRoll>,
+    disabled = false,
+  ): StatFilter {
+    const full = { value: 0, min: undefined, max: undefined, ...roll };
+    return {
+      ...createTestStatFilter(),
+      tradeId,
+      disabled,
+      roll: {
+        default: { min: 0, max: 0 },
+        dp: false,
+        isNegated: false,
+        ...full,
+      },
+    };
+  }
+
+  it("sends an inverted roll negated, with min and max swapped", () => {
+    const roll = { min: 10, max: 20, tradeInvert: true };
+    const body = createTradeRequest(
+      filters(),
+      [stat(["explicit.stat_1"], roll)],
+      createTestItem(),
+    );
+
+    expect(body.query.stats[0].filters).toEqual([
+      { id: "explicit.stat_1", value: { min: -20, max: -10 }, disabled: false },
+    ]);
+  });
+
+  it("puts a stat with several trade ids in a count group and keeps a disabled stat", () => {
+    const body = createTradeRequest(
+      filters(),
+      [
+        stat(["explicit.stat_1", "implicit.stat_1"], { min: 5 }),
+        stat(["explicit.stat_2"], { min: 1 }, true),
+      ],
+      createTestItem(),
+    );
+
+    expect(body.query.stats).toEqual([
+      {
+        type: "and",
+        filters: [{ id: "explicit.stat_2", value: { min: 1 }, disabled: true }],
+      },
+      {
+        type: "count",
+        value: { min: 1 },
+        disabled: false,
+        filters: [
+          { id: "explicit.stat_1", value: { min: 5 }, disabled: false },
+          { id: "implicit.stat_1", value: { min: 5 }, disabled: false },
+        ],
+      },
+    ]);
+  });
+
+  it("searches online-in-league listings as securable", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const input = filters({ listingType: "onlineleague" });
+
+    const body = createTradeRequest(input, [], createTestItem());
+
+    expect(body.query.status.option).toBe("securable");
+    // flag: the caller's filters are changed too
+    expect(input.trade.listingType).toBe("securable");
+  });
+
+  it("sends the price currency and refuses a category without a trade id", () => {
+    const body = createTradeRequest(
+      filters({ currency: "exalted" }),
+      [],
+      createTestItem(),
+    );
+    expect(body.query.filters.trade_filters?.filters.price).toEqual({
+      option: "exalted",
+    });
+
+    const unknown = filters({}, { category: ItemCategory.Unknown });
+    expect(() => createTradeRequest(unknown, [], createTestItem())).toThrow(
+      "Invalid category: Unknown",
+    );
   });
 });

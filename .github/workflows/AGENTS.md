@@ -4,7 +4,7 @@ CI for the fork. Branch protection on `master` requires three checks, `Lint & Fo
 
 ## Key files
 
-- `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit tests with the coverage gate and the e2e tests; `Data parser tests` runs `python -m pytest` in `dataParser`.
+- `test.yml` (Test): push to `master` or `dev`, pull requests to `master`, `dev` or `work/**`, manual. `Lint & Format` runs the root pre-commit hooks (whitespace, version check, lint, format and type checks of `main` and `renderer`); `Tests` builds, checks the OCR models, and runs the unit tests with the coverage gate and the e2e tests; `Data parser tests` runs `python -m pytest` in `dataParser`; `Main unit tests` runs `npm test` in `main` on windows-2025, macos-15 and ubuntu-latest (not required).
 - `main.yml` (Build): push to `master` unless only `docs/` or `README.md` changed, `v*` tags, manual. Lints and builds the renderer, then packages on Windows, Ubuntu and macOS and publishes with `-p onTag`: only a `v*` tag build uploads files.
 - `pages.yml` (Docs): push to `master` that changes `docs/**`. Builds VitePress and deploys GitHub Pages.
 - `codeql.yml` (CodeQL): push and pull requests to `master`, weekly, manual; JavaScript/TypeScript and Python.
@@ -15,7 +15,7 @@ CI for the fork. Branch protection on `master` requires three checks, `Lint & Fo
 ## Rules
 
 - The job names `Lint & Format`, `Tests` and `Data parser tests` are the required check names. Renaming any of them blocks every merge until branch protection is updated.
-- `Tests` calls the root `package.json` scripts `setup`, `build`, `test` and `test:e2e`, and `verify:ocr-models` in `main`; renaming them breaks CI.
+- `Tests` calls the root `package.json` scripts `setup`, `build`, `test` and `test:e2e`, and `verify:ocr-models` in `main`; `Main unit tests` calls `test` in `main`; renaming them breaks CI.
 - Pin each action to a full commit SHA with a version comment, set `permissions: {}` at the top (`scorecard.yml` uses `contents: read`) and grant permissions per job, and check out with `persist-credentials: false`. Dependabot updates the pins.
 - Jobs that use Node read the version from `.nvmrc`.
 

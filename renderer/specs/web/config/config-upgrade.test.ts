@@ -151,19 +151,15 @@ describe("loading config.json", () => {
     },
   );
 
-  // bug: a config without configVersion skips every upgrade step and is saved over config.json
-  it.fails(
-    "a config without configVersion gives the defaults and keeps config.json",
-    async () => {
-      const { AppConfig, defaultConfig, saveConfig } = await boot(
-        JSON.stringify({ ...upstreamV35, configVersion: undefined }),
-      );
-      expect(AppConfig()).toEqual(defaultConfig());
+  it("a config without configVersion gives the defaults and keeps config.json", async () => {
+    const { AppConfig, defaultConfig, saveConfig } = await boot(
+      JSON.stringify({ ...upstreamV35, configVersion: undefined }),
+    );
+    expect(AppConfig()).toEqual(defaultConfig());
 
-      saveConfig();
-      expect(Host.sendEvent).toHaveBeenLastCalledWith(saveEvent(true));
-    },
-  );
+    saveConfig();
+    expect(Host.sendEvent).toHaveBeenLastCalledWith(saveEvent(true));
+  });
 
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {

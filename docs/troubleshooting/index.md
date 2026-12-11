@@ -94,7 +94,7 @@ On macOS the message adds "macOS may ask you to allow Screen Recording." On Linu
 
 **Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW" or the word "GFN". Another window with such a title also triggers this message.
 
-**Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the app has two other ways to read items: the [OCR fallback](/features/ocr), or typing the item text into the **Price check (Ctrl + V)** box in the overlay's widget menu. Nothing in this fork has been tried with GeForce NOW.
+**Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the app has two other ways to read items: the [OCR fallback](/features/ocr), or typing the item text into the **Paste the item text here (Ctrl + V)** box in the overlay's widget menu. Nothing in this fork has been tried with GeForce NOW.
 
 ## Messages from the experimental OCR fallback
 

@@ -1,5 +1,10 @@
 <template>
-  <button @click="updateInput" :class="$style['checkbox']">
+  <button
+    @click="updateInput"
+    role="checkbox"
+    :aria-checked="modelValue === values[0]"
+    :class="$style['checkbox']"
+  >
     <i v-if="modelValue !== values[0]" class="far fa-square"></i>
     <i v-else class="fas fa-check-square"></i>
     <slot />

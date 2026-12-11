@@ -306,7 +306,10 @@
     "profile": "Perfil",
     "search_selected": "Solo seleccionados",
     "search_stat_col": "Estadística (encontrado: {0})",
-    "new_mods_icon": "Mostrar icono para nuevos modificadores"
+    "new_mods_icon": "Mostrar icono para nuevos modificadores",
+    "decision_w": "Advertencia",
+    "decision_d": "Peligro",
+    "decision_g": "Bueno"
   },
   "trade_result": {
     "error": "Error en la solicitud del sitio de comercio",

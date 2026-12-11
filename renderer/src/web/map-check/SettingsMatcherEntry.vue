@@ -24,9 +24,24 @@
       class="flex items-baseline gap-x-4"
       :class="{ [$style['controls-auto-hide']]: !removable() }"
     >
-      <ui-radio v-model="decision" value="w" class="p-1" />
-      <ui-radio v-model="decision" value="d" class="p-1" />
-      <ui-radio v-model="decision" value="g" class="p-1" />
+      <ui-radio
+        v-model="decision"
+        value="w"
+        class="p-1"
+        :aria-label="t('map_check.decision_w')"
+      />
+      <ui-radio
+        v-model="decision"
+        value="d"
+        class="p-1"
+        :aria-label="t('map_check.decision_d')"
+      />
+      <ui-radio
+        v-model="decision"
+        value="g"
+        class="p-1"
+        :aria-label="t('map_check.decision_g')"
+      />
       <button
         v-if="removable()"
         @click="remove"

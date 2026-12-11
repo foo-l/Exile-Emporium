@@ -23,7 +23,7 @@ test("screen OCR stays off until it is enabled and saved in settings", async ({
 
   await openGeneralSettings(page);
   await expect(page.getByText("OCR language")).toBeHidden();
-  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
   await expect(page.getByText("OCR language")).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   // the config file is written when the overlay loses focus to the game
@@ -42,7 +42,7 @@ test("screen OCR stays off until it is enabled and saved in settings", async ({
 
 test("cancelling settings discards the change", async ({ page, host }) => {
   await openGeneralSettings(page);
-  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
   await openGeneralSettings(page);
@@ -56,7 +56,7 @@ test("every app language can be chosen as the OCR language", async ({
   page,
 }) => {
   await openGeneralSettings(page);
-  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
 
   const values = (select: string) =>
     page
@@ -124,7 +124,7 @@ test("the Heist gem hotkey says it needs screen OCR until OCR is enabled", async
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
   await openGeneralSettings(page);
-  await page.getByRole("button", { name: OCR_TOGGLE }).click();
+  await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await openItemSearchSettings();
@@ -160,7 +160,7 @@ test('a magic item opens on the "Base item" filter when that is the default', as
   await page.locator("button:has(i.fa-cog)").first().click();
   await page.getByRole("button", { name: "Price check", exact: true }).click();
   await page
-    .getByRole("button", { name: 'Default to "Base item" filter' })
+    .getByRole("checkbox", { name: 'Default to "Base item" filter' })
     .click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
@@ -196,7 +196,7 @@ for (const [what, contents] of [
     await host.restart(page);
 
     await openGeneralSettings(page);
-    await page.getByRole("button", { name: OCR_TOGGLE }).click();
+    await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await page.evaluate(() => window.dispatchEvent(new Event("blur")));
 
@@ -225,4 +225,21 @@ test("the About page names the app and credits the upstream projects", async ({
   await expect(
     page.getByText("isn't affiliated with or endorsed by Grinding Gear Games"),
   ).toBeVisible();
+});
+
+test("a checkbox reports its state and a focused button shows an outline", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  const ocr = page.getByRole("checkbox", { name: OCR_TOGGLE });
+  await expect(ocr).toHaveAttribute("aria-checked", "false");
+  await ocr.click();
+  await expect(ocr).toHaveAttribute("aria-checked", "true");
+
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await save.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(save).toBeFocused();
+  await expect(save).toHaveCSS("outline-style", "solid");
 });

@@ -101,7 +101,7 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
   await pointAt(menu);
   await action(menu, "edit").click();
   await page
-    .getByRole("button", { name: "Show button for active widgets" })
+    .getByRole("switch", { name: "Show button for active widgets" })
     .click();
   await action(menu, "edit").click();
 
@@ -348,7 +348,7 @@ test('a stash search hotkey is registered with the host only while "Keys" is on'
     action: { type: "stash-search", text: '"Increased Pack Size"' },
   };
   const widget = await showMapRolling(page);
-  const keys = widget.getByRole("button", { name: "Keys" });
+  const keys = widget.getByRole("switch", { name: "Keys" });
   await expect(keys).toBeHidden();
   expect(shortcuts(host)).not.toContainEqual(hotkey);
 

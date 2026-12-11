@@ -422,7 +422,7 @@ export default defineComponent({
   }
 
   &::placeholder {
-    @apply text-gray-700;
+    @apply text-gray-500;
     font-size: 0.8125rem;
   }
 
@@ -489,7 +489,7 @@ export default defineComponent({
 .tag-explicit-incursion {
   display: flex;
   align-items: center;
-  @apply -mx-1 gap-x-0.5 pl-0.5 text-gray-600;
+  @apply -mx-1 gap-x-0.5 pl-0.5 text-gray-500;
   text-shadow: 0 0 4px theme("colors.gray.900");
 
   &::before {
@@ -540,7 +540,7 @@ export default defineComponent({
 .tag-skill,
 .tag-implicit,
 .tag-explicit {
-  @apply -mx-1 text-gray-600;
+  @apply -mx-1 text-gray-500;
   text-shadow: 0 0 4px theme("colors.gray.900");
 }
 .tag-scourge {
@@ -550,7 +550,7 @@ export default defineComponent({
   @apply bg-purple-600 text-purple-100;
 }
 .tag-pseudo {
-  @apply bg-gray-700 text-black;
+  @apply bg-gray-700 text-gray-300;
 }
 
 .tag-added-rune {

@@ -308,7 +308,10 @@
     "profile": "配置文件",
     "search_selected": "僅搜索選中的",
     "search_stat_col": "屬性（找到：{0}）",
-    "new_mods_icon": "顯示新詞綴圖標"
+    "new_mods_icon": "顯示新詞綴圖標",
+    "decision_w": "警告",
+    "decision_d": "危險",
+    "decision_g": "良好"
   },
   "trade_result": {
     "error": "交易網站請求失敗",

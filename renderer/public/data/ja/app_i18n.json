@@ -280,7 +280,10 @@
     "profile": "プロフィール",
     "search_selected": "選択のみ",
     "search_stat_col": "スタット (見つかった数: {0})",
-    "new_mods_icon": "新しいモッズのアイコンを表示"
+    "new_mods_icon": "新しいモッズのアイコンを表示",
+    "decision_w": "警告",
+    "decision_d": "危険",
+    "decision_g": "良い"
   },
   "trade_result": {
     "error": "トレードサイトのリクエストに失敗しました",

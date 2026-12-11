@@ -1,5 +1,10 @@
 <template>
-  <button @click="updateInput" :class="$style['radio']">
+  <button
+    @click="updateInput"
+    role="radio"
+    :aria-checked="isChecked"
+    :class="$style['radio']"
+  >
     <template v-if="!useBgSelection">
       <i v-if="!isChecked" class="far fa-circle"></i>
       <i v-else class="fas fa-check-circle"></i>

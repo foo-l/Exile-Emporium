@@ -206,3 +206,23 @@ for (const [what, contents] of [
       .toMatchObject({ isTemporary: true });
   });
 }
+
+test("the About page names the app and credits the upstream projects", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "About", exact: true }).click();
+
+  await expect(page.getByText("Settings - Exile Emporium")).toBeVisible();
+  await expect(page.getByText("Exile Emporium", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Exiled Exchange 2" }),
+  ).toHaveAttribute("href", "https://github.com/Kvan7/Exiled-Exchange-2");
+  await expect(
+    page.getByRole("link", { name: "Awakened PoE Trade" }),
+  ).toHaveAttribute("href", "https://github.com/SnosMe/awakened-poe-trade");
+  await expect(page.getByText("used under the MIT licence")).toBeVisible();
+  await expect(
+    page.getByText("isn't affiliated with or endorsed by Grinding Gear Games"),
+  ).toBeVisible();
+});

@@ -154,7 +154,7 @@ test("an item copied in another game language is explained", async ({
 
   await expect(
     page.getByText(
-      "POE2 is set to Deutsch but EE2 is currently set to English",
+      "POE2 is set to Deutsch but Exile Emporium is currently set to English",
     ),
   ).toBeVisible();
 });

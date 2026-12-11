@@ -321,7 +321,7 @@
     "fix_complex_query": "Используйте меньше фильтров или залогиньтесь во встроенном браузере"
   },
   "settings": {
-    "title": "Настройки - Exiled Exchange 2",
+    "title": "Настройки - Exile Emporium",
     "language": "Язык",
     "private_league": "или Приватная лига",
     "account_name": "Имя учетной записи",
@@ -341,7 +341,7 @@
     "debug": "Debug",
     "about": "О программе",
     "font_size": "Размер шрифта",
-    "overlay_bg": "Фон, когда окно APT кликабельно",
+    "overlay_bg": "Фон, когда окно оверлея кликабельно",
     "overlay_bg_none": "Прозрачный",
     "overlay_bg_focus_game": "Нажатие по фону активирует окно игры",
     "overlay_always_close": "Всегда полностью закрвать оверлей вместо сворачивания",

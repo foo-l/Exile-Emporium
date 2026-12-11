@@ -28,7 +28,7 @@ The OCR licences stay in `cv-ocr/licenses`.
 
 ## Needs a decision
 
-1. **Two bundled fonts** in `renderer/src/assets/font`, copied into every package. `FrizQuadrataITC-Hinted.ttf`: its metadata says "Copyright (c) 1990-2005 ParaType Inc. All Rights Reserved" and names the licence at `http://www.paratype.com/eula`, a commercial EULA. The four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`): their metadata says "Copyright (c) Jos Buivenga, 2004. All rights reserved." and names no licence, and the folder has no licence file. Whether the fork may redistribute them is not known. This is an owner decision (`maintainers/status.md`).
+1. **The bundled Fontin font** in `renderer/src/assets/font`, copied into every package. The four Fontin files (`Fontin-Bold-Hinted.ttf`, `Fontin-Italic-Hinted.ttf`, `Fontin-Regular-Hinted.ttf`, `Fontin-SmallCaps-Hinted.ttf`): their metadata says "Copyright (c) Jos Buivenga, 2004. All rights reserved." and names no licence, and the folder has no licence file. Whether the fork may redistribute them is not known. This is an owner decision (`maintainers/status.md`). Friz Quadrata (`FrizQuadrataITC-Hinted.ttf`) is no longer bundled: it was removed in 0.17.0-beta.1 because no licence allowed redistributing it (its metadata says "Copyright (c) 1990-2005 ParaType Inc. All Rights Reserved" and names the licence at `http://www.paratype.com/eula`, a commercial EULA).
 2. **libuiohook, LGPL-3.0-or-later.** `uiohook-napi` is MIT, but its `binding.gyp` builds libuiohook as a static library into the prebuilt addon (`prebuilds/<platform>/node.napi.node`) that ships in the package. The libuiohook sources carry the LGPL-3.0-or-later header; they and the GPL-3.0 and LGPL-3.0 texts are in `app.asar` under `node_modules/uiohook-napi/libuiohook`. Whether that meets the LGPL-3.0 conditions for a statically linked library is not checked.
 3. **Notices inside the OCR runtime.** The build copies only the Apache-2.0 text and Awakened PoE Trade's MIT text into `cv-ocr/licenses`. The Tesseract WebAssembly file also contains Leptonica (which Tesseract requires) and code of libjpeg, libpng, libtiff and libwebp (from their messages in the file); the OpenCV build reports zlib 1.2.13 and protobuf 3.19.1. Their notices are not shipped.
 4. **Game art.** The app icon and other images are game art (see "Game content" below); the rename plans an icon made for the fork ([maintainers/name-proposal.md](./maintainers/name-proposal.md)).
@@ -108,7 +108,6 @@ Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron bin
 | --- | --- | --- |
 | Exo 2 (Medium, Regular, SemiBold) | OFL-1.1, "Copyright 2013 The Exo 2 Project Authors" | font metadata; [Exo-2.0](https://github.com/NDISCOVER/Exo-2.0/blob/master/OFL.txt) |
 | Fontin (Bold, Italic, Regular, SmallCaps) | unknown, see "Needs a decision" | font metadata |
-| Friz Quadrata | ParaType EULA (commercial), see "Needs a decision" | font metadata |
 
 ## Game content
 

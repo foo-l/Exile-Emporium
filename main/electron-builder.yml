@@ -3,6 +3,7 @@ publish:
     owner: foo-l
     repo: Exiled-Exchange-2
 productName: "Exiled Exchange 2"
+copyright: "Copyright © 2020 Alexander Drozdov and Exiled Exchange 2 fork contributors"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3

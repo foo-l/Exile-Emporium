@@ -6,7 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [0.17.0-beta.1] - 2026-12-11
 
-Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
+Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` branch up to `42a2b79f` (numbered 0.16.4 there).
 
 ### Added
 
@@ -42,6 +42,11 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 - The About page links to this fork (#59).
 - Upstream `dev` merged up to `42a2b79f`: the last merge adds the item classes Tower Shield, Targe and Crest Shield, and pictures on the price check page of the documentation (#48, #177).
 - The documentation site is sorted into Get started, Features, Troubleshooting and Reference, with new pages for Windows, Linux and GeForce NOW setup, every setting, and what the app reads, writes and contacts (#158 to #160, #162).
+- The packages name the fork's contributors as their publisher, no longer upstream's author (#185).
+
+### Removed
+
+- The Friz Quadrata font is no longer in the packages: no licence allowed redistributing it. Cyrillic text, the Russian interface included, is shown in the system's sans-serif font (#185).
 
 ### Fixed
 
@@ -65,7 +70,7 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 - With Chaos Orb as the core currency and no chaos rate in the price data, exalted amounts were labelled chaos, and with no usable rate prices were converted at a made-up rate; prices now show the currency of the rate used, or stay in divines (#151).
 - A new install showed the map check notice about outdated marks, because three default marks were Path of Exile 1 modifiers; they are no longer in the defaults (#169).
 - Input-hook listener errors are logged instead of stopping the app (#51).
-- On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
+- On Linux, the app waits 150 ms after opening chat before typing a chat command; not yet tried on Linux (#52).
 - After a switch of league or core currency whose price download failed, trade results still showed listing prices converted with the old prices; they now show none until the new prices load (#152).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).

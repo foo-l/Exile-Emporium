@@ -25,6 +25,7 @@ function ports(
   const answers = [...responses];
   return {
     isTrusted: vi.fn(() => checks.shift() ?? false),
+    whenReady: vi.fn(async () => {}),
     requestListing: vi.fn(),
     showMessageBox: vi.fn(async (_options: AccessibilityDialog) => ({
       response: answers.shift() ?? 1,
@@ -40,6 +41,26 @@ describe("ensureAccessibilityPermission", () => {
     const p = ports([true], []);
     await expect(ensureAccessibilityPermission(p)).resolves.toBe(true);
     expect(p.showMessageBox).not.toHaveBeenCalled();
+  });
+
+  it("shows the dialog only once the app is ready, because Electron refuses a dialog before that", async () => {
+    let ready!: () => void;
+    const p = {
+      ...ports([false], [1]),
+      whenReady: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            ready = resolve;
+          }),
+      ),
+    };
+    const result = ensureAccessibilityPermission(p);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(p.showMessageBox).not.toHaveBeenCalled();
+
+    ready();
+    await expect(result).resolves.toBe(false);
+    expect(p.showMessageBox).toHaveBeenCalledTimes(1);
   });
 
   it("shows the first-round text and returns false on Quit", async () => {

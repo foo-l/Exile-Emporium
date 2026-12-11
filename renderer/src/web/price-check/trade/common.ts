@@ -56,6 +56,7 @@ export const RATE_LIMIT_RULES = {
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
 
+// shortcut: one entry per distinct bad header value, never cleared; cap it if the server ever sends many
 const loggedBadLimits = new Set<string>();
 
 export function adjustRateLimits(

@@ -26,6 +26,16 @@ describe("app identity", () => {
     expect(builder).toContain("repo: Exile-Emporium");
   });
 
+  it("shows no upstream name in the tray, the dialogs or the log", () => {
+    for (const file of [
+      "AppTray.ts",
+      "main.ts",
+      "windowing/OverlayWindow.ts",
+    ]) {
+      expect(read(`main/src/${file}`)).not.toMatch(/Exiled Exchange|\bEE2\b/);
+    }
+  });
+
   it("keeps upstream's settings folder as the legacy folder, apart from its own", () => {
     const legacy = /LEGACY_DATA_DIR = \["([^"]+)"/.exec(
       read("main/src/host-files/ConfigStore.ts"),

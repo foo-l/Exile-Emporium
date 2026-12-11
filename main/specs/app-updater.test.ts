@@ -74,7 +74,7 @@ describe("AppUpdater", () => {
   });
 
   it.each(["win32", "linux"] as const)(
-    "on %s, downloads a found update",
+    "on %s, keeps auto-download on",
     (platform) => {
       setPlatform(platform);
       const { updater } = createUpdater();

@@ -1,6 +1,6 @@
 # maintainers/
 
-Records for running the fork: the current state, every merged PR, the plan, the upstream sync procedure, the release procedure and a macOS release checklist. Nothing here is built or published.
+Records for running the fork: the current state, every merged PR, the plan, the upstream sync procedure, the release policy and procedure, and a macOS release checklist. Nothing here is built or published.
 
 ## Key files
 
@@ -8,7 +8,7 @@ Records for running the fork: the current state, every merged PR, the plan, the 
 - `history.md`: one row per pull request with its checks, and the owner's requests up to 2026-12-10. Product rules are in the root `AGENTS.md`.
 - `roadmap.md`: the execution order, phases 16 and 17 and the backlog. The dependency update policy is in `../.github/CONTRIBUTING.md`.
 - `upstream-sync.md`: the procedure for taking upstream changes, and the path table of files this fork moved.
-- `release.md`: the release procedure, a draft until the first release; the owner's decisions for that release.
+- `release.md`: the release rules (versions, annotated tags, pre-releases, drafts), the owner's decisions for the first release, the one-time fork settings, the dry run, the steps and the notes template. Steps marked *untested* have not been run on the fork.
 - `macos-qa.md`: manual macOS checklist for a release.
 - `archive/`: dated reviews; see [archive/AGENTS.md](archive/AGENTS.md).
 

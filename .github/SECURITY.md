@@ -1,5 +1,9 @@
 # Security Policy
 
+## Supported Versions
+
+Only the latest release of this fork gets security fixes. A fix ships as a new release, with a GitHub security advisory named in its notes. Until the fork's first release, fixes go to `master`.
+
 ## Reporting a Vulnerability
 
 Please report security issues in this fork privately using [GitHub Security Advisories](https://github.com/foo-l/Exiled-Exchange-2/security/advisories/new) rather than opening a public issue.

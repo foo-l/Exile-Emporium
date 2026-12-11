@@ -45,7 +45,7 @@ title: FAQ
 
 - **The window header says "No price data". Is something broken?**
 
-  No. The price service has no prices for the selected league yet, which is usual on the first day of a league. The app asks again every few minutes. Until then there is no exchange rate, price estimate or trend, but searches on the trade site work as always.
+  No. The price service has no prices for the selected league yet, which is usual on the first day of a league. The app asks again while you check items, at the latest after half an hour. Until then there is no exchange rate, price estimate or trend, but searches on the trade site work as always.
 
 - **What does the coloured dot next to a listing's time mean?**
 

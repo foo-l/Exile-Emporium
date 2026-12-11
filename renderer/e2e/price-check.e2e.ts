@@ -123,6 +123,29 @@ test("an error from the trade site is shown instead of results", async ({
   await expect(page.getByText("Invalid query")).toBeVisible();
 });
 
+test("a search the trade site finds too complex comes with advice that can be followed", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        error: {
+          code: 2,
+          message: "Query is too complex. Please reduce the number of filters.",
+        },
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page.getByText("Query is too complex.")).toBeVisible();
+  await expect(
+    page.getByText("Use fewer filters or log in with builtin browser"),
+  ).toBeVisible();
+});
+
 test("an item copied in another game language is explained", async ({
   page,
   host,

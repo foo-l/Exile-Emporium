@@ -341,7 +341,7 @@
     "results_warn_tooltip": "Activez « Exalté uniquement » dans le filtre en ligne. Vous pouvez désactiver cette alerte dans les paramètres.",
     "results_warn_title": "Prix probablement trop élevé",
     "results_warn_message": "Le site de commerce cache les résultats entre {0} et {1} ex",
-    "fix_complex_query": "Désactivez « Utiliser les mods pseudo » dans les paramètres ou connectez‑vous via le navigateur intégré",
+    "fix_complex_query": "Utilisez moins de filtres ou connectez‑vous via le navigateur intégré",
     "likely_price_fixed": "Principalement une devise non standard : ",
     "filter_exalt_divine": "Filtrer par Exaltée/Divine",
     "highest_volume": "Plus grand volume :"

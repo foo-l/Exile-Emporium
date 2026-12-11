@@ -8,7 +8,7 @@ The trade site refused the search because it has too many filters:
 
 ![complex](/images/complex.png)
 
-Below the error, the app also shows "Disable "Use pseudo mods" in settings or log in with builtin browser". The first half is outdated: that setting no longer exists.
+Below the error, the app also shows "Use fewer filters or log in with builtin browser".
 
 The trade site's message says that signing in raises the limit. You can also make the search smaller, or open it on the trade site in your normal browser.
 

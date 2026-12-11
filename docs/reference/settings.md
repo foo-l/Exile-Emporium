@@ -1,0 +1,123 @@
+---
+title: Settings
+---
+
+# Settings
+
+Open Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the button with the cog icon. The pages are listed below in the order of the settings window. Changes apply when you press **Save**; **Cancel** discards them. **Quit** at the bottom of the page list closes the app.
+
+Some widgets have their own settings window: **edit** in a widget's menu opens it. Clicking the title of the price-check window opens the **Price check** page.
+
+A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey field to clear it.
+
+## Hotkeys
+
+- **Price check, Auto-hide Mode**: `Ctrl + D` by default. Opens the price check for the item under the cursor. The window closes when you move the mouse away, unless you hold the first key (`Ctrl` or `Alt`) while you move into it.
+- **Price check, Open without auto-hide**: `Ctrl + Alt + D` by default. Opens the price check and keeps it open.
+- **Overlay**: `Shift + Space` by default, required. Switches between the game and the clickable overlay.
+- **Map check** and **Item info**: one hotkey, shown twice, unbound by default. Opens the item window: map modifiers for a map, item info for other items.
+- **Grid for Delve Chart**: unbound by default. Shows a grid over the Delve chart, a Path of Exile 1 feature.
+- **Stash tab scrolling**: "Ctrl + MouseWheel" (default) or "Disabled". With `Ctrl` held and the cursor outside the stash panel, the mouse wheel switches stash tabs: the app presses the left or right arrow key in the game.
+
+## Chat
+
+- **Key that opens chat in game**: `Enter` by default. Set it to the key the game uses to open chat; a single key without `Ctrl`, `Alt` or `Shift`.
+- **Commands**: each command has its text, a **press Enter** switch that sends it, and a hotkey. **Remove** deletes it; **Add command** adds one. The defaults are `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`, `/tradewith @last` and `/hideout @last` without hotkeys. See [Chat commands](/features/chat-commands).
+
+## General
+
+- **Language**: the interface language, and the language the app expects in copied item text. Set it to the game's language. English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Brazilian Portuguese, French or Thai.
+- **Preferred trade site** (only for languages other than English): the trade site of your language, or `www.pathofexile.com`.
+- **Realm** (only for Traditional Chinese): the international trade site or the Garena one (`pathofexile.tw`).
+- **Font size**: the overlay's text size in pixels, 16 by default.
+- **Item copy mode**: "Advanced descriptions (Ctrl + show-mods key + C)" (default) or "CrossOver/Wine compatibility (Ctrl + C)". The keys the app presses to make the game copy an item.
+- **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
+- **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. See the [OCR guide](/features/ocr).
+- **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.
+- **PoE log file**: the path of the game's `Client.txt`. Empty means the app looks in the usual places.
+- **PoE config file**: the path of the game's `poe2_production_Config.ini`. Empty means the app looks in the usual places. See [no stats](/troubleshooting/no-stats).
+- **Background when the Overlay is clickable**: a CSS colour, or **Transparent**.
+- **Clicking on the background focuses the game** (only when the background is not transparent): on by default.
+- **Show a notification when the Overlay detects a PoE window**: on by default.
+- **Always fully close the overlay instead of hiding it**: off by default.
+- **Fully hide overlay when it loses focus instead of making it transparent.**: off by default. The hint says it may help performance on some systems but can cause flickering.
+- **PoE window title** (restart required): empty by default, which means the app detects a running Path of Exile 1, Path of Exile 2 or GeForce NOW window. Enter a title to choose the window yourself. Items are always read and priced as Path of Exile 2.
+- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on shows the XP tracker widget, turning it off hides it.
+- **Enable experimental features**: off by default. Shows two more switches:
+  - **Item Data Collection**: turns on the Library widget, which records items to a file. See [Item Data](/features/item-data).
+  - **Use beta.craftofexile.com**: the Craft of Exile hotkey opens the beta site.
+
+## Price check
+
+- **League**: the leagues the trade site lists, with **Refresh**. **or Private League**: type a private league name here; see [Private leagues](/troubleshooting/private-leagues).
+- **Account name**: your trade site account name. Your own listings are marked "You".
+- **Show seller**: "No" (default), "Account name" or "Last character name". Your own listings are marked even when this is "No".
+- **Fill stat values**: ±10 % by default, 0 to 50 %, or **Exact value**. How far the search values may differ from the item's values.
+- **Primary base currency**: the currency prices are converted to. The choices come from the price data.
+- **Always select "Stock" filter**: off by default.
+- **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).
+- **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
+- **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
+- **Default all filters to enabled**: off by default.
+- **Default to "Base item" filter for magic items**: off by default.
+- **Always show tier**: off by default.
+- **Search by default with the following settings**: the default listing type and currency filters for searches.
+- **Enable builtin browser**: off by default. Opens trade site pages inside the overlay, where you can sign in. Turning it on shows a warning about your trade site session (POESESSID).
+- **Show indication on collapsed listings**: off by default. The app groups a seller's repeated listings itself and shows how many there are (× N), instead of letting the trade site collapse them.
+- **Perform an auto search, when pressing**: one switch for each price-check hotkey, both on by default. Searches the trade site as soon as the window opens.
+- **Extra time to prevent spurious Rate limiting**: 2 seconds by default, 0.5 to 10. Added to the trade site's rate-limit windows.
+- **Advanced settings**, **Saved Augments, X to remove**: the augment sets the item editor saved for item types. Click the X to remove one.
+
+## Map check
+
+- **Search** box and **Only selected**: filter the list of map modifiers.
+- **Show icon for new mods**: off by default.
+- The list: mark each modifier as a warning (orange), dangerous (red) or good (green). The marks belong to the profile (I, II or III) selected in the map check window.
+
+## Item info
+
+All unbound by default. Each hotkey copies the item under the cursor, like the price check, then:
+
+- **Open item on wiki**: opens the item on poe2wiki.net in your browser.
+- **Open item on PoEDB**: opens the item on poe2db.tw in your browser.
+- **Open base item on Craft of Exile** (only with English): opens Craft of Exile in your browser, with the item text in the address.
+- **Find in Stash**: types the item's name into the game's stash search.
+- **Filter by**: types the item's price note into the stash search: "Price Only" or "Price and Item" (default), which adds the item's name. Does nothing for an item without a note.
+- **Open item in FilterBlade.xyz** (only with English): opens FilterBlade in your browser with the item text in the address. FilterBlade shows your selected startup filter.
+
+## Leveling
+
+- **PoE log file** and **Allow reading of Client.txt file**: the same settings as in **General**. The leveling widgets need them.
+- **Show experience gain percentage**: on by default. The XP tracker shows the experience multiplier. See [XP Tracker](/features/xp-tracker).
+
+## Help
+
+- **How often to show tips when price checking**: "Always", "Often", "Normal" (default), "Rarely", "Very Rarely" or "Never".
+- **Cycle Through All Tips**: browse every tip.
+
+## Debug
+
+- **Record all key presses**: off by default. Writes the name of every key you press to the log, in any program, while it is on. Turn it off when you are done.
+- **Copy log**: copies the log to the clipboard.
+- The log itself. It is kept in memory only and starts empty each time the app starts.
+
+## About
+
+- The app version, with links to the release notes and to report a bug on GitHub.
+- The update status, with **Check now**, **Open the Downloads page** or **Install now**, depending on the state.
+- Links to the r/pathofexile2 subreddit and the Path of Exile Discord.
+
+## Widget settings
+
+Open these with **edit** in the widget's menu.
+
+- **Stash search**: the widget title, and a list of entries. Each entry has a search text or regex (the field turns red above 250 characters), a friendly name and a hotkey. Drag entries to reorder them. In the widget itself, the **Keys** switch turns that widget's hotkeys on or off; it appears only when an entry has a hotkey. See [Stash search](/features/stash-search).
+- **Stopwatch**: **Start and Pause** and **Reset** hotkeys, unbound by default. See [Widgets](/features/widgets).
+- **Item search**: **Perform an OCR for a Skill Gem**, unbound by default. Each press captures the game window and looks for Heist skill gem names, a Path of Exile 1 feature. It reads the screen even when the OCR fallback in **General** is off.
+- **Library** (needs **Item Data Collection**): **Log item to csv** hotkey, **Output Folder** (empty means `csv-data` in the config folder), and which modifiers to keep: explicit, implicit, enchant and augment.
+
+Some widgets are edited in place instead:
+
+- **Image strip**: add images from files with **Choose File**.
+- **Notepad**: **Width**.
+- The widget menu: **Show button for active widgets**. Without it, the menu has buttons only for hidden widgets.

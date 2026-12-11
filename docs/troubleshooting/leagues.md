@@ -2,29 +2,30 @@
 title: Failed to load leagues
 ---
 
-![](https://i.imgur.com/jzhlnmP.png)
+# Failed to load leagues
 
-Most likely, leagues cannot be loaded because Cloudflare suspects you are a bot.
-GGG uses Cloudflare's bot protection services to ensure fair access to the trade site,
-especially during league launch.
+When the app starts, it asks the trade site for the list of leagues. If that fails, the price-check window shows:
 
-1. The permanent solution to this is to change the IP address
-or write to GGG support.
+> **Failed to load leagues**\
+> Make sure the realm is not under maintenance. Also try clicking on the "Browser" button, you may need to complete a CAPTCHA there.
 
-2. If you are ok with the temporary solution,
-you will need to complete a CAPTCHA every ~15 minutes.
+The box has two buttons:
 
-    - Click on "Browser" button. Wait untill you see a CAPTCHA and complete it.
-    Alternatively, you can get a lightweight bot check, which means you just
-    wait ~5 seconds and see the screenshot below.
+- **Retry** asks for the league list again.
+- **Browser** opens the league list address of the trade site in the app's built-in browser.
 
-    - Once you see the barely visible text with the list of leagues,
-    click on the "Retry" button, now everything should work.
-    ![](https://i.imgur.com/iMkTPIY.png)
+The **Price check** page in the settings shows the same title with "Price check an Item, and follow the instructions in the error description there." and only a **Retry** button.
 
----
+## What to do
 
-If you've opened Browser, waited for a while and see nothing,
-then the problem is with the network. A simple PC reboot usually helps.
+1. Check that the trade site opens in your normal browser and is not in maintenance.
+2. Price check an item and press **Browser**. If the page shows a check (a CAPTCHA, or a short wait), complete it. When you see the text of the league list, press **Retry**.
+3. If **Browser** shows nothing after a while, the problem is the network connection. Restarting the computer has helped some players.
 
-People have encountered some weirdness related to VPN and [DNS](https://github.com/SnosMe/awakened-poe-trade/issues/1038#issuecomment-1691780513) settings.
+## Reports from upstream players
+
+These come from players of the upstream projects and have not been checked in this fork:
+
+- The trade site uses Cloudflare's bot protection, especially at league start. It can block the app's requests when it suspects a bot.
+- After completing the check in the browser, some players had to repeat it about every 15 minutes. Changing the IP address or contacting GGG support were the lasting fixes they reported.
+- VPN and [DNS](https://github.com/SnosMe/awakened-poe-trade/issues/1038#issuecomment-1691780513) settings caused this for some players.

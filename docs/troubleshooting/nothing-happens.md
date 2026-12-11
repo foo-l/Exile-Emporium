@@ -4,39 +4,52 @@ title: Nothing happens when I try to price check
 
 # Nothing happens when I try to price check
 
-To understand why nothing is happening, you need to open the logs.
-Most problems are easy to fix once you read them. But there is one that doesn't have a quick fix:
-```
-warn [ClipboardPoller] No item text found.
-```
+## What one press does
 
-The diagram below shows what APT does when the hotkey is pressed.
+1. The app's hotkeys work only while the game window has focus. When another window is in front, the app does not receive them.
+2. The app empties the clipboard. On Linux it writes a placeholder text instead, so the length in the log line below is not 0 there.
+3. It presses the copy keys in the game:
+   - **Item copy mode** "Advanced descriptions" (the default): `Ctrl` + the game's show-mods key + `C`. The app reads the show-mods key from the game's config file and uses `Alt` when it cannot, so this is `Ctrl + Alt + C` for most players.
+   - "CrossOver/Wine compatibility": `Ctrl + C`.
+4. It waits for **Clipboard read delay** (150 ms by default), then reads the clipboard once.
+5. If the clipboard does not hold item text, the log gets a line such as:
 
-![](https://i.imgur.com/gujMSBG.png)
+   ```
+   warn [ClipboardPoller] No item text found 150 ms after the copy keys (clipboard length: 0).
+   ```
 
-As you may have noticed, compared to other third-party PoE tools APT uses "Advanced Descriptions" key.
-![](https://i.imgur.com/fjLSIz9.png)
+   The price-check window then shows "Item text could not be copied". The Item info hotkey and the item action keys show nothing; only the log line appears.
 
-`Ctrl + Alt + C` is a frequent victim of global keyboard shortcuts. The sad part, if you are reading this, is that they used a dirty way to implement global shortcuts.
+## Find the cause
 
-**Your goal is to make PoE copy the item to the clipboard when you press** `Ctrl + Highlight + C` (if it's already working, ignore this article, your problem is somewhere else).
+Open the overlay (`Shift + Space` by default), click the cog button, and open **Debug**. Press the hotkey over an item, then read the new lines.
 
-<video controls loop>
-  <source src="https://i.imgur.com/3qXPd6G.mp4" type="video/mp4">
-</video>
+**No new line at all.** The app did not receive the hotkey.
 
-As a starting point, common programs reported by players were:
+- Click into the game so that it has focus, then try again.
+- Look for a line about the hotkey being reserved, used twice, or taken by another program. See [Messages only in the log](/troubleshooting/#messages-only-in-the-log).
+- Check which window the app chose. Its `[GameWindow]` lines at start say so. If it chose the wrong window, or none, set **PoE window title** in **General** to the game window's title and restart the app.
+
+**`No item text found` with `clipboard length: 0`** (on Linux: the length of the placeholder). The game copied nothing. Test the game alone:
+
+1. Hover an item in the game.
+2. Press the copy keys yourself: `Ctrl + Alt + C`, or `Ctrl` + your show-mods key + `C`.
+3. Paste into a text editor.
+
+If nothing pastes, another program uses that key combination, or the game does not get it. Players of the upstream projects reported these programs:
 
 - ASUS GPU Tweak II
-- Radeon™ Software
+- Radeon Software
 - Display Pilot (BenQ)
-- AHK scripts
-- Discord (clips)
+- AutoHotkey scripts
+- Discord (its clip key)
 
-Just for reference, this is what you should expect to see in the logs.
-I'll remind once again that your goal is not to make it look exactly like on the screenshot,
-but to make sure that **PoE copies the item to the clipboard with all mods**.
+Close them one at a time, or change their keys, until the game copies the item. Under CrossOver or Wine, try **Item copy mode** "CrossOver/Wine compatibility".
 
-![](https://i.imgur.com/LmDhl1O.png)
+**The game copies the item, but the log still says `No item text found`.** The game copied it after the app looked. The app reads the clipboard once per press, a short time after it sends the copy keys. Raise **Clipboard read delay** in **General**, for example from 150 to 300 ms. The allowed range is 50 to 1000 ms.
 
-If the game does copy the item (you can paste it into a text editor) and the log still shows `No item text found`, the game copied it after EE2 looked. EE2 reads the clipboard once per press, a short time after it sends the copy keys. Raise **Clipboard read delay** in General settings, for example from 150 to 300 ms.
+**`No item text found` with another clipboard length.** The clipboard held text that is not an item, or an item in a game language the app does not support. The supported languages are those under **Language** in **General**.
+
+## If the copy cannot work
+
+The [experimental OCR fallback](/features/ocr) reads the item from the screen on the next press. It is off by default and has to be turned on in **General**.

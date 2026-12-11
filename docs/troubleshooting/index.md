@@ -2,65 +2,182 @@
 title: Common issues
 ---
 
-1. Read the [requirements](/guide/download) again.
+# Common issues
 
-    Please do it. Did you know that updating Geforce Experience can reset game
-    video settings to "optimized profile" and silently enable Fullscreen mode?
+Find the message you see, then read its cause and fix. Messages are quoted as the app shows them in English.
 
-2. [Check the logs](/troubleshooting/faq).
+Many problems leave a line in the app's log. Open the overlay (`Shift + Space` by default), click the cog button, and open **Debug**. **Copy log** copies the whole log. The log is kept in memory only: it starts empty each time the app starts, so copy it before you quit.
 
-3. Are you playing with Vulkan renderer? Update GPU drivers.
+Problems with their own page:
 
-    If EE2 works for you with DirectX11/12 renderer,
-    then problem is old Vulkan drivers for sure.
-
-4. Delete `%appdata%\exiled-exchange-2`
-
-    If needed, backup `apt-data` folder with your configuration inside.
-
-5. **Close all applications** that you can in tray and task manager.
-
-    Launch them later one at a time to identify **conflict**.
-
-6. Restart Exiled Exchange 2.
-
-    *(don't forget to quit first, otherwise launching second instance will do nothing).*
-
-7. As last resort, go to Discord. But if you don't describe something specific about
-    your problem, **you will most likely be directed to this page**.
-
----
-
-- 🔥[There are no stats to select from when price checking](/troubleshooting/no-stats)
+- [Nothing happens when I try to price check](/troubleshooting/nothing-happens)
+- [There are no stats to select from when price checking](/troubleshooting/no-stats)
+- [Settings reset every time the app starts](/troubleshooting/invalid-config)
 - [Failed to load leagues](/troubleshooting/leagues)
-- [How to remove the stopwatch in center of screen?](https://github.com/SnosMe/awakened-poe-trade/issues/219)
-- [Sends a whisper when doing price-check](https://github.com/SnosMe/awakened-poe-trade/issues/178)
+- [Query is too complex](/troubleshooting/complex-query)
+- [Private leagues](/troubleshooting/private-leagues)
+- [FAQ](/troubleshooting/faq)
 
-## PoE2
+Messages on this page:
 
-- 🔥[Query is too complex](/troubleshooting/complex-query)
-- 🔥[Unexpected token ..... is not valid JSON](#unexpected-token-is-not-valid-json)
+- [Unknown Item](#unknown-item)
+- [An error occurred while parsing the item](#an-error-occurred-while-parsing-the-item)
+- [POE2 language doesn't match EE2](#poe2-language-doesn-t-match-ee2)
+- [Not recognized modifier](#not-recognized-modifier)
+- [No new data found](#no-new-data-found)
+- [Item text could not be copied](#item-text-could-not-be-copied)
+- [GeForce NOW may not copy item text back to this device](#geforce-now-may-not-copy-item-text-back-to-this-device)
+- [Messages from the experimental OCR fallback](#messages-from-the-experimental-ocr-fallback)
+- [Error while checking for updates](#error-while-checking-for-updates)
+- [Accessibility permission required (macOS)](#accessibility-permission-required-macos)
+- [PoE2 window - No access](#poe2-window-no-access)
+- [Messages only in the log](#messages-only-in-the-log)
+- [Trade site request failed: Unexpected token ... is not valid JSON](#trade-site-request-failed-unexpected-token-is-not-valid-json)
 
-## Windows
+## Unknown Item
 
-- 🔥[Nothing happens when I try to price check](/troubleshooting/nothing-happens)
-- [Can't open settings via tray icon when game is active](https://github.com/SnosMe/awakened-poe-trade/issues/265)
+> **Unknown Item**\
+> If this Item was introduced in this League, it will likely be supported in the next app update.
 
-## Linux
+**Cause:** the item's base type, or a unique item's name, is neither in the item data bundled with the app nor in the trade site's item list the app has downloaded. Non-unique Heist contracts and Sentinels, which are Path of Exile 1 items, also show this message.
 
-- [Tray icon is not shown](https://github.com/SnosMe/awakened-poe-trade/issues/106)
-- 🔥[Screen is black](https://github.com/SnosMe/awakened-poe-trade/issues/185)
-- [Some issues with running in Wayland](https://github.com/Kvan7/Exiled-Exchange-2/issues/673)
+**Fix:** press **Reload fallback data** in the message box. The app downloads the trade site's lists of items and stats. If it shows "Found N items and N stats", press **Retry Item**. If the item is still unknown, it needs an app update; report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues) with the item text the app shows below the message.
 
-## Unexpected token ..... is not valid JSON
+## An error occurred while parsing the item
 
-This is the standard error message you will see for this error:
+> **An error occurred while parsing the item**\
+> This is probably a bug and you can report it on GitHub.
+
+**Cause:** the copied text does not have the layout the app expects: its first line is not "Item Class:" in the app's language and the language could not be recognized, the name line is missing, or the parser failed.
+
+**Fix:** report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues). Include the item text the app shows below the message, the game language and the app version from **About**.
+
+## POE2 language doesn't match EE2
+
+> **POE2 language doesn't match EE2**\
+> POE2 is set to (game language) but EE2 is currently set to (app language)
+
+**Cause:** the game copies item text in its own language, and the app reads item text only in the language chosen in its settings.
+
+**Fix:** in **General**, set **Language** to the game's language, or change the game's language. The app supports English, Russian, Traditional Chinese, Korean, Japanese, German, Spanish, Brazilian Portuguese, French and Thai.
+
+## Not recognized modifier
+
+A modifier line in the price check has an orange warning sign and the text "Not recognized modifier".
+
+**Cause:** the app's stat data has no match for that line, usually because the modifier is new or its wording changed. The line is not used in the search.
+
+**Fix:** press **Reload fallback data** next to the line, then check the item again. If the line stays unknown, report it on [GitHub](https://github.com/foo-l/Exiled-Exchange-2/issues) with the item text.
+
+## No new data found
+
+**Reload fallback data** shows "No new data found".
+
+**Cause:** the trade site's lists had nothing the app did not already have, or the download failed. The app also has the message "Loading fallback data failed, try again later", but in the current code a failed download shows "No new data found" instead.
+
+**Fix:** check that the trade site opens in your browser, then try again later.
+
+## Item text could not be copied
+
+> Item text could not be copied. You can enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey.
+
+On macOS the message adds "macOS may ask you to allow Screen Recording." On Linux it adds "Linux capture depends on your desktop session and may require screen-capture permission."
+
+**Cause:** the price-check hotkey sent the copy keys, but the clipboard held no item text when the app read it. The log has a line `No item text found ... after the copy keys`.
+
+**Fix:** follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). Turning on the [OCR fallback](/features/ocr) is optional. It is experimental and off by default.
+
+## GeForce NOW may not copy item text back to this device
+
+> GeForce NOW may not copy item text back to this device. Enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey. Detection checks the configured title and available host window titles; some setups may not be identifiable.
+
+**Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW" or the word "GFN". Another window with such a title also triggers this message.
+
+**Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the [OCR fallback](/features/ocr) is the only way to read items. Nothing in this fork has been tried with GeForce NOW.
+
+## Messages from the experimental OCR fallback
+
+These appear only when **Experimental screen OCR fallback** is on in **General**. See the [OCR guide](/features/ocr).
+
+> Item text could not be copied. Press the same hotkey again within 15 seconds to read the item from the screen with experimental OCR.
+
+The copy failed. Keep the item tooltip on screen and press the price-check hotkey again within 15 seconds. That press reads the screen instead of the clipboard.
+
+> Could not capture or recognize the game window. Check screen capture permission and the configured window title.
+
+The app could not get an image of the game window. Check that the operating system allows the app to capture the screen (on macOS: **Screen Recording**), and that **PoE window title** in **General** is empty or matches the game window.
+
+> No item text was recognized. Keep the tooltip visible and try again.
+
+The image had no readable text. Keep the tooltip fully visible and not covered, then press the hotkey again within 15 seconds.
+
+> No known item was found in the recognized text. Put the item name on the first line and, for rare and unique items, the base type on the second line.
+
+The text was read, but no known item name was found in it. Correct the text in the box as described, then press **Continue to price check**.
+
+The Item search widget's Heist gem key shows its own two messages: "Could not capture or recognize text. Check capture permissions and OCR data." and "No text was recognized. Keep the tooltip visible and try again." The causes are the same.
+
+## Error while checking for updates
+
+In **About**:
+
+> You may have an outdated version\
+> Error while checking for updates
+
+**Cause:** the update check on GitHub failed. Possible reasons: no internet connection, GitHub cannot be reached, or the fork has no published release to compare with. As of December 2026 the fork has published no release, so this message is expected. This has not been confirmed in a running build.
+
+**Fix:** press **Open the Downloads page** and compare the newest release with the version shown in **About**.
+
+Other update messages in **About**: "You can download it from GitHub" means this build cannot update itself (macOS and the portable Windows build). "You have disabled automatic updates download" means the app was started with `--no-updates` (see [Command-line options](/reference/command-line)).
+
+## Accessibility permission required (macOS)
+
+A dialog at start:
+
+> **Exiled Exchange 2 needs Accessibility permission to run.**
+
+**Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission.
+
+**Fix:** press **Open Accessibility Settings** and turn the app on in **System Settings > Privacy & Security > Accessibility**. The app waits up to one minute for the permission, then asks again. **Quit** closes the app. See [macOS setup](/guide/macos).
+
+## PoE2 window - No access
+
+A dialog:
+
+> Path of Exile 2 is running with administrator rights.
+>
+> You need to restart Exiled Exchange 2 with administrator rights.
+
+The log has the line `error [Overlay] PoE2 is running with administrator rights`.
+
+**Cause:** the game runs with administrator rights and the app does not, so the operating system does not let the app reach the game window.
+
+**Fix:** start the game and the app with the same rights: both normally, or both as administrator.
+
+## Messages only in the log
+
+These problems show no message in the app. Look for the line in **Debug**.
+
+| Log line | Cause | Fix |
+| --- | --- | --- |
+| `No item text found 150 ms after the copy keys (clipboard length: 0).` | The game copied nothing, or copied it after the app read the clipboard. | [Nothing happens when I try to price check](/troubleshooting/nothing-happens). |
+| `Failed to find game configuration file in the default location.` | The app did not find `poe2_production_Config.ini`. It uses `Alt` as the game's show-mods key. | Set **PoE config file** in **General**. See [no stats](/troubleshooting/no-stats). |
+| `Failed to read game configuration file.` | The file at that path could not be read. | Check the path in **PoE config file**. |
+| `Failed to read key: ...` or `Failed to read modifier key: ...` | The game's "show advanced item descriptions" key is one the app cannot press, such as a mouse button. The app uses `Alt`. | Bind that key to a keyboard key in the game, then restart the app. |
+| `Hotkey "..." reserved by the game will not be registered.` | The hotkey is one the game or the app's own key presses need: `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + F`, `Ctrl + Enter`, `Home`, `Delete`, `Enter`, the arrow keys Up, Left and Right, the item copy keys, the chat key, or `Ctrl` + the chat key. | Choose another hotkey. |
+| `It is not possible to use the same hotkey "..." for multiple actions.` | Two actions have the same hotkey. Both lose it, except the overlay key. | Give each action its own hotkey. |
+| `Failed to register a shortcut "...". It is already registered by another application.` | Another program owns that key combination. | Choose another hotkey, or change it in the other program. |
+| `Found 2 log files, please enter one into settings:` or `No log file found` | The app looks for `Client.txt` at two places and found both, or neither. | Set **PoE log file** in **General**. |
+| `Multiple game windows were found; using the Path of Exile 2 default.` | More than one game window is open. | Set **PoE window title** in **General**, then restart the app. |
+| `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game. | Start the game, or set **PoE window title**. |
+| `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. | Use the app with Path of Exile 2. |
+| `macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting.` | Without Screen Recording permission, macOS does not give the app window titles. | Grant Screen Recording and restart the app, or set **PoE window title**. |
+| `Window detection is unavailable in this session` | Window titles are not available, for example on Linux Wayland with OCR off. | Set **PoE window title** in **General**. |
+
+## Trade site request failed: Unexpected token ... is not valid JSON
 
 ![invalid-json](/images/jsonError.png)
 
-This is one of two things:
+**Cause:** the trade site answered with a web page instead of data. This happens when the trade site is down or in maintenance, or when its bot protection checks the request.
 
-- Trade site is down
-- A stricter bot protection is enabled on the trade site currently
-
-Before reporting this issue, please check if the trade site is down. If it is not those, please be incredibly detailed in the bug report, since this is commonly mis-reported when it was in fact a bot protection issue or trade site issue.
+**Fix:** press **Browser** to open the trade site in the app's built-in browser and complete any check it shows, then press **Retry**. Check whether the trade site works in your normal browser. Before you report this, check the trade site's status: this message is often reported when the trade site or its bot protection was the cause.

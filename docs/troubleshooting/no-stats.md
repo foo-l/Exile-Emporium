@@ -4,21 +4,37 @@ title: There are no stats to select from when price checking
 
 # There are no stats to select from when price checking
 
-If you don't see any stats, or only see basic item properties on
-weapons/armour, then it means that the tool receives from the game
-item text without any mods.
+If the price check shows no stats, or only the basic properties of a weapon or armour, the app found no modifier lines it could use in the copied text.
 
 ![Example with no stats](/images/no-stats.png)
 
-Make sure to check the [logs](/troubleshooting/faq) first.
-- Maybe you've bound an unsupported key for "Advanced Descriptions".
-  For example, APT cannot press mouse buttons.
-- Maybe you've non-ALT key bound for "Advanced Descriptions"
-  but the PoE configuration file is in an unusual location.
-- Maybe you won't find any clues there at all, simply because
-  it's a key conflict with another running application on your PC.
+## Check what the game copies
 
-Anyway, you need to make PoE copy the item with mods when the `Ctrl + Highlight + C`{:.whitespace-nowrap} is pressed.
+Hover the item in the game, press the copy keys yourself and paste into a text editor. With **Item copy mode** "Advanced descriptions" (the default), the copy keys are `Ctrl` + the game's show-mods key + `C`; that is `Ctrl + Alt + C` for most players. The pasted text should contain the item's modifier lines.
 
-What's a "Highlight" key? What should the mods look like in the copied text?\
-You can see on the images from [related page](/troubleshooting/nothing-happens).
+If the modifier lines are there when you press the keys yourself, the app presses different keys. If they are missing, another program may use the key combination; see [Nothing happens](/troubleshooting/nothing-happens).
+
+## The show-mods key
+
+The show-mods key is the game's "show advanced item descriptions" key. The app reads it from the game's config file, `poe2_production_Config.ini`, when the app starts and when you change the **PoE config file** setting. If it cannot find or read the key, it uses `Alt`. After you change the key in the game, restart the app: it does not read the file again on its own.
+
+Open the overlay (`Shift + Space` by default), click the cog button, open **Debug** and look for these lines:
+
+- `Failed to find game configuration file in the default location.` The app did not find the file. Set **PoE config file** in **General** to its full path.
+- `Failed to read game configuration file.` The file at that path could not be read. Check the path.
+- `Failed to read key: ...` or `Failed to read modifier key: ...` The show-mods key is one the app cannot press, for example a mouse button. Bind it to a keyboard key in the game.
+
+When the setting is empty, the app looks for the file here. These paths come from the code and have not been checked on real installs:
+
+| System | Path |
+| --- | --- |
+| Windows | `Documents\My Games\Path of Exile 2\poe2_production_Config.ini` |
+| Linux | `~/Documents/My Games/Path of Exile 2/poe2_production_Config.ini` |
+| Linux, Steam (Proton) | `~/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/poe2_production_Config.ini` |
+| macOS | `~/Library/Application Support/Path of Exile 2/Preferences/poe2_production_Config.ini` |
+
+On Linux, if both files exist, the app uses neither and logs the "Failed to find" line. Set the path yourself.
+
+## CrossOver/Wine compatibility mode
+
+**Item copy mode** "CrossOver/Wine compatibility" presses only `Ctrl + C`, without the show-mods key. As the setting's hint says, turn on "Advanced Mod Descriptions" in the game's options to include full modifier details.

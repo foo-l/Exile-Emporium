@@ -73,6 +73,8 @@ export class GameLogWatcher {
   async restart(logFile: string, readLog: boolean) {
     if (!readLog) {
       this.logger.write("info [GameLogWatcher] disabled");
+      // Forget the path, so that turning reading on again with the same path watches again.
+      this._wantedPath = null;
       if (this._state) {
         unwatchFile(this._state.path);
         await this._state.file.close();

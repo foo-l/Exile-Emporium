@@ -42,7 +42,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 - **Always fully close the overlay instead of hiding it**: off by default.
 - **Fully hide overlay when it loses focus instead of making it transparent.**: off by default. The hint says it may help performance on some systems but can cause flickering.
 - **PoE window title** (restart required): empty by default, which means the app detects a running Path of Exile 1, Path of Exile 2 or GeForce NOW window. Enter a title to choose the window yourself. Items are always read and priced as Path of Exile 2.
-- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu. If you turn it off and on again without changing **PoE log file**, the app reads the log again only after a restart.
+- **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu.
 - **Enable experimental features**: off by default. Shows two more switches:
   - **Item Data Collection**: adds the Library widget, which records items to a file, to the widget menu. See [Item Data](/features/item-data).
   - **Use beta.craftofexile.com**: the Craft of Exile hotkey opens the beta site.

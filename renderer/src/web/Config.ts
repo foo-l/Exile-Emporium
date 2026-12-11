@@ -263,6 +263,11 @@ function upgradeConfig(_config: Config): Config {
     widgets: Array<Record<string, any>>;
   };
 
+  // Every step compares configVersion; without a number (`undefined < 3` is false) every step is skipped.
+  if (typeof config.configVersion !== "number") {
+    throw new Error("The saved config has no configVersion.");
+  }
+
   if (config.configVersion < 3) {
     config.widgets.push({
       ...defaultConfig().widgets.find((w) => w.wmType === "image-strip")!,

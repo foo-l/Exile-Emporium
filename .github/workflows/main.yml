@@ -57,6 +57,8 @@ jobs:
       matrix:
         os: [windows-2025, ubuntu-22.04, macos-15]
     runs-on: ${{ matrix.os }}
+    # For a job that runs; the longest seen took 6 minutes. The wait for a runner is not counted.
+    timeout-minutes: 20
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       with:

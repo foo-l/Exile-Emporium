@@ -74,7 +74,8 @@ describe("file upload routes", () => {
         body,
       }),
     ).rejects.toMatchObject({
-      code: expect.stringMatching(/^(ECONNRESET|EPIPE)$/),
+      // Windows can report the reset write as ECONNABORTED
+      code: expect.stringMatching(/^(ECONNRESET|EPIPE|ECONNABORTED)$/),
     });
     expect(fs.existsSync(path.join(files, storedName(body)))).toBe(false);
   });
@@ -88,13 +89,17 @@ describe("file upload routes", () => {
     },
   );
 
-  it.fails("keeps the query string out of the stored name", async () => {
-    // bug: the name takes path.extname of the whole URL, so it ends in ".png?y=1"
-    const res = await rawRequest(server, "/uploads/x.png?y=1", {
-      method: "POST",
-      headers: cookie,
-      body: "query",
-    });
-    expect(JSON.parse(res.body.toString()).name).toBe(storedName("query"));
-  });
+  // on Windows "?" cannot be in a file name: writeFileSync throws outside the test and fails the run
+  it.skipIf(process.platform === "win32").fails(
+    "keeps the query string out of the stored name",
+    async () => {
+      // bug: the name takes path.extname of the whole URL, so it ends in ".png?y=1"
+      const res = await rawRequest(server, "/uploads/x.png?y=1", {
+        method: "POST",
+        headers: cookie,
+        body: "query",
+      });
+      expect(JSON.parse(res.body.toString()).name).toBe(storedName("query"));
+    },
+  );
 });

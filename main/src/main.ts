@@ -3,11 +3,11 @@
 import { app, dialog, shell, systemPreferences } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
-import { waitUntil } from "../../ipc/waitUntil";
+import { waitUntil } from "@ipc/waitUntil";
 import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
 import { GameWindow } from "./windowing/GameWindow";
-import type { GameWindowTarget } from "../../ipc/HostEnvironment";
+import type { GameWindowTarget } from "@ipc/HostEnvironment";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";

@@ -1,5 +1,5 @@
-import type { ItemCopyMode } from "../../../ipc/types";
-import { getItemCopyModifiers } from "../../../ipc/CopyChord";
+import type { ItemCopyMode } from "@ipc/types";
+import { getItemCopyModifiers } from "@ipc/CopyChord";
 import type { GameInputPort } from "../platform/GameServices";
 
 export type CopyKeyCode = (key: string) => number;

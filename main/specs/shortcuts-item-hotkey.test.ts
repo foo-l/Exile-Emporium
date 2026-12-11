@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HostEnvironment } from "../../ipc/HostEnvironment";
-import type { ShortcutAction } from "../../ipc/types";
+import type { HostEnvironment } from "@ipc/HostEnvironment";
+import type { ShortcutAction } from "@ipc/types";
 import type { GameConfig } from "../src/host-files/GameConfig";
 import type { GameWindowPort } from "../src/platform/GameServices";
 import type { ServerEvents } from "../src/server";
@@ -57,7 +57,7 @@ vi.mock("uiohook-napi", () => ({
   },
 }));
 
-import { CLIPBOARD_READ_DELAY } from "../../ipc/ClipboardReadDelay";
+import { CLIPBOARD_READ_DELAY } from "@ipc/ClipboardReadDelay";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
 
 const C = 46;

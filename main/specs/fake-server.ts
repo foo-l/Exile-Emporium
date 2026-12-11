@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { IpcEvent, IpcEventPayload } from "../../ipc/types";
+import type { IpcEvent, IpcEventPayload } from "@ipc/types";
 import { Logger } from "../src/RemoteLogger";
 import type { ServerEvents } from "../src/server";
 

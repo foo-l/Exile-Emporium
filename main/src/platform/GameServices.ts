@@ -1,8 +1,5 @@
 import type { BrowserWindow, Rectangle } from "electron";
-import type {
-  GameWindowTarget,
-  HostEnvironment,
-} from "../../../ipc/HostEnvironment";
+import type { GameWindowTarget, HostEnvironment } from "@ipc/HostEnvironment";
 
 export interface GameInputPort {
   keyTap: (key: number, modifiers?: number[]) => void;

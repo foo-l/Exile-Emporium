@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CLIPBOARD_READ_DELAY } from "../../ipc/ClipboardReadDelay";
+import { CLIPBOARD_READ_DELAY } from "@ipc/ClipboardReadDelay";
 import { HostClipboard } from "../src/shortcuts/HostClipboard";
 
 const ITEM = "Item Class: Ring\nRarity: Rare";

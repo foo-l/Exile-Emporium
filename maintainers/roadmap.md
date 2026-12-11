@@ -29,7 +29,7 @@ Numbers in these plans were measured on `master` at `2323d0ed` unless a step say
 What is wrong today (read on 2026-12-10, after #91):
 
 - `main`, `renderer` and `docs` are three npm projects with three lockfiles. Since #90 a root `package.json` runs the common commands in `main` and `renderer`.
-- `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
+- `ipc/`, the code shared by both processes, is not a package. Since #178 both processes import it only as `@ipc/...`.
 - `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
 - There is no `CODE_OF_CONDUCT.md`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
@@ -75,7 +75,7 @@ Steps, one PR each, in the order they run:
 - **Step 1, done (#90):** root `package.json` with the common commands, `.editorconfig`, `.nvmrc`; CI calls the root commands.
 - **Step 8, documents and scripts:** see "Current execution order".
 - **Step 2 (done, #96):** `main/specs` with a vitest config; the nine main tests moved there; the renderer no longer imports from `main`.
-- **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
+- **Step 3 (done, #178):** `@ipc` alias in `main` as well; it replaced the relative imports in `main/src` and `main/specs`.
 - **Step 4:** `main/src/app` and `main/src/server`. Rename the coverage threshold keys of moved folders and files in `main/vitest.config.mts`.
 - **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages stay in `devDependencies`: electron-builder packages the optional dependencies of `main` with the app.
 - **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR. Rename the coverage threshold keys of moved folders in `renderer/vitest.config.ts` (`src/parser/**`, `src/web/price-check/trade/**`, `src/web/price-check/filters/**`).

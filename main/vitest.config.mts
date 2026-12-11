@@ -1,6 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    // esbuild and tsc read this alias from tsconfig.json; vitest does not.
+    alias: { "@ipc": fileURLToPath(new URL("../ipc", import.meta.url)) },
+  },
   test: {
     // build/*.test.mjs are node:test files; the build runs them with node --test.
     include: ["specs/**/*.test.ts"],

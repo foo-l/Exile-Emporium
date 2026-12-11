@@ -79,6 +79,7 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 - Some rolls were shown one step too low, for example 2.06 attacks per second for a weapon with 2.07 (#155).
 - With screen OCR on, a browser tab whose title contains the game's title, such as a trade site tab, could be read in place of the game window; the window with exactly the game's title is now used first (#161).
 - German items with a dexterity requirement could fail to parse (#142).
+- A new install, or a saved league that has ended, selected "Standard" when the trade site listed the challenge league first, as it does since the game's 1.0 release; the challenge league is now found by its name (#184).
 
 ### Security
 

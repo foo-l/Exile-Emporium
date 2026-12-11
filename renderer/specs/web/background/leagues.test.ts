@@ -20,6 +20,16 @@ const WITH_CHALLENGE = {
   ],
 };
 
+// Recorded from the same address later on 2026-12-11, after the 1.0 release:
+// the challenge league now comes first.
+const CHALLENGE_FIRST = {
+  result: [
+    league("Conquerors of Wraeclast"),
+    league("HC Conquerors of Wraeclast"),
+    ...LIVE.result,
+  ],
+};
+
 const reply = (body: unknown, status = 200) =>
   ({
     ok: status < 300,
@@ -90,6 +100,11 @@ describe("useLeagues", () => {
   it.each([
     ["the live list", "Standard", LIVE],
     ["a challenge league listed", "Dawn of the Hunt", WITH_CHALLENGE],
+    [
+      "the challenge league listed first",
+      "Conquerors of Wraeclast",
+      CHALLENGE_FIRST,
+    ],
   ])("an ended league, with %s, falls back to %s", async (_, id, list) => {
     const { leagues, AppConfig } = await start(
       { leagueId: "Old League" },

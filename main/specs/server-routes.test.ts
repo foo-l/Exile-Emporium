@@ -80,8 +80,7 @@ async function connect(
 
 describe("local server", () => {
   // runs before any client connects; later tests always leave a last client
-  it.fails("sends to the last active client before any connected", () => {
-    // bug: sendEventTo("last-active") throws a TypeError until a client has connected
+  it("sends to the last active client before any connected", () => {
     expect(() =>
       mod.sendEventTo("last-active", {
         name: "MAIN->CLIENT::log-entry",

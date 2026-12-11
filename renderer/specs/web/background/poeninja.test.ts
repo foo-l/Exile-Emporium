@@ -327,8 +327,7 @@ describe("known bugs", () => {
     expect(prices.autoCurrency(0.5)).toEqual(value(0.5, 0.5, "div"));
   });
 
-  // bug: the price cache survives a league switch whose download fails
-  it.fails("has no cached price after a failed league switch", async () => {
+  it("has no cached price after a failed league switch", async () => {
     const { prices, leagues } = await loaded();
     const alch = { ns: "ITEM", name: "Orb of Alchemy" };
     expect(prices.cachedCurrencyByQuery(alch, 1)).toBeDefined();

@@ -91,3 +91,5 @@ Help: [SUPPORT.md](./.github/SUPPORT.md). Security reports: [SECURITY.md](./.git
 - [RePoE](https://github.com/brather1ng/RePoE)
 - [poeprices.info](https://www.poeprices.info/)
 - [poe.ninja](https://poe.ninja/)
+
+Licence: MIT, see [LICENSE](./LICENSE). The software, fonts, OCR models and game content that the app bundles, with their licences: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

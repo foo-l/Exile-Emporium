@@ -1,6 +1,6 @@
 # Release policy and procedure
 
-The rules below apply to every release of the fork. The fork has 0 releases, so the procedure has not been run on it yet: steps marked *untested* rely on reading the workflow and electron-builder's code, or on upstream's releases. The dry run tests them before the first release.
+The rules below apply to every release of the fork. The fork has 0 releases. The dry run of 2026-12-11 ran steps 5 to 9 on a test version; its result is under "Dry run". No release has been published, so steps 10 and 11 have not been run.
 
 ## Rules
 
@@ -26,7 +26,7 @@ Owner decision of 2026-12-11; the owner left the timing to the maintainer.
   2. The GGG policy fixes: the item hotkey reads the clipboard once per press; the Heist gem hotkey works only with OCR on; the trade rate limiter honours `Retry-After` and the restriction time. Merged: #115, #123, #116 to #118.
   3. The fix for the macOS "Error while checking for updates". Merged: #126, then experimental automatic updates in #127.
   4. [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), with its "Needs a decision" items settled, the fonts among them. The licence texts ship with every package since #145; libuiohook's LGPL terms and the fonts remain.
-- Before it, the one-time fork settings are done and the dry run has passed.
+- Before it, the one-time fork settings are done and the dry run has passed (both on 2026-12-11).
 
 ## One-time fork settings
 
@@ -39,7 +39,7 @@ Run once by the owner, or by the maintainer with the owner's agreement, before t
 
 - [`.github/workflows/main.yml`](../.github/workflows/main.yml) (Build) runs on pushes to `master` and on `v*` tags. Its `package` job builds on `windows-2025`, `ubuntu-22.04` and `macos-15` and runs `npm run package -- -p onTag` with the workflow's `GITHUB_TOKEN`.
 - `main/electron-builder.yml` publishes to GitHub, owner `foo-l`, repository `Exiled-Exchange-2`. The release tag is `v` plus `version` in `main/package.json`.
-- With `onTag`, only a build of a `v*` tag publishes. It uploads to the draft release of that tag, or creates a draft when there is none. A `master` build or a manual run builds the packages and the `latest*.yml` files but uploads nothing, so it cannot replace the files of a draft. *(From electron-builder 26.18.1 `PublishManager.js` and `gitHubPublisher.js`; untested on the fork.)*
+- With `onTag`, only a build of a `v*` tag publishes. It uploads to the draft release of that tag, or creates a draft when there is none. A `master` build or a manual run builds the packages and the `latest*.yml` files but uploads nothing, so it cannot replace the files of a draft. *(From electron-builder 26.18.1 `PublishManager.js` and `gitHubPublisher.js`; seen in the dry run.)*
 - The `macos-15` job can wait for a runner. It found none on the merges of #86, #89, #90 and #91; the Build on `616724b8` built all three packages again. A missing runner leaves the draft without the macOS files.
 - macOS packages are signed ad hoc (`identity: "-"`), with no Apple Developer ID and no notarization. The `afterSign` hook `main/build/mac-requirement.mjs` re-signs the app with the designated requirement `identifier "<appId>"`. An installed copy accepts an update only if the update meets that requirement, and the macOS updater installs only from the zip.
 - A macOS release without that requirement installs as an update once (seen in a local test). The installed copy then has the default ad-hoc requirement, which pins the exact build; in another local test, that requirement rejected the next update. electron-builder only logs a warning when it skips `afterSign`, so step 9 checks the requirement. The requirement names the app id: a change of app id after a release would stop macOS updates of installed copies *(inferred, untested)*.
@@ -54,6 +54,18 @@ Before the first release, on the fork only. It runs steps 5 to 9 on a test versi
 4. Check as in steps 7 to 9: exactly one draft, with the files of step 8 named with `0.17.0-dryrun.1`; each `latest*.yml` gives that version and the `sha512` of its file; each package starts on its system, with the `licenses` folder inside and an `app-update.yml` that names the fork's repository.
 5. Check that a build that is not of a tag uploads nothing: `gh workflow run main.yml --repo foo-l/Exiled-Exchange-2 --ref release/dry-run-1`. After it ends, the file ids and `updated_at` of the draft in `gh api repos/foo-l/Exiled-Exchange-2/releases` are unchanged.
 6. Clean up: `gh release delete v0.17.0-dryrun.1 --repo foo-l/Exiled-Exchange-2 --cleanup-tag --yes` (deleting the tag needs the owner's bypass of the tag ruleset), `git tag -d v0.17.0-dryrun.1`, and `git push origin --delete release/dry-run-1`.
+
+### Result, 2026-12-11
+
+Run on branch `release/dry-run-1` (commit `7dcefdcb`, version `0.17.0-dryrun.1`), Build run 48747658826. All four jobs passed.
+
+- **One draft, 11 files:** the installer and its blockmap, the portable `.exe`, the AppImage, the dmg and its blockmap, the macOS zip and its blockmap, and the three `latest*.yml`. GitHub lists the zip's blockmap as `Exiled.Exchange.2-0.17.0-dryrun.1-universal-mac.zip.blockmap`: electron-builder names it after `productName`, and GitHub turns the spaces into dots. Whether the macOS updater finds a blockmap under that name was not tested; without one electron-updater downloads the whole zip.
+- **`latest*.yml`:** each gives version `0.17.0-dryrun.1`, and the `sha512` of the installer, the AppImage, the dmg and the zip equals the one computed from the downloaded file. `latest-mac.yml` lists the zip as `path`.
+- **Inside the packages** (installer, portable, AppImage, and the app from the dmg and from the zip): the `licenses` folder with its six files, `cv-ocr/licenses` with two (not looked at in the portable `.exe`), and an `app-update.yml` with `owner: foo-l`, `repo: Exiled-Exchange-2`.
+- **macOS signature**, for the app from the dmg and from the zip: `codesign -d -r-` prints `designated => identifier "com.electron.exiled-exchange-2"`, `codesign --verify --deep --strict` exits 0, the signature is ad hoc and the binary holds `x86_64` and `arm64`.
+- **Started** on an Apple silicon Mac from the zip, with a data folder of its own: the log shows `v0.17.0-dryrun.1` and the overlay page loads. The update check reached the fork and failed with 404 on `latest-mac.yml` of `v0.17.0-dryrun.1`: a build with a pre-release version finds the tag before the draft is published. A plain version asks for the latest published release instead. The Windows and Linux packages were not started: no such machine was at hand.
+- **A build that is not of a tag:** a manual Build of the same commit (run 48752014246) passed on the three systems and left the draft as it was: the same 11 file ids and `updated_at` values before and after. Its first `macos-15` job found no runner in 20 minutes ("The job was not acquired by Runner of type hosted even after multiple attempts") and passed when run again.
+- **Clean-up:** the draft and its tag were deleted with `gh release delete --cleanup-tag`; the admin account's bypass of the tag ruleset applied without a further step. Then the local tag and the branch were deleted. `gh api repos/foo-l/Exiled-Exchange-2/releases` returns an empty list.
 
 ## Steps
 
@@ -74,7 +86,7 @@ Before the first release, on the fork only. It runs steps 5 to 9 on a test versi
 
    Change the sentence "The fork has no release yet" in the introduction.
 4. **Merge** the pull request after the required checks pass. Wait for its Build on `master`; it publishes nothing.
-5. **Create the draft release**, so that the three package jobs upload into one release *(untested)*:
+5. **Create the draft release**, so that the three package jobs upload into one release *(done in the dry run)*:
 
    ```sh
    gh release create v0.17.0 --repo foo-l/Exiled-Exchange-2 --draft --title "<name> v0.17.0" --target <merge commit> --notes "Draft"
@@ -90,12 +102,12 @@ Before the first release, on the fork only. It runs steps 5 to 9 on a test versi
 
    `git cat-file -t v0.17.0` must print `tag`, not `commit`.
 7. **Wait for the Build of the tag.** All four jobs (`renderer` and three `package` jobs) must pass. A `package (macos-15)` job that waits for a runner holds up the release.
-8. **Check the draft's files.** Expected, from the names of upstream's v0.16.3 release and, for the macOS zip, a local build *(untested on the fork)*:
+8. **Check the draft's files.** Expected, as in the dry run:
 
    | System | Files |
    | --- | --- |
    | Windows | `Exiled-Exchange-2-Setup-0.17.0.exe` and its `.blockmap` (installer), `Exiled-Exchange-2-0.17.0.exe` (portable), `latest.yml` |
-   | macOS | `Exiled-Exchange-2-0.17.0-universal.dmg` and its `.blockmap`, `Exiled-Exchange-2-0.17.0-universal-mac.zip` and its `.blockmap`, `latest-mac.yml` |
+   | macOS | `Exiled-Exchange-2-0.17.0-universal.dmg` and its `.blockmap`, `Exiled-Exchange-2-0.17.0-universal-mac.zip`, its blockmap as `Exiled.Exchange.2-0.17.0-universal-mac.zip.blockmap`, `latest-mac.yml` |
    | Linux | `Exiled-Exchange-2-0.17.0.AppImage`, `latest-linux.yml` |
 
    The names follow `productName`, so they change with the rename; update this table then. Each `latest*.yml` must give version 0.17.0 and the size and `sha512` of the file uploaded next to it. `latest-mac.yml` must list the zip: the macOS updater installs only from it.

@@ -91,8 +91,8 @@
         >{{ t("in demand") }}</span
       >
       <span
-        v-if="!showSeller && result.gone"
-        class="ml-1 rounded border-2 border-red-500 px-1 text-red-500"
+        v-if="result.gone"
+        class="ml-1 rounded border border-red-500 px-1 text-red-500"
         >{{ t("Gone") }}</span
       >
     </td>

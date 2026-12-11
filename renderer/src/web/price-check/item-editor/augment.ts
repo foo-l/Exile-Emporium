@@ -37,7 +37,7 @@ export function useAugment(
   augment: EditorItem | null,
   index: number,
 ) {
-  if (!item.augmentSockets || item.augmentSockets.augments.length < index) {
+  if (!item.augmentSockets || item.augmentSockets.augments.length <= index) {
     throw new Error("Augment index out of bounds");
   }
 

@@ -223,19 +223,6 @@
     </div>
 
     <ui-collapsable :title="t(':warn_advanced')" :start-open="false">
-      <div class="mx-2 mb-2">
-        <div class="mb-1 flex-1">{{ t(":initial_delay") }}</div>
-        <div class="flex">
-          <div class="mr-6 flex">
-            <input
-              v-model.number="initialDelay"
-              class="font-poe mb-1 block w-16 rounded bg-gray-900 px-1 text-center"
-            />
-            <span class="ml-2">{{ t("milliseconds") }}</span>
-          </div>
-        </div>
-      </div>
-
       <!-- keep this at bottom -->
       <div class="mx-2 mb-2">
         <div class="mb-1 flex-1 border-b">{{ t(":saved_augments") }}</div>
@@ -398,16 +385,6 @@ export default defineComponent({
         () => configWidget.value,
         "alwaysShowTier",
       ),
-      initialDelay: computed<number>({
-        get() {
-          return configWidget.value.initialDelay;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.initialDelay = Math.min(Math.max(value, 5), 400);
-        },
-      }),
       getAugmentNameByRef,
       onlineFilter: {
         get league() {

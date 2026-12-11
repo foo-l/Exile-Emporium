@@ -71,6 +71,35 @@ test("every app language can be chosen as the OCR language", async ({
   expect(ocrLanguages).toEqual(["auto", ...appLanguages]);
 });
 
+test("the clipboard read delay is kept within its bounds and sent to the host", async ({
+  page,
+  host,
+}) => {
+  expect(lastPayload(host, "CLIENT->MAIN::update-host-config")).toMatchObject({
+    clipboardReadDelay: 150,
+  });
+  expect(
+    lastPayload(host, "CLIENT->MAIN::update-host-config"),
+  ).not.toHaveProperty("restoreClipboard");
+
+  await openGeneralSettings(page);
+  await expect(page.getByText("Restore clipboard")).toBeHidden();
+  await expect(page.getByText("50 to 1000 ms, default 150.")).toBeVisible();
+  const delay = page
+    .getByText("Clipboard read delay", { exact: true })
+    .locator("xpath=following-sibling::*[1]//input");
+  await delay.fill("5");
+  await delay.blur();
+  await expect(delay).toHaveValue("50");
+  await delay.fill("300");
+  await delay.blur();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect
+    .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
+    .toMatchObject({ clipboardReadDelay: 300 });
+});
+
 test("the key that opens chat in game can be changed", async ({
   page,
   host,

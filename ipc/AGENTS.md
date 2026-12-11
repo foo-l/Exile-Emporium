@@ -7,6 +7,7 @@ Types and small pure functions shared by the Electron main process (`main/`) and
 - `types.ts`: the `IpcEvent` union (every message on the `/events` WebSocket), `HostConfig` (settings the overlay pushes to main) and `HostState` (the `/config` response).
 - `HostEnvironment.ts`: OS and GeForce NOW detection and game window title resolution, used by `main/src/windowing/GameWindow.ts`.
 - `KeyToCode.ts`: key names, key codes and hotkey string helpers.
+- `ClipboardReadDelay.ts`: default and bounds of the delay between the item copy chord and the one clipboard read; main and the General settings page clamp with `clampClipboardReadDelay`.
 - `OcrLanguage.ts`: maps an OCR language to the Tesseract models listed in `main/ocr-languages.json`.
 
 ## Rules

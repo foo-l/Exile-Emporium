@@ -10,9 +10,21 @@ const hotkeys = vi.hoisted(() => ({
   unregisterAllCalls: 0,
 }));
 
+// The system clipboard the real HostClipboard uses when a test passes no item text source.
+const systemClipboard = vi.hoisted(() => {
+  const fake = {
+    text: "",
+    readText: vi.fn(async () => fake.text),
+    writeText: vi.fn(async (value: string) => {
+      fake.text = value;
+    }),
+  };
+  return fake;
+});
+
 // Only what Shortcuts uses; registered callbacks are kept so a test can press them.
 vi.mock("electron", () => ({
-  clipboard: {},
+  clipboard: systemClipboard,
   screen: { getCursorScreenPoint: () => ({ x: 10, y: 20 }) },
   globalShortcut: {
     register: (accelerator: string, callback: () => void) => {
@@ -45,9 +57,11 @@ vi.mock("uiohook-napi", () => ({
   },
 }));
 
+import { CLIPBOARD_READ_DELAY } from "../../ipc/ClipboardReadDelay";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
 
 const C = 46;
+const ITEM = "Item Class: Ring\nRarity: Rare";
 const PRICE_CHECK = "Ctrl+D";
 const ITEM_CHECK = "Alt+D";
 const PNG = new Uint8Array([1, 2, 3]);
@@ -75,11 +89,15 @@ async function setup({
   ocrOn = false,
   actions = [priceCheck()],
   chatKey = "Enter",
+  realClipboard = false,
 } = {}) {
   const input = { keyTap: vi.fn(), keyToggle: vi.fn() };
   const readItemText = vi
-    .fn<() => Promise<string>>()
-    .mockRejectedValue(new Error("no item"));
+    .fn<(pressCopyKeys: () => void) => Promise<string>>()
+    .mockImplementation(async (pressCopyKeys) => {
+      pressCopyKeys();
+      throw new Error("no item");
+    });
   const captureScreenshot = vi.fn(async (): Promise<Uint8Array> => PNG);
   const detectHostEnvironment = vi.fn(async (_windows: boolean) => HOST);
   const ocr = {
@@ -117,13 +135,14 @@ async function setup({
     gameWindow,
     { showModsKey: "Alt" } as GameConfig,
     { onEventAnyClient: () => {}, sendEventTo },
-    { input, itemTextSource: { readItemText }, ocr },
+    realClipboard
+      ? { input, ocr }
+      : { input, itemTextSource: { readItemText }, ocr },
   );
   // main.ts passes a fresh config object each time; updateActions appends to it.
   const configure = (ocrEnabled: boolean) =>
     shortcuts.updateActions(
       [...actions],
-      false,
       false,
       false,
       "en",
@@ -186,6 +205,9 @@ describe("Shortcuts item hotkey", () => {
     hotkeys.registered.clear();
     hotkeys.unregisterAllCalls = 0;
     setPlatform("win32");
+    systemClipboard.text = "saved text";
+    systemClipboard.readText.mockClear();
+    systemClipboard.writeText.mockClear();
   });
 
   afterEach(() => {
@@ -283,7 +305,7 @@ describe("Shortcuts item hotkey", () => {
     expect(h.overlay.assertOverlayActive).toHaveBeenCalledTimes(1);
   });
 
-  // The real HostClipboard gives up about 500 ms after the press.
+  // A fake read that settles 500 ms after the press, later than the real one.
   it.each([
     [15_000, "the screen"],
     [15_001, "the clipboard"],
@@ -387,6 +409,37 @@ describe("Shortcuts item hotkey", () => {
     });
     expect(h.readItemText).toHaveBeenCalledTimes(2);
     expect(h.captureScreenshot).not.toHaveBeenCalled();
+  });
+
+  // GGG's developer policy: the clipboard is read at most once per key press.
+  it("a press over an item empties the clipboard, sends the copy keys, then reads it once", async () => {
+    const h = await setup({ realClipboard: true });
+    h.input.keyTap.mockImplementation((key: number) => {
+      if (key === C) systemClipboard.text = ITEM;
+    });
+
+    await h.press();
+    await vi.advanceTimersByTimeAsync(CLIPBOARD_READ_DELAY.default);
+
+    expect(systemClipboard.writeText.mock.calls).toEqual([[""]]);
+    expect(systemClipboard.readText).toHaveBeenCalledTimes(1);
+    expect(h.itemTexts()).toEqual([{ ...BASE, clipboard: ITEM }]);
+  });
+
+  it("a failed press reads the clipboard once and the next press reads only the screen", async () => {
+    const h = await setup({ ocrOn: true, realClipboard: true });
+
+    await h.press();
+    await vi.advanceTimersByTimeAsync(CLIPBOARD_READ_DELAY.default);
+    expect(systemClipboard.readText).toHaveBeenCalledTimes(1);
+    expect(h.copyChordSent()).toBe(true);
+    expect(h.itemTexts()).toEqual([pressAgain]);
+
+    await h.press();
+
+    expect(systemClipboard.readText).toHaveBeenCalledTimes(1);
+    expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+    expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
   });
 
   it.each([

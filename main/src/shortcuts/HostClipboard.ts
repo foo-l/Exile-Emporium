@@ -1,132 +1,94 @@
 import type { Clipboard } from "electron";
 import type { Logger } from "../RemoteLogger";
 import type { ItemTextSource } from "../platform/GameServices";
+import {
+  CLIPBOARD_READ_DELAY,
+  clampClipboardReadDelay,
+} from "../../../ipc/ClipboardReadDelay";
 
-const POLL_DELAY = 48;
-const POLL_LIMIT = 500;
-
-// PoE must read clipboard within this timeframe,
-// after that we restore clipboard.
-// If game lagged for some reason, it will read
-// wrong content (= restored clipboard, potentially containing password).
-const RESTORE_AFTER = 120;
+// Game input through the clipboard runs at most once in this many milliseconds.
+// This throttling helps against disconnects from "Too many actions".
+const INPUT_THROTTLE = 120;
 type ClipboardTextPort = Pick<Clipboard, "readText" | "writeText">;
 
 export class HostClipboard implements ItemTextSource {
-  private pollPromise?: Promise<string>;
-  private elapsed = 0;
-  private shouldRestore = false;
-  private logPollResults = false;
-  private initialDelay = POLL_DELAY;
-
-  private isRestored = true;
-
-  get isPolling() {
-    return this.pollPromise != null;
-  }
+  private readPromise?: Promise<string>;
+  private logReadResults = false;
+  private readDelay = CLIPBOARD_READ_DELAY.default;
+  private inputReady = true;
 
   constructor(
     private logger: Logger,
     private clipboard: ClipboardTextPort,
   ) {}
 
-  updateOptions(restoreClipboard: boolean, logPollResults: boolean) {
-    this.shouldRestore = restoreClipboard;
-    this.logPollResults = logPollResults;
+  updateOptions(logReadResults: boolean) {
+    this.logReadResults = logReadResults;
   }
 
-  async readItemText(): Promise<string> {
-    this.elapsed = 0;
-    if (this.pollPromise) {
-      return await this.pollPromise;
+  updateDelay(delay: number) {
+    this.readDelay = clampClipboardReadDelay(delay);
+  }
+
+  async readItemText(pressCopyKeys: () => void): Promise<string> {
+    // A press during a read shares it: no second copy and no second read.
+    if (this.readPromise) {
+      return await this.readPromise;
     }
 
-    const pollPromise = this.readItemTextOnce();
-    this.pollPromise = pollPromise;
+    const readPromise = this.readItemTextOnce(pressCopyKeys);
+    this.readPromise = readPromise;
     try {
-      return await pollPromise;
+      return await readPromise;
     } finally {
-      if (this.pollPromise === pollPromise) {
-        this.pollPromise = undefined;
+      if (this.readPromise === readPromise) {
+        this.readPromise = undefined;
       }
     }
   }
 
-  private async readItemTextOnce(): Promise<string> {
-    let textBefore = await this.clipboard.readText();
-    if (isPoeItem(textBefore)) {
-      textBefore = "";
-      if (process.platform !== "linux") {
-        await this.clipboard.writeText("");
-      } else {
-        // workaround KDE's "Prevent empty clipboard" feature
-        // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
-        await this.clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
-      }
-    } else if (process.platform === "linux") {
-      // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
+  // GGG's developer policy allows one clipboard read per key press. Writing is not
+  // reading: emptying the clipboard first means the one read never sees an earlier item.
+  private async readItemTextOnce(pressCopyKeys: () => void): Promise<string> {
+    if (process.platform !== "linux") {
+      await this.clipboard.writeText("");
+    } else {
+      // workaround KDE's "Prevent empty clipboard" feature
+      // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
+      // and a bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
       await this.clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
     }
+    // Electron's write lands when its promise resolves; a copy before that would be erased.
+    pressCopyKeys();
 
-    return await new Promise<string>((resolve, reject) => {
-      const poll = async () => {
-        try {
-          const textAfter = await this.clipboard.readText();
-
-          if (isPoeItem(textAfter)) {
-            if (this.logPollResults) {
-              this.logger.write(
-                `debug [ClipboardPoller] Received item text after ${this.elapsed}ms (${textAfter.length} characters).`,
-              );
-            }
-            if (this.shouldRestore) {
-              await this.clipboard.writeText(textBefore);
-            }
-            resolve(textAfter);
-          } else {
-            this.elapsed += POLL_DELAY;
-            if (this.elapsed < POLL_LIMIT) {
-              setTimeout(poll, POLL_DELAY);
-            } else {
-              if (this.shouldRestore) {
-                await this.clipboard.writeText(textBefore);
-              }
-              this.logger.write(
-                `warn [ClipboardPoller] No item text found after ${this.elapsed}ms (clipboard length: ${textAfter.length}).`,
-              );
-              reject(new Error("Reading clipboard timed out"));
-            }
-          }
-        } catch (error) {
-          reject(error);
-        }
-      };
-      setTimeout(poll, this.initialDelay);
-    });
+    await new Promise((resolve) => setTimeout(resolve, this.readDelay));
+    const text = await this.clipboard.readText();
+    if (!isPoeItem(text)) {
+      this.logger.write(
+        `warn [ClipboardPoller] No item text found ${this.readDelay} ms after the copy keys (clipboard length: ${text.length}).`,
+      );
+      throw new Error("No item text in the clipboard");
+    }
+    if (this.logReadResults) {
+      this.logger.write(
+        `debug [ClipboardPoller] Received item text (${text.length} characters).`,
+      );
+    }
+    return text;
   }
 
-  // when `shouldRestore` is false, this function continues
-  // to work as a throttler for callback
-  restoreShortly(cb: (clipboard: ClipboardTextPort) => void | Promise<void>) {
+  // Chat and stash search paste through the clipboard. They do not read it:
+  // saving the user's text to restore it later would be a read.
+  throttleClipboardInput(
+    cb: (clipboard: ClipboardTextPort) => void | Promise<void>,
+  ) {
     // Not only do we not overwrite the clipboard, but we don't exec callback.
-    // This throttling helps against disconnects from "Too many actions".
-    if (!this.isRestored) {
+    if (!this.inputReady) {
       return;
     }
 
-    this.isRestored = false;
+    this.inputReady = false;
     void (async () => {
-      let saved: string;
-      try {
-        saved = await this.clipboard.readText();
-      } catch {
-        this.isRestored = true;
-        this.logger.write(
-          "warn [ClipboardPoller] Could not read the clipboard before game input.",
-        );
-        return;
-      }
-
       try {
         await cb(this.clipboard);
       } catch {
@@ -136,25 +98,9 @@ export class HostClipboard implements ItemTextSource {
       }
 
       setTimeout(() => {
-        void (async () => {
-          try {
-            if (this.shouldRestore) {
-              await this.clipboard.writeText(saved);
-            }
-          } catch {
-            this.logger.write(
-              "warn [ClipboardPoller] Could not restore the clipboard after game input.",
-            );
-          } finally {
-            this.isRestored = true;
-          }
-        })();
-      }, RESTORE_AFTER);
+        this.inputReady = true;
+      }, INPUT_THROTTLE);
     })();
-  }
-
-  updateDelay(delay: number) {
-    this.initialDelay = delay;
   }
 }
 

@@ -79,6 +79,19 @@ async function boot(saved: string | null) {
   return config;
 }
 
+/** `config` without the keys step 43 removes. */
+function withoutClipboardOptions(config: Saved): Saved {
+  const { restoreClipboard: _, ...rest } = config;
+  return {
+    ...rest,
+    clipboardReadDelay: 150,
+    widgets: config.widgets.map((w: Saved) => {
+      const { initialDelay: __, ...widget } = w;
+      return widget;
+    }),
+  };
+}
+
 /** The config `saved` upgrades to. Fails if the upgrade gave up and used the defaults. */
 async function upgrade(saved: Saved): Promise<Config> {
   const { AppConfig } = await boot(JSON.stringify(saved));
@@ -154,8 +167,8 @@ describe("loading config.json", () => {
 
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {
-      ...forkV41,
-      configVersion: 43,
+      ...withoutClipboardOptions(forkV41),
+      configVersion: 44,
       chatKey: "Enter",
       futureFlag: 7,
     };
@@ -185,16 +198,17 @@ describe("upgrading a saved config", () => {
 
   it("upstream v35 keeps the user's settings, gains the fork's keys and leaves OCR off", async () => {
     const config = await upgrade(upstreamV35);
+    const upgraded = withoutClipboardOptions(upstreamV35);
     expect(config).toEqual({
-      ...upstreamV35,
-      configVersion: 42,
+      ...upgraded,
+      configVersion: 43,
       itemCopyMode: "advanced",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
       chatKey: "Enter",
       // upstream's default title; empty means find the game window
       windowTitle: "",
-      widgets: upstreamV35.widgets.map((w: Saved) =>
+      widgets: upgraded.widgets.map((w: Saved) =>
         w.wmType === "item-check" ? { ...w, filterBladeKey: null } : w,
       ),
     });
@@ -225,8 +239,12 @@ describe("upgrading a saved config", () => {
         screenOcrLanguage: "de",
         chatKey: "Enter",
         windowTitle: "",
+        clipboardReadDelay: 150,
       }),
     });
+    expect(vi.mocked(Host.sendEvent).mock.lastCall?.[0]).not.toHaveProperty(
+      "payload.restoreClipboard",
+    );
   });
 
   it("upstream v36 keeps its FilterBlade key and leaves OCR off", async () => {
@@ -260,11 +278,32 @@ describe("upgrading a saved config", () => {
 
   it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
     expect(await upgrade(forkV41)).toEqual({
-      ...forkV41,
-      configVersion: 42,
+      ...withoutClipboardOptions(forkV41),
+      configVersion: 43,
       chatKey: "Enter",
     });
   });
+
+  // One clipboard read per press: restoring the clipboard read it a second time.
+  it.each([
+    [true, 48, 150],
+    [false, 300, 300],
+    [true, undefined, 150],
+  ])(
+    "v42 restoreClipboard %s and price check initialDelay %j give clipboardReadDelay %i and no restore option",
+    async (restoreClipboard, initialDelay, expected) => {
+      const config = await upgrade(
+        savedAt(
+          42,
+          { restoreClipboard, chatKey: "Enter" },
+          { "price-check": { initialDelay } },
+        ),
+      );
+      expect(config.clipboardReadDelay).toBe(expected);
+      expect(config).not.toHaveProperty("restoreClipboard");
+      expect(widget(config, "price-check")).not.toHaveProperty("initialDelay");
+    },
+  );
 
   it.each([
     [35, "plain", "advanced"],
@@ -333,7 +372,8 @@ describe("upgrading an old config", () => {
     const config = await upgrade(v22);
     const { TipsFrequency } = await import("@/web/Config");
     expect(config).toMatchObject({
-      configVersion: 42,
+      configVersion: 43,
+      clipboardReadDelay: 150,
       itemCopyMode: "advanced",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
@@ -353,7 +393,6 @@ describe("upgrading an old config", () => {
       listingType: "securable",
       defaultCurrency: null,
       coreCurrency: "exalted",
-      initialDelay: 48,
       savedAugments: {},
     });
     expect(widget(config, "library")).toMatchObject({
@@ -384,7 +423,7 @@ describe("upgrading an old config", () => {
     expect(config.hideOverlayOnBlur).toBe(false);
   });
 
-  it("a config saved at any version from 16 to 36 upgrades to 42 with valid widgets and OCR off", async () => {
+  it("a config saved at any version from 16 to 36 upgrades to 43 with valid widgets and OCR off", async () => {
     const saved = fc.oneof(
       // 16 is the version of the first release, v0.0.1
       fc.record({
@@ -418,7 +457,7 @@ describe("upgrading an old config", () => {
             itemCopyMode: mode ?? undefined,
           });
           expectWidgetsValid(config);
-          expect(config.configVersion).toBe(42);
+          expect(config.configVersion).toBe(43);
           expect(config.screenOcrEnabled).toBe(false);
           expect(config.chatKey).toBe("Enter");
           expect(config.windowTitle).toBe(

@@ -58,7 +58,6 @@ export interface PriceCheckWidget extends Widget {
   currencyVolume: "none" | "value" | "item" | "both";
   defaultCurrency: string | null;
   listingType: "online" | "any" | "available" | "securable" | "onlineleague";
-  initialDelay: number;
   savedAugments: {
     [key: string]: Array<string | null>;
   };

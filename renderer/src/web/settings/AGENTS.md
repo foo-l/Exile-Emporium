@@ -16,4 +16,4 @@ The settings window (the `settings` widget) and the app-wide settings pages. Pag
 
 ## Tests
 
-- No unit tests. `renderer/e2e/settings.e2e.ts` covers save, cancel, the OCR and chat options, league and price check settings, and a broken saved config.
+- No unit tests. `renderer/e2e/settings.e2e.ts` covers save, cancel, the OCR, clipboard read delay and chat options, league and price check settings, and a broken saved config.

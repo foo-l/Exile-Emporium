@@ -38,3 +38,5 @@ I'll remind once again that your goal is not to make it look exactly like on the
 but to make sure that **PoE copies the item to the clipboard with all mods**.
 
 ![](https://i.imgur.com/LmDhl1O.png)
+
+If the game does copy the item (you can paste it into a text editor) and the log still shows `No item text found`, the game copied it after EE2 looked. EE2 reads the clipboard once per press, a short time after it sends the copy keys. Raise **Clipboard read delay** in General settings, for example from 150 to 300 ms.

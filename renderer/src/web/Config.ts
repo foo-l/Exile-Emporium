@@ -3,6 +3,10 @@ import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
 import { HostConfig, ItemCopyMode, ShortcutAction } from "@ipc/types";
 import { getItemCopyMode } from "@ipc/itemCopyMode";
+import {
+  CLIPBOARD_READ_DELAY,
+  clampClipboardReadDelay,
+} from "@ipc/ClipboardReadDelay";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
@@ -132,7 +136,7 @@ export interface Config {
   overlayBackground: string;
   overlayBackgroundClose: boolean;
   hideOverlayOnBlur: boolean;
-  restoreClipboard: boolean;
+  clipboardReadDelay: number;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
   screenOcrLanguage:
@@ -174,13 +178,13 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 42,
+  configVersion: 43,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
   overlayAlwaysClose: false,
   hideOverlayOnBlur: false,
-  restoreClipboard: false,
+  clipboardReadDelay: CLIPBOARD_READ_DELAY.default,
   itemCopyMode: "advanced",
   screenOcrEnabled: false,
   screenOcrLanguage: "auto",
@@ -678,9 +682,7 @@ function upgradeConfig(_config: Config): Config {
 
   if (config.configVersion < 32) {
     // NOTE: v0.15.0 || poe0.5.1
-    const priceCheck = config.widgets.find(
-      (w) => w.wmType === "price-check",
-    ) as widget.PriceCheckWidget;
+    const priceCheck = config.widgets.find((w) => w.wmType === "price-check")!;
     priceCheck.initialDelay = 48;
 
     config.configVersion = 32;
@@ -763,6 +765,19 @@ function upgradeConfig(_config: Config): Config {
     config.chatKey = "Enter";
 
     config.configVersion = 42;
+  }
+
+  if (config.configVersion < 43) {
+    // One clipboard read per item press: restoring the clipboard was a second read,
+    // and one read delay replaces the price check's first poll delay.
+    delete (config as Record<string, any>).restoreClipboard;
+    const priceCheck = config.widgets.find((w) => w.wmType === "price-check");
+    config.clipboardReadDelay = clampClipboardReadDelay(
+      Math.max(CLIPBOARD_READ_DELAY.default, priceCheck?.initialDelay ?? 0),
+    );
+    delete priceCheck?.initialDelay;
+
+    config.configVersion = 43;
   }
   /* eslint-enable */
 
@@ -912,7 +927,6 @@ function getConfigForHost(): HostConfig {
 
   return {
     shortcuts: actions,
-    restoreClipboard: config.restoreClipboard,
     itemCopyMode: config.itemCopyMode,
     screenOcrEnabled: config.screenOcrEnabled,
     clientLog: config.clientLog,
@@ -929,7 +943,7 @@ function getConfigForHost(): HostConfig {
     readClientLog: config.readClientLog,
     libraryAlpha: config.enableAlphas && config.alphas.includes("library"),
     libraryOutputPath: library.libraryOutputPath,
-    initialDelay: priceCheck.initialDelay,
+    clipboardReadDelay: config.clipboardReadDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
     chatKey: config.chatKey,
   };

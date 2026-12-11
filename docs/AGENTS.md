@@ -18,4 +18,4 @@ The player documentation site, built with VitePress and published to GitHub Page
 
 ## Tests
 
-- No tests, and CI builds the site only after merge (`pages.yml`). Before merging, run `npm ci` and `npx vitepress build` in `docs/`; `npm run dev` serves a preview.
+- No tests. CI builds the site on every pull request that changes `docs/` (`docs-build.yml`) and deploys it after merge (`pages.yml`). Locally, run `npm ci` and `npx vitepress build` in `docs/`; `npm run dev` serves a preview.

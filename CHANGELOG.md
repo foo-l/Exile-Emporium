@@ -4,12 +4,15 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.3] - 2026-12-11
+
 ### Added
 
 - A thin outline shows which button or link has the keyboard focus (#204).
 
 ### Changed
 
+- The item and stat data is the game's data for Path of Exile 2 version 1.0, in all ten languages, taken from Exiled Exchange 2 (#209).
 - A search with no result now says what to change, and running searches and league loading show a spinner (#203).
 - The status dot, the ? after a price and the seller count of a listing have hover titles, and an offline seller is shown as a hollow ring (#203).
 - Checkboxes, radio buttons and switches report their state to screen readers, and the three radios of each map check row are named Warning, Danger and Good (#204).
@@ -133,6 +136,7 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.2...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.3...master
+[0.17.0-beta.3]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.3
 [0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2
 [0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/tree/v0.17.0-beta.1

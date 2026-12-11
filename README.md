@@ -6,7 +6,7 @@
 
 Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and published on its [Releases page](https://github.com/foo-l/Exile-Emporium/releases).
 
-> **The only release so far is a pre-release (beta), 0.17.0-beta.2.** It has not been run against the game. The Windows installer, the portable `.exe`, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
+> **Every release so far is a pre-release (beta); the newest is 0.17.0-beta.3.** It has not been run against the game. The Windows installer, the portable `.exe`, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
 
 ## About this fork
 
@@ -18,7 +18,7 @@ The fork got its own name, Exile Emporium, on 2026-12-11. What was renamed and w
 
 ## Install and start
 
-1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exile-Emporium/releases) (current package version `0.17.0-beta.2`, e.g., `Exile-Emporium-Setup-0.17.0-beta.2.exe` on Windows, `Exile-Emporium-0.17.0-beta.2-universal.dmg` on macOS, or `Exile-Emporium-0.17.0-beta.2.AppImage` on Linux).
+1. Download the build for your operating system from [this fork's Releases page](https://github.com/foo-l/Exile-Emporium/releases) (current package version `0.17.0-beta.3`, e.g., `Exile-Emporium-Setup-0.17.0-beta.3.exe` on Windows, `Exile-Emporium-0.17.0-beta.3-universal.dmg` on macOS, or `Exile-Emporium-0.17.0-beta.3.AppImage` on Linux).
 2. Install or launch the app.
 3. Start Path of Exile 2. Follow any operating system permission prompts shown by the app.
 4. Open the overlay with `Shift + Space` and use the price check hotkeys listed in [Quick Start](https://foo-l.github.io/Exile-Emporium/guide/quick-start).

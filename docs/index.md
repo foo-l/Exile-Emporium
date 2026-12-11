@@ -12,7 +12,7 @@ Item parsing and pricing work for Path of Exile 2 only. The app also finds a Pat
 
 ## Get started
 
-1. [Download](/guide/download). The only release so far is a pre-release (beta).
+1. [Download](/guide/download). Every release so far is a pre-release (beta).
 2. [Quick Start](/guide/quick-start): the default hotkeys and how a price check works.
 3. Setup for your system: [Windows](/guide/windows), [macOS](/guide/macos) or [Linux](/guide/linux). Playing through GeForce NOW: [GeForce NOW](/guide/geforce-now).
 4. Something does not work: [Troubleshooting](/troubleshooting/).

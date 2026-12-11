@@ -24,7 +24,7 @@ export default defineConfig({
   },
   themeConfig: {
     // logo: 'TODO', https://github.com/vuejs/vitepress/issues/1401
-    appVersion: '0.17.0-beta.2',
+    appVersion: '0.17.0-beta.3',
     github: {
       releasesUrl: "https://github.com/foo-l/Exile-Emporium/releases",
     },

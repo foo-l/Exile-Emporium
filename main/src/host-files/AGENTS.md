@@ -20,4 +20,4 @@ Main-process code that touches files on the user's machine and guards the local 
 
 ## Tests
 
-- `main/specs/request-guards.test.ts` covers `requestGuards.ts` and `main/specs/config-store.test.ts` covers `ConfigStore.ts`: `npx vitest run specs/request-guards.test.ts` in `main`. The other files have no unit tests.
+- `main/specs/request-guards.test.ts` covers `requestGuards.ts`, `main/specs/file-uploads.test.ts` covers `file-uploads.ts` and `main/specs/config-store.test.ts` covers `ConfigStore.ts`: `npx vitest run specs/<name>.test.ts` in `main`. `main/specs/server-routes.test.ts` also checks that `ConfigStore` saves what a client sends. The other files have no unit tests.

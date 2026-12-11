@@ -1,13 +1,21 @@
 import { init } from "@/assets/data";
-import { ItemCategory, parseClipboard } from "@/parser";
+import { ItemCategory, ItemRarity, ParsedItem, parseClipboard } from "@/parser";
 import { ParsedModifier } from "@/parser/advanced-mod-desc";
-import { ModifierType, StatCalculated } from "@/parser/modifiers";
-import { __testExports } from "@/parser/Parser";
+import {
+  ModifierType,
+  StatCalculated,
+  statSourcesTotal,
+} from "@/parser/modifiers";
+import { EditorItem } from "@/parser/ParsedItem";
+import { __testExports, applySavedAugments } from "@/parser/Parser";
 import { getSavedAugments } from "@/parser/augment-builder";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { AugmentSaveType } from "@/web/price-check/item-editor/item-editor";
-import { reapplySavedAugments } from "@/web/price-check/item-editor/augment";
+import {
+  reapplySavedAugments,
+  useAugment,
+} from "@/web/price-check/item-editor/augment";
 import { createTestItem, makeCalcStat } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -620,5 +628,87 @@ Gain 30(28-35) Mana per enemy killed`;
     expect(
       item.statsByType.some((s) => s.type === ModifierType.AddedAugment),
     ).toBe(false);
+  });
+});
+
+describe("applySavedAugments", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  const saved = () => AppConfig<PriceCheckWidget>("price-check")!.savedAugments;
+  const refNames = (item: ParsedItem) =>
+    item.augmentSockets!.augments.map((a) => a?.refName ?? null);
+  const emptyBow = (): ParsedItem => ({
+    ...createTestItem(),
+    category: ItemCategory.Bow,
+    rarity: ItemRarity.Rare,
+    weaponPHYSICAL: 100,
+    augmentSockets: {
+      empty: 2,
+      current: 2,
+      available: 2,
+      normal: 2,
+      augments: [null, null],
+    },
+  });
+
+  it("fills both empty sockets and sums the added stat", () => {
+    saved()[ItemCategory.Bow] = ["Greater Iron Rune", "Greater Iron Rune"];
+    const item = emptyBow();
+
+    applySavedAugments(item);
+
+    expect(refNames(item)).toEqual(["Greater Iron Rune", "Greater Iron Rune"]);
+    const added = item.statsByType.filter(
+      (s) => s.type === ModifierType.AddedAugment,
+    );
+    expect(added.map((s) => s.stat.ref)).toEqual([
+      "#% increased Physical Damage",
+    ]);
+    expect(statSourcesTotal(added[0].sources)!.value).toBe(36);
+    expect(item.weaponPHYSICAL).toBeCloseTo(136);
+  });
+
+  it("leaves a socket empty for a null entry", () => {
+    saved()[ItemCategory.Bow] = ["Greater Iron Rune", null];
+    const item = emptyBow();
+
+    applySavedAugments(item);
+
+    expect(refNames(item)).toEqual(["Greater Iron Rune", null]);
+  });
+
+  it("does not touch a unique", () => {
+    saved()[ItemCategory.Bow] = ["Greater Iron Rune", "Greater Iron Rune"];
+    const item = { ...emptyBow(), rarity: ItemRarity.Unique };
+    const before = structuredClone(item);
+
+    applySavedAugments(item);
+
+    expect(item).toEqual(before);
+  });
+
+  it("does not touch partly filled sockets", () => {
+    saved()[ItemCategory.Bow] = ["Greater Iron Rune", "Greater Iron Rune"];
+    const item = emptyBow();
+    item.augmentSockets!.empty = 1;
+    item.augmentSockets!.augments[0] = {
+      refName: "Lesser Iron Rune",
+      existing: true,
+    } as EditorItem;
+    const before = structuredClone(item);
+
+    applySavedAugments(item);
+
+    expect(item).toEqual(before);
+  });
+
+  // bug: the bounds check uses < instead of <=, so index 2 on a 2-socket item adds a third socket
+  it.fails("useAugment rejects an index past the last socket", () => {
+    expect(() => useAugment(emptyBow(), null, 2)).toThrow(
+      "Augment index out of bounds",
+    );
   });
 });

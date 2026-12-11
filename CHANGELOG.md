@@ -46,6 +46,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
 - After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window.
+- When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit.
 
 ### Security
 

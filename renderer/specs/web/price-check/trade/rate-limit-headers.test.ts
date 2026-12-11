@@ -142,21 +142,14 @@ describe("adjustRateLimits", () => {
     expect(limiter.stack.length).toBe(1);
   });
 
-  // bug: the burst loop re-reads limit.available on each pass, so it borrows only about half the missing slots
-  it.fails(
-    "fills an existing limiter when the server has used every slot",
-    async () => {
-      const limiter = await borrowed(7, 17, 1);
-      const limiters = new Set([limiter]);
+  it("fills an existing limiter when the server has used every slot", async () => {
+    const limiter = await borrowed(7, 17, 1);
+    const limiters = new Set([limiter]);
 
-      adjustRateLimits(
-        limiters,
-        rateLimitHeaders({ Ip: ["7:15:60", "7:15:0"] }),
-      );
+    adjustRateLimits(limiters, rateLimitHeaders({ Ip: ["7:15:60", "7:15:0"] }));
 
-      expect(limiter.stack.length).toBe(7);
-    },
-  );
+    expect(limiter.stack.length).toBe(7);
+  });
 
   it("caps a new limiter from a 429 at max and queues the extra request", async () => {
     const limiters = new Set([new RateLimiter(1, 5)]);

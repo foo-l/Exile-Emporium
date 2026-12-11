@@ -39,7 +39,7 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 - **An OpenSSF Best Practices Passing badge**: registration on bestpractices.dev and meeting the passing criteria. Only the Passing badge closes Scorecard alert 64; registration alone does not.
 - **A live game session on macOS**, native and through GeForce NOW, following [`gfn-feasibility.md`](gfn-feasibility.md).
 - **Italian**, as one later and complete phase (`AGENTS.md`).
-- **The upstream sync.** The workflow `upstream-sync.yml` ([`upstream-sync.md`](upstream-sync.md)) replaces the two Claude scheduled tasks, which were disabled on 2026-12-11. It polls every 30 minutes, pushes `sync/upstream-<sha>` and opens an issue; a person opens the pull request. It has not run on GitHub yet. Open for the owner: delete the two disabled tasks at https://claude.ai/code/routines.
+- **The upstream sync.** The workflow `upstream-sync.yml` ([`upstream-sync.md`](upstream-sync.md)) replaces the two Claude scheduled tasks, which were disabled on 2026-12-11. It polls every 30 minutes, pushes `sync/upstream-<sha>` and opens an issue; a person opens the pull request (#214). It has not run on GitHub yet. Open for the owner: delete the two disabled tasks at https://claude.ai/code/routines.
 
 ## Last observed state (2026-12-11)
 

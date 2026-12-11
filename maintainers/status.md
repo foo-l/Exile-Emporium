@@ -21,10 +21,10 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 4. The rename, once the owner picks a name: a fork app id, settings folder and installer identity of its own, before the first release.
 5. Updates and fullscreen (owner decisions of 2026-12-11): macOS automatic updates through the free ad-hoc signing experiment, with the "Error while checking for updates" bug fixed first; Windows fullscreen measured before anything is promised; the download page says what is tested.
 6. A shorter `README.md`, and the documentation site: every page in the sidebar, a real home page, guides and troubleshooting per system and for GeForce NOW, docs built on every pull request.
-7. `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`, needed before the first release.
+7. The open items of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), "Needs a decision": ship the licence texts of bundled code, `LICENSE` and the notices with the app; take the ESLint packages out of the package; libuiohook's LGPL terms; the fonts (owner).
 8. The code steps of phase 16: 3, 4, 7a, 5, 6, 7b.
 9. Phase 17, refactoring.
-10. The first release, a pre-release with a changelog, with release validation on Windows, macOS, and Linux.
+10. The first release, v0.17.0, a normal release with notes from `CHANGELOG.md`, following [`release.md`](release.md) (owner decision of 2026-12-11: timing left to the maintainer), with release validation on Windows, macOS, and Linux.
 11. A pre-release, experimental phase: interface review, feature plan, pre-release plan.
 
 ## Waiting for the owner

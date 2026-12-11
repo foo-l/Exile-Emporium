@@ -148,6 +148,18 @@ describe("FileWriter", () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
+  it("creates the output folder for client-log.ndjson", async () => {
+    const output = path.join(dir, "csv-data");
+    const { write } = await createWriter(true, output);
+    await write(logEvent(1));
+
+    await expectFile(
+      path.join(output, "client-log.ndjson"),
+      '{"type":"log","ts":1,"ms":0}\n',
+      300,
+    );
+  });
+
   // The server does not wait for one event's handler before the next event.
   it("writes client-log events that arrive together in order, opening the file once", async () => {
     const { write } = await createWriter(true, dir);

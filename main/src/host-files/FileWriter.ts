@@ -109,9 +109,6 @@ export class FileWriter {
 
   private async writeSessionStart(name: string, header: string) {
     try {
-      if (!existsSync(this.uploadsPath)) {
-        await fs.mkdir(this.uploadsPath, { recursive: true });
-      }
       const filePath = path.join(this.uploadsPath, name + ".csv");
       if (await this.openChannel(filePath, FileChannel.Item)) {
         this.writeLine(header, FileChannel.Item);
@@ -191,6 +188,8 @@ export class FileWriter {
   ): Promise<boolean> {
     const mode = overwrite || !existsSync(filePath) ? "w" : "a";
 
+    // The client-log file can be the first thing written to a new output folder.
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
     const file = await fs.open(filePath, mode);
     switch (channel) {
       case FileChannel.Item:

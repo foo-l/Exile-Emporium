@@ -103,8 +103,7 @@ describe("applyCatalyst", () => {
     );
   });
 
-  // bug: an unknown catalyst tag throws a TypeError after quality and qualityType were already changed
-  it.fails("leaves the item unchanged for a catalyst it does not know", () => {
+  it("leaves the item unchanged for a catalyst it does not know", () => {
     const item = ring();
     const before = structuredClone(item);
     const unknown = { tags: ["catalyst", "unknown_catalyst"] } as BaseType;

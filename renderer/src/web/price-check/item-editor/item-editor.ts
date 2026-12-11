@@ -32,6 +32,11 @@ export function applyCatalyst(
   catalyst: BaseType,
   quality: number,
 ) {
+  const translatedTags = CATALYST_TO_TAG[catalyst.tags[1]];
+  if (!translatedTags) {
+    throw new Error(`Unknown catalyst: ${catalyst.tags[1]}`);
+  }
+
   // deep copy
   const oldItem = JSON.parse(JSON.stringify(item)) as ParsedItem;
 
@@ -58,8 +63,6 @@ export function applyCatalyst(
   // add new catalyst
   item.quality = quality;
   item.qualityType = catalyst.tags[1];
-
-  const translatedTags = CATALYST_TO_TAG[catalyst.tags[1]];
 
   for (const tag of translatedTags) {
     for (const mod of item.newMods) {

@@ -2,10 +2,26 @@
 title: Map Check
 ---
 
-Allows you to individually check maps for mods. Individual mods can be tagged as 3 different tiers and when checking a map, if that mod is on it, it will be highlighted in that color. Clicking a modifier will cycle through the tiers and save that for the next time a map is checked. Three different profiles are available, able to be switched with the 3 buttons on the top right.
+Map check lists the modifiers of a waystone and highlights the ones you have marked. It opens when you press the Item info hotkey on a waystone (also on Heist contracts and blueprints, invitations and Expedition logbooks). Set the hotkey in Settings → Hotkeys, row "Map check" or "Item info": both rows set the same key, and it is unbound by default.
 
 ![Map Check](/images/MapCheck.png)
 
-All of the modifiers are also able to be manually edited in settings. A specific mod can be searched for, all mods with specific tiers can be filtered, and new mods can be filtered. For each mod the tier it belongs in can be changed or removed by clicking the x. Remember to click "Save" to save the changes.
+Click a modifier to mark it. Each click moves to the next mark: danger (red skull), warning (orange triangle), good (green check), seen (no colour), then danger again. The mark is saved and used every time that modifier appears on a waystone.
+
+There are three profiles, switched with the buttons I, II and III at the top right. Each profile keeps its own marks.
+
+**Show icon for new mods** (in the map check settings) adds an icon next to each modifier you have not marked yet. Click the icon to mark the modifier as seen, which hides the icon without colouring the modifier.
+
+## Settings
+
+All modifiers can also be marked in Settings → Map check, for the profile that is active.
 
 ![Map Check Settings](/images/MapCheckSettings.png)
+
+- The search box filters the list by text.
+- **Only selected** shows only the modifiers marked in the active profile.
+- The three columns set warning, danger or good. The `x` removes the mark.
+
+Click "Save" to keep the changes.
+
+A new install has a few marks in profile I from upstream's defaults. Three of them are not Path of Exile 2 modifiers, so the map check window shows a notice that the wording of some stats has changed. They are listed first in the settings, tagged "outdated", with a delete button; remove them to hide the notice.

@@ -8,9 +8,17 @@ This widget tracks and compares your current level to the current area's monster
 
 ## Requirements
 
-This feature requires reading the game's log file (`Client.txt`) to detect when the player character levels up and when they enter a new area (+ the monster level for that area)
+The widget reads the game's log file, `Client.txt`. Reading it is off by default; see [Settings](#settings).
 
-`Client.txt` contains debugging information and chat, for this we use the chat portion since it shows in chat "player is not level XX" and "Entering zone XXX". No portion of the log file is saved via EE2, just reads line by line and discards the line after updating the overlay.
+The app reads only the lines the game adds while the app runs. Two lines matter to this widget:
+
+- The zone and its monster level come from the debug line `Generating level N area "ZONE" with seed N`. Towns and hideouts are ignored.
+- Your level comes from the chat line `NAME (CLASS) is now level N`. The app matches this line in its own language, so the app language must be the same as the game language.
+
+What the app keeps from the log:
+
+- By default, nothing. The app reads each new line, updates the widget and discards the line.
+- When **Enable experimental features** and **Item Data Collection** are both on in General settings, the app also writes the events it recognizes to `client-log.ndjson`: zone changes, level-ups and deaths with the character name, passive tree changes, NPC dialogue lines and a few others. It does not write other players' chat messages. The file goes to the Item Data output folder, which is the `csv-data` folder inside the config folder unless you set another one. Its format is described in [Client Log Parser](/features/client-log).
 
 ## Background
 
@@ -29,17 +37,27 @@ SafeZone = \begin{cases}
 \end{cases}
 ```
 
-When the player is outside of the "safe zone" the experience gained is reduced by a percentage based on some formula. EE2 follows a formula somewhat similar to PoE1 but that models [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts) a bit closer than the PoE1 formula. Levels over 70 may be inaccurate since those start having special XP multipliers in PoE1 and since they haven't been testing in PoE2 yet, they haven't been implemented.
+When the player is outside of the "safe zone", the experience gained is reduced. EE2 uses a formula close to the PoE1 one, tuned to match the [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts):
+
+```tex
+Multiplier = \max\left(1\%, \left(\frac{PlayerLevel + 5}{PlayerLevel + 5 + Diff^{2.5}}\right)^{1.3}\right)
+```
+
+`Diff` is the level difference between you and the monsters, minus the safe zone.
+
+An asterisk appears after "Exp" when the area level is above 70 or your level is 95 or higher. These numbers have not been tested in PoE2, and PoE1 has extra experience penalties at high levels that the app does not model.
 
 ## Settings
 
-To use this widget you must allow reading of the game log file, as mentioned above. This is in the settings tab labeled "Leveling":
+Turn on **Allow reading of Client.txt file**. The same setting is in the "Leveling" tab and in General settings.
 
 ![Leveling Settings](/images/LevelingSettings1.png)
 
-If the widget doesn't automatically start working after changing this setting, check the "Debug" section in settings for any errors. The most common problem will be not finding the log file, in which case the log path may need to be manually set.
+The XP widget appears in the overlay menu only while this setting is on.
 
-The other setting will hide the XP multiplier if that is too much information.
+Leave the log file path empty to let the app look in the default install folders. Enter the path when the app cannot find the file, or when it finds two (for example a standalone and a Steam install). Errors such as `No log file found` or `Found 2 log files` show in the "Debug" section of the settings. If you turn the setting off and on again without changing the path, restart the app: it does not start reading again until then.
+
+**Show experience gain percentage** hides or shows the "Exp" value.
 
 ![Leveling Settings 2](/images/LevelingSettings2.png)
 
@@ -49,12 +67,13 @@ To open, click the "XP" button on the main overlay window.
 
 ![Main Overlay](/images/mainWidget.png)
 
-This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. This widget is pinned, so it will stay visible even when the main overlay is closed, just like the [stopwatch widget](/features/widgets#stopwatch).
+This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. The widget stays on screen when the overlay is closed, until you hide it. The [stopwatch](/features/widgets#stopwatch) follows different rules.
 
 ![XP Widget](/images/XpWidget.png)
 
 - Left most number is the current player level
   - This will auto update when leveling up
+  - It resets to 1 when you enter the first zone of Act 1, since only a new character can be there
   - It can be manually set by selecting and typing in the current player level
     - Or by clicking and using scroll wheel, like all other number input fields
 - The middle item "Exp" is the current experience multiplier

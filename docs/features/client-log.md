@@ -2,13 +2,22 @@
 title: Client Log Parser
 ---
 
-Parses the game's log file (`Client.txt`) and puts the useful portion of its contents into a standardized `jsonl|ndjson` format, each line is a JSON object. Each line will **always** contain 3 standardized fields and a selection of additional fields depending on the type of log entry. This file currently (`0.15.0`) should be treated as an **UNORDERED** collection of log entries. It is most likely to be chronologically ordered, but this is not guaranteed.
+Parses the game's log file (`Client.txt`) and puts the useful portion of its contents into a standardized `jsonl|ndjson` format, each line is a JSON object. Each line will **always** contain 3 standardized fields and a selection of additional fields depending on the type of log entry. Treat the file as an **UNORDERED** collection of log entries. It is most likely to be chronologically ordered, but this is not guaranteed.
+
+## Getting the file
+
+The app writes `client-log.ndjson` only when both of these are on in General settings:
+
+- **Allow reading of Client.txt file**
+- **Enable experimental features**, then **Item Data Collection**
+
+The file goes to the [Item Data](/features/item-data) output folder: the `csv-data` folder inside the config folder (tray menu, "Open config folder") unless you set another one. The app reads only the lines the game adds while the app runs, and it starts the file over each time it opens it, such as at each app start. Copy the file elsewhere to keep it.
 
 ## Example
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "G1_4", "areaLevel": 4, "seed": 3044246516}
-{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": "CharacterNameHere"}
+{"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "g1_4", "areaLevel": 4, "seed": 3044246516}
+{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": ": CharacterNameHere"}
 {"ts": 1697000002000, "ms": 14488, "type": "permanent-bonus", "charName": "CharacterNameHere", "permanentBonus": "+10% to [Resistances|Cold Resistance]"}
 ```
 
@@ -44,16 +53,6 @@ When the game has been launched.
 | `ms`   | `number`     | Computer power on time in milliseconds |
 | `type` | `game-start` | The type of log entry                  |
 
-#### `login`
-
-When a player logs into a character.
-
-| Key    | Type     | Extra Information                      |
-| ------ | -------- | -------------------------------------- |
-| `ts`   | `number` | Timestamp in milliseconds              |
-| `ms`   | `number` | Computer power on time in milliseconds |
-| `type` | `login`  | The type of log entry                  |
-
 #### `load-zone`
 
 When a player loads into a zone.
@@ -63,12 +62,12 @@ When a player loads into a zone.
 | `ts`        | `number`    | Timestamp in milliseconds              |
 | `ms`        | `number`    | Computer power on time in milliseconds |
 | `type`      | `load-zone` | The type of log entry                  |
-| `zone`      | `string`    | Zone Id                                |
+| `zone`      | `string`    | Zone Id, in lower case                 |
 | `areaLevel` | `number`    | The area level of the zone             |
 | `seed`      | `number`    | The seed of the zone                   |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "G1_4", "areaLevel": 4, "seed": 3044246516}
+{"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "g1_4", "areaLevel": 4, "seed": 3044246516}
 ```
 
 #### `level-up`
@@ -90,7 +89,7 @@ When a character levels up.
 
 #### `game-version`
 
-Game version, helpful for switching routing or log parsing logic
+Game version, helpful for switching routing or log parsing logic. Only Path of Exile 2 clients are matched: the line must contain `poe2_production/tags/`.
 
 | Key       | Type           | Extra Information                                |
 | --------- | -------------- | ------------------------------------------------ |
@@ -100,7 +99,7 @@ Game version, helpful for switching routing or log parsing logic
 | `version` | `string`       | The game version string, poe2 is prefixed by 4.* |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "game-version", "version": "4.5.0a"}
+{"ts": 1697000000000, "ms": 12347, "type": "game-version", "version": "4.4.0j"}
 ```
 
 #### `alt-tab`
@@ -118,7 +117,7 @@ Game version, helpful for switching routing or log parsing logic
 
 #### `npc`
 
-Npc dialog lines, must be ones that show up in client chat window. So quest states are usually not included in this.
+NPC dialogue lines that show up in the chat window. Only lines from these NPCs are recognized: Renly, Ghostly Voice, The Rust King, Beira of the Rotten Pack, The Bloated Miller, Mortimer and Wounded Man.
 
 | Key       | Type     | Extra Information                      |
 | --------- | -------- | -------------------------------------- |
@@ -134,7 +133,7 @@ Npc dialog lines, must be ones that show up in client chat window. So quest stat
 
 #### `player-death`
 
-Entries for non-hardcore viable characters
+Entries for non-hardcore viable characters. Today `charName` starts with `: ` (colon and space) before the name, because the parser keeps the start of the chat line.
 
 | Key        | Type           | Extra Information                      |
 | ---------- | -------------- | -------------------------------------- |
@@ -144,7 +143,7 @@ Entries for non-hardcore viable characters
 | `charName` | `string`       | The name of the character              |
 
 ```jsonl
-{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": "CharacterNameHere"}
+{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": ": CharacterNameHere"}
 ```
 
 #### `passive-tree`

@@ -27,7 +27,7 @@ With OCR on, a failed copy works like this: press the same price-check hotkey ag
 - `F9`: go to character selection (`/exit`).
 - `Ctrl` + mouse wheel: switch stash tabs.
 
-Other actions have no hotkey by default, so they do not clash with other programs. To set or change hotkeys, press `Shift + Space`, click the cog button in the overlay menu and open **Hotkeys**.
+Other actions have no hotkey by default, so they do not clash with other programs. To set or change hotkeys, press `Shift + Space`, click the cog button in the overlay menu and open **Hotkeys**. Every setting is listed in [Settings](/reference/settings).
 
 ## The price-check window
 

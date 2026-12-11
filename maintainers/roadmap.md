@@ -30,7 +30,7 @@ What is wrong today (read on 2026-12-10, after #91):
 
 - `main`, `renderer` and `docs` are three npm projects with three lockfiles. Since #90 a root `package.json` runs the common commands in `main` and `renderer`.
 - `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
-- `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
+- `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
 - There is no `CODE_OF_CONDUCT.md`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
 
@@ -77,7 +77,7 @@ Steps, one PR each, in the order they run:
 - **Step 2 (done, #96):** `main/specs` with a vitest config; the nine main tests moved there; the renderer no longer imports from `main`.
 - **Step 3:** `@ipc` alias in `main` as well; replace the 16 relative imports, the inline type import, and the relative imports of the tests moved in step 2. Only after step 2.
 - **Step 4:** `main/src/app` and `main/src/server`. Rename the coverage threshold keys of moved folders and files in `main/vitest.config.mts`.
-- **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages go to `devDependencies`, not `optionalDependencies`, because the optional dependencies of `main` are packaged with the app.
+- **Step 7a:** `main` on the ESLint 9 flat config. The ESLint packages stay in `devDependencies`: electron-builder packages the optional dependencies of `main` with the app.
 - **Step 5:** renderer logic out of `web/`: `data`, `config`, `host`, `prices`, one PR per folder; then `trade` and `filters` in one PR. Rename the coverage threshold keys of moved folders in `renderer/vitest.config.ts` (`src/parser/**`, `src/web/price-check/trade/**`, `src/web/price-check/filters/**`).
 - **Step 6:** `web/` becomes `widgets/`, `web/ui` becomes `ui/`, the three root files go to `app/`.
 - **Step 7b:** a lint rule (`no-restricted-imports`) for the boundaries: the logic folders import no `.vue` file and nothing from `widgets/`; `main` and `renderer` never import each other; `ipc` imports neither.

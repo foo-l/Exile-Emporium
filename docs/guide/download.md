@@ -54,6 +54,10 @@ Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux]
 - Game language: English, Russian, Portuguese, French, German, Spanish, Korean, Traditional Chinese, Japanese or Thai. Simplified Chinese and Turkish are not supported. Set **Language** in Settings → General to the game's language.
 - GeForce NOW may not copy item text back to your computer. See [GeForce NOW](/guide/geforce-now).
 
+## If you also use Kvan7's Exiled Exchange 2
+
+This fork has the same package name, settings folder and installer identity as Kvan7's Exiled Exchange 2. It uses and changes that app's settings, and installing it may replace an installed copy of that app. This has not been tried.
+
 ## Optional: settings from Awakened PoE Trade
 
 A new install does not need this. To reuse your Awakened PoE Trade settings:

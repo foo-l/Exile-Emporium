@@ -17,17 +17,17 @@ Item parsing and pricing work for Path of Exile 2 only. The app also finds a Pat
 3. Setup for your system: [Windows](/guide/windows), [macOS](/guide/macos) or [Linux](/guide/linux). Playing through GeForce NOW: [GeForce NOW](/guide/geforce-now).
 4. Something does not work: [Troubleshooting](/troubleshooting/).
 
-## What this fork adds
+## What this fork adds or changes
 
 - **Screen OCR, experimental and off by default.** When copying the item text fails and you have turned OCR on, the next press of the price-check hotkey reads the item from the screen. You check the text before it is priced. See [OCR](/features/ocr).
-- **Window detection.** The app looks for a Path of Exile 2, Path of Exile 1 or GeForce NOW window by its title. You can set the title yourself.
-- **Manual item text.** You can paste or type item text into the overlay menu and price it.
-- **macOS setup.** The app asks for the Accessibility permission it needs at start.
+- **Window detection.** The app looks for a Path of Exile 2, Path of Exile 1 or GeForce NOW window by its title. You can still set the title yourself, as in Kvan7's version.
+- **Manual item text, changed.** Kvan7's Exiled Exchange 2 already has a text box in the overlay menu for item text; it starts a price check on every change to the text. In this fork the text box waits until you press `Ctrl + Enter` or click the button, so you can paste or type the whole item first.
+- **macOS Accessibility prompt, changed.** Kvan7's Exiled Exchange 2 already asks for the Accessibility permission at start, and quits if it is not granted within 15 seconds. In this fork a dialog explains the step and offers to open System Settings. It comes back until you grant the permission or choose Quit.
 - **GeForce NOW, untested.** The app tries to recognize a GeForce NOW window and then suggests OCR when the copy fails. No one has tried it in a real GeForce NOW session.
 
 ## What has been tested
 
-The fork's changes are covered by automated tests. No one has used this fork with the running game yet, on any system. Each setup page says what has been tried on that system.
+The fork's changes have automated tests that use stand-ins for the game. No one has used this fork with the running game yet, on any system. Each setup page says what has been tried on that system.
 
 ## Credits
 

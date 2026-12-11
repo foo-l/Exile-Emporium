@@ -7,7 +7,7 @@ title: Quick Start
 ## How a price check works
 
 1. Hover an item in Path of Exile 2 and press the price-check hotkey, `Ctrl + D` by default.
-2. The app presses the game's copy keys for you: `Ctrl + Alt + C`, so the copy includes the full modifier text. If you changed the game's key for advanced item descriptions, the app uses that key in place of `Alt`. In the "CrossOver/Wine compatibility" item copy mode it presses `Ctrl + C`.
+2. The app presses the game's copy keys for you: `Ctrl + Alt + C` by default. If you changed the game's key for advanced item descriptions and the app found and read the game's config file, it uses that key in place of `Alt`; otherwise it uses `Alt`. In the "CrossOver/Wine compatibility" item copy mode it presses `Ctrl + C`. The `Alt` key is meant to make the copy include the full modifier text. No one has checked that this still works in the current game, and Kvan7's current development code sends plain `Ctrl + C`.
 3. The app waits a moment (**Clipboard read delay** in Settings → General, 150 ms by default), reads the clipboard once and shows the item in the price-check window.
 
 A price check replaces whatever was on your clipboard. Hotkeys work only while the game window has focus. On macOS, `Ctrl` is the Control key, not Command.

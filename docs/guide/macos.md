@@ -12,13 +12,13 @@ title: macOS Setup
 
 You need macOS 13 or later. The `.dmg` runs natively on Apple Silicon and Intel Macs. Open it and drag Exiled Exchange 2 into Applications.
 
-The app is not signed. macOS blocks it the first time you open it. Open **System Settings → Privacy & Security**, find the message about Exiled Exchange 2 and choose **Open Anyway**. This step has not been tried with this fork.
+The app is not signed, so macOS will probably refuse to open it the first time. It may let you choose **Open Anyway** in **System Settings → Privacy & Security**, or it may say that the app is damaged. Neither has been tried with a downloaded copy of this fork.
 
 ## Accessibility (required)
 
 The app needs Accessibility permission to receive its hotkeys and to press the game's copy keys. The app does not start until it has it.
 
-1. At start, the app shows "Accessibility permission required". Choose **Open Accessibility Settings**.
+1. At start, the app shows "Exiled Exchange 2 needs Accessibility permission to run." Choose **Open Accessibility Settings**.
 2. In **System Settings → Privacy & Security → Accessibility**, turn on Exiled Exchange 2. If it is not in the list, unlock the settings and add it with the **+** button.
 3. Go back to the app. It checks for the permission for one minute. If it is still missing, the dialog comes back.
 
@@ -31,7 +31,7 @@ The app never asks for Screen Recording just to find the game window. Without it
 - The app cannot read window titles, so it does not detect the game. It uses the title "Path of Exile 2", or the title you set in **PoE window title** in Settings → General.
 - Screen OCR cannot capture the game.
 
-Screen Recording is needed for automatic window detection and for [OCR](/features/ocr). macOS may ask for it the first time the app captures the screen: on the OCR press after a failed copy, or when you press a hotkey for Heist gem OCR. After you allow it, restart the app so that it detects the game window.
+Screen Recording is needed for automatic window detection and for [OCR](/features/ocr). macOS may ask for it the first time the app captures the screen: on the OCR press after a failed copy, or when you press the **Perform an OCR for a Skill Gem** hotkey of the Item search widget. That hotkey is left over from Path of Exile 1, where it read Heist gems. It has no key by default, and it captures the screen even when OCR is off. After you allow Screen Recording, restart the app so that it detects the game window.
 
 ## Keys
 

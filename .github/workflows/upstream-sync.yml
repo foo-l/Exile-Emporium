@@ -47,7 +47,7 @@ jobs:
           stray=0
           if [ -n "${refs}" ]; then
             prs=$(gh pr list --repo "${REPO}" --state open --limit 100 --json headRefName,headRepositoryOwner --jq ".[] | select(.headRepositoryOwner.login == \"${REPO%%/*}\") | .headRefName")
-            issues=$(gh issue list --repo "${REPO}" --author app/github-actions --state open --limit 100 --json title,body)
+            issues=$(gh issue list --repo "${REPO}" --author 'github-actions[bot]' --state open --limit 100 --json title,body)
             held=$(jq '[.[] | select(.title | startswith("Upstream sync needs a person"))] | length' <<< "${issues}")
             for ref in ${refs}; do
               [ "${held}" != "0" ] && continue

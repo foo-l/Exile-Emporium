@@ -21,7 +21,9 @@ REPO = "foo-l/Exile-Emporium"
 UPSTREAM_URL = "https://github.com/Kvan7/Exiled-Exchange-2.git"
 BRANCH_PREFIX = "sync/upstream-"
 OWNER = REPO.split("/")[0]
-BOT_AUTHOR = "app/github-actions"  # only issues the workflow itself wrote are trusted
+# only issues the workflow itself wrote are trusted; without --search, gh finds them under
+# this login and not under "app/github-actions"
+BOT_AUTHOR = "github-actions[bot]"
 ISSUE_TITLE = "Upstream sync needs a person"
 READY_TITLE = "Upstream sync ready"
 WORKFLOW_DIR = ".github/workflows/"

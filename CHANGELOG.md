@@ -4,10 +4,16 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- A thin outline shows which button or link has the keyboard focus (#204).
+
 ### Changed
 
 - A search with no result now says what to change, and running searches and league loading show a spinner (#203).
 - The status dot, the ? after a price and the seller count of a listing have hover titles, and an offline seller is shown as a hollow ring (#203).
+- Checkboxes, radio buttons and switches report their state to screen readers, and the three radios of each map check row are named Warning, Danger and Good (#204).
+- Faint texts in the price check filters (placeholders, source tags, the fire chip, the off state of a toggle) are brighter and easier to read (#204).
 
 ### Fixed
 

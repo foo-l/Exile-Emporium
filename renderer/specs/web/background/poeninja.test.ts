@@ -311,17 +311,16 @@ describe("currency math at 300 exalted to the divine", () => {
 });
 
 describe("known bugs", () => {
-  // bug: with coreCurrency chaos and no chaos rate, exalted amounts are labelled chaos
-  it.fails("labels a value with the currency of the rate used", async () => {
+  it("labels a value with the currency of the rate used", async () => {
     answerOverview = ok({ exalted: 300 });
     const { prices } = await loaded({}, "chaos");
+    expect(prices.xchgRateCurrency.value?.id).toBe("exalted");
     const price = prices.autoCurrency(0.1);
     expect(price).toEqual(value(30, 30, "exalted"));
     expect(() => prices.addPrice(price, price)).not.toThrow();
   });
 
-  // bug: with no rate of 10 or more, a made-up rate of 9999 is used
-  it.fails("keeps a value in divines when no rate is usable", async () => {
+  it("keeps a value in divines when no rate is usable", async () => {
     answerOverview = ok({ exalted: 8, chaos: 2 });
     const { prices } = await loaded();
     expect(prices.autoCurrency(0.5)).toEqual(value(0.5, 0.5, "div"));

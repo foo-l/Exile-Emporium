@@ -13,7 +13,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
       - A concise `AGENTS.md` in every hand-maintained folder, each with a `CLAUDE.md` that imports it (`@AGENTS.md`), and a root `CLAUDE.md`. Folders whose files ship in the app (`renderer/public`, `main/build/cv-ocr`) or that hold generated data or fixtures are covered by their parent's file; the documentation site excludes these files.
       - A shorter `README.md`; the name proposal moves to `maintainers/name-proposal.md`.
       - The documentation site: every page in the sidebar, a real home page, a short GeForce NOW page for players with the research moved to `maintainers/`, and corrections.
-      - Before the first release: `THIRD_PARTY_NOTICES.md` and a draft of `maintainers/release.md`.
+      - Before the first release: the "Needs a decision" items of `THIRD_PARTY_NOTICES.md`; `maintainers/release.md` is a draft until the first release.
    2. **Tests** (owner request, 2026-12-10): a plan per area, then small PRs. Code step 2 (main gets its own test runner) comes first, then coverage measurement in CI with a ratchet, the dataParser tests in CI, and tests for the riskiest behaviour: trade requests and rate limits, config migration, the local server guards, the hotkey and OCR decisions, the parser.
    3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b, then 9 only if the owner decides a name. Step 10 was evaluated and is not done. Details under "Phase 16".
 2. **Phase 17, refactoring** of the largest files, once they are in their final folders.
@@ -32,7 +32,7 @@ What is wrong today (read on 2026-12-10, after #91):
 - `ipc/`, the code shared by both processes, is not a package. It is imported by 16 relative imports in `main/src` (plus one inline type import) and 7 alias imports in `renderer/src`; the tests add 2 relative and 5 alias imports.
 - `main` is linted with an ESLint 8 legacy config (`main/.eslintrc.cjs`), the renderer with a flat config. `main` lists its ESLint packages in `optionalDependencies`.
 - In `renderer/src/web`, logic and interface are mixed. `price-check` holds 64 files: trade requests, filters and rate limits sit next to the Vue components. Access to the game data lives under `assets/`.
-- There is no `CODE_OF_CONDUCT.md` or `THIRD_PARTY_NOTICES.md`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
+- There is no `CODE_OF_CONDUCT.md`. `.github/FUNDING.yml` points to the Patreon of Awakened PoE Trade; the owner decides what it should say.
 
 Target:
 

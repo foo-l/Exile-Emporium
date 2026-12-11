@@ -38,13 +38,13 @@ In this order. Details are in [`roadmap.md`](roadmap.md), "Current execution ord
 - **An OpenSSF Best Practices Passing badge**: registration on bestpractices.dev and meeting the passing criteria. Only the Passing badge closes Scorecard alert 64; registration alone does not.
 - **A live game session on macOS**, native and through GeForce NOW, following [`gfn-feasibility.md`](gfn-feasibility.md).
 - **Italian**, as one later and complete phase (`AGENTS.md`).
-- **The cloud upstream-sync tasks.** Two scheduled agents follow [`upstream-sync.md`](upstream-sync.md): one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch; the second is disabled after that week. Open: whether to remove their default connectors. Their settings are not visible from the repository, so whether they name the repository as `foo-l/Exile-Emporium` is not checked.
+- **The cloud upstream-sync tasks.** Two scheduled agents follow [`upstream-sync.md`](upstream-sync.md): one every day at 06:00 Europe/Rome, and one every 2 hours from 2026-12-11 to 2026-12-18, the week of the game's launch; the second is disabled after that week. Open: whether to remove their default connectors. Their settings are not visible from the repository; on 2026-12-11, after the rename, both were changed to clone `foo-l/Exile-Emporium`, to name it in their instructions, and to keep the fork's name in a merge.
 
 ## Last observed state (2026-12-11)
 
 Read with `gh api` GET on the fork (the upstream comparison on `Kvan7/Exiled-Exchange-2`), except the test counts (run locally).
 
-- **`master` at `37b03e77`** (merge of #186).
+- **`master` at `f8a817a7`** (merge of #189).
 - **Build:** a manual Build of the #145 branch (run 48696090170) passed `renderer` and the packages on windows-2025, macos-15 and ubuntu-22.04, and published nothing. The Build of the test tag `v0.17.0-dryrun.1` (run 48747658826) passed on the three systems and uploaded 11 files to its draft; its `macos-15` job waited 20 minutes for a runner: GitHub reported capacity limits on macOS arm64 runners that day, and the Builds of older merges were queued before it (#172 now cancels those). The Build of the tag `v0.17.0-beta.1` (run 48790915056) passed on the three systems and uploaded the 11 files of the first release.
 - **Tests:** main on `37b03e77`: 20 files, 204 passed, no expected fail; build-script tests 4 passed, 1 skipped (it needs a renderer build). Renderer on `acb4f8b7` (#186, the merge after it, changes no renderer file): 55 files, 1078 passed, 2 skipped, no expected fail. Both type checks pass on `acb4f8b7`. The e2e tests were not run again; #184 reports 37 passed.
 - **Open reports:** 3 code scanning, 0 Dependabot. Scorecard alerts 63 and 64 as before, and alert 33 (`Branch-Protection`: `master` requires no approvers and no code-owner review), which was not in the earlier count; it was last updated on 2026-12-11 and has not been looked into.

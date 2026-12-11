@@ -18,7 +18,7 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync runs ever
    3. **Code steps**, in this order (mapped on 2026-12-10; this list is the only record of the mapping): 2, 3, 4, 7a, 5, 6, 7b. Step 9 (the rename) was moved ahead of them and is done: the fork is called Exile Emporium since 2026-12-11. Step 10 was evaluated and is not done. Details under "Phase 16".
 2. **Phase 17, refactoring** of the largest files, once they are in their final folders.
 3. **v0.17.0, the first normal release**, with release validation on Windows, macOS, and Linux. The rename is done; before v0.17.0 comes v0.17.0-beta.2, the first release under the new name. The first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 under the old name (see "The first release").
-4. **A pre-release, experimental phase.**
+4. **A pre-release, experimental phase.** The interface review, the feature research and the plan are written ([`prerelease-plan.md`](prerelease-plan.md)). Its steps are small pull requests in the renderer and the documentation; they do not wait for the code steps of phase 16 or for phase 17, and are worked on from 2026-12-11. Which release carries them is question 1 of the plan's section 7; The code of `master` at `d26bf0fb` has none of them.
 
 ## Planned phases (written 2026-12-10)
 
@@ -149,9 +149,7 @@ What v0.17.0, the first normal release, needs. It waits for these, not for the r
 
 ## Pre-release, experimental phase
 
-- A review of the interface against three design guides, keeping the current look and feel.
-- Feature research: done on 2026-12-10, not yet written down in the repository; the plan is still to be written.
-- A plan for the pre-release.
+The interface review, the feature research, the steps and the packaging of the pre-release are in [`prerelease-plan.md`](prerelease-plan.md), written on 2026-12-11. The review keeps the current look and feel. Open: the owner's answers to the questions of its section 7. The steps that wait for one of those answers are named there.
 
 ## Backlog
 
@@ -160,7 +158,6 @@ Open leads from the archived reviews, each checked against `history.md` and the 
 From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md):
 
 - **B6** (appendix 2): a superseded search that fails still writes `error.value`, so its error shows over the current item's results. The catch block in `trade-api.ts` still lacks the search-id check.
-- **B13** (appendix 2): HTTP 429 and the restriction time reported by the trade site are ignored; only the hit count is synced (`trade/common.ts`). `renderer/src` has no 429 or `Retry-After` handling.
 - **B5** (appendix 2), the part #77 left: a failed first load no longer leaves the lookups as stubs, but `load(true)` always returns counts, so the failure branch of `ReloadTradeData.vue` is unreachable and a failed reload reads as "no new data".
 - **B-3 and B-5** (appendix 1), `main/src/host-files/GameLogWatcher.ts`: turning log reading off and on again with the same path does not watch the log again, and a failed open is not retried; a rejected read leaves `isReading` set, and a truncated log is not handled.
 - **B7** (appendix 2), `renderer/src/web/background/TradeData.ts`: refreshed trade data is accepted only when both the item count and the stat count grow.

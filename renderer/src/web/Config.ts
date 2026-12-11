@@ -730,6 +730,10 @@ function upgradeConfig(_config: Config): Config {
     );
   }
 
+  // Only the fork's step 37 writes screenOcrEnabled: past 36 without it, the config is upstream's and takes the fork's steps from 37.
+  if (config.configVersion > 36 && config.screenOcrEnabled === undefined) {
+    config.configVersion = 36;
+  }
   if (config.configVersion < 37) {
     config.screenOcrEnabled = false;
     config.configVersion = 37;

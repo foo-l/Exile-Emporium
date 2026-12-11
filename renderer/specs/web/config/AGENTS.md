@@ -14,3 +14,4 @@ Tests of `src/web/Config.ts`: the config upgrades (a `config.json` saved by an e
 - Fixtures are saved files and stay as written. Write a new one from the defaults at the release's tag (`git show <tag>:renderer/src/web/Config.ts` and the widget files), not from today's code.
 - A fixture's widgets keep their `wm*` fields and the fields an upgrade step reads or a test checks; their other fields are left out.
 - `Config.ts` imports every widget, so these tests need `vue()` in `renderer/vitest.config.ts`. The first import takes about 10 s.
+- A config numbered above 36 without `screenOcrEnabled` is read as upstream's and runs the fork's steps from 37. A fixture that stands for a fork config above 36 must set `screenOcrEnabled`.

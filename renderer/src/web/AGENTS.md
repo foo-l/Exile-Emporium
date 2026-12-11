@@ -12,7 +12,7 @@ The Vue interface: the overlay and its widgets, settings, and one folder per fea
 ## Rules
 
 - A new saved setting goes into `Config` or a widget's config type, gets a default in `defaultConfig()` or the widget's `initInstance`, and gets a migration in `upgradeConfig()`. Raise `configVersion` in both the migration and `defaultConfig()`.
-- Config versions from 36 on differ from upstream's (see the version 40 migration); a migration taken from upstream gets the next fork number.
+- Config versions from 36 on differ from upstream's (see the version 40 migration); a migration taken from upstream gets the next fork number. A config past 36 without `screenOcrEnabled` is treated as upstream's and runs the fork's steps from 37, so every fork config keeps that key.
 - A setting the main process needs is passed in `getConfigForHost()`; its type is `HostConfig` in `ipc/types.ts`.
 - Event names and payloads come from `IpcEvent` in `ipc/types.ts`; send and listen only through `Host` (also exported as `MainProcess`).
 - New visible text uses translation keys, not literals. A missing key renders as the key itself, with no warning.

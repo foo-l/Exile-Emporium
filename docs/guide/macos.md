@@ -6,7 +6,7 @@ title: macOS Setup
 
 **What has been tried:** the app was started on the maintainer's Apple Silicon Mac, from a development build and from a package built on that Mac, without the game. It found and attached to a test window titled "Path of Exile 2". One automatic update was installed with a test build; see [Download](/guide/download).
 
-**Not tried:** a price check in the running game, natively or through CrossOver or Whisky; hotkey presses in the game; OCR on a real game screen; an Intel Mac; a downloaded release and how Gatekeeper treats it.
+**Not tried:** a price check in the running game, natively or through CrossOver or Whisky; hotkey presses in the game; OCR on a real game screen; an Intel Mac; a downloaded release and how Gatekeeper treats it; turning on the Accessibility permission for a packaged build.
 
 ## Install
 
@@ -18,11 +18,11 @@ The app is signed ad hoc, without an Apple Developer ID, so macOS will probably 
 
 The app needs Accessibility permission to receive its hotkeys and to press the game's copy keys. The app does not start until it has it.
 
-Start the app from Finder, the Dock or Launchpad after you drag it into Applications. Do not start it from a terminal: a terminal that already has the permission can make the check pass for the wrong reason.
+Start the app from Finder, the Dock or Launchpad after you drag it into Applications.
 
 The list is named differently by macOS version:
 
-- Up to macOS 26: **Accessibility**, in **System Settings → Privacy & Security**.
+- Up to macOS 26: **Accessibility**, in **System Settings → Privacy & Security**. Not looked at on such a Mac for this fork.
 - macOS 27.0 to 27.2: **Device Control and Data Access**. This name was read on a Mac with macOS 27.2.
 - macOS 27.3: Apple announced a list named **System & App Protection Override**, where the app is added from a list. This was read in Apple's announcement of 2026-11-16 and has not been seen on a Mac.
 

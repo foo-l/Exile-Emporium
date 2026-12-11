@@ -65,6 +65,17 @@ describe("resolveInside", () => {
     expect(resolveInside(root, "/")).toBeUndefined();
   });
 
+  it("keeps backslash and drive-letter paths inside the root", () => {
+    // these leave the root only with Windows paths; the Windows CI job runs them for real
+    for (const requestPath of [
+      "/..%5C..%5Csecret.txt",
+      "/C:%5CWindows%5Cwin.ini",
+    ]) {
+      const resolved = resolveInside(root, requestPath) ?? root + path.sep;
+      expect(resolved.startsWith(root + path.sep), resolved).toBe(true);
+    }
+  });
+
   it("rejects malformed escapes", () => {
     expect(resolveInside(root, "/%E0%A4%A")).toBeUndefined();
   });

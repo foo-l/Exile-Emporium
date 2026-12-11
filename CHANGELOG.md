@@ -28,6 +28,7 @@ Changes on top of Exiled Exchange 2 0.16.4 (upstream `dev` up to `42a2b79f`).
 ### Changed
 
 - One press reads the clipboard or the screen, never both (#93).
+- The item hotkey presses plain `Ctrl + C` by default, as upstream's current code does. The former default, `Ctrl` + the show-mods key + `C`, stays as the item copy mode "Advanced descriptions"; a config saved with that mode keeps it (#183).
 - The item hotkey reads the clipboard once per press, after a wait you can set in General settings ("Clipboard read delay", 150 ms by default), following GGG's developer policy. "Restore clipboard" is removed: after a price check, a chat command or a stash search, the clipboard holds the text the app put there (#115).
 - The Heist gem hotkey reads the screen only while experimental screen OCR is on (#123).
 - The installed app is smaller: lint tools are no longer packaged with it (#136).

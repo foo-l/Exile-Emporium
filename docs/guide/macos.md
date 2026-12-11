@@ -36,12 +36,12 @@ Screen Recording is needed for automatic window detection and for [OCR](/feature
 ## Keys
 
 - Hotkeys use the Control key, not Command. `Ctrl + D` means Control + D.
-- The app copies items with Control + Option + C (`Ctrl + Alt + C`) by default.
+- The app copies items with Control + C (`Ctrl + C`) by default.
 - Chat commands and stash search paste with Command + V.
 
 ## Game through CrossOver or Wine
 
-If the item copy fails, set **Item copy mode** in Settings → General to "CrossOver/Wine compatibility (Ctrl + C)". As the setting's hint says, turn on Advanced Mod Descriptions in the game so the copy includes the full modifier text.
+If the item copy fails, check that **Item copy mode** in Settings → General is "Plain (Ctrl + C)", the default. As the setting's hint says, turn on Advanced Mod Descriptions in the game if the copy lacks the full modifier text.
 
 ## Game files
 

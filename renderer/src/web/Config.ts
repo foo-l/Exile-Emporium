@@ -185,7 +185,7 @@ export const defaultConfig = (): Config => ({
   overlayAlwaysClose: false,
   hideOverlayOnBlur: false,
   clipboardReadDelay: CLIPBOARD_READ_DELAY.default,
-  itemCopyMode: "advanced",
+  itemCopyMode: "plain",
   screenOcrEnabled: false,
   screenOcrLanguage: "auto",
   showAttachNotification: true,

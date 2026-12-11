@@ -219,7 +219,7 @@ describe("upgrading a saved config", () => {
     expect(config).toEqual({
       ...upgraded,
       configVersion: 43,
-      itemCopyMode: "advanced",
+      itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
       chatKey: "Enter",
@@ -251,7 +251,7 @@ describe("upgrading a saved config", () => {
             keepModKeys: true,
           },
         ]),
-        itemCopyMode: "advanced",
+        itemCopyMode: "plain",
         screenOcrEnabled: false,
         screenOcrLanguage: "de",
         chatKey: "Enter",
@@ -277,7 +277,7 @@ describe("upgrading a saved config", () => {
     const config = await upgrade(savedAt(37));
     expect(config.screenOcrEnabled).not.toBe(true);
     expect(config.chatKey).toBe("Enter");
-    expect(config.itemCopyMode).toBe("advanced");
+    expect(config.itemCopyMode).toBe("plain");
     expect(config.windowTitle).toBe("");
   });
 
@@ -319,9 +319,10 @@ describe("upgrading a saved config", () => {
   );
 
   it.each([
-    [35, "plain", "advanced"],
+    [35, "advanced", "plain"],
     [36, "plain", "plain"],
-    [40, "foo", "advanced"],
+    [36, "advanced", "advanced"],
+    [40, "foo", "plain"],
   ])("v%i itemCopyMode %j becomes %j", async (version, mode, expected) => {
     const config = await upgrade(savedAt(version, { itemCopyMode: mode }));
     expect(config.itemCopyMode).toBe(expected);
@@ -392,7 +393,7 @@ describe("upgrading an old config", () => {
     expect(config).toMatchObject({
       configVersion: 43,
       clipboardReadDelay: 150,
-      itemCopyMode: "advanced",
+      itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
       chatKey: "Enter",
@@ -482,7 +483,7 @@ describe("upgrading an old config", () => {
             ["Path of Exile", "Path of Exile 2"].includes(title) ? "" : title,
           );
           expect(config.itemCopyMode).toBe(
-            version === 36 && mode === "plain" ? "plain" : "advanced",
+            version === 36 && mode === "advanced" ? "advanced" : "plain",
           );
         },
       ),

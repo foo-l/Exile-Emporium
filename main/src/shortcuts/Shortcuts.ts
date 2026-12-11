@@ -34,7 +34,7 @@ export class Shortcuts {
   private actions: ShortcutAction[] = [];
   private stashScroll = false;
   private logKeys = false;
-  private itemCopyMode: ItemCopyMode = "advanced";
+  private itemCopyMode: ItemCopyMode = "plain";
   private screenOcrEnabled = false;
   private nextPressScreenRead = new NextPressScreenRead();
   private appOcrLanguage = "en";

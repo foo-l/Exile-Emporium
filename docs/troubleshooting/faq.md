@@ -57,7 +57,7 @@ title: FAQ
 
 - **Why does a sound play when I price check an item?**
 
-  Another program reacts to the keys the app presses. The app presses `Ctrl` + the game's show-mods key + `C`, which is `Ctrl + Alt + C` for most players. Players reported this with Discord's clip key. Change that key in the other program.
+  Another program reacts to the keys the app presses. The app presses `Ctrl + C`, or in the "Advanced descriptions" item copy mode `Ctrl` + the game's show-mods key + `C`, which is `Ctrl + Alt + C` for most players. Players reported this with Discord's clip key. Change that key in the other program.
 
 - **Where are the releases for this fork?**
 

@@ -9,8 +9,8 @@ title: Nothing happens when I try to price check
 1. The app's hotkeys work only while the game window has focus. When another window is in front, the app does not receive them.
 2. The app empties the clipboard. On Linux it writes a placeholder text instead, so the length in the log line below is not 0 there.
 3. It presses the copy keys in the game:
-   - **Item copy mode** "Advanced descriptions" (the default): `Ctrl` + the game's show-mods key + `C`. The app reads the show-mods key from the game's config file and uses `Alt` when it cannot, so this is `Ctrl + Alt + C` for most players.
-   - "CrossOver/Wine compatibility": `Ctrl + C`.
+   - **Item copy mode** "Plain" (the default): `Ctrl + C`.
+   - "Advanced descriptions": `Ctrl` + the game's show-mods key + `C`. The app reads the show-mods key from the game's config file and uses `Alt` when it cannot, so this is `Ctrl + Alt + C` for most players.
 4. It waits for **Clipboard read delay** (150 ms by default), then reads the clipboard once.
 5. If the clipboard does not hold item text, the log gets a line such as:
 
@@ -33,7 +33,7 @@ Open the overlay (`Shift + Space` by default), click the cog button, and open **
 **`No item text found` with `clipboard length: 0`** (on Linux: the length of the placeholder). The game copied nothing. Test the game alone:
 
 1. Hover an item in the game.
-2. Press the copy keys yourself: `Ctrl + Alt + C`, or `Ctrl` + your show-mods key + `C`.
+2. Press the copy keys yourself: `Ctrl + C`, or in the "Advanced descriptions" mode `Ctrl` + your show-mods key + `C` (`Ctrl + Alt + C` for most players).
 3. Paste into a text editor.
 
 If nothing pastes, another program uses that key combination, or the game does not get it. Players of the upstream projects reported these programs:
@@ -44,7 +44,7 @@ If nothing pastes, another program uses that key combination, or the game does n
 - AutoHotkey scripts
 - Discord (its clip key)
 
-Close them one at a time, or change their keys, until the game copies the item. Under CrossOver or Wine, try **Item copy mode** "CrossOver/Wine compatibility".
+Close them one at a time, or change their keys, until the game copies the item. Under CrossOver or Wine, check that **Item copy mode** is "Plain", the default.
 
 **The game copies the item, but the log still says `No item text found`.** The game copied it after the app looked. The app reads the clipboard once per press, a short time after it sends the copy keys. Raise **Clipboard read delay** in **General**, for example from 150 to 300 ms. The allowed range is 50 to 1000 ms.
 

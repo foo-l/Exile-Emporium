@@ -24,6 +24,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 ### Changed
 
 - One press reads the clipboard or the screen, never both (#93).
+- The item hotkey reads the clipboard once per press, after a wait you can set in General settings ("Clipboard read delay", 150 ms by default), following GGG's developer policy. "Restore clipboard" is removed: after a price check, a chat command or a stash search, the clipboard holds the text the app put there.
 - Trade results, bulk results, the price trend and the price prediction appear without the 900/800 ms delay (#72).
 - The three price files are requested together, and start-up no longer waits for the trade site's lists (#73, #77).
 - The OCR worker starts with the first recognition, or at start when OCR is on, so the app uses less memory with OCR off (#74).

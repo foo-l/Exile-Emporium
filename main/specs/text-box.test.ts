@@ -37,7 +37,7 @@ function setup() {
     keyToggle: vi.fn(),
   };
   const clipboard = {
-    restoreShortly: (cb: (c: unknown) => Promise<void>) =>
+    throttleClipboardInput: (cb: (c: unknown) => Promise<void>) =>
       void cb({ writeText: async () => {} }),
   };
   return { taps, chords, input, clipboard: clipboard as never };

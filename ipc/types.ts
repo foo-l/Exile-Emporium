@@ -2,7 +2,6 @@ import type { HostEnvironment } from "./HostEnvironment";
 
 export interface HostConfig {
   shortcuts: ShortcutAction[];
-  restoreClipboard: boolean;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
   screenOcrLanguage: string;
@@ -16,7 +15,7 @@ export interface HostConfig {
   readClientLog: boolean;
   libraryAlpha: boolean;
   libraryOutputPath: string | null;
-  initialDelay: number;
+  clipboardReadDelay: number;
   hideOverlayOnBlur: boolean;
   chatKey: string;
 }

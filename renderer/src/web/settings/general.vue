@@ -43,9 +43,6 @@
         <span>px</span>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="restoreClipboard">{{
-      t(":restore_clipboard")
-    }}</ui-checkbox>
     <div class="mb-1">
       <div class="mb-1 flex-1">{{ t(":item_copy_mode") }}</div>
       <select v-model="itemCopyMode" class="rounded bg-gray-700 p-1">
@@ -55,6 +52,19 @@
     </div>
     <div class="mb-4 italic text-gray-500">
       {{ t(":item_copy_mode_hint") }}
+    </div>
+    <div class="mb-1">
+      <div class="mb-1 flex-1">{{ t(":clipboard_read_delay") }}</div>
+      <div class="flex gap-1">
+        <input
+          v-model.lazy.number="clipboardReadDelay"
+          class="font-poe block w-16 rounded bg-gray-900 px-1 text-center"
+        />
+        <span>ms</span>
+      </div>
+    </div>
+    <div class="mb-4 italic text-gray-500">
+      {{ t(":clipboard_read_delay_hint", CLIPBOARD_READ_DELAY) }}
     </div>
     <ui-checkbox class="mb-1" v-model="screenOcrEnabled">{{
       t(":screen_ocr_enabled")
@@ -164,6 +174,10 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp } from "./utils";
 import { AppConfig } from "@/web/Config";
+import {
+  CLIPBOARD_READ_DELAY,
+  clampClipboardReadDelay,
+} from "@ipc/ClipboardReadDelay";
 
 export default defineComponent({
   name: "settings.general",
@@ -267,10 +281,15 @@ export default defineComponent({
       }),
 
       realm: configModelValue(() => props.config, "realm"),
-      restoreClipboard: configModelValue(
-        () => props.config,
-        "restoreClipboard",
-      ),
+      CLIPBOARD_READ_DELAY,
+      clipboardReadDelay: computed<number>({
+        get() {
+          return props.config.clipboardReadDelay;
+        },
+        set(value) {
+          props.config.clipboardReadDelay = clampClipboardReadDelay(value);
+        },
+      }),
       itemCopyMode: configModelValue(() => props.config, "itemCopyMode"),
       screenOcrEnabled: configModelValue(
         () => props.config,

@@ -30,7 +30,8 @@ export interface GameWindowPort {
 }
 
 export interface ItemTextSource {
-  readItemText: () => Promise<string>;
+  // Calls pressCopyKeys once it is safe to copy, then resolves with the item text.
+  readItemText: (pressCopyKeys: () => void) => Promise<string>;
 }
 
 export interface GamePlatformPorts {

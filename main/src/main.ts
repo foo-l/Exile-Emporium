@@ -168,14 +168,13 @@ let tray: AppTray;
               cfg.shortcuts,
               cfg.stashScroll,
               cfg.logKeys,
-              cfg.restoreClipboard,
               cfg.language,
               cfg.itemCopyMode,
               cfg.screenOcrEnabled,
               cfg.screenOcrLanguage,
               cfg.chatKey,
             );
-            shortcuts.updateDelay(cfg.initialDelay);
+            shortcuts.updateDelay(cfg.clipboardReadDelay);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
             gameConfig.readConfig(cfg.gameConfig ?? "");
             appUpdater.checkAtStartup();

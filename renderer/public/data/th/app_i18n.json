@@ -371,7 +371,6 @@
     "overlay_always_close": "ปิดโอเวอร์เลย์แบบสมบูรณ์เสมอแทนการซ่อน",
     "poe_log_file": "ไฟล์ log ของ PoE",
     "poe_cfg_file": "ไฟล์ config ของ PoE",
-    "restore_clipboard": "คืนค่าคลิปบอร์ด",
     "show_overlay_ready": "แสดงการแจ้งเตือนเมื่อโอเวอร์เลย์ตรวจพบหน้าต่าง PoE",
     "debug_hotkeys": "บันทึกการกดปุ่มทั้งหมด",
     "preferred_trade_site": "เว็บเทรดที่ต้องการ",

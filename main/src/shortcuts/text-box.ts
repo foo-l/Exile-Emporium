@@ -25,7 +25,7 @@ export function typeInChat(
   platform: string = process.platform,
   chatKey: number = Key.Enter,
 ) {
-  clipboard.restoreShortly(async (clipboard) => {
+  clipboard.throttleClipboardInput(async (clipboard) => {
     const modifiers = platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
     const chatFocused = async () => {
       if (platform !== "linux") return;
@@ -78,7 +78,7 @@ export function stashSearch(
   overlay: OverlayWindow,
   input: GameInputPort = uIOhook,
 ) {
-  clipboard.restoreShortly(async (clipboard) => {
+  clipboard.throttleClipboardInput(async (clipboard) => {
     overlay.assertGameActive();
     await clipboard.writeText(text);
     input.keyTap(Key.F, [Key.Ctrl]);

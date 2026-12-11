@@ -260,7 +260,6 @@ export default defineComponent({
         alwaysShowTier: false,
         coreCurrency: "exalted",
         currencyVolume: "both",
-        initialDelay: 48,
         defaultCurrency: null,
         listingType: "securable",
         savedAugments: {},

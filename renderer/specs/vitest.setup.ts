@@ -127,7 +127,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     overlayKey: "default",
     overlayBackground: "",
     overlayBackgroundClose: false,
-    restoreClipboard: false,
+    clipboardReadDelay: 150,
     itemCopyMode: "advanced",
     screenOcrEnabled: false,
     screenOcrLanguage: "auto",

@@ -185,7 +185,6 @@ export class Shortcuts {
     actions: ShortcutAction[],
     stashScroll: boolean,
     logKeys: boolean,
-    restoreClipboard: boolean,
     language: string,
     itemCopyMode: ItemCopyMode,
     screenOcrEnabled: boolean,
@@ -199,7 +198,7 @@ export class Shortcuts {
     this.screenOcrEnabled = screenOcrEnabled;
     this.appOcrLanguage = language === "ru" ? "ru" : "en";
     this.screenOcrLanguage = screenOcrLanguage;
-    this.clipboard.updateOptions(restoreClipboard, logKeys);
+    this.clipboard.updateOptions(logKeys);
     // Heist gem recognition remains tied to the app language. Item OCR may use
     // its independent language override. With OCR off the worker is not
     // started here; a recognition starts it and loads its language itself.
@@ -362,7 +361,18 @@ export class Shortcuts {
             }
 
             this.itemTextSource
-              .readItemText()
+              .readItemText(() => {
+                pressKeysToCopyItemText(
+                  entry.keepModKeys
+                    ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
+                    : undefined,
+                  this.gameConfig.showModsKey,
+                  this.itemCopyMode,
+                  this.gameInput,
+                  (key) => UiohookKey[key as UiohookKeyT],
+                  process.platform === "darwin",
+                );
+              })
               .then((clipboard) => {
                 this.nextPressScreenRead.clipboardRead(
                   true,
@@ -419,17 +429,6 @@ export class Shortcuts {
                     });
                 }
               });
-
-            pressKeysToCopyItemText(
-              entry.keepModKeys
-                ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
-                : undefined,
-              this.gameConfig.showModsKey,
-              this.itemCopyMode,
-              this.gameInput,
-              (key) => UiohookKey[key as UiohookKeyT],
-              process.platform === "darwin",
-            );
           } else if (
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"

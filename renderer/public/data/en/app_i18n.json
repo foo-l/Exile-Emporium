@@ -376,7 +376,10 @@
     "profile": "Profile",
     "search_selected": "Only selected",
     "search_stat_col": "Stat (found: {0})",
-    "new_mods_icon": "Show icon for new mods"
+    "new_mods_icon": "Show icon for new mods",
+    "decision_w": "Warning",
+    "decision_d": "Danger",
+    "decision_g": "Good"
   },
   "trade_result": {
     "error": "Trade site request failed",

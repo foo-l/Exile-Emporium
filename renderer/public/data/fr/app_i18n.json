@@ -313,7 +313,10 @@
     "profile": "Profil",
     "search_selected": "Seulement sélectionné",
     "search_stat_col": "Statistique (trouvé : {0})",
-    "new_mods_icon": "Afficher l'icône pour les nouveaux mods"
+    "new_mods_icon": "Afficher l'icône pour les nouveaux mods",
+    "decision_w": "Avertissement",
+    "decision_d": "Danger",
+    "decision_g": "Bon"
   },
   "trade_result": {
     "error": "Échec de la requête au site de commerce",

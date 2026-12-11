@@ -31,6 +31,13 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
   :focus {
     outline: 0;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 1px solid theme("colors.gray.400");
+    outline-offset: -1px;
+  }
 }
 
 .layout-column {

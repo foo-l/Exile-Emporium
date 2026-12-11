@@ -219,7 +219,7 @@ test("a gone listing is marked Gone with the seller column on", async ({
   }));
   await page.locator("button:has(i.fa-cog)").first().click();
   await page.getByRole("button", { name: "Price check", exact: true }).click();
-  await page.getByRole("button", { name: "Account name" }).click();
+  await page.getByRole("radio", { name: "Account name" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   host.copyItem(RARE_BOW);

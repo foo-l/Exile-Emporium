@@ -272,7 +272,10 @@
     "no_mods": "모드가 없습니다.",
     "search_selected": "선택된 항목만",
     "search_stat_col": "검색된 모드 {0}",
-    "new_mods_icon": "새로 추가된 모드 보여주기"
+    "new_mods_icon": "새로 추가된 모드 보여주기",
+    "decision_w": "경고",
+    "decision_d": "위험",
+    "decision_g": "좋음"
   },
   "trade_result": {
     "error": "거래소 응답 실패",

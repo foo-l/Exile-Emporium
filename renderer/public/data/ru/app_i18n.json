@@ -296,7 +296,10 @@
     "profile": "Профиль",
     "search_selected": "Только выбранные",
     "search_stat_col": "Свойства (найдено: {0})",
-    "new_mods_icon": "Иконка у новых модов"
+    "new_mods_icon": "Иконка у новых модов",
+    "decision_w": "Предупреждение",
+    "decision_d": "Опасность",
+    "decision_g": "Хорошо"
   },
   "trade_result": {
     "error": "Запрос к сайту не удался",

@@ -308,7 +308,10 @@
     "profile": "Profil",
     "search_selected": "Nur ausgewählte",
     "search_stat_col": "Wert (gefunden: {0})",
-    "new_mods_icon": "Symbol für neue Modifikatoren anzeigen"
+    "new_mods_icon": "Symbol für neue Modifikatoren anzeigen",
+    "decision_w": "Warnung",
+    "decision_d": "Gefahr",
+    "decision_g": "Gut"
   },
   "trade_result": {
     "error": "Anfrage an die Handelsseite fehlgeschlagen",

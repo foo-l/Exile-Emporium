@@ -298,7 +298,10 @@
     "profile": "Perfil",
     "search_selected": "Apenas selecionados",
     "search_stat_col": "Estatística (encontrado: {0})",
-    "new_mods_icon": "Mostrar ícone para novos modificadores"
+    "new_mods_icon": "Mostrar ícone para novos modificadores",
+    "decision_w": "Aviso",
+    "decision_d": "Perigo",
+    "decision_g": "Bom"
   },
   "trade_result": {
     "error": "Erro na solicitação do site de comércio",

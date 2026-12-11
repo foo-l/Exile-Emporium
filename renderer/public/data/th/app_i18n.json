@@ -312,7 +312,10 @@
     "profile": "Profile",
     "search_selected": "เฉพาะที่เลือก",
     "search_stat_col": "คลัง (พบ: {0})",
-    "new_mods_icon": "แสดงไอคอนสำหรับ mod ใหม่"
+    "new_mods_icon": "แสดงไอคอนสำหรับ mod ใหม่",
+    "decision_w": "คำเตือน",
+    "decision_d": "อันตราย",
+    "decision_g": "ดี"
   },
   "trade_result": {
     "error": "คำขอไปยังเว็บเทรดล้มเหลว",

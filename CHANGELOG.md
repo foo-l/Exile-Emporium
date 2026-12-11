@@ -8,7 +8,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 
 ### Added
 
-- Experimental automatic updates on macOS. The app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip of each release. Tried once, with a test build on an Apple silicon Mac; not yet with a GitHub release.
+- Experimental automatic updates on macOS. The app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip of each release. Tried once, with a test build on an Apple silicon Mac; not yet with a GitHub release (#127).
 - Experimental screen OCR, off by default: when copying the item text fails and OCR is on, the next press of the item hotkey reads the screen, and the result is shown for review (#7, #93).
 - A bundled OCR model for every app language, Thai included; only the chosen language plus English is loaded (#8, #11, #65).
 - OCR text is split into sections and parsed with its modifiers (#54).
@@ -21,11 +21,14 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 - A setting to open magic items on the "Base item" filter (#70).
 - A hint that a private league needs a sign-in to the trade site (#78).
 - The count of unrevealed modifiers as an editable filter (#49).
+- Every package includes the licence texts: this app's MIT licence, the third-party notices, and the licences of the bundled packages and fonts (#145).
 
 ### Changed
 
 - One press reads the clipboard or the screen, never both (#93).
-- The item hotkey reads the clipboard once per press, after a wait you can set in General settings ("Clipboard read delay", 150 ms by default), following GGG's developer policy. "Restore clipboard" is removed: after a price check, a chat command or a stash search, the clipboard holds the text the app put there.
+- The item hotkey reads the clipboard once per press, after a wait you can set in General settings ("Clipboard read delay", 150 ms by default), following GGG's developer policy. "Restore clipboard" is removed: after a price check, a chat command or a stash search, the clipboard holds the text the app put there (#115).
+- The Heist gem hotkey reads the screen only while experimental screen OCR is on (#123).
+- The installed app is smaller: lint tools are no longer packaged with it (#136).
 - Trade results, bulk results, the price trend and the price prediction appear without the 900/800 ms delay (#72).
 - The three price files are requested together, and start-up no longer waits for the trade site's lists (#73, #77).
 - The OCR worker starts with the first recognition, or at start when OCR is on, so the app uses less memory with OCR off (#74).
@@ -38,24 +41,23 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 
 ### Fixed
 
-- Two settings changes saved close together could leave the older one in the saved config; saves are now written in the order they were made.
-- On macOS, a check that found a new version showed "Error while checking for updates"; it now offers the download from GitHub.
-- A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written.
+- Two settings changes saved close together could leave the older one in the saved config; saves are now written in the order they were made (#119).
+- A save that failed midway, on a full disk for example, could leave the saved config cut short; the config is now replaced only after the new one is completely written (#143).
 - The 7-day price graph was not drawn in built versions (#75).
 - The price trend stayed empty when the price files arrived after the item was shown (#84).
 - With a saved config that could not be used, the overlay never started; it now starts with the defaults and keeps the file (#79).
-- A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file.
-- A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off.
+- A saved config without a version number skipped every settings upgrade and was then saved over; the app now starts with the defaults and keeps the file (#138).
+- A config saved by upstream Exiled Exchange 2 with a version number this fork also uses (37 or above) skipped some of this fork's upgrades and lacked settings such as screen OCR; it now gets every missing setting, with screen OCR off (#139).
 - On macOS the app now starts after the first-run Accessibility prompt (#55).
 - Input-hook listener errors are logged instead of stopping the app (#51).
 - On Linux, the app waits for chat focus before typing a chat command; not yet tried on Linux (#52).
 - Empty augment sockets, French modifier headers, and augment search with 40 from 20 and 1 (#50, #68, #71).
 - Four small fixes from the upstream issue audit (#53).
-- After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window.
-- When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit.
-- A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit.
-- On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip.
-- German items with a dexterity requirement could fail to parse.
+- After the trade site's rate limit is hit, trade searches wait for the restriction time it sends (also from `Retry-After`), not only one rate limit window (#116).
+- When the trade site has counted more requests than the app, the app now counts all of them, not about half, so it does not go over the limit (#117).
+- A missing or malformed rate limit header from the trade site could freeze the overlay at the next search; that limit is now skipped, and the current limits stay only when the response has no usable limit (#118).
+- On macOS and Linux, an image imported from a file named like `shot.png?1` was not shown in the image strip (#141).
+- German items with a dexterity requirement could fail to parse (#142).
 
 ### Security
 

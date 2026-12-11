@@ -276,6 +276,7 @@ One row per sync, written in the sync PR ([`upstream-sync.md`](upstream-sync.md)
 | PR | Upstream commit merged up to | Checks run | Not checked |
 | -- | ---------------------------- | ---------- | ----------- |
 | #177 | `42a2b79f`, three commits after `d0cd3edf` | Renderer lint, type check and unit tests (1076 passed, 2 skipped); e2e tests (27 passed); documentation site build; `pre-commit run --all-files` | `npm run setup`; the tests of `main` (no file of `main` or `ipc` changed); the new shield classes, which no game data in the fork has yet; the pictures against the running app |
+| PR_NUM | `65c27c1a`, two commits after `42a2b79f` (game data for 1.0; one test fix) | Renderer lint, type check, build and unit tests (1099 passed, 2 skipped); `main` unit tests (216 passed); `verify:ocr-models`; `pre-commit run --all-files`; `dataParser` pytest (136 passed, 14 skipped, `gamedata` deselected); the data contract test's list of nameless uniques updated to the 1.0 data | e2e tests (the sandbox's Playwright browser build is missing and its download host is blocked); the documentation site build; the new items against the running game |
 
 ## Review of the merged OCR, window-targeting, and start-up work (2026-12-10)
 

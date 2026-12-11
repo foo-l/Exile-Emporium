@@ -27,19 +27,23 @@ One press never reads both the clipboard and the screen, because Grinding Gear G
 
 To read the screen, the app asks the operating system for images of the open windows. It uses only the image of the game window: the window whose title contains the configured or detected game window title. On Linux, when the system returns exactly one window, that window is used. The app recognizes all text in that image and looks for an item whose name or base type is in its item data. The other images are not used, and no image is stored or sent anywhere.
 
-Before parsing, the price-check window shows the lines it attributes to the item and the rarity it inferred, and lets you correct both. If no known item is found, or the corrected text cannot be parsed, it keeps the text and says so: put the item name on the first line and, for rare and unique items, the base type on the second line.
+The app price checks the lines it attributes to the item right away, as it does with a copied item. Above the result, the price-check window says that the item was read from the screen, and a **Review text** button shows those lines and the rarity the app inferred. You can correct both and search again.
+
+If no known item is found, or the text cannot be parsed, the window shows the text for review at once and says so: put the item name on the first line and, for rare and unique items, the base type on the second line. The overlay then has the focus, so the window stays open when you move the pointer to it. Press `Esc` or click the game to go back to the game.
+
+Up to 0.17.0-beta.3 every screen read stopped at the review first, and that window closed as soon as the pointer moved, unless you held the hold key of the price check (Ctrl by default).
 
 Limits of the text conversion:
 
 - Gems are not located automatically.
 - The screen does not show which modifiers are implicit, enchanted, or from augments. Lines are searched as explicit modifiers first and as implicit modifiers second.
-- A normal item is reported as rare when other text sits directly above its name; change the rarity before continuing. Currency and other items without a rarity use the `—` entry.
+- A normal item is reported as rare when other text sits directly above its name; change the rarity under **Review text**. Currency and other items without a rarity use the `—` entry.
 - Up to two lines below the last recognized line are kept, because a misread last modifier cannot be told apart from the text under the tooltip. Delete them if they do not belong to the item.
 - Magic items are found by spaces between words, so not in Japanese or Chinese.
 - Elemental damage per element is not read from the weapon properties, because the screen distinguishes elements by colour only.
 - Lines that match no known modifier are listed as unknown modifiers and are not searched.
 
-OCR may misread item names, values, or modifiers. Always review the recognized text before using the price-check result.
+OCR may misread item names, values, or modifiers. Compare the item in the price-check window with the item in the game, and use **Review text** when they differ.
 
 ## Heist gem lookup
 
@@ -69,4 +73,4 @@ To find the game window and to detect GeForce NOW, the app lists the titles of t
 - Windows, and Linux in an X11 session: whether or not OCR is on.
 - Linux in a Wayland session: only when OCR is on, and never every 5 seconds. The code expects each listing there to open the desktop's screen-sharing dialog. This has not been tried.
 
-The item-text fallback has not been tried against the game on any platform. It is covered only by automated tests with stand-in images, and its recognition accuracy on game tooltips has not been measured for any language. The Heist gem lookup has not been tried against the game either. Nothing has been tried through GeForce NOW.
+The item-text fallback has been tried against the game once: two items in one GeForce NOW session on macOS (1920x1080, English), with a test build newer than 0.17.0-beta.3. Both reads returned the modifiers of the item. One missed the item's name, the other one of its properties, and both added text from the chat and from the area name. Otherwise it is covered only by automated tests with stand-in images; its accuracy has not been measured for another language, screen size or platform. The Heist gem lookup has not been tried against the game.

@@ -6,7 +6,9 @@ title: GeForce NOW
 
 **What has been tried:** on the maintainer's Mac, without the game, a test window titled "Path of Exile 2 on GeForce NOW" was opened after the app. The app recognized it as Path of Exile 2 through GeForce NOW and attached its overlay 3.9 seconds after the window opened. On 2026-12-11 that title was read from a real session: the GeForce NOW app for macOS names its window "Path of Exile 2 on GeForce NOW" while it streams the game.
 
-**Not tried:** hotkeys, the item copy, the overlay and OCR in a real GeForce NOW session, and GeForce NOW on Windows or Linux, where the window title is not known. This page describes what the code does.
+In that session, on one Mac (macOS 27.2.1) with test builds newer than 0.17.0-beta.3: the overlay attached to the GeForce NOW window, the price-check hotkey reached the app, the item copy failed with an empty clipboard, and the next press read the item text from the GeForce NOW window. The screen read missed the name of one of the two items it was tried on; see the limits in [OCR](/features/ocr).
+
+**Not tried:** GeForce NOW on Windows or Linux, where the window title is not known, and other screen sizes or game languages. For those, this page describes what the code does.
 
 ## Why the normal price check may fail
 
@@ -14,7 +16,7 @@ With GeForce NOW, the game runs on a remote computer. When the app presses the c
 
 ## What you can do when the copy fails
 
-- **Screen OCR.** Turn on **Experimental screen OCR fallback** in Settings → General. After a failed copy, press the same price-check hotkey again within 15 seconds. That press reads the item from the GeForce NOW window on your screen. Check the recognized text before you continue. See [OCR](/features/ocr).
+- **Screen OCR.** Turn on **Experimental screen OCR fallback** in Settings → General. After a failed copy, press the same price-check hotkey again within 15 seconds. That press reads the item from the GeForce NOW window on your screen and price checks it. Compare the result with the item in the game; **Review text** shows what was read. See [OCR](/features/ocr).
 - **Manual text.** Press `Shift + Space` to open the overlay. Paste or type the item text into the box in the overlay menu, then press `Ctrl + Enter` (or Command + Enter on macOS) or click **Price check**.
 
 When the copy fails and OCR is off, the price-check window shows a hint. If the app thinks you play through GeForce NOW, the hint names GeForce NOW.

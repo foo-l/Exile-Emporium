@@ -86,6 +86,7 @@ export type IpcEvent =
   | IpcFocusChange
   | IpcVisibility
   | IpcFocusGame
+  | IpcFocusOverlay
   | IpcOverlayRenderState
   | IpcHideExclusiveWidget
   | IpcTrackArea
@@ -131,6 +132,8 @@ type IpcVisibility = Event<
 >;
 
 type IpcFocusGame = Event<"OVERLAY->MAIN::focus-game">;
+
+type IpcFocusOverlay = Event<"OVERLAY->MAIN::focus-overlay">;
 
 type IpcOverlayRenderState = Event<
   "OVERLAY->MAIN::render-state",

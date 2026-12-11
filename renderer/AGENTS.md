@@ -68,7 +68,7 @@ Run from the repo root.
 ## Price check (`src/web/price-check`)
 
 - A new widget setting needs a field in `PriceCheckWidget`, a default in `initInstance` of `PriceCheckWindow.vue`, a control in `settings-price-check.vue`, and a migration.
-- OCR: with `MAIN->CLIENT::item-text` main sends `ocrSuggestion` (show the enable hint), `ocrNotice` (`press-again` or `reading`) or `ocrDraft` (recognized text for review). The widget never starts OCR; reviewed text goes through `createClipboardFromOcr` before parsing.
+- OCR: with `MAIN->CLIENT::item-text` main sends `ocrSuggestion` (show the enable hint), `ocrNotice` (`press-again` or `reading`) or `ocrDraft` (recognized text). The widget never starts OCR. It price checks a draft at once and shows the review on request (`ocrReviewText`) or when no item can be read from it; then it sends `OVERLAY->MAIN::focus-overlay` instead of `track-area`, because the review is typed in and clicked. Recognized text goes through `createClipboardFromOcr` before parsing.
 - "Retry Item" in `fallback/ReloadTradeData.vue` re-sends the stored item text with `Host.selfDispatch`. It does not ask main to copy the item again.
 - The editors in `item-editor/` change the `ParsedItem` in place; `CheckedItem.vue` watches the item deeply and rebuilds the filter presets.
 - Saved augments: the keys `AugmentEditor.vue` writes (`getSaveType`) must match the keys `getSavedAugments` reads in `src/parser/augment-builder.ts`.

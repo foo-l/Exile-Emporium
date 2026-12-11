@@ -233,11 +233,20 @@ test("text that is not an item says it could not be read and what to do", async 
   ).toBeVisible();
 });
 
-test("text recognized from the screen is reviewed, then price checked", async ({
+test("text recognized from the screen is price checked at once, and can be reviewed and searched again", async ({
   page,
   host,
 }) => {
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+
+  await expect(page.getByText("Category: Bow")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
+  await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+  await expect(page.getByText("Read from the screen")).toBeVisible();
+
+  await page.getByRole("button", { name: "Review text" }).click();
 
   await expect(page.getByText("OCR is experimental")).toBeVisible();
   const draft = page.getByLabel("Recognized text");
@@ -246,13 +255,40 @@ test("text recognized from the screen is reviewed, then price checked", async ({
   await expect(draft).toHaveValue(/^OBLIVION STRIKE\nRider Bow\n/);
   await expect(draft).not.toHaveValue(/Clearfell|@From/);
 
+  // a corrected value is what the second search uses
+  await draft.fill((await draft.inputValue()).replace("+57", "+58"));
   await page.getByRole("button", { name: "Continue to price check" }).click();
 
-  await expect(page.getByText("Category: Bow")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+    page.getByRole("button", { name: "58 to Accuracy Rating" }),
   ).toBeVisible();
-  await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+});
+
+test("recognized text with no known item is shown for review", async ({
+  page,
+  host,
+}) => {
+  host.copyItem("Clearfell Encampment\nsome words", { ocrDraft: true });
+
+  await expect(page.getByText("No known item was found")).toBeVisible();
+  await expect(page.getByLabel("Recognized text")).toHaveValue(
+    "Clearfell Encampment\nsome words",
+  );
+});
+
+test("an item copied after a screen read offers no review", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+  await expect(page.getByRole("button", { name: "Review text" })).toBeVisible();
+
+  host.copyItem(RARE_BOW);
+
+  await expect(page.getByText("Category: Bow")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review text" })).toHaveCount(
+    0,
+  );
 });
 
 test("the OCR review box fills the free height and keeps the button in view at a large font size", async ({
@@ -263,6 +299,7 @@ test("the OCR review box fills the free height and keeps the button in view at a
     document.documentElement.style.fontSize = "30px";
   });
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+  await page.getByRole("button", { name: "Review text" }).click();
 
   const draft = page.getByLabel("Recognized text");
   await expect(draft).toBeVisible();
@@ -289,7 +326,9 @@ test("a failed copy with OCR on asks for a second press, which reads the screen"
   await expect(pressAgain).toBeHidden();
 
   host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
-  await expect(page.getByText("OCR is experimental")).toBeVisible();
+  await expect(
+    page.getByText("Read from the screen with experimental OCR"),
+  ).toBeVisible();
   await expect(reading).toBeHidden();
 });
 
@@ -377,4 +416,30 @@ Wibbles 12% more Frobnicators
   await expect(
     page.getByRole("button", { name: "Update item data" }),
   ).toHaveCount(1);
+});
+
+test.describe("in the overlay window", () => {
+  // by this user agent the page takes itself for the overlay window
+  test.use({ userAgent: "Mozilla/5.0 Chrome/130.0.0.0 Electron/33.0.0" });
+
+  test("recognized text is searched like a copied item; text without an item takes the focus for its review", async ({
+    page,
+    host,
+  }) => {
+    const sent = (name: string) =>
+      host.received.filter((event) => event.name === name).length;
+    // the host closes the window on pointer moves only while it tracks them
+    const tracked = () => sent("OVERLAY->MAIN::track-area");
+    const focusRequests = () => sent("OVERLAY->MAIN::focus-overlay");
+
+    host.copyItem(OCR_WINDOW_TEXT, { focusOverlay: false, ocrDraft: true });
+    await expect(page.getByText("Category: Bow")).toBeVisible();
+    await expect.poll(tracked).toBe(1);
+    expect(focusRequests()).toBe(0);
+
+    host.copyItem("some words", { focusOverlay: false, ocrDraft: true });
+    await expect(page.getByLabel("Recognized text")).toBeVisible();
+    await expect.poll(focusRequests).toBe(1);
+    expect(tracked()).toBe(1);
+  });
 });

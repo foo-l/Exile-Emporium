@@ -149,6 +149,15 @@
           }}</pre>
         </template>
         <template v-else-if="item?.isOk()">
+          <div
+            v-if="ocrReviewText !== null"
+            class="flex items-center justify-between gap-2 px-4 pt-2 text-gray-400"
+          >
+            <span>{{ t("app.ocr_searched") }}</span>
+            <button class="btn shrink-0" @click="reviewOcrText">
+              {{ t("app.ocr_review") }}
+            </button>
+          </div>
           <unidentified-resolver
             :item="item.value"
             @identify="handleIdentification($event)"
@@ -332,6 +341,8 @@ export default defineComponent({
 
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const ocrDraft = ref<string | null>(null);
+    // the text of the item on screen, while it came from a screen read
+    const ocrReviewText = ref<string | null>(null);
     const ocrItemFound = ref(false);
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
@@ -345,7 +356,18 @@ export default defineComponent({
       if (e.target !== "price-check") return;
       performance.mark("price-check-event");
 
-      if (Host.isElectron && !e.focusOverlay) {
+      // Recognized text is searched at once. It is shown for review only when
+      // no item can be read from it, or on request.
+      const ocr = e.ocrDraft && !e.ocrError ? readOcrText(e.clipboard) : null;
+      const ocrNeedsReview = ocr !== null && !ocr.parsed?.isOk();
+      if (Host.isElectron && ocrNeedsReview) {
+        // the review is typed in and clicked: an unfocused window would close
+        // as soon as the pointer moves towards it
+        MainProcess.sendEvent({
+          name: "OVERLAY->MAIN::focus-overlay",
+          payload: undefined,
+        });
+      } else if (Host.isElectron && !e.focusOverlay) {
         // everything in CSS pixels
         const width = 28.75 * AppConfig().fontSize;
         const screenX =
@@ -376,13 +398,20 @@ export default defineComponent({
       checkPosition.value = e.position;
       advancedCheck.value = e.focusOverlay;
       ocrNotice.value = e.ocrNotice ?? null;
+      ocrReviewText.value = null;
       if (e.ocrDraft) {
         ocrSuggestion.value = false;
-        const found = e.ocrError ? undefined : findItemInOcrText(e.clipboard);
-        ocrDraft.value = found?.text ?? e.clipboard;
         ocrError.value = e.ocrError ?? null;
-        ocrItemFound.value = found !== undefined;
-        ocrItemRarity.value = found ? found.rarity : ItemRarity.Rare;
+        ocrItemFound.value = ocr?.found ?? false;
+        ocrItemRarity.value = ocr ? ocr.rarity : ItemRarity.Rare;
+        if (ocr?.parsed?.isOk()) {
+          ocrDraft.value = null;
+          ocrReviewText.value = ocr.text;
+          item.value = ocr.parsed;
+          queuePricesFetch();
+        } else {
+          ocrDraft.value = ocr?.text ?? e.clipboard;
+        }
         return;
       }
       ocrSuggestion.value = Boolean(e.ocrSuggestion);
@@ -437,21 +466,39 @@ export default defineComponent({
       return newItem;
     }
 
+    function parseOcrText(text: string, rarity: ItemRarity | undefined) {
+      const clipboard = createClipboardFromOcr(text, rarity);
+      return clipboard ? handleItemPaste({ clipboard }) : undefined;
+    }
+
+    /** The item in everything the screen read recognized, parsed when one was found. */
+    function readOcrText(recognized: string) {
+      const found = findItemInOcrText(recognized);
+      return {
+        text: found?.text ?? recognized,
+        rarity: found ? found.rarity : ItemRarity.Rare,
+        found: found !== undefined,
+        parsed: found ? parseOcrText(found.text, found.rarity) : undefined,
+      };
+    }
+
     function handleOcrDraft() {
       if (ocrDraft.value === null) return;
-      const clipboard = createClipboardFromOcr(
-        ocrDraft.value,
-        ocrItemRarity.value,
-      );
-      const parsed = clipboard ? handleItemPaste({ clipboard }) : undefined;
+      const parsed = parseOcrText(ocrDraft.value, ocrItemRarity.value);
       if (!parsed?.isOk()) {
         // keep the text so it can be corrected
         ocrItemFound.value = false;
         return;
       }
+      ocrReviewText.value = ocrDraft.value;
       ocrDraft.value = null;
       item.value = parsed;
       queuePricesFetch();
+    }
+
+    function reviewOcrText() {
+      ocrDraft.value = ocrReviewText.value;
+      ocrItemFound.value = true;
     }
 
     function handleIdentification(identified: ParsedItem) {
@@ -568,7 +615,9 @@ export default defineComponent({
       advancedCheck,
       handleIdentification,
       handleOcrDraft,
+      reviewOcrText,
       ocrDraft,
+      ocrReviewText,
       ocrItemFound,
       ocrItemRarity,
       ocrError,

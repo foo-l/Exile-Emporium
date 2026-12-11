@@ -44,6 +44,7 @@ export class FakeHost {
     clipboard: string,
     extra: {
       target?: string;
+      focusOverlay?: boolean;
       ocrDraft?: boolean;
       ocrNotice?: "press-again" | "reading";
     } = {},

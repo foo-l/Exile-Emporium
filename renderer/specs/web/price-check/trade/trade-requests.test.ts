@@ -233,48 +233,36 @@ describe("requestResults", () => {
     expect(gaps).toEqual(Array(9).fill(5_000));
   });
 
-  // bug: requestResults rewrites the currency of the cached listing, so the cached answer loses its rank
-  it.fails(
-    "gives the same price when the answer comes from the cache",
-    async () => {
-      proxy().mockResolvedValueOnce(
-        jsonResponse({
-          result: [
-            listing("a", { amount: 2, currency: "greater-exalted-orb" }),
-          ],
-        }),
-      );
+  it("gives the same price when the answer comes from the cache", async () => {
+    proxy().mockResolvedValueOnce(
+      jsonResponse({
+        result: [listing("a", { amount: 2, currency: "greater-exalted-orb" })],
+      }),
+    );
 
-      const [first] = await requestResults("q1", ["a"], { accountName: "" });
-      const [second] = await requestResults("q1", ["a"], { accountName: "" });
+    const [first] = await requestResults("q1", ["a"], { accountName: "" });
+    const [second] = await requestResults("q1", ["a"], { accountName: "" });
 
-      expect(second.priceCurrency).toBe(first.priceCurrency);
-      expect(second.priceCurrencyRank).toBe(first.priceCurrencyRank);
-    },
-  );
+    expect(second.priceCurrency).toBe(first.priceCurrency);
+    expect(second.priceCurrencyRank).toBe(first.priceCurrencyRank);
+  });
 
-  // bug: the currency is shortened to "G. exalted" before the poe.ninja lookup, which then finds nothing
-  it.fails(
-    "prices a listing in greater exalted orbs from poe.ninja",
-    async () => {
-      // stands in for a loaded poe.ninja line for Greater Exalted Orb only
-      vi.spyOn(usePoeninja(), "cachedCurrencyByQuery").mockImplementation(
-        (query, count) =>
-          query.name === "Greater Exalted Orb"
-            ? { min: count * 3, max: count * 3, currency: "exalted" }
-            : undefined,
-      );
-      proxy().mockResolvedValueOnce(
-        jsonResponse({
-          result: [
-            listing("a", { amount: 2, currency: "greater-exalted-orb" }),
-          ],
-        }),
-      );
+  it("prices a listing in greater exalted orbs from poe.ninja", async () => {
+    // stands in for a loaded poe.ninja line for Greater Exalted Orb only
+    vi.spyOn(usePoeninja(), "cachedCurrencyByQuery").mockImplementation(
+      (query, count) =>
+        query.name === "Greater Exalted Orb"
+          ? { min: count * 3, max: count * 3, currency: "exalted" }
+          : undefined,
+    );
+    proxy().mockResolvedValueOnce(
+      jsonResponse({
+        result: [listing("a", { amount: 2, currency: "greater-exalted-orb" })],
+      }),
+    );
 
-      const [result] = await requestResults("q1", ["a"], { accountName: "" });
+    const [result] = await requestResults("q1", ["a"], { accountName: "" });
 
-      expect(result.normalizedPrice).toBe("6");
-    },
-  );
+    expect(result.normalizedPrice).toBe("6");
+  });
 });

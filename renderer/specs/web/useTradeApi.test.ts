@@ -7,6 +7,7 @@ import {
   PricingResult,
   requestResults,
   requestTradeResultList,
+  SearchResult,
 } from "@/web/price-check/trade/pathofexile-trade";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
@@ -46,6 +47,7 @@ describe("useTradeApi", () => {
   });
 
   it.each([
+    [0, 0],
     [1, 1],
     [10, 1],
     [11, 2],
@@ -77,4 +79,106 @@ describe("useTradeApi", () => {
       expect(requestResults).toHaveBeenCalledTimes(expectedCalls);
     },
   );
+
+  describe("paging and grouping", () => {
+    const filters = { trade: { league: "test" } } as ItemFilters;
+    const item = {} as ParsedItem;
+    const found = (count: number, id = "test"): SearchResult => ({
+      id,
+      result: Array.from({ length: count }, (_, i) => `test-${i}`),
+      total: count,
+    });
+    const priced = (id: string, more: Partial<PricingResult> = {}) =>
+      ({
+        id,
+        accountName: "seller",
+        priceCurrency: "exalted",
+        priceAmount: 1,
+        ...more,
+      }) as PricingResult;
+    const summary = () =>
+      composableResult.groupedResults.value.map((r) => [
+        r.accountName,
+        r.listedTimes,
+        r.stackSize,
+      ]);
+
+    beforeEach(() => {
+      vi.mocked(createTradeRequest).mockReturnValue(
+        {} as ReturnType<typeof createTradeRequest>,
+      );
+    });
+
+    it("stops at 100 results when every listing is from one seller", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(150));
+      vi.mocked(requestResults).mockImplementation(async (_, ids) =>
+        ids.map((id) => priced(id)),
+      );
+
+      await composableResult.search(filters, [], item);
+
+      const fetched = vi
+        .mocked(requestResults)
+        .mock.calls.map(([, ids]) => ids);
+      expect(fetched).toHaveLength(10);
+      expect(fetched.flat()).toEqual(found(100).result);
+    });
+
+    it("keeps only the latest search when an earlier one answers late", async () => {
+      let answerFirst!: (result: SearchResult) => void;
+      vi.mocked(requestTradeResultList)
+        .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+        .mockResolvedValueOnce(found(1, "second"));
+      vi.mocked(requestResults).mockResolvedValue([priced("a")]);
+
+      const first = composableResult.search(filters, [], item);
+      await composableResult.search(filters, [], item);
+      answerFirst(found(1, "first"));
+      await first;
+
+      expect(composableResult.searchResult.value?.id).toBe("second");
+      expect(vi.mocked(requestResults).mock.calls.map(([id]) => id)).toEqual([
+        "second",
+      ]);
+    });
+
+    it("groups a seller's listings at one price and sums stack sizes", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(7));
+      vi.mocked(requestResults).mockResolvedValue([
+        priced("a", { accountName: "one" }),
+        priced("b", { accountName: "two" }),
+        priced("c", { accountName: "three" }),
+        priced("d", { accountName: "four" }),
+        priced("e", { accountName: "one" }),
+        priced("f", { accountName: "five", stackSize: 10 }),
+        priced("g", { accountName: "five", stackSize: 5, priceAmount: 2 }),
+      ]);
+
+      await composableResult.search(filters, [], item);
+
+      expect(summary()).toEqual([
+        ["one", 2, undefined],
+        ["two", 1, undefined],
+        ["three", 1, undefined],
+        ["four", 1, undefined],
+        ["five", 1, 15],
+      ]);
+    });
+
+    it("keeps the rows already fetched when a later page is refused", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(30));
+      vi.mocked(requestResults)
+        .mockResolvedValueOnce([priced("a", { accountName: "one" })])
+        .mockResolvedValueOnce([priced("b", { accountName: "two" })])
+        .mockRejectedValueOnce(new Error("Retry after 5 seconds"));
+
+      await composableResult.search(filters, [], item);
+
+      expect(composableResult.error.value).toBe("Retry after 5 seconds");
+      expect(summary()).toEqual([
+        ["one", 1, undefined],
+        ["two", 1, undefined],
+      ]);
+    });
+  });
 });

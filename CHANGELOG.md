@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- When the app attaches to a Path of Exile 1 window, the overlay says once per start that items are read and priced as Path of Exile 2 items, and names Awakened PoE Trade for the first game. In all ten languages (#221).
+
 ### Changed
 
 - Changes of Exiled Exchange 2 now come from its `master` branch, the one it releases from, and no longer from its unreleased `dev` branch. The fork holds everything of both branches up to 2026-12-11 (#217, #219).

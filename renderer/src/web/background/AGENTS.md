@@ -19,5 +19,5 @@ Renderer services shared by all widgets: the connection to the main process, tra
 
 ## Tests
 
-- `npm test --prefix renderer -- run specs/web/prices.test.ts specs/trade-data.test.ts` (price parsing, trade lists).
-- Leagues, prices and the real transport are exercised by `renderer/e2e/price-check.e2e.ts` and `renderer/e2e/settings.e2e.ts`.
+- `npm test --prefix renderer -- run specs/web/background specs/trade-data.test.ts`: leagues, price downloads and math, trade lists; see [renderer/specs/web/background/AGENTS.md](../../../specs/web/background/AGENTS.md).
+- The real transport is exercised by `renderer/e2e/price-check.e2e.ts` and `renderer/e2e/settings.e2e.ts`.

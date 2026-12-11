@@ -8,6 +8,7 @@ Changes on top of Exiled Exchange 2 0.16.3 (upstream `dev` up to `d0cd3edf`).
 
 ### Added
 
+- Experimental automatic updates on macOS. The app is signed ad hoc, without an Apple Developer ID, and installs updates from the zip of each release. Tried once, with a test build on an Apple silicon Mac; not yet with a GitHub release.
 - Experimental screen OCR, off by default: when copying the item text fails and OCR is on, the next press of the item hotkey reads the screen, and the result is shown for review (#7, #93).
 - A bundled OCR model for every app language, Thai included; only the chosen language plus English is loaded (#8, #11, #65).
 - OCR text is split into sections and parsed with its modifiers (#54).

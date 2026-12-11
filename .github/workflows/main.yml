@@ -14,6 +14,11 @@ on:
 
 permissions: {}
 
+# A newer push to master replaces the build of the push before it. A tag build is never cancelled.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/master' }}
+
 jobs:
   renderer:
     runs-on: ubuntu-latest

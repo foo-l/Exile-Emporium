@@ -1,8 +1,9 @@
 <template>
   <div class="max-w-md p-2">
+    <div class="mb-2 text-lg">{{ t(":section_interface") }}</div>
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":language") }}</div>
-      <select v-model="language" class="w-24 rounded bg-gray-700 p-1">
+      <select v-model="language" class="rounded bg-gray-700 p-1">
         <option value="en">English</option>
         <option value="ru">Русский</option>
         <option value="cmn-Hant">正體中文</option>
@@ -12,12 +13,12 @@
         <option value="es">Español</option>
         <option value="pt">Português (Brasil)</option>
         <option value="fr">Français</option>
-        <option value="th">ภาษา</option>
+        <option value="th">ภาษาไทย</option>
       </select>
     </div>
     <div class="mb-4" v-if="language !== 'en'">
       <div class="mb-1 flex-1">{{ t(":preferred_trade_site") }}</div>
-      <select v-model="preferredTradeSite" class="w-24 rounded bg-gray-700 p-1">
+      <select v-model="preferredTradeSite" class="rounded bg-gray-700 p-1">
         <option value="default">{{ tradeUrl }}</option>
         <option value="www">www.pathofexile.com</option>
       </select>
@@ -43,6 +44,8 @@
         <span>px ({{ FONT_SIZE.min }} – {{ FONT_SIZE.max }})</span>
       </div>
     </div>
+    <div class="mb-4 border-b border-gray-700" />
+    <div class="mb-2 text-lg">{{ t(":section_item_reading") }}</div>
     <div class="mb-1">
       <div class="mb-1 flex-1">{{ t(":item_copy_mode") }}</div>
       <select v-model="itemCopyMode" class="rounded bg-gray-700 p-1">
@@ -86,6 +89,8 @@
         <option value="th">ภาษาไทย</option>
       </select>
     </div>
+    <div class="mb-4 border-b border-gray-700" />
+    <div class="mb-2 text-lg">{{ t(":section_game_files") }}</div>
     <div class="mb-2">
       <div class="mb-1 flex-1">{{ t(":poe_log_file") }}</div>
       <input
@@ -93,6 +98,12 @@
         class="block w-full rounded bg-gray-900 px-1 font-sans"
         placeholder="...?/Grinding Gear Games/Path of Exile 2/logs/Client.txt"
       />
+    </div>
+    <ui-checkbox class="mb-1" v-model="readClientLog">{{
+      t(":read_client_log")
+    }}</ui-checkbox>
+    <div class="mb-4 italic text-gray-500">
+      {{ t(":client_log_explain") }}
     </div>
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":poe_cfg_file") }}</div>
@@ -102,7 +113,22 @@
         placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
       />
     </div>
-    <hr class="mx-8 mb-4 border-gray-700" />
+    <div class="mb-4">
+      <div class="mb-1 flex-1">
+        {{ t(":window_title") }}
+        <span class="rounded bg-gray-200 px-1 text-gray-900">{{
+          t("Restart required")
+        }}</span>
+      </div>
+      <input
+        v-model="windowTitle"
+        :placeholder="t(':window_title_auto')"
+        class="font-poe mb-1 block w-full rounded bg-gray-900 px-1"
+      />
+      <div class="italic text-gray-500">{{ t(":window_title_hint") }}</div>
+    </div>
+    <div class="mb-4 border-b border-gray-700" />
+    <div class="mb-2 text-lg">{{ t(":section_overlay_window") }}</div>
     <div class="mb-2">
       <div class="mb-1">{{ t(":overlay_bg") }}</div>
       <div class="flex items-baseline gap-4">
@@ -132,26 +158,6 @@
     }}</ui-checkbox>
     <div class="mb-4 italic text-gray-500">
       {{ t(":hide_overlay_on_blur_hint") }}
-    </div>
-    <div class="mb-4">
-      <div class="mb-1 flex-1">
-        {{ t(":window_title") }}
-        <span class="rounded bg-gray-200 px-1 text-gray-900">{{
-          t("Restart required")
-        }}</span>
-      </div>
-      <input
-        v-model="windowTitle"
-        :placeholder="t(':window_title_auto')"
-        class="font-poe mb-1 block w-full rounded bg-gray-900 px-1"
-      />
-      <div class="italic text-gray-500">{{ t(":window_title_hint") }}</div>
-    </div>
-    <ui-checkbox class="mb-1" v-model="readClientLog">{{
-      t(":read_client_log")
-    }}</ui-checkbox>
-    <div class="mb-4 italic text-gray-500">
-      {{ t(":client_log_explain") }}
     </div>
     <div class="mb-4" :class="{ 'rounded bg-slate-800 p-2': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{

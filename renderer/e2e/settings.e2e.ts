@@ -100,6 +100,28 @@ test("the clipboard read delay is kept within its bounds and sent to the host", 
     .toMatchObject({ clipboardReadDelay: 300 });
 });
 
+test("the preferred trade site select is wide enough for its value", async ({
+  page,
+}) => {
+  await openGeneralSettings(page);
+  await page
+    .locator('select:has(option[value="en"]) >> nth=0')
+    .selectOption("de");
+  const site = page.locator('select:has(option[value="www"])');
+  await expect(site).toBeVisible();
+
+  const { selectWidth, textWidth } = await site.evaluate((el) => {
+    const select = el as HTMLSelectElement;
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.font = getComputedStyle(select).font;
+    return {
+      selectWidth: select.getBoundingClientRect().width,
+      textWidth: ctx.measureText(select.options[0].text).width,
+    };
+  });
+  expect(selectWidth).toBeGreaterThan(textWidth);
+});
+
 test("a font size of 0 is kept within 10 to 30 px and the app stays usable", async ({
   page,
 }) => {
@@ -113,9 +135,7 @@ test("a font size of 0 is kept within 10 to 30 px and the app stays usable", asy
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect
-    .poll(() =>
-      page.evaluate(() => document.documentElement.style.fontSize),
-    )
+    .poll(() => page.evaluate(() => document.documentElement.style.fontSize))
     .toBe("10px");
   await openGeneralSettings(page);
   await expect(page.getByText("Font size", { exact: true })).toBeVisible();

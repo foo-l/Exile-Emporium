@@ -31,6 +31,19 @@ export function addToHistory(
   );
 }
 
+/** A list edited by hand in config.json: not a list is off; unusable entries go; at most HISTORY_SIZE. */
+export function validHistory(value: unknown): PriceCheckEntry[] | null {
+  if (!Array.isArray(value)) return null;
+  return value
+    .filter(
+      (e): e is PriceCheckEntry =>
+        typeof e?.text === "string" &&
+        typeof e.name === "string" &&
+        typeof e.time === "number",
+    )
+    .slice(0, HISTORY_SIZE);
+}
+
 /** Settings edit a copy: off deletes the list, otherwise the live list wins. */
 export function historyAfterSettingsSave(
   live: PriceCheckEntry[] | null,

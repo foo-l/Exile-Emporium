@@ -14,7 +14,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
-import type { PriceCheckEntry } from "./price-check/history";
+import { validHistory, type PriceCheckEntry } from "./price-check/history";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -872,6 +872,8 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 46;
   }
+  // the menu and the price check need a list of whole entries, whatever the file holds
+  config.priceCheckHistory = validHistory(config.priceCheckHistory);
   /* eslint-enable */
 
   return config as unknown as Config;

@@ -146,6 +146,24 @@ describe("import", () => {
     expect(library.libraryOutputPath).toBeNull();
   });
 
+  it("neither brings a price check history nor switches it on or off", () => {
+    const theirs = [{ text: "theirs", name: "Theirs", time: 2 }];
+    const input = textOf((saved) => {
+      saved.priceCheckHistory = theirs;
+    });
+    expect(
+      text.configFromText(input, defaultConfig()).priceCheckHistory,
+    ).toBeNull();
+    const mine = [{ text: "mine", name: "Mine", time: 1 }];
+    const off = textOf((saved) => {
+      saved.priceCheckHistory = null;
+    });
+    expect(
+      text.configFromText(off, { ...defaultConfig(), priceCheckHistory: mine })
+        .priceCheckHistory,
+    ).toEqual(mine);
+  });
+
   it("keeps the folder of the library output of this computer", () => {
     const current = defaultConfig();
     (

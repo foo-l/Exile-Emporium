@@ -5,6 +5,7 @@ import {
   entryTimeFormat,
   historyAfterSettingsSave,
   keepsCheck,
+  validHistory,
   type PriceCheckEntry,
 } from "@/web/price-check/history";
 
@@ -73,5 +74,29 @@ describe("historyAfterSettingsSave", () => {
   });
   it("turned on in Settings starts an empty list", () => {
     expect(historyAfterSettingsSave(null, [])).toEqual([]);
+  });
+});
+
+describe("validHistory", () => {
+  it("a list that is not a list is off", () => {
+    expect(validHistory(null)).toBeNull();
+    expect(validHistory(undefined)).toBeNull();
+    expect(validHistory("oops")).toBeNull();
+    expect(validHistory({ text: "a" })).toBeNull();
+  });
+  it("keeps the entries a check again can use, at most 5", () => {
+    const good = entry("a");
+    expect(
+      validHistory([
+        1,
+        null,
+        { name: "no text", time: 1 },
+        { text: "no name", time: 1 },
+        { text: "no time", name: "x" },
+        good,
+      ]),
+    ).toEqual([good]);
+    const many = Array.from({ length: 50 }, (_, i) => entry(`t${i}`));
+    expect(validHistory(many)).toEqual(many.slice(0, HISTORY_SIZE));
   });
 });

@@ -180,6 +180,7 @@ describe("loading config.json", () => {
       ...withoutClipboardOptions(forkV41),
       configVersion: 46,
       chatKey: "Enter",
+      priceCheckHistory: null,
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -287,6 +288,23 @@ describe("upgrading a saved config", () => {
     const upgraded = await upgrade(saved);
     expect(upgraded.priceCheckHistory).toBeNull();
     expect(upgraded.configVersion).toBe(46);
+  });
+
+  it("a damaged price check history is switched off or cut to five on load", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.priceCheckHistory = "oops";
+    expect((await upgrade(saved)).priceCheckHistory).toBeNull();
+
+    saved.priceCheckHistory = [
+      7,
+      ...Array.from({ length: 50 }, (_, i) => ({
+        text: `t${i}`,
+        name: `n${i}`,
+        time: i,
+      })),
+    ];
+    const kept = (await upgrade(saved)).priceCheckHistory;
+    expect(kept?.map((e) => e.text)).toEqual(["t0", "t1", "t2", "t3", "t4"]);
   });
 
   it("the current default config upgrades to itself", async () => {

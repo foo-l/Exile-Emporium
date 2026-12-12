@@ -16,6 +16,7 @@ Item Level: 80
 const UNIQUE_WAND = unique("Wands", "Adonia's Ego", "Siphoning Wand");
 const UNIQUE_SHIELD = unique("Shields", "Alkem Eira", "Blazon Crest Shield");
 const UNIQUE_BOOTS = unique("Boots", "Ab Aeterno", "Grand Cuisses");
+const UNIQUE_SHOES = unique("Boots", "Beetlebite", "Velour Shoes");
 
 // The app starts with one search allowed in 5 s and takes the real limits from
 // the first answer: this one allows many, so a test can search again and again.
@@ -95,11 +96,14 @@ test("a unique item is searched at once, and not when the automatic search is tu
   await expect(autoSearch.last()).toHaveAttribute("aria-checked", "false");
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
+  // each copy is another item: the same one again would be answered from the cache
   host.copyItem(UNIQUE_BOOTS);
+  await expect(page.getByText("Ab Aeterno")).toBeVisible();
+  await expect(searchButton(page)).toBeVisible();
+  host.copyItem(UNIQUE_SHOES, { focusOverlay: false });
+  await expect(page.getByText("Beetlebite")).toBeVisible();
   await expect(searchButton(page)).toBeVisible();
   await expect(page.getByText("5 exalted")).toBeHidden();
-  host.copyItem(UNIQUE_BOOTS, { focusOverlay: false });
-  await expect(searchButton(page)).toBeVisible();
   expect(searches()).toHaveLength(2);
 
   await searchButton(page).click();

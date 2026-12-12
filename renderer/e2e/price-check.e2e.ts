@@ -601,7 +601,7 @@ test("Update item data loads the trade data again and offers Retry Item", async 
 });
 
 // bug: Retry Item sits in the stats form and is a submit button, so a click also starts a search
-// (ReloadTradeData.vue line 11 has no type="button"; FiltersBlock.vue line 216 submits to CheckedItem.vue line 14)
+// (ReloadTradeData.vue line 14 has no type="button"; FiltersBlock.vue line 216 submits to CheckedItem.vue line 14)
 test.fail(
   "Retry Item checks the item once more without starting a search",
   async ({ page, host }) => {

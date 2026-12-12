@@ -806,3 +806,268 @@ for (const language of ["de", "ru", "th"]) {
     }
   });
 }
+
+/** Starts the app again from the config the page saved last. */
+async function restartFromSaved(page: Page, host: FakeHost) {
+  await loseFocus(page);
+  await expect
+    .poll(() =>
+      host.received.some((event) => event.name === "CLIENT->MAIN::save-config"),
+    )
+    .toBe(true);
+  const saved = host.received.findLast(
+    (event) => event.name === "CLIENT->MAIN::save-config",
+  );
+  if (saved?.name !== "CLIENT->MAIN::save-config") throw new Error("no config");
+  host.config = saved.payload.contents;
+  await host.restart(page);
+}
+
+/** Drags a widget by the handle at its own anchor to `target`, in the move mode of its buttons. */
+async function dragTo(
+  page: Page,
+  widget: Locator,
+  target: { x: number; y: number },
+) {
+  await pointAt(widget);
+  await action(widget, "move").click();
+  // the handle at the widget's own anchor is the one with the active style
+  const handle = widget.locator('div[class*="mover"][class*="active"]');
+  const start = (await handle.boundingBox())!;
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x, target.y, { steps: 5 });
+  await page.mouse.up();
+  await pointAt(widget);
+  await action(widget, "done").click();
+}
+
+test("a deleted stash search no longer has its hotkey registered", async ({
+  page,
+  host,
+}) => {
+  const hotkey = {
+    shortcut: "F8",
+    action: { type: "stash-search", text: '"Increased Pack Size"' },
+  };
+  const savedTitles = () => savedWidgets(host).map((w) => w.wmTitle);
+  await page.clock.install();
+  const widget = await showMapRolling(page);
+  await pointAt(widget);
+  await action(widget, "edit").click();
+  await page.getByPlaceholder("Not Set").first().click();
+  await page.keyboard.press("F8");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(widget.getByText("F8", { exact: true })).toBeVisible();
+  await expect.poll(() => shortcuts(host)).toContainEqual(hotkey);
+  await loseFocus(page);
+  await expect.poll(savedTitles).toContain("Map rolling");
+
+  await page.clock.pauseAt(Date.now() + 1000);
+  await pointAt(widget);
+  await action(widget, "hold to delete").hover();
+  await page.mouse.down();
+  await page.clock.runFor(1000);
+  await expect(widget).toHaveCount(0);
+  await page.mouse.up();
+
+  await expect.poll(() => shortcuts(host)).not.toContainEqual(hotkey);
+  await loseFocus(page);
+  await expect.poll(savedTitles).not.toContain("Map rolling");
+});
+
+test("the menu paste box price checks with Ctrl+Enter or Cmd+Enter and not while it is blank", async ({
+  page,
+}) => {
+  const box = page.getByPlaceholder(/^Paste the item text here/);
+  const menu = await widgetOf(box);
+  const priceCheck = menu.getByRole("button", {
+    name: "Price check",
+    exact: true,
+  });
+  const bow = page.getByText("Category: Bow");
+  await expect(priceCheck).toBeDisabled();
+  await box.fill("   ");
+  await expect(priceCheck).toBeDisabled();
+  // a blank text is kept in the box and no price check opens
+  await box.press("Control+Enter");
+  await expect(box).toHaveValue("   ");
+  await expect(bow).toBeHidden();
+
+  await box.fill(RARE_BOW);
+  await expect(priceCheck).toBeEnabled();
+  await box.press("Control+Enter");
+  await expect(bow).toBeVisible();
+  await expect(box).toHaveValue("");
+
+  await page.locator("#price-window").getByTitle("Close").click();
+  await expect(bow).toBeHidden();
+  await box.fill(RARE_BOW);
+  await box.press("Meta+Enter");
+  await expect(bow).toBeVisible();
+  await expect(box).toHaveValue("");
+});
+
+// a 1 by 1 and a 2 by 1 picture: the width tells which one a strip shows
+const ONE_PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+const TWO_PIXEL_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DA8J8BAAf/Af8Bf4mnAAAAAElFTkSuQmCC",
+  "base64",
+);
+
+/** Adds an image strip, moves it when asked, and opens its edit mode with a title. */
+async function addTitledStrip(
+  page: Page,
+  title: string,
+  movedTo?: { x: number; y: number },
+) {
+  const strip = await addWidget(page, "Image strip");
+  // a new strip is drawn at the top, where an open strip would cover the menu's list
+  if (movedTo) await dragTo(page, strip, movedTo);
+  await pointAt(strip);
+  await action(strip, "edit").click();
+  await strip.getByPlaceholder("widget title").fill(title);
+  return strip;
+}
+
+const uploaded = (strip: Locator) => strip.locator('img[src^="/uploads/"]');
+
+test("a second image strip added from the menu gets its own uploaded picture, kept after a restart", async ({
+  page,
+  host,
+}) => {
+  const first = await addTitledStrip(page, "Strip A", { x: 300, y: 700 });
+  await first.locator('input[type="file"]').setInputFiles({
+    name: "a.png",
+    mimeType: "image/png",
+    buffer: ONE_PIXEL_PNG,
+  });
+  await expect(uploaded(first)).toHaveJSProperty("naturalWidth", 1);
+  await action(first, "edit").click();
+
+  const second = await addTitledStrip(page, "Strip B");
+  await second.locator('input[type="file"]').setInputFiles({
+    name: "b.png",
+    mimeType: "image/png",
+    buffer: TWO_PIXEL_PNG,
+  });
+  await expect(uploaded(second)).toHaveJSProperty("naturalWidth", 2);
+  // the first strip did not get it
+  await expect(uploaded(first)).toHaveJSProperty("naturalWidth", 1);
+  await action(second, "edit").click();
+  expect(host.uploads.size).toBe(2);
+
+  await restartFromSaved(page, host);
+  const strips = [
+    await widgetOf(page.getByText("Strip A", { exact: true })),
+    await widgetOf(page.getByText("Strip B", { exact: true })),
+  ];
+  await expect(uploaded(strips[0])).toHaveJSProperty("naturalWidth", 1);
+  await expect(uploaded(strips[1])).toHaveJSProperty("naturalWidth", 2);
+});
+
+// bug: both image strips give their file input the id "file", so the label of the second strip opens the first strip's input (WidgetImageStrip.vue 52-62)
+test.fail(
+  "the choose file label of a second image strip being edited adds the picture to that strip",
+  async ({ page }) => {
+    const first = await addTitledStrip(page, "Strip A", { x: 300, y: 700 });
+    const second = await addTitledStrip(page, "Strip B");
+
+    const chooser = page.waitForEvent("filechooser");
+    await second.locator("label").click();
+    await (
+      await chooser
+    ).setFiles({
+      name: "b.png",
+      mimeType: "image/png",
+      buffer: TWO_PIXEL_PNG,
+    });
+
+    await expect(uploaded(second)).toHaveCount(1);
+    await expect(uploaded(first)).toHaveCount(0);
+  },
+);
+
+test("a widget dragged by its handle stays where it was put after a restart", async ({
+  page,
+  host,
+}) => {
+  const size = page.viewportSize()!;
+  const widget = await showMapRolling(page);
+  const frame = widget.locator(":scope > div").first();
+  const boxOf = async () => (await frame.boundingBox())!;
+  const anchorOf = () =>
+    savedWidgets(host).find((saved) => saved.wmTitle === "Map rolling")
+      ?.anchor as { pos: string; x: number; y: number } | undefined;
+  await loseFocus(page);
+  await expect.poll(anchorOf).toBeDefined();
+  const before = anchorOf()!;
+  const boxBefore = await boxOf();
+
+  const target = { x: 400, y: 500 };
+  await dragTo(page, widget, target);
+
+  const boxAfter = await boxOf();
+  expect(Math.abs(boxAfter.x - boxBefore.x)).toBeGreaterThan(20);
+  expect(boxAfter.x).toBeGreaterThanOrEqual(0);
+  expect(boxAfter.y).toBeGreaterThanOrEqual(0);
+  expect(boxAfter.x + boxAfter.width).toBeLessThanOrEqual(size.width);
+  expect(boxAfter.y + boxAfter.height).toBeLessThanOrEqual(size.height);
+
+  await loseFocus(page);
+  // the anchor follows the pointer, as a share of the window
+  await expect.poll(anchorOf).toMatchObject({
+    pos: before.pos,
+    x: expect.closeTo((target.x / size.width) * 100, 0),
+    y: expect.closeTo((target.y / size.height) * 100, 0),
+  });
+
+  await restartFromSaved(page, host);
+  const again = await widgetOf(page.getByText('"Increased Pack Size"'));
+  const boxRestarted = (await again
+    .locator(":scope > div")
+    .first()
+    .boundingBox())!;
+  expect(boxRestarted.x).toBeCloseTo(boxAfter.x, 0);
+  expect(boxRestarted.y).toBeCloseTo(boxAfter.y, 0);
+});
+
+test("gems read from the screen for the Heist are starred in the item search, and a failed read says so until a good one", async ({
+  page,
+  host,
+}) => {
+  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  const read = (extra: {
+    paragraphs: string[];
+    error?: "capture-failed" | "no-text";
+  }) =>
+    host.emit({
+      name: "MAIN->CLIENT::ocr-text",
+      payload: { target: "heist-gems", pressTime: 0, ocrTime: 0, ...extra },
+    });
+  const failure = page.getByText(
+    "Could not capture or recognize text. Check capture permissions and OCR data.",
+  );
+  const gem = page.getByRole("button", { name: /Abiding Hex/ });
+  await expect(gem).toHaveCount(0);
+
+  read({ paragraphs: [], error: "capture-failed" });
+  await expect(failure).toBeVisible();
+  await expect(gem).toHaveCount(0);
+
+  read({ paragraphs: [], error: "no-text" });
+  await expect(
+    page.getByText(
+      "No text was recognized. Keep the tooltip visible and try again.",
+    ),
+  ).toBeVisible();
+  await expect(failure).toBeHidden();
+
+  // the game writes the quality before the gem's name
+  read({ paragraphs: ["Anomalous Abiding Hex"] });
+  await expect(gem).toBeVisible();
+  await expect(page.getByText("No text was recognized.")).toBeHidden();
+});

@@ -296,3 +296,75 @@ test.describe("paste box of the widget menu", () => {
     });
   });
 });
+
+test.describe("XP tracker while Client.txt is read", () => {
+  const line = (text: string) =>
+    `2025/09/11 18:24:17 167845515 2caa1afc [INFO Client 438888] ${text}`;
+  const zone = (level: number, name: string) =>
+    line(`Generating level ${level} area "${name}" with seed 3515667606`);
+  const levelUp = (level: number) =>
+    line(`: Kvan_seven_abyss (Mercenary) is now level ${level}`);
+
+  /** What the page told the host about the lines of the log. */
+  const logged = (host: FakeHost) =>
+    host.received.flatMap((event) =>
+      event.name === "CLIENT->MAIN::write-data" &&
+      event.payload.action === "client-log-event"
+        ? [event.payload.data]
+        : [],
+    );
+
+  test("game log lines move the numbers and are passed on to the host", async ({
+    page,
+    host,
+  }) => {
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+    config.readClientLog = true;
+    host.config = JSON.stringify(config);
+    await host.restart(page);
+    await page.getByRole("button", { name: "XP", exact: true }).click();
+    const area = page.getByRole("spinbutton", { name: /^Area level\./ });
+    const character = page.getByRole("spinbutton", {
+      name: "Your character level",
+    });
+    await expect(area).toHaveValue("1");
+    await expect(character).toHaveValue("1");
+
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: {
+        lines: [line("Doodad hash: 1705339803"), zone(5, "G1_2"), levelUp(3)],
+      },
+    });
+    await expect(area).toHaveValue("5");
+    await expect(character).toHaveValue("3");
+    // level 3, area 5: the safe zone is 3 and the monsters are 2 levels up
+    await expect(page.getByText("1", { exact: true })).toHaveClass(
+      /text-green-400/,
+    );
+    await expect
+      .poll(() => logged(host))
+      .toMatchObject([
+        { type: "load-zone", zone: "g1_2", areaLevel: 5 },
+        { type: "level-up", level: 3, charName: "Kvan_seven_abyss" },
+      ]);
+
+    // a town does not change the area level, though the host hears of it
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: { lines: [zone(1, "G1_town")] },
+    });
+    await expect.poll(() => logged(host).length).toBe(3);
+    await expect(area).toHaveValue("5");
+
+    // a typed area level stays only until the next zone
+    await area.fill("9");
+    await expect(area).toHaveValue("9");
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: { lines: [zone(6, "G1_3")] },
+    });
+    await expect(area).toHaveValue("6");
+  });
+});

@@ -70,3 +70,89 @@ test("a stopwatch has an interval only while it runs", async ({ page }) => {
   await page.mouse.up();
   expect(await live()).toBe(before);
 });
+
+/** Adds a stopwatch from the menu and gives it, found again by its id, with that id. */
+async function addStopwatch(page: Page) {
+  await page.locator("button:has(i.fa-ellipsis-h)").hover();
+  await page.getByRole("button", { name: "Stopwatch", exact: true }).click();
+  await page.mouse.move(0, 0);
+  await expect(page.getByText("add widget…")).toBeHidden();
+  const id = (await page.locator('[id^="widget-"]').last().getAttribute("id"))!;
+  return {
+    widget: page.locator(`[id="${id}"]`),
+    wmId: id.slice("widget-".length),
+  };
+}
+
+test("the stopwatch keys set in its settings are registered, and the reset key resets it", async ({
+  page,
+  host,
+}) => {
+  await page.clock.install();
+  const registered = () => {
+    const pushed = host.received.findLast(
+      (event) => event.name === "CLIENT->MAIN::update-host-config",
+    );
+    if (pushed?.name !== "CLIENT->MAIN::update-host-config") return [];
+    return pushed.payload.shortcuts;
+  };
+  const { widget: stopwatch, wmId } = await addStopwatch(page);
+  const face = stopwatch.getByText(/^\d\d:\d\d:\d\d$/);
+  const paused = stopwatch.getByText("paused");
+
+  await pointAt(stopwatch);
+  await stopwatch.getByRole("button", { name: "edit", exact: true }).click();
+  await page.getByPlaceholder("Not Set").first().click();
+  await page.keyboard.press("F6");
+  await page.getByPlaceholder("Not Set").first().click();
+  await page.keyboard.press("F7");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect
+    .poll(() =>
+      registered().filter(
+        (shortcut) => shortcut.action.type === "trigger-event",
+      ),
+    )
+    .toEqual(
+      expect.arrayContaining([
+        {
+          shortcut: "F6",
+          keepModKeys: true,
+          action: {
+            type: "trigger-event",
+            target: `stopwatch-start-stop:${wmId}`,
+          },
+        },
+        {
+          shortcut: "F7",
+          keepModKeys: true,
+          action: { type: "trigger-event", target: `stopwatch-reset:${wmId}` },
+        },
+      ]),
+    );
+
+  // added after the settings: a new stopwatch may be drawn over the first one's buttons
+  const other = await addStopwatch(page);
+  await page.clock.pauseAt(Date.now() + 1000);
+  host.emit({
+    name: "MAIN->CLIENT::widget-action",
+    payload: { target: `stopwatch-start-stop:${wmId}` },
+  });
+  await expect(paused).toBeHidden();
+  await page.clock.runFor(5000);
+  await expect(face).toHaveText(/^00:00:0[45]$/);
+
+  // a reset keeps a running stopwatch running, one second in
+  host.emit({
+    name: "MAIN->CLIENT::widget-action",
+    payload: { target: `stopwatch-reset:${wmId}` },
+  });
+  await expect(face).toHaveText("00:00:01");
+  await expect(paused).toBeHidden();
+
+  // the other stopwatch has its own id and did not move
+  await expect(other.widget.getByText("paused")).toBeVisible();
+  await expect(other.widget.getByText(/^\d\d:\d\d:\d\d$/)).toHaveText(
+    "00:00:00",
+  );
+});

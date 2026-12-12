@@ -14,21 +14,16 @@ Download builds of this fork only from its <a :href="theme.github.releasesUrl">R
 
 <p v-if="theme.appVersion.includes('-')"><strong>This version is a pre-release (beta).</strong> It has not been run against the game. The Windows installer, the portable .exe, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. Each setup page says what has been tried on that system.</p>
 
-- <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-Setup-${theme.appVersion}.exe`">Windows (installer)</a>
-- <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}.exe`">Windows (portable)</a>
-- <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}.AppImage`">Linux (AppImage)</a>
-- <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}-universal.dmg`">macOS (dmg)</a>
-
 ## Packages
 
 A release contains these packages. None of them is signed with a paid developer certificate (the macOS app is signed ad hoc, without an Apple Developer ID), so your system may warn you before it opens the app.
 
-| System              | Package                                  | Automatic updates |
-| ------------------- | ---------------------------------------- | ----------------- |
-| Windows 10 or later | Installer                                | Yes               |
-| Windows 10 or later | Portable `.exe`, no installation         | No                |
-| Linux               | AppImage                                 | Yes               |
-| macOS 13 or later   | `.dmg`, for Apple Silicon and Intel Macs | Experimental      |
+| System              | Package                                                                 | Automatic updates |
+| ------------------- | ----------------------------------------------------------------------- | ----------------- |
+| Windows 10 or later | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-Setup-${theme.appVersion}.exe`">Installer</a>                | Yes               |
+| Windows 10 or later | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}.exe`">Portable .exe</a>, no installation | No                |
+| Linux               | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}.AppImage`">AppImage</a>                  | Yes               |
+| macOS 13 or later   | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Exile-Emporium-${theme.appVersion}-universal.dmg`">.dmg</a>, for Apple Silicon and Intel Macs | Experimental      |
 
 Automatic updates download the new version and install it when you quit the app. No update has been downloaded or installed from a release of this fork yet: the update from 0.17.0-beta.2 to 0.17.0-beta.3 has not been tried. The macOS files of 0.17.0-beta.2 and 0.17.0-beta.3 were built on a maintainer's Mac, not by GitHub's build, because GitHub had no macOS runner for this repository when they were built.
 

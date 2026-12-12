@@ -87,7 +87,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Settings, Debug: after the interface lost its connection to the app and connected again, the log showed every line twice, and it kept growing in memory without a limit. The log is now shown once, and only its newest 200,000 characters are kept, as the app already did (#244).
 - Settings changed in the moment the connection between the interface and the app dropped were not written until the next change, so the old settings stayed in the file and the hotkeys stayed as they were. They are now written as soon as the connection is back, unless settings were saved in another window in the meantime; those are then kept (#244).
 - Settings > Price check: after a change of the app language, the names of the base currencies (Exalted Orb, Chaos Orb) stayed in the old language for up to half an hour. They now change with the language (#248).
-- Item text copied without advanced descriptions, or read from the screen by OCR: the main modifier of the Timeless Jewels Undying Hate and Heroic Tragedy (for example "Glorifying the defilement of N souls in tribute to Kurgal" with the lines below it) was not read, so it was missing from the search. It is now read as one modifier (#NNN).
+- Item text copied without advanced descriptions, or read from the screen by OCR: the main modifier of the Timeless Jewels Undying Hate and Heroic Tragedy (for example "Glorifying the defilement of N souls in tribute to Kurgal" with the lines below it) was not read, so it was missing from the search. It is now read as one modifier (#249).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

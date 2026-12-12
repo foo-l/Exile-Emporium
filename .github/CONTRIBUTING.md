@@ -48,6 +48,8 @@ npm run package        # setup, build, then the electron-builder package of main
 
 ## Tests
 
+A pull request that adds or changes behaviour adds or updates automated tests for it: Vitest in `main` and `renderer`, Playwright for the interface, pytest in `dataParser`. A bug fix comes with a test that fails without the fix. Coverage must not drop below the thresholds.
+
 - `main`: `npm test` in `main/` runs the build-script tests with `node --test`, then the vitest tests in `main/specs`. One file: `npx vitest run specs/<name>.test.ts` in `main/`.
 - Coverage: `npm run test:coverage` fails when coverage drops below the thresholds in `main/vitest.config.mts` and `renderer/vitest.config.ts`. After adding tests, `COVERAGE_RATCHET=1 npm run test:coverage` in the package raises them; commit that.
 - `renderer` unit tests: `npx vitest run` in `renderer/`, or one file with `npx vitest run specs/<path>`.

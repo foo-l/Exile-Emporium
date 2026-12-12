@@ -31,6 +31,8 @@ macOS automatic updates are experimental. The macOS app is signed ad hoc, withou
 
 Without a Developer ID, the macOS update check accepts any ad-hoc signed app with this app's identifier. An update is trusted because it comes from this fork's GitHub release over HTTPS and matches the checksum published with it.
 
+macOS matches the Accessibility permission by that same identifier. Another ad-hoc signed program that uses it could therefore use the permission you gave this app. This follows from Apple's technical note on code requirements and has not been tried on purpose. Take the app only from the Releases page.
+
 Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux](/guide/linux), [GeForce NOW](/guide/geforce-now).
 
 ## Requirements

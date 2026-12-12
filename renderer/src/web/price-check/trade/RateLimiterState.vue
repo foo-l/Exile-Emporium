@@ -4,7 +4,7 @@
     @click="showRateLimitState = !showRateLimitState"
     v-bind="$attrs"
   >
-    Rate limiting
+    {{ t(":rate_limiting") }}
   </button>
   <div
     v-if="showRateLimitState"
@@ -14,14 +14,16 @@
   >
     <div v-for="limit in limits" :key="limit.policy">
       <div :class="{ 'text-red-400': limit.hasQueue }">
-        Policy: {{ limit.policy }}
+        {{ t(":rate_policy", [limit.policy]) }}
       </div>
       <div>
         <div v-for="(rule, idx) in limit.rules" :key="idx">
-          <span
-            >{{ rule.active }} / {{ rule.max }} over {{ rule.window }}s</span
-          >
-          <span v-if="rule.queue" class="pl-1">(queue: {{ rule.queue }})</span>
+          <span>{{
+            t(":rate_usage", [rule.active, rule.max, rule.window])
+          }}</span>
+          <span v-if="rule.queue" class="pl-1">{{
+            t(":rate_queue", [rule.queue])
+          }}</span>
         </div>
       </div>
     </div>
@@ -33,10 +35,12 @@ import { computed, defineComponent } from "vue";
 import { RATE_LIMIT_RULES } from "./common";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { AppConfig } from "@/web/Config";
+import { useI18nNs } from "@/web/i18n";
 
 export default defineComponent({
   inheritAttrs: false,
   setup() {
+    const { t } = useI18nNs("trade_result");
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
 
     const limits = computed(() => {
@@ -86,6 +90,7 @@ export default defineComponent({
     });
 
     return {
+      t,
       limits,
       showRateLimitState,
       isLimited,

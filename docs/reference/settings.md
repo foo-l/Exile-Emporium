@@ -37,7 +37,7 @@ The page has five headings.
 
 ### Item reading
 
-- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item.
+- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item. Only advanced descriptions carry the tiers, prefixes, suffixes and roll ranges that the price check shows.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
 - **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.

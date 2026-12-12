@@ -216,6 +216,8 @@
     "mods_toggle": "Modes",
     "empty": "Aucune statistique pertinente trouvée",
     "tier": "Palier {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_pseudo": "Pseudo",
     "preset_base_item": "Objet de base",
     "hide_const_roll": "Le jet n'est pas variable",

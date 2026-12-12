@@ -180,6 +180,8 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
+With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
+
 ### Pseudos
 
 A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The filters for the exact stats are still there, under [Hidden Filters](#hidden-filters).

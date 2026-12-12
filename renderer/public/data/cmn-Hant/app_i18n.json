@@ -213,6 +213,8 @@
     "mods_toggle": "修改詞綴",
     "empty": "未找到相關屬性",
     "tier": "等級 {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_pseudo": "偽屬性",
     "preset_base_item": "基礎物品",
     "hide_const_roll": "數值不是可變的",

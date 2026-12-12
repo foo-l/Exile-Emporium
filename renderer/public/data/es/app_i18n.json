@@ -214,6 +214,8 @@
     "mods_toggle": "Modificadores",
     "empty": "No se encontraron estadísticas relevantes",
     "tier": "Nivel {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_base_item": "Objeto base",
     "hide_const_roll": "La tirada no es variable",
     "hide_ele_dps": "El daño elemental no es la fuente principal de DPS",

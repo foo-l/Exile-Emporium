@@ -193,6 +193,8 @@
     "mods_toggle": "모드",
     "empty": "관련된 접사를 찾지 못했습니다",
     "tier": "티어 {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_base_item": "베이스 아이템",
     "hide_const_roll": "고정 수치입니다",
     "hide_ele_dps": "원소 피해가 DPS의 주된 요소가 아닙니다",

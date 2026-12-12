@@ -192,6 +192,8 @@
     "collapse": "ย่อ",
     "empty": "ไม่พบคลังที่เกี่ยวข้อง",
     "tier": "เทียร์ {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_base_item": "เบสไอเทม",
     "hide_const_roll": "ค่า Roll ไม่ใช่ค่าที่ปรับได้",
     "hide_ele_dps": "ดาเมจธาตุไม่ใช่แหล่ง DPS หลัก",

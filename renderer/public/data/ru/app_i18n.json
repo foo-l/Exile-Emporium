@@ -211,6 +211,8 @@
     "mods_toggle": "Моды",
     "empty": "Подходящие свойства не найдены",
     "tier": "Ур {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_pseudo": "Псевдо",
     "preset_base_item": "База предмета",
     "hide_const_roll": "Ролл не варьируется",

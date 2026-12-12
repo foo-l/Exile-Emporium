@@ -46,7 +46,7 @@ The app pastes these with Command + V. Nobody has run them on a Mac (M-23), so r
 
 ## Other apps while the tool runs
 
-Two reports for the upstream apps tie lag in other apps to `uiohook-napi` after 1.5.2 (M-26). Record the `uiohook-napi` version of the tested build (`main/package.json`).
+Two reports for the upstream apps describe lag in other apps while the tool runs; one ties it to `uiohook-napi` after 1.5.2 (M-26). Record the `uiohook-napi` version of the tested build (`main/package.json`).
 
 - With Exile Emporium running and the game in the background or closed, type and click in another app (a text editor, a browser) for five minutes. Note every delayed or lost key or click.
 

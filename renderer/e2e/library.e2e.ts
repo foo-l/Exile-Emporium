@@ -27,6 +27,21 @@ async function restartWithLibrary(page: Page, host: FakeHost) {
   await host.restart(page);
 }
 
+/**
+ * Waits until the host has received everything the page sent before this call.
+ * The page tells the host it was used when its window gets the focus, and the
+ * socket keeps the order of what it sends.
+ */
+async function sentSoFar(page: Page, host: FakeHost) {
+  const used = () =>
+    host.received.filter(
+      (event) => event.name === "CLIENT->MAIN::used-recently",
+    ).length;
+  const before = used();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect.poll(used).toBeGreaterThan(before);
+}
+
 /** What the page asked the host to write for the library. */
 const written = (host: FakeHost) =>
   host.received.flatMap((event) =>
@@ -65,12 +80,14 @@ test("the Library records a session and sends each logged item to the host", asy
   host.copyItem(RARE_BOW, { target: "log-item" });
   await expect(count).toContainText("1");
   await expect(page.getByText("Shocking")).toBeVisible();
-  expect(written(host).slice(1)).toMatchObject([
-    {
-      action: "log-item",
-      text: expect.stringMatching(/^Rider Bow,80,Rare,0,/),
-    },
-  ]);
+  await expect
+    .poll(() => written(host).slice(1))
+    .toMatchObject([
+      {
+        action: "log-item",
+        text: expect.stringMatching(/^Rider Bow,80,Rare,0,/),
+      },
+    ]);
 
   // one suffix changed: the new one is shown as added
   host.copyItem(
@@ -82,11 +99,12 @@ test("the Library records a session and sends each logged item to the host", asy
   );
   await expect(count).toContainText("2");
   await expect(page.getByText("of the Brute")).toBeVisible();
-  expect(written(host)).toHaveLength(3);
+  await expect.poll(() => written(host)).toHaveLength(3);
 
   host.copyItem("nonsense", { target: "log-item" });
   const error = page.locator(".bg-orange-700");
   await expect(error).toBeVisible();
+  await sentSoFar(page, host);
   expect(written(host)).toHaveLength(3);
   await error.getByRole("button").click();
   await expect(error).toBeHidden();

@@ -71,6 +71,7 @@ test("closing the price check in a browser hides it, by the Close button and by 
   await expect(bowCheck(page)).toBeHidden();
 
   // a browser has no game to give the focus back to
+  await sentSoFar(page, host);
   expect(focusGames(host)).toBe(0);
 });
 

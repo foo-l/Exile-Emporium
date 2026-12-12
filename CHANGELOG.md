@@ -80,6 +80,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Settings > Item info no longer shows the note about FilterBlade in languages where the FilterBlade hotkey is not offered (#235).
 - The Russian label of the price check's Hidden toggle read "свойство" (property), and the Traditional Chinese tooltip for Craft of Exile read "已褻瀆" (desecrated); both now say what the control does. Japanese, Korean and Russian got the missing Craft of Exile tooltip (#237).
 - Settings, Debug: after the interface lost its connection to the app and connected again, the log showed every line twice, and the copy kept growing without a limit. The log is now shown once and keeps its newest 200,000 characters in the interface too (#NNN).
+- Settings changed in the moment the connection between the interface and the app dropped were not written until the next change, so the old settings stayed in the file and the hotkeys stayed as they were. They are now written as soon as the connection is back (#NNN).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

@@ -20,6 +20,9 @@ let _lastSavedConfig: Config | null = null;
 // saves main has not yet sent back as config-changed, oldest first
 const _unechoedSaves: string[] = [];
 let _replacedWhileSaving = false;
+// What could not be sent while the socket was closed; sent when it opens again.
+let _unsentSave: { contents: string; isTemporary: boolean } | null = null;
+let _hostConfigUnsent = false;
 // The saved file could not be used. Saves then go to a separate file, so the
 // original is kept.
 let _keepSavedFile = false;
@@ -53,26 +56,35 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
 
   if (!isDeepEqual(rawConfig, _lastSavedConfig)) {
     _lastSavedConfig = JSON.parse(JSON.stringify(rawConfig));
-    const contents = JSON.stringify(AppConfig());
-    Host.sendEvent({
-      name: "CLIENT->MAIN::save-config",
-      payload: {
-        contents,
-        isTemporary: opts?.isTemporary ?? _keepSavedFile,
-      },
+    sendSave({
+      contents: JSON.stringify(AppConfig()),
+      isTemporary: opts?.isTemporary ?? _keepSavedFile,
     });
-    _unechoedSaves.push(contents);
   }
 }
 
+function sendSave(save: NonNullable<typeof _unsentSave>) {
+  const sent = Host.sendEvent({
+    name: "CLIENT->MAIN::save-config",
+    payload: save,
+  });
+  // only the newest unsent save is kept: it holds everything the older ones did
+  _unsentSave = sent ? null : save;
+  if (sent) _unechoedSaves.push(save.contents);
+}
+
 export function pushHostConfig() {
-  Host.sendEvent({
+  _hostConfigUnsent = !Host.sendEvent({
     name: "CLIENT->MAIN::update-host-config",
     payload: getConfigForHost(),
   });
 }
 
 export async function initConfig() {
+  Host.onReconnect(() => {
+    if (_unsentSave) sendSave(_unsentSave);
+    if (_hostConfigUnsent) pushHostConfig();
+  });
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
     const echoed = _unechoedSaves.indexOf(e.contents);
     if (echoed !== -1) {

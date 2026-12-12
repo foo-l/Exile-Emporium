@@ -77,3 +77,37 @@ describe("the log", () => {
     expect(Host.logs.value).toMatch(/info last\n$/);
   });
 });
+
+describe("sendEvent", () => {
+  const event: IpcEvent = {
+    name: "CLIENT->MAIN::used-recently",
+    payload: { isOverlay: true },
+  };
+
+  it("sends while the socket is open", () => {
+    expect(Host.sendEvent(event)).toBe(true);
+    expect(socket.send).toHaveBeenCalledWith(JSON.stringify(event));
+  });
+
+  it("sends nothing and says so while the socket is closed", () => {
+    socket.opts.onclose({ code: 1006 });
+
+    expect(Host.sendEvent(event)).toBe(false);
+    expect(socket.send).not.toHaveBeenCalled();
+
+    socket.opts.onopen();
+    expect(Host.sendEvent(event)).toBe(true);
+  });
+});
+
+describe("onReconnect", () => {
+  it("runs when the socket opens again, not on the first open", () => {
+    const callback = vi.fn();
+    Host.onReconnect(callback);
+
+    socket.opts.onclose({ code: 1006 });
+    expect(callback).not.toHaveBeenCalled();
+    socket.opts.onopen();
+    expect(callback).toHaveBeenCalledTimes(1);
+  });
+});

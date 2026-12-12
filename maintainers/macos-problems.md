@@ -107,7 +107,7 @@ Each step is one small pull request. "Done" needs what is listed after it.
 6. **macOS 27.3.** When the owner's Mac runs it: the owner's test, then dialog and guide text for the new list and "Recently requested" (M-04). Done when the new flow was seen on a Mac.
 7. **The game's config and log paths on macOS** (M-17). Done when the real paths of the native client and of a CrossOver install were seen on a Mac.
 8. **The `--no-overlay` switch** (M-29). Done when a run on a Mac shows whether it quits, and, if it did, that it no longer does.
-9. **Checks in `macos-qa.md`:** lag in other apps (M-26), the Dock icon in full screen, the image file picker, an update of a copy started from the dmg, quit from the menu bar (M-24), chat paste (M-23). Done when they are in the list; each passes only when run.
+9. **Checks in `macos-qa.md`:** lag in other apps (M-26), the Dock icon in full screen, the image file picker, an update of a copy started from the dmg, quit from the menu bar (M-24), chat paste (M-23). Written in #247: the six checks are in the list. None was run; each passes only when run.
 
 Items that need the game and cannot be closed by code first: M-12, M-19, M-20, M-23.
 

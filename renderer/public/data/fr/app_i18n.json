@@ -537,9 +537,11 @@
   "leveling": {
     "name": "Montée en niveau",
     "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",
-    "xp_log_off": "Activez la lecture de Client.txt dans Paramètres > Général pour suivre l'expérience",
+    "xp_log_off": "Saisissez le niveau de zone ou activez la lecture de Client.txt dans Paramètres > Général",
     "exp_tracking": "Suivi d'expérience",
     "level_input": "Niveau de votre personnage",
+    "area_label": "Zone",
+    "area_input": "Niveau de zone. Les paliers 1 à 16 de pierre de téléportation sont les niveaux de zone 65 à 80.",
     "open_settings": "Ouvrir Paramètres > Général",
     "show_exp": "Afficher le pourcentage de gain d'expérience",
     "exp_tracking_help_tldr": "TLDR : essayez de maintenir « Over » à 0 ou 1",

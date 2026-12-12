@@ -7,13 +7,13 @@
   >
     <div :class="$style['xpFrame']">
       <div
-        class="min-h-8"
+        class="min-h-8 gap-2"
         :title="t('leveling.exp_numbers_help')"
         :class="[
           $style['xpContainer'],
           {
-            'min-w-48': config.showExp,
-            'min-w-32': !config.showExp,
+            'min-w-64': config.showExp,
+            'min-w-48': !config.showExp,
           },
         ]"
       >
@@ -28,15 +28,29 @@
           :aria-label="t('leveling.level_input')"
           @mousewheel.stop
         />
+        <div class="flex items-center gap-1">
+          {{ t("leveling.area_label") }}:
+          <input
+            :class="$style['xpInput']"
+            min="1"
+            max="100"
+            step="1"
+            type="number"
+            v-model.number="typedAreaLevel"
+            :title="t('leveling.area_input')"
+            :aria-label="t('leveling.area_input')"
+            @mousewheel.stop
+          />
+        </div>
         <div v-if="config.showExp">
           {{ t("leveling.exp_label")
           }}{{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
           <span
             class="font-semibold"
             :class="{
-              'text-gray-500': !readClientLog,
-              'text-red-400': readClientLog && expPenalty !== '100.0',
-              'text-green-400': readClientLog && expPenalty === '100.0',
+              'text-gray-500': !showColour,
+              'text-red-400': showColour && expPenalty !== '100.0',
+              'text-green-400': showColour && expPenalty === '100.0',
             }"
             >{{ expPenalty }}%</span
           >
@@ -46,20 +60,20 @@
           <span
             class="font-semibold"
             :class="{
-              'text-gray-500': !readClientLog,
-              'text-red-400': readClientLog && overIdeal < 0,
+              'text-gray-500': !showColour,
+              'text-red-400': showColour && overIdeal < 0,
               'text-green-400':
-                readClientLog && (overIdeal === 0 || overIdeal === 1),
+                showColour && (overIdeal === 0 || overIdeal === 1),
             }"
             >{{ overIdeal }}</span
           >
         </div>
       </div>
       <div
-        v-if="!readClientLog"
+        v-if="!readClientLog && !areaLevelTyped"
         class="flex w-0 min-w-full items-start gap-1 px-2 pb-1 text-gray-500"
       >
-        <span>{{ t("leveling.xp_log_off") }}</span>
+        <span class="text-balance">{{ t("leveling.xp_log_off") }}</span>
         <button
           class="rounded px-1 leading-none text-gray-400"
           :title="t('leveling.open_settings')"
@@ -138,7 +152,13 @@ export default defineComponent({
     },
   },
   setup() {
-    const { playerLevel, setPlayerLevel, areaLevel } = useClientLog();
+    const {
+      playerLevel,
+      setPlayerLevel,
+      areaLevel,
+      setAreaLevel,
+      areaLevelTyped,
+    } = useClientLog();
 
     const characterLevel = computed({
       get() {
@@ -146,6 +166,15 @@ export default defineComponent({
       },
       set(value: number) {
         setPlayerLevel(value);
+      },
+    });
+
+    const typedAreaLevel = computed({
+      get() {
+        return areaLevel.value;
+      },
+      set(value: number) {
+        setAreaLevel(value);
       },
     });
 
@@ -163,6 +192,11 @@ export default defineComponent({
       t,
       openSettings,
       readClientLog: computed(() => AppConfig().readClientLog),
+      areaLevelTyped,
+      showColour: computed(
+        () => AppConfig().readClientLog || areaLevelTyped.value,
+      ),
+      typedAreaLevel,
       characterLevel,
       areaLevel,
       expPenalty: computed(() => {

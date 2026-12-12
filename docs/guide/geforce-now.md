@@ -23,7 +23,7 @@ When the copy fails and OCR is off, the price-check window shows a hint. If the 
 
 ## What does not work through GeForce NOW
 
-The [XP tracker](/features/xp-tracker) and the [client log](/features/client-log) read the game's log file, `Client.txt`. Through GeForce NOW the game writes that file on the remote computer, so both get no data. With **Allow reading of Client.txt file** on, the app's log says so.
+The [XP tracker](/features/xp-tracker) and the [client log](/features/client-log) read the game's log file, `Client.txt`. Through GeForce NOW the game writes that file on the remote computer, so the client log gets no data. The XP tracker works when you type the area level in its **Area** field. With **Allow reading of Client.txt file** on, the app's log says so.
 
 ## How the app finds a GeForce NOW window
 

@@ -532,9 +532,11 @@
   "leveling": {
     "name": "Nivelación",
     "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",
-    "xp_log_off": "Activa la lectura de Client.txt en Configuración > General para seguir la experiencia",
+    "xp_log_off": "Escribe el nivel del área o activa la lectura de Client.txt en Configuración > General",
     "exp_tracking": "Rastreador de experiencia",
     "level_input": "Nivel de tu personaje",
+    "area_label": "Área",
+    "area_input": "Nivel del área. Los grados 1 a 16 de piedra guía son niveles de área 65 a 80.",
     "open_settings": "Abrir Configuración > General",
     "show_exp": "Mostrar porcentaje de ganancia de experiencia",
     "exp_tracking_help_tldr": "En resumen: intenta mantener 'Over' en 0 o 1",

@@ -12,6 +12,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 ### Fixed
 
 - An item read from the screen is searched at once, also a rare one, and its window stays open when the pointer moves: the overlay takes the focus for it (#NNN)
+- An item read from the screen no longer lists the grey help text at the bottom of its tooltip as modifiers: lines below the last recognised modifier are left out (#NNN)
+- macOS: over a fullscreen game or stream the overlay was 32 px lower and shorter than the game, so the price check sat too close to the game's panel and off-centre (#NNN)
 
 ## [0.17.0-beta.4] - 2026-12-12
 

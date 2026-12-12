@@ -368,6 +368,10 @@ export default defineComponent({
 
     const overlayBackground = computed<string | undefined>(() => {
       if (!active.value) return undefined;
+      // the overlay took the focus by itself, for a screen read
+      if (topmostOrExclusiveWidget.value.wmFlags.includes("no-shade")) {
+        return undefined;
+      }
       return AppConfig().overlayBackground;
     });
 

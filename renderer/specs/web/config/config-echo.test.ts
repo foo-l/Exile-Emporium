@@ -61,6 +61,19 @@ describe("a config-changed event", () => {
     expect(Config.AppConfig().fontSize).toBe(21);
   });
 
+  it("of our save, after another window's config came in, applies our save again", () => {
+    const mine = save(22);
+
+    // the host saved the other window's config first, then ours
+    configChanged({
+      contents: mine.replace('"fontSize":22', '"fontSize":23'),
+    });
+    expect(Config.AppConfig().fontSize).toBe(23);
+    configChanged({ contents: mine });
+
+    expect(Config.AppConfig().fontSize).toBe(22);
+  });
+
   it("with another config replaces it", () => {
     const contents = save(18);
 

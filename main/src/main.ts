@@ -8,6 +8,7 @@ import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
 import { GameWindow } from "./windowing/GameWindow";
 import type { GameWindowTarget } from "@ipc/HostEnvironment";
+import type { HostConfig } from "@ipc/types";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";
@@ -141,33 +142,44 @@ let tray: AppTray;
           app.relaunch();
           app.quit();
         });
+        const applyHostConfig = async (cfg: HostConfig) => {
+          const target = await overlay.updateOpts(
+            cfg.overlayKey,
+            cfg.windowTitle,
+            cfg.hideOverlayOnBlur,
+            cfg.screenOcrEnabled,
+          );
+          logGameWindowTarget(target);
+          // updateActions reserves the chord with the game's show-mods key
+          await gameConfig.readConfig(cfg.gameConfig ?? "");
+          shortcuts.updateActions(
+            cfg.shortcuts,
+            cfg.stashScroll,
+            cfg.logKeys,
+            cfg.language,
+            cfg.itemCopyMode,
+            cfg.screenOcrEnabled,
+            cfg.screenOcrLanguage,
+            cfg.chatKey,
+          );
+          shortcuts.updateDelay(cfg.clipboardReadDelay);
+          gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
+          appUpdater.checkAtStartup();
+          tray.overlayKey = cfg.overlayKey;
+          fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
+        };
+        // One config at a time, in the order they arrive: applying one waits
+        // on window detection and on the game's config file.
+        let hostConfigApplied: Promise<unknown> = Promise.resolve();
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
           async (cfg) => {
-            const target = await overlay.updateOpts(
-              cfg.overlayKey,
-              cfg.windowTitle,
-              cfg.hideOverlayOnBlur,
-              cfg.screenOcrEnabled,
-            );
-            logGameWindowTarget(target);
-            // updateActions reserves the chord with the game's show-mods key
-            await gameConfig.readConfig(cfg.gameConfig ?? "");
-            shortcuts.updateActions(
-              cfg.shortcuts,
-              cfg.stashScroll,
-              cfg.logKeys,
-              cfg.language,
-              cfg.itemCopyMode,
-              cfg.screenOcrEnabled,
-              cfg.screenOcrLanguage,
-              cfg.chatKey,
-            );
-            shortcuts.updateDelay(cfg.clipboardReadDelay);
-            gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
-            appUpdater.checkAtStartup();
-            tray.overlayKey = cfg.overlayKey;
-            fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
+            const applied = hostConfigApplied.then(async () => {
+              await applyHostConfig(cfg);
+            });
+            // a failure is reported through `applied`; later configs still apply
+            hostConfigApplied = applied.catch(() => {});
+            await applied;
           },
         );
         uIOhook.start();

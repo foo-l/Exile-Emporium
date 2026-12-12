@@ -447,9 +447,14 @@ export const usePoeninja = createGlobalState(() => {
   watch(selectedCoreCurrencyId, (curr, prev) => {
     if (curr === prev) return;
     xchgRateCurrency.value = curr ?? "exalted";
-    // a running load reads the selected currency when its prices arrive; this also
-    // skips the change the first load makes by filling availableCoreCurrencies
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      // A running load reads the selected currency when its prices arrive (this is
+      // also the change the first load makes by filling availableCoreCurrencies).
+      // Until then, and if it fails, the rate of the old currency must not be used.
+      xchgRate.value = undefined;
+      priceCache = new Map<string, CurrencyValue>();
+      return;
+    }
     reload();
   });
 

@@ -12,15 +12,24 @@ interface RunningWorker {
   stopped: Promise<never>;
 }
 
+// A start that failed is not tried again for this long: every key press and
+// settings save would otherwise start a thread and load Tesseract again.
+const START_RETRY_MS = 30_000;
+
 export class OcrWorker {
   private binDir = getOcrAssetsDir();
   private running?: Promise<RunningWorker>;
+  private startFailure?: { error: unknown; at: number };
 
   // The worker loads Tesseract and OpenCV. It is started by the first call
   // that needs it, so the app does not pay for it while OCR is unused.
-  // A worker that failed to start or stopped is dropped; the next call starts
+  // A worker that failed to start or stopped is dropped; a later call starts
   // a new one.
   private async start() {
+    const failure = this.startFailure;
+    if (failure && Date.now() - failure.at < START_RETRY_MS) {
+      throw failure.error;
+    }
     if (!this.running) {
       const running = this.spawn();
       this.running = running;
@@ -46,6 +55,7 @@ export class OcrWorker {
       await Promise.race([api.init(this.binDir), stopped]);
     } catch (error) {
       void worker.terminate();
+      this.startFailure = { error, at: Date.now() };
       throw error;
     }
     return { api, stopped };

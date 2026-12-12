@@ -13,7 +13,10 @@ export async function init(binDir: string) {
   ).default;
   tessModule = await tessInstantiate();
   tessApi = new tessModule.TessBaseAPI();
+}
 
+/** OpenCV: only the Heist gem lookup uses it. */
+export async function initOpenCv(binDir: string) {
   const cvPromise = (await import("file://" + binDir + "/opencv.js")).default;
   cv = await cvPromise;
 }

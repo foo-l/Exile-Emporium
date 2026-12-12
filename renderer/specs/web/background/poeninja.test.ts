@@ -180,6 +180,29 @@ describe("downloads", () => {
     expect(prices.xchgRate.value).toBe(40);
   });
 
+  it("a core currency change during a refresh that fails leaves no rate of the old currency", async () => {
+    const { prices } = await loaded();
+    expect(prices.xchgRate.value).toBe(300);
+    let fail!: (error: Error) => void;
+    answerOverview = () =>
+      new Promise((_resolve, reject) => {
+        fail = reject;
+      });
+    await vi.advanceTimersByTimeAsync(31 * MIN);
+    prices.queuePricesFetch();
+    await settle();
+    expect(overviewCalls()).toHaveLength(2);
+
+    const config = await import("@/web/Config");
+    config.AppConfig<PriceCheckWidget>("price-check")!.coreCurrency = "chaos";
+    await settle();
+    expect(overviewCalls()).toHaveLength(2); // the running refresh is not restarted
+    fail(new Error("offline"));
+    await settle();
+
+    expect(prices.xchgRate.value).toBeUndefined();
+  });
+
   it.each([
     ["rejected", () => Promise.reject(new Error("offline"))],
     ["404 page", async () => reply("<html>Not Found</html>", 404)],

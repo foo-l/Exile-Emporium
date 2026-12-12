@@ -11,7 +11,8 @@ import {
 } from "./image";
 import { parseTsvWords, readTooltipLines, type OcrWord } from "./tooltip";
 
-let _heistGems: HeistGemFinder;
+let _heistGems: HeistGemFinder | undefined;
+let heistGemsError = "";
 let currentLanguage = "";
 let operationQueue = Promise.resolve();
 
@@ -56,7 +57,14 @@ function readWords(image: GrayscaleImage, pageMode: string): OcrWord[] {
 const WorkerBody = {
   async init(binDir: string) {
     await Bindings.init(binDir);
-    _heistGems = await HeistGemFinder.create(binDir);
+    // Item text needs Tesseract only. When OpenCV or the lock image fails to
+    // load, the worker still starts, and only the Heist gem lookup fails.
+    try {
+      await Bindings.initOpenCv(binDir);
+      _heistGems = await HeistGemFinder.create(binDir);
+    } catch (error) {
+      heistGemsError = String(error);
+    }
   },
   async changeLanguage(lang: string, binDir: string): Promise<string> {
     return await enqueue(async () => {
@@ -66,7 +74,9 @@ const WorkerBody = {
   async findHeistGems(png: Uint8Array, lang: string, binDir: string) {
     return await enqueue(async () => {
       await ensureLanguage(lang, binDir);
-      if (!_heistGems) throw new Error("Heist gem OCR is not initialized");
+      if (!_heistGems) {
+        throw new Error(`Heist gem OCR is not initialized: ${heistGemsError}`);
+      }
       return _heistGems.ocrScreenshot(decodePngToBgra(png));
     });
   },

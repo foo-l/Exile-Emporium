@@ -97,6 +97,46 @@ describe("useLeagues", () => {
     );
   });
 
+  it("keeps the list of the newest load when an older load answers last", async () => {
+    const { leagues } = await start({ leagueId: "Standard" });
+    const answer: Array<(response: Response) => void> = [];
+    vi.mocked(Host.proxy).mockImplementation((url) =>
+      String(url).endsWith("/leagues")
+        ? new Promise<Response>((resolve) => answer.push(resolve))
+        : new Promise(() => {}),
+    );
+
+    const older = leagues.load();
+    const newer = leagues.load();
+    answer[1](reply(CHALLENGE_FIRST));
+    await newer;
+    answer[0](reply(LIVE));
+    await older;
+
+    expect(leagues.list.value.map((l) => l.id)).toEqual(
+      CHALLENGE_FIRST.result.map((l) => l.id),
+    );
+    expect(leagues.isLoading.value).toBe(false);
+  });
+
+  it("stays loading when an older load answers while the newest is running", async () => {
+    const { leagues } = await start({ leagueId: "Standard" });
+    const answer: Array<(response: Response) => void> = [];
+    vi.mocked(Host.proxy).mockImplementation((url) =>
+      String(url).endsWith("/leagues")
+        ? new Promise<Response>((resolve) => answer.push(resolve))
+        : new Promise(() => {}),
+    );
+
+    const older = leagues.load();
+    void leagues.load();
+    answer[0](reply(LIVE));
+    await older;
+
+    expect(leagues.list.value).toEqual([]);
+    expect(leagues.isLoading.value).toBe(true);
+  });
+
   it("has no selectedId until the list loads", async () => {
     const { leagues } = await start({ leagueId: "Hardcore" }, reply(LIVE));
     expect(leagues.selectedId.value).toBeUndefined();

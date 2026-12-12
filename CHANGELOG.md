@@ -37,6 +37,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback and Heist gem lookup: when the OCR worker crashed, every later press waited without end. The press now fails with a log line and the next press starts a new worker; a language that cannot be loaded is logged (#228).
+- The game's "show advanced item descriptions" key from the game configuration file was not known when the hotkeys were first registered at start, so the copy key used Alt until the settings were next saved (#228).
+- Reading `Client.txt`: a read that was under way when the log path or the setting changed left an error behind, and a failed read stopped the reading until the app was restarted (#228).
+- The log shown in Settings, Debug keeps its newest 200,000 characters instead of growing for as long as the app runs (#228).
 - OCR fallback: a modifier, property name or base type with one or two misread characters was not recognized. Such a text is now corrected from the item and modifier data when exactly one known text is that close, and marks stuck to a word no longer hide an item name (#226).
 - OCR fallback: the screen read returned all text of the game window, so chat lines, the area name and other panels ended up beside the item's lines. It now keeps only the text of the item tooltip, which it finds by the centred lines the game draws it with (#225).
 - OCR fallback: in a game window less than 1600 px tall the screen read missed item names, and the app did not understand the capitals the game draws its tooltips in, so it found no item or searched without the modifiers. The image is now doubled in size before it is read, and recognized lines are matched whatever their case and without the stray marks around them (#224).

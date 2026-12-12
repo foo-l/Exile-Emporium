@@ -137,7 +137,8 @@
       font-size: 1.1rem;
     }
   }
-  > :first-child {
+  /* The page's markdown sits inside two divs of <Content />. */
+  :is(h1, h2, h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
   h1>a.header-anchor, h2>a.header-anchor, h3>a.header-anchor, h4>a.header-anchor, h5>a.header-anchor, h6>a.header-anchor {

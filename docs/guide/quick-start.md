@@ -10,7 +10,7 @@ title: Quick Start
 2. The app presses the game's copy keys for you: `Ctrl + C` by default, as Kvan7's current development code does. In the "Advanced descriptions" item copy mode it presses `Ctrl + Alt + C`; if you changed the game's key for advanced item descriptions and the app found and read the game's config file, it uses that key in place of `Alt`. No one has checked either mode with this fork in the current game.
 3. The app waits a moment (**Clipboard read delay** in Settings → General, 150 ms by default), reads the clipboard once and shows the item in the price-check window.
 
-A price check replaces whatever was on your clipboard. Hotkeys work only while the game window has focus. On macOS, `Ctrl` is the Control key, not Command.
+A price check replaces whatever was on your clipboard. Hotkeys work only while the game window has focus. Run the game in Windowed or Windowed Fullscreen: upstream says the overlay does not work in Fullscreen, and this fork has not tested any display mode. On macOS, `Ctrl` is the Control key, not Command.
 
 ### When the copy fails
 

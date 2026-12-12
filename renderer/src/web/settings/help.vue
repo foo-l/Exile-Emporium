@@ -63,12 +63,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from "vue";
+import { computed, defineComponent, ref } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp } from "./utils";
 import Tip from "../help/Tip.vue";
-import { TIP_COUNT } from "../help/tips";
+import { TIP_IDS } from "../help/tips";
 
 export default defineComponent({
   name: "settings.help",
@@ -76,19 +76,13 @@ export default defineComponent({
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("settings");
-    const currentTip = ref(1);
-    const showNext = () => {
-      currentTip.value += 1;
-      if (currentTip.value > TIP_COUNT) {
-        currentTip.value = 1;
-      }
+    const index = ref(0);
+    const step = (by: number) => {
+      index.value = (index.value + by + TIP_IDS.length) % TIP_IDS.length;
     };
-    const showPrev = () => {
-      currentTip.value -= 1;
-      if (currentTip.value < 1) {
-        currentTip.value = TIP_COUNT;
-      }
-    };
+    const currentTip = computed(() => TIP_IDS[index.value]);
+    const showNext = () => step(1);
+    const showPrev = () => step(-1);
 
     return {
       t,

@@ -25,8 +25,8 @@
       </select>
       <hotkey-input v-model="samePricedKey" class="w-48" />
     </div>
-    <div>
-      <div v-if="isEnglish" class="flex">
+    <div v-if="isEnglish">
+      <div class="flex">
         <label class="flex-1">Open item in FilterBlade.xyz</label>
         <hotkey-input v-model="filterBladeKey" class="w-48" />
       </div>

@@ -218,6 +218,21 @@ test("an item copied in another game language names both languages and opens Gen
   await expect(page.locator('select:has(option[value="de"])')).toBeVisible();
 });
 
+test("the Trade button is shown in the app language", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(GERMAN_ITEM);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator('select:has(option[value="de"])').selectOption("de");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  host.copyItem(GERMAN_ITEM);
+
+  await expect(page.getByRole("button", { name: /^Handel/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Trade/ })).toHaveCount(0);
+});
+
 test("text that is not an item says it could not be read and what to do", async ({
   page,
   host,

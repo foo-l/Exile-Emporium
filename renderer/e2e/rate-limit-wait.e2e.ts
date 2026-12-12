@@ -53,7 +53,11 @@ test("a refused search shows a neutral box that counts down, and Retry waits for
   // counting sends nothing, to the site or anywhere else
   expect(host.proxied).toHaveLength(requests);
 
-  await page.clock.runFor(before * 1000);
+  // one second before zero Retry is still off, at zero it is on
+  await page.clock.runFor((before - 11) * 1000);
+  expect(await secondsLeft()).toBe(1);
+  await expect(retry).toBeDisabled();
+  await page.clock.runFor(1000);
   await expect(page.getByText("You can search again now.")).toBeVisible();
   await expect(retry).toBeEnabled();
   expect(host.proxied).toHaveLength(requests);

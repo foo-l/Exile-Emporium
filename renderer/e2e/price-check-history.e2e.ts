@@ -134,3 +134,22 @@ test("a screen read is not kept", async ({ page, host }) => {
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   await expect.poll(() => saved(host)).toMatchObject({ priceCheckHistory: [] });
 });
+
+test("a long item name is cut and does not widen the menu", async ({
+  page,
+  host,
+}) => {
+  const menu = page.getByPlaceholder(/^Paste the item text here/).locator("..");
+  await turnOn(page);
+  const width = (await menu.boundingBox())!.width;
+
+  const name = "Very Long Unique Name ".repeat(12).trim();
+  host.config = JSON.stringify({
+    ...saved(host),
+    priceCheckHistory: [{ text: RARE_BOW, name, rarity: "Unique", time: 1 }],
+  });
+  await host.restart(page);
+  await expect(page.getByRole("button", { name })).toBeVisible();
+  expect((await menu.boundingBox())!.width).toBe(width);
+  await expect(page.getByRole("button", { name: "Clear" })).toBeInViewport();
+});

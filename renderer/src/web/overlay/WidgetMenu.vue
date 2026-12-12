@@ -82,7 +82,8 @@
             <i class="fas fa-search mr-1" />{{ t("price_check.name") }}
           </button>
         </div>
-        <div v-if="history" class="flex flex-col">
+        <!-- w-0 min-w-full: as wide as the menu, so a long name is cut instead of widening it -->
+        <div v-if="history" class="flex w-0 min-w-full flex-col">
           <div class="flex items-baseline justify-between gap-2">
             <div class="text-sm text-gray-500">{{ t(":history") }}</div>
             <button

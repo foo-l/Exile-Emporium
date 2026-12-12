@@ -29,14 +29,35 @@ Run this checklist on both Apple Silicon and Intel Macs where available. Record 
 - Enable key logging and confirm the selected chord and clipboard timing appear without item text.
 - Test with a non-English game language and with the game’s show-mods key rebound.
 
+## Chat commands and stash search
+
+The app pastes these with Command + V. Nobody has run them on a Mac (M-23), so record the client with each result: the native Mac client, CrossOver or Whisky, or GeForce NOW.
+
+- Press the hotkey of one chat command and confirm the text arrives in the game's chat and is sent.
+- With the stash open, press the hotkey of one stash search and confirm the text arrives in the search box.
+
 ## Overlay behavior
 
 - Attach to PoE2 using the default window title and a custom title if needed.
 - Open and close the overlay repeatedly while the game is windowed and fullscreen-windowed.
 - Check clickability, focus return, scaling, and placement across displays with different resolutions.
+- With the game in full screen, note whether the Dock icon and the menu-bar icon of Exile Emporium are still there. A click on the Dock icon does nothing today: it has no handler.
+- In an Image Strip widget, open the file picker for a picture. Note whether the overlay stays open while the picker is open, and confirm the chosen picture is added.
+
+## Other apps while the tool runs
+
+Two reports for the upstream apps tie lag in other apps to `uiohook-napi` after 1.5.2 (M-26). Record the `uiohook-napi` version of the tested build (`main/package.json`).
+
+- With Exile Emporium running and the game in the background or closed, type and click in another app (a text editor, a browser) for five minutes. Note every delayed or lost key or click.
+
+## Quit
+
+- Choose Quit from the menu-bar icon with the overlay closed, and confirm Activity Monitor shows no Exile Emporium process afterwards (M-24).
+- Do the same with the overlay open.
 
 ## Release installation
 
 - Test a clean DMG install and an upgrade over an existing installation.
 - Confirm Gatekeeper launch behavior and Accessibility permission persistence across upgrade.
 - Record whether the tested build is signed and notarized.
+- Start an older version from the mounted disk image, without copying it to Applications, while a newer version is published. Note what the update check does and confirm the app keeps running. The updater of other apps refuses a copy on a read-only path; this was never run here.

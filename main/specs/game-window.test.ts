@@ -31,6 +31,10 @@ vi.mock("electron-overlay-window", async () => {
   };
 });
 
+vi.mock("../src/windowing/fullscreenBounds", () => ({
+  keepFullscreenBounds: vi.fn(),
+}));
+
 import { execFile } from "child_process";
 import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { OverlayController } from "electron-overlay-window";

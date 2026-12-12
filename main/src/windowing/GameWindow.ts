@@ -3,6 +3,7 @@ import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
 import type { GameWindowPort } from "../platform/GameServices";
+import { keepFullscreenBounds } from "./fullscreenBounds";
 import {
   detectHostEnvironmentFromSources,
   resolveGameWindowTarget,
@@ -187,6 +188,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     OverlayController.events.on("blur", () => {
       this.isActive = false;
     });
+    if (process.platform === "darwin") keepFullscreenBounds();
     OverlayController.attachByTitle(window, title, {
       hasTitleBarOnMac: true,
     });

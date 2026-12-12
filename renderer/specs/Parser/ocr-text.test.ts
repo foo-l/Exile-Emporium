@@ -176,10 +176,8 @@ describe("OCR item text", () => {
     expect(statRefs(item)).toEqual(
       BOW_STATS.filter((ref) => ref !== "#% increased Light Radius"),
     );
-    expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
-      "increased Light Radius",
-      "#Trade: WTS Greater Jeweller's Orb 5 ex",
-    ]);
+    // what is below the last stat is in the review text, not in the filters
+    expect(item.unknownModifiers).toEqual([]);
   });
 
   it("stops at the end of the tooltip", () => {
@@ -231,18 +229,27 @@ describe("OCR item text", () => {
     expect(item.unknownModifiers).toEqual([]);
   });
 
-  it("keeps a misread modifier visible instead of dropping it", () => {
+  it("keeps a misread modifier between two stats visible instead of dropping it", () => {
     const item = parseOcr(
       RARE_BOW_TOOLTIP.replace(
-        "15% increased Light Radius",
-        "15% increased Lqxt Rodlvs",
+        "Adds 9 to 13 Cold Damage",
+        "Adds 9 to 13 Cqld Domoge",
       ),
     );
 
     expect(item.statsByType).toHaveLength(4);
     expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
-      "15% increased Lqxt Rodlvs",
+      "Adds 9 to 13 Cqld Domoge",
     ]);
+  });
+
+  it("leaves the lines below the last stat out of the filters: the grey help text of a tooltip", () => {
+    const item = parseOcr(
+      `${RARE_BOW_TOOLTIP}\nPlace this item on the Relic Altar at the start of the\nTrial of the Sekhemas`,
+    );
+
+    expect(item.statsByType).toHaveLength(5);
+    expect(item.unknownModifiers).toEqual([]);
   });
 
   it("corrects misread letters in a modifier from the modifier data", () => {
@@ -265,9 +272,9 @@ describe("OCR item text", () => {
       ),
     );
 
-    expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
-      "increased Liqht Radius",
-    ]);
+    // as the last line it is left out; it is not turned into a stat
+    expect(item.statsByType).toHaveLength(4);
+    expect(item.unknownModifiers).toEqual([]);
   });
 
   it("corrects a misread base type, property name and marks stuck to words", () => {

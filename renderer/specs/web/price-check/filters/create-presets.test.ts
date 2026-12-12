@@ -174,6 +174,36 @@ Unidentified
   });
 });
 
+describe("pseudo filters", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("start unticked: their number is a sum, not a line of the item", () => {
+    const text = [
+      "Item Class: Rings",
+      "Rarity: Rare",
+      "Test Loop",
+      "Ruby Ring",
+      "--------",
+      "Item Level: 60",
+      "--------",
+      "+30% to Fire Resistance",
+      "+25% to Cold Resistance",
+    ].join("\n");
+    const { presets } = presetsFor(parseClipboard(text)._unsafeUnwrap());
+
+    const pseudo = presets[0].stats.filter((f) => f.tag === FilterTag.Pseudo);
+    expect(pseudo.map((f) => f.statRef)).toContain(
+      "#% total Elemental Resistance",
+    );
+    for (const filter of pseudo) {
+      expect(filter.disabled).toBe(true);
+    }
+  });
+});
+
 describe("select all filters by default", () => {
   beforeEach(async () => {
     setupTests();

@@ -49,6 +49,8 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
+      // macOS: the overlay may lie over the menu bar strip of a fullscreen game
+      enableLargerThanScreen: true,
       width: 800,
       height: 600,
       webPreferences: {

@@ -151,8 +151,15 @@ test("a read item hides Update item data on unknown modifiers", async ({
   page,
   host,
 }) => {
-  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
-  await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+  // a misread line between two stats stays listed; the lines below the last stat do not
+  host.copyItem(
+    OCR_WINDOW_TEXT.replace(
+      "Adds 9 to 13 Cold Damage",
+      "Adds 9 to 13 Cqld Domoge",
+    ),
+    { ocrDraft: true },
+  );
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Review text" })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Update item data" }),

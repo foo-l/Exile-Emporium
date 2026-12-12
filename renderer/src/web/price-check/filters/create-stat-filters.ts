@@ -261,6 +261,10 @@ export function initUiModFilters(
     // TODO: see if there are other options here, don't want to include trade site uniques with random augments
     if (item.rarity !== ItemRarity.Unique || !getMaxSockets(item)) {
       filterPseudo(ctx);
+      // a pseudo row is a sum the item does not show: the user ticks it
+      for (const filter of ctx.filters) {
+        if (filter.tag === FilterTag.Pseudo) filter.disabled = true;
+      }
     }
     if (item.info.refName === "Emperor's Vigilance") {
       filterBasePercentile(ctx);

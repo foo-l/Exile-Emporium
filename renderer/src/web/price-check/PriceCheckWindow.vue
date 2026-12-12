@@ -15,7 +15,7 @@
     <div
       id="price-window"
       class="layout-column pointer-events-auto shrink-0 text-gray-200"
-      style="width: 28.75rem"
+      style="width: 28.75rem; height: calc(100% - 2rem); margin: 1rem"
     >
       <AppTitleBar
         @close="closePriceCheck"
@@ -372,10 +372,10 @@ export default defineComponent({
       // Recognized text is searched at once. It is shown for review only when
       // no item can be read from it, or on request.
       const ocr = e.ocrDraft && !e.ocrError ? readOcrText(e.clipboard) : null;
-      const ocrNeedsReview = ocr !== null && !ocr.parsed?.isOk();
-      if (Host.isElectron && ocrNeedsReview) {
-        // the review is typed in and clicked: an unfocused window would close
-        // as soon as the pointer moves towards it
+      wm.setFlag(props.config.wmId, "no-shade", ocr !== null);
+      if (Host.isElectron && ocr !== null) {
+        // the read ends after the hotkey is released: an unfocused window
+        // would close as soon as the pointer moves towards it
         MainProcess.sendEvent({
           name: "OVERLAY->MAIN::focus-overlay",
           payload: undefined,
@@ -383,13 +383,16 @@ export default defineComponent({
       } else if (Host.isElectron && !e.focusOverlay) {
         // everything in CSS pixels
         const width = 28.75 * AppConfig().fontSize;
+        // the window keeps 1rem away from the game's panel
+        const gap = AppConfig().fontSize;
         const screenX =
           e.position.x - window.screenX > window.innerWidth / 2
             ? window.screenX +
               window.innerWidth -
               wm.poePanelWidth.value -
-              width
-            : window.screenX + wm.poePanelWidth.value;
+              width -
+              gap
+            : window.screenX + wm.poePanelWidth.value + gap;
         MainProcess.sendEvent({
           name: "OVERLAY->MAIN::track-area",
           payload: {

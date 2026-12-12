@@ -557,3 +557,38 @@ test("unrevealed modifiers are searched by their count", async ({
     },
   });
 });
+
+test("the price trend of a Currency Exchange item names its source and load time", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(ALCHEMY_STACK);
+
+  const source = page.getByText(
+    /Currency Exchange via poe\.ninja · updated \d/,
+  );
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute(
+    "title",
+    /^Trades on the game's Currency Exchange/,
+  );
+});
+
+test("a price from stash listings names no Currency Exchange", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/namespaceMap/, (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: 1,
+        map: [{ ns: "ITEM", cx: false, url: "currency", type: "Currency" }],
+      },
+    }),
+  );
+  await host.restart(page);
+
+  host.copyItem(ALCHEMY_STACK);
+  await expect(page.getByText("Last 7 days")).toBeVisible();
+  await expect(page.getByText(/Currency Exchange via poe\.ninja/)).toBeHidden();
+});

@@ -115,8 +115,21 @@ describe("getDetailsId", () => {
     expect(tablet(ItemRarity.Magic)).toBe("Magic");
   });
 
+  it("keys a Filled Coffin without a stat by its name", () => {
+    const coffin = item({
+      itemLevel: 82,
+      info: { ...createTestItem().info, refName: "Filled Coffin" },
+      statsByType: [],
+    });
+    expect(getDetailsId(coffin)).toEqual({
+      ns: "ITEM",
+      name: "Filled Coffin",
+      variant: undefined,
+    });
+  });
+
   it("keys a Filled Coffin by its stat and an item level bracket", () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
+    const log = vi.spyOn(console, "log");
     const coffin = item({
       itemLevel: 82,
       info: { ...createTestItem().info, refName: "Filled Coffin" },
@@ -127,6 +140,7 @@ describe("getDetailsId", () => {
       name: "40 to maximum Life",
       variant: "80",
     });
+    expect(log).not.toHaveBeenCalled();
   });
 
   it.each([

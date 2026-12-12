@@ -203,7 +203,8 @@ export default defineComponent({
       libraryAlpha,
       (value) => {
         if (value) {
-          props.config.alphas.push("library");
+          if (!props.config.alphas.includes("library"))
+            props.config.alphas.push("library");
         } else {
           props.config.alphas = props.config.alphas.filter(
             (alpha) => alpha !== "library",
@@ -220,7 +221,8 @@ export default defineComponent({
       betaCoeAlpha,
       (value) => {
         if (value) {
-          props.config.alphas.push("beta-coe");
+          if (!props.config.alphas.includes("beta-coe"))
+            props.config.alphas.push("beta-coe");
         } else {
           props.config.alphas = props.config.alphas.filter(
             (alpha) => alpha !== "beta-coe",

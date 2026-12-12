@@ -16,8 +16,12 @@ const stats = (...texts: string[]) => ({
   ],
 });
 
-const reply = (body: unknown) =>
-  ({ text: async () => JSON.stringify(body) }) as unknown as Response;
+const reply = (body: unknown, status = 200) =>
+  ({
+    ok: status < 300,
+    status,
+    text: async () => JSON.stringify(body),
+  }) as unknown as Response;
 
 /** Answers the two list requests; a missing answer fails that download. */
 function answer(lists: { items?: unknown; stats?: unknown }) {
@@ -90,5 +94,17 @@ describe("useTradeData().load", () => {
     expect(await data.load(true)).toBeUndefined();
     expect(data.error.value).toBe("offline");
     expect(data.isLoading.value).toBe(false);
+  });
+
+  it("names the refused list and its HTTP status", async () => {
+    vi.mocked(Host.proxy).mockImplementation(async (url) =>
+      String(url).endsWith("/items")
+        ? reply(items("Rusted Cuirass"))
+        : reply({ error: { code: 3, message: "Rate limit" } }, 429),
+    );
+    const data = await start();
+
+    expect(await data.load(true)).toBeUndefined();
+    expect(data.error.value).toBe("data/stats: HTTP 429");
   });
 });

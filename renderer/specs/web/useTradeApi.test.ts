@@ -142,6 +142,22 @@ describe("useTradeApi", () => {
       ]);
     });
 
+    it("keeps the latest search's results when an earlier one fails late", async () => {
+      let failFirst!: (err: Error) => void;
+      vi.mocked(requestTradeResultList)
+        .mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
+        .mockResolvedValueOnce(found(1, "second"));
+      vi.mocked(requestResults).mockResolvedValue([priced("a")]);
+
+      const first = composableResult.search(filters, [], item);
+      await composableResult.search(filters, [], item);
+      failFirst(new Error("old search failed"));
+      await first;
+
+      expect(composableResult.error.value).toBeNull();
+      expect(composableResult.searchResult.value?.id).toBe("second");
+    });
+
     it("groups a seller's listings at one price and sums stack sizes", async () => {
       vi.mocked(requestTradeResultList).mockResolvedValue(found(7));
       vi.mocked(requestResults).mockResolvedValue([

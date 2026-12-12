@@ -36,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback: a modifier, property name or base type with one or two misread characters was not recognized. Such a text is now corrected from the item and modifier data when exactly one known text is that close, and marks stuck to a word no longer hide an item name (#226).
 - OCR fallback: the screen read returned all text of the game window, so chat lines, the area name and other panels ended up beside the item's lines. It now keeps only the text of the item tooltip, which it finds by the centred lines the game draws it with (#225).
 - OCR fallback: in a game window less than 1600 px tall the screen read missed item names, and the app did not understand the capitals the game draws its tooltips in, so it found no item or searched without the modifiers. The image is now doubled in size before it is read, and recognized lines are matched whatever their case and without the stray marks around them (#224).
 - OCR fallback: the window with the recognized text closed as soon as the pointer moved towards its button. When that text is shown because no item could be read from it, the overlay now takes the focus; `Esc` or a click on the game goes back (#223).

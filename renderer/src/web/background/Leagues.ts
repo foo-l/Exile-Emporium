@@ -42,7 +42,12 @@ export const useLeagues = createGlobalState(() => {
     };
   });
 
+  // A change of trade site starts a load while another may be running:
+  // only the latest one writes its result.
+  let latestLoad = 0;
+
   async function load() {
+    const loadId = ++latestLoad;
     isLoading.value = true;
     error.value = null;
 
@@ -54,6 +59,7 @@ export const useLeagues = createGlobalState(() => {
       if (!response.ok)
         throw new Error(JSON.stringify(Object.fromEntries(response.headers)));
       const leagues: { result: TradeLeague[] } = await response.json();
+      if (loadId !== latestLoad) return;
       tradeLeagues.value = leagues.result.map((league) => {
         return { id: league.id, isPopular: true, text: league.text };
       });
@@ -70,9 +76,9 @@ export const useLeagues = createGlobalState(() => {
         selectedId.value = (challenge ?? tradeLeagues.value[0]).id;
       }
     } catch (e) {
-      error.value = (e as Error).message;
+      if (loadId === latestLoad) error.value = (e as Error).message;
     } finally {
-      isLoading.value = false;
+      if (loadId === latestLoad) isLoading.value = false;
     }
   }
 

@@ -91,15 +91,22 @@ describe("OcrWorker", () => {
     );
   });
 
-  it("rejects when the worker fails to initialise, and starts a new one on the next call", async () => {
+  it("rejects when the worker fails to initialise, and starts a new one only half a minute later", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
     state.api.init.mockRejectedValueOnce(new Error("no assets"));
     const ocr = new OcrWorker();
 
     await expect(ocr.recognizeText(PNG, "en")).rejects.toThrow("no assets");
     expect(state.terminated).toBe(1);
 
+    now.mockReturnValue(1_000_000 + 29_000);
+    await expect(ocr.recognizeText(PNG, "en")).rejects.toThrow("no assets");
+    expect(state.workers).toBe(1);
+
+    now.mockReturnValue(1_000_000 + 31_000);
     expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
     expect(state.workers).toBe(2);
+    now.mockRestore();
   });
 
   it("rejects the call in flight when the worker crashes, and starts a new one on the next call", async () => {

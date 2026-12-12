@@ -19,6 +19,7 @@ const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
 // saves main has not yet sent back as config-changed, oldest first
 const _unechoedSaves: string[] = [];
+let _replacedWhileSaving = false;
 // The saved file could not be used. Saves then go to a separate file, so the
 // original is kept.
 let _keepSavedFile = false;
@@ -73,12 +74,15 @@ export function pushHostConfig() {
 
 export async function initConfig() {
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
-    // the echo of our own save: the config in memory is that one or newer
     const echoed = _unechoedSaves.indexOf(e.contents);
     if (echoed !== -1) {
       _unechoedSaves.splice(0, echoed + 1);
-      return;
+      // The echo of our own save: the config in memory is that one or newer,
+      // unless another window's config came in while the echo was on its way.
+      // The host saved ours after that one, so the last echo is applied again.
+      if (!_replacedWhileSaving || _unechoedSaves.length) return;
     }
+    _replacedWhileSaving = echoed === -1 && _unechoedSaves.length > 0;
     _lastSavedConfig = JSON.parse(e.contents); // should be a deep copy
     updateConfig(JSON.parse(e.contents));
   });

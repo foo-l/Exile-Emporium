@@ -39,6 +39,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- Corrections to the fixes of #228, #229 and #230, found by a second review before any release. A damaged OpenCV part of the OCR files no longer stops item text from being read (only the Heist gem lookup needs it), and an OCR worker that cannot start is tried again after 30 seconds instead of on every key press. Settings sent in quick succession are applied in the order they were sent. A setting saved in another window at the same moment, a league list that answers after a newer one, and a core currency changed during a price refresh that then fails no longer leave an old value behind (#231).
 - An item or base type name whose internal lookup key matched another record's stopped the item from being read ("item.parse_error"); such a name is now treated as not found (#230).
 - OCR fallback and Heist gem lookup: when the OCR worker crashed, every later press waited without end. The press now fails with a log line and the next press starts a new worker; a language that cannot be loaded is logged (#228).
 - The game's "show advanced item descriptions" key from the game configuration file was not known when the hotkeys were first registered at start, so the copy key used Alt until the settings were next saved (#228).

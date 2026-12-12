@@ -6,7 +6,7 @@ title: Too Complex Query
 
 The trade site refused the search because it has too many filters:
 
-![complex](/images/complex.png)
+![The price check error Trade site request failed: Query is too complex, with Retry and Browser buttons](/images/complex.png)
 
 Below the error, the app also shows "Use fewer filters or log in with builtin browser".
 
@@ -18,4 +18,4 @@ The trade site's message says that signing in raises the limit. You can also mak
   - With **Enable builtin browser** off (the default), the **Trade** button opens your default browser.
   - With it on, the button is split: **Trade** opens the built-in browser and the arrow next to it opens your default browser.
 
-![tradeButton](/images/tradeButton.png)
+![The Trade button with the open-in-browser icon](/images/tradeButton.png)

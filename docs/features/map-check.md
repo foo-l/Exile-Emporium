@@ -4,7 +4,7 @@ title: Map Check
 
 Map check lists the modifiers of a waystone and highlights the ones you have marked. It opens when you press the Item info hotkey on a waystone (also on invitations and Expedition logbooks). Set the hotkey in Settings → Hotkeys, row "Map check / Item info". It is unbound by default.
 
-![Map Check](/images/MapCheck.png)
+![A waystone item on the left and the map check window on the right, listing its modifiers in green, red and orange](/images/MapCheck.png)
 
 Click a modifier to mark it. Each click moves to the next mark: danger (red skull), warning (orange triangle), good (green check), seen (no colour), then danger again. The mark is saved and used every time that modifier appears on a waystone.
 
@@ -16,7 +16,7 @@ There are three profiles, switched with the buttons I, II and III at the top rig
 
 All modifiers can also be marked in Settings → Map check, for the profile that is active.
 
-![Map Check Settings](/images/MapCheckSettings.png)
+![The Map check settings page, a list of map modifiers with a warning, danger or good choice for each](/images/MapCheckSettings.png)
 
 - The search box filters the list by text.
 - **Only selected** shows only the modifiers marked in the active profile.

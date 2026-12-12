@@ -19,35 +19,35 @@ To add a widget, click the three dots in the overlay menu and choose Stopwatch, 
 
 To move a widget, hover over it and click the `Move` button that appears.
 
-![Move widget](/images/StopwatchMove.png)
+![A paused stopwatch widget with its menu open and the cursor on Move](/images/StopwatchMove.png)
 
 After doing so, click and drag the white box to move the widget, hitting `Move` again to exit the placement mode.
 
-![Move box ex](/images/stopwatchbox.png)
+![A paused stopwatch widget with a move cursor over it](/images/stopwatchbox.png)
 
-![move box ex 2](/images/otherMove.png)
+![The Map rolling widget with a move cursor in its top right corner](/images/otherMove.png)
 
 ## Edit
 
 To edit a widget, hover over it then click the `Edit` button that appears. Some widgets switch to edit mode in place; others open their page in the settings.
 
-![Edit widget](/images/WidgetEdit.png)
+![The menu of a widget with the cursor on Edit](/images/WidgetEdit.png)
 
 ## Hide
 
 To hide a widget, hover over it then click the `Hide` button that appears.
 
-![Hide widget](/images/HideWidget.png)
+![The Map rolling widget with its menu open and the cursor on Hide](/images/HideWidget.png)
 
 The widget will then be hidden(minimized) and can be shown again by clicking the widget name in the main overlay window.
 
-![Hidden Widget](/images/hiddenWidget.png)
+![The overlay menu bar with the Map rolling button circled, shown while the widget is hidden](/images/hiddenWidget.png)
 
 ## Delete
 
 To delete a widget, hover over it then click & hold the `Delete` button that appears. This will remove the widget **AND remove any associated keybinds or settings**.
 
-![Delete Stopwatch](/images/StopwatchDelete.png)
+![A paused stopwatch widget with its menu open and the cursor on the red Delete button](/images/StopwatchDelete.png)
 
 ## Image Strip (Cheat Sheets)
 
@@ -57,21 +57,21 @@ One Image Strip, "Cheat sheets", comes with the app and is opened from the overl
 
 A new Image Strip, including "Cheat sheets", starts with a Path of Exile 1 Syndicate cheat sheet. Remove it in edit mode and add your own images. Images you add are copied into the app's config folder.
 
-![Add Image Strip](/images/AddImageStrip.png)
+![The three-dot menu of the overlay bar open, with Image strip circled in the Add widget list](/images/AddImageStrip.png)
 
-![New Image Strip](/images/ImageStripNew.png)
+![A new image strip widget titled Untitled, showing a colored cheat sheet grid, with the menu Hide, Edit, Move, Delete beside it](/images/ImageStripNew.png)
 
 When hovering over an image in the Image Strip, the image will enlarge and display in the center of the screen.
 
 When Editing the Image Strip, you can change the title(1), reposition the images(2), remove images(3), and add images(4).
 
-![Image Strip](/images/EditImageStrip.png)
+![An image strip widget in edit mode, with numbers 1 to 4 marking the title field, the move handle, the remove button and the Choose File button](/images/EditImageStrip.png)
 
 After adding another image, both will be displayed in the Image Strip. Here the hovered image, a PoE2 armour table, is enlarged.
 
-![Image Strip](/images/SecondImageStripWidget.png)
+![An image strip widget titled Some Title with two pictures side by side: a damage table and a colored grid](/images/SecondImageStripWidget.png)
 
-![Image Strip 2 hover](/images/SecondImageStrip.png)
+![A game scene with an image strip widget and a large physical mitigation table shown over the game](/images/SecondImageStrip.png)
 
 ## Stopwatch
 
@@ -81,20 +81,20 @@ Hover the stopwatch to see its controls: play, pause, and reset (the circular ar
 
 To add the widget, open the overlay, click the three dots and choose `Stopwatch`.
 
-![Add Stopwatch](/images/StopWatchAdd.png)
+![The three-dot menu of the overlay bar open, with Stopwatch circled in the Add widget list](/images/StopWatchAdd.png)
 
 This will then show up in the overlay window.
 
-![Stopwatch](/images/StopwatchPaused0.png)
+![A stopwatch widget paused at 00:00:00](/images/StopwatchPaused0.png)
 
 Start the stopwatch with the play button.
 
-![Stopwatch](/images/StopwatchHover.png)
+![A paused stopwatch with a play button and a reset button, the cursor on play](/images/StopwatchHover.png)
 
 Pause it with the pause button.
 
-![Stopwatch](/images/StopwatchPause.png)
+![A running stopwatch with a pause button and a reset button, the cursor on pause](/images/StopwatchPause.png)
 
 To bind the keys, hover the stopwatch and click `Edit`. Remember to hit `Save` after changing the keybinds. Both keys are unbound for a new stopwatch.
 
-![Stopwatch](/images/StopwatchSettings.png)
+![The Stopwatch settings page with the hotkeys Start and Pause and Reset, both Not Set](/images/StopwatchSettings.png)

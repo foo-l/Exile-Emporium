@@ -6,11 +6,11 @@ Shows the item's name, a row of buttons for related sites and stash searches, an
 
 The screenshots below are from an older version that had no `filter` button.
 
-![Item Info](/images/ItemInfo2.png)
+![The item name bar of a crown with the buttons Wiki, poedb, CoE and Find in Stash](/images/ItemInfo2.png)
 
 For weapons, the physical, elemental and total DPS are shown.
 
-![Item Info](/images/ItemInfo.png)
+![The item name bar of a crossbow with the four buttons, and below it Physical, Elemental and Total DPS](/images/ItemInfo.png)
 
 ## Buttons
 
@@ -36,4 +36,4 @@ In Settings → Item info, every action has its own hotkey. All of them are unbo
 - Filter by: **Price Only** or **Price and Item** (the default). With "Price and Item", the name is added only when note and name together are shorter than 51 characters.
 - Open item in FilterBlade.xyz (shown only with English as the app language)
 
-![Item Info Settings](/images/ItemInfoSettings.png)
+![The Item info settings page with four hotkeys: open item on wiki, on PoEDB, on Craft of Exile, and Find in Stash](/images/ItemInfoSettings.png)

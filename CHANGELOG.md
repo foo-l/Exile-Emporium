@@ -41,6 +41,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Widgets: the Item info buttons say in a tooltip where they go and which key is bound to them, and text that is not an item shows "This text could not be read as an item" instead of nothing. Map check says how a click marks a modifier, in a tooltip and in a line that shows while the profile has no mark. While Client.txt is not read, the XP tracker shows its numbers in grey with a line that says why and a button that opens Settings > General. (#237).
 - Trade site errors say what happened and what to do, in all ten languages. A web page instead of data, a status that is not OK, a 429 without a wait time and a failed league list each get a cause and a next step in the existing error boxes, instead of "Unexpected token ... is not valid JSON". The app still never searches again by itself (#239).
 - Documentation site: page and section titles are larger than the headings below them, the download page has one table with the download links, and the home page has a download link under its first paragraph (#NNN).
+- The documentation site has a "Skip to content" link for keyboard users, descriptive text for its pictures for screen readers, and a title and description that show when a link to a page is pasted into a chat or forum (#NNN).
 
 ### Removed
 

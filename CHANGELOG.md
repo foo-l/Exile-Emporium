@@ -4,6 +4,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.4] - 2026-12-12
+
 ### Added
 
 - The XP tracker has an "Area" field: type the area level and it gives its numbers without `Client.txt`, so it works through GeForce NOW, where the log stays on the remote computer. The hint now says "Type the area level, or turn on reading of Client.txt in Settings > General". In all ten languages (#238).
@@ -233,7 +235,8 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.3...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.4...master
+[0.17.0-beta.4]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.4
 [0.17.0-beta.3]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.3
 [0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2
 [0.17.0-beta.1]: https://github.com/foo-l/Exile-Emporium/tree/v0.17.0-beta.1

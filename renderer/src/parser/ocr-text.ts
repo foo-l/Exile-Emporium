@@ -2,6 +2,7 @@ import {
   CLIENT_STRINGS as _$,
   ITEM_BY_TRANSLATED,
   ITEM_NS_NAMES,
+  STATS_ITERATOR,
   UNIQUE_NS_NAMES,
 } from "@/assets/data";
 import { ACCESSORY, ARMOUR, ItemCategory, WEAPON } from "./meta";
@@ -35,6 +36,12 @@ const HAS_RARITY = new Set<ItemCategory>([
   ItemCategory.Tablet,
   ItemCategory.Relic,
 ]);
+// A number or its placeholder in a modifier, with its sign.
+const STAT_VALUE = /([+-]?(?:#|\d+(?:\.\d+)?))/;
+// Marks of the background that OCR reads beside a line have no word in them.
+const HAS_WORD = /\p{L}{3}/u;
+// Marks tried as not part of a modifier, on each side of its line.
+const MAX_STRIPPED_WORDS = 3;
 const STAT_TYPES = [
   ModifierType.Explicit,
   ModifierType.Implicit,
@@ -65,7 +72,7 @@ interface BodyLine {
  * game window, where it is surrounded by unrelated interface text.
  */
 export function findItemInOcrText(ocrText: string): OcrItemDraft | undefined {
-  const lines = toLines(ocrText);
+  const lines = toLines(ocrText).filter((line) => HAS_WORD.test(line));
   let best:
     { header: Header; body: BodyLine[]; recognized: number } | undefined;
   for (const header of findHeaders(lines)) {
@@ -190,14 +197,19 @@ function* findHeaders(lines: string[]): Generator<Header> {
   };
 
   for (const [i, line] of lines.entries()) {
-    const base = bases.get(line.toLowerCase());
+    const base =
+      bases.get(line.toLowerCase()) ??
+      bases.get(withoutMarks(line).toLowerCase());
     if (!base) continue;
     if (!hasRarity(base)) {
       yield { start: i, lines: [base] };
       continue;
     }
-    const name = lines[i - 1] as string | undefined;
-    const unique = name && uniques.get(name.toLowerCase());
+    const nameLine = lines[i - 1] as string | undefined;
+    const name = nameLine && (withoutMarks(nameLine) || nameLine);
+    const unique =
+      nameLine &&
+      (uniques.get(nameLine.toLowerCase()) ?? uniques.get(name!.toLowerCase()));
     if (unique) {
       yield { start: i - 1, lines: [unique, base], rarity: ItemRarity.Unique };
     } else if (name) {
@@ -259,12 +271,149 @@ function isStat(line: string): boolean {
   });
 }
 
+/** The words of a line without the marks before its first and after its last word. */
+function withoutMarks(line: string): string {
+  const words = line.split(" ");
+  const isWord = (word: string) => HAS_WORD.test(word);
+  return words
+    .slice(words.findIndex(isWord), words.findLastIndex(isWord) + 1)
+    .join(" ");
+}
+
+const titleCase = (text: string) =>
+  text.toLowerCase().replace(/\p{L}+/gu, (word) => {
+    return word[0].toUpperCase() + word.slice(1);
+  });
+
+// Property names and markers as the game copies them, by their lower case.
+// shortcut: built from the client strings on each call, about 200 short
+// strings; index them like the names if a profile shows this.
+function knownLabels(): { prefixes: string[]; markers: string[] } {
+  const prefixes = Object.values(_$).filter(
+    (value): value is string =>
+      typeof value === "string" && value.endsWith(": "),
+  );
+  const markers = [
+    _$.CORRUPTED,
+    _$.DOUBLE_CORRUPTED,
+    _$.MIRRORED,
+    _$.SANCTIFIED,
+  ];
+  return { prefixes, markers };
+}
+
+/**
+ * The game draws tooltips in small caps, which OCR reads as upper case, while
+ * the parser compares with the text the game copies. Returns the line as the
+ * game would copy it when it is a known marker, property or modifier, without
+ * the marks around it; other lines are returned unchanged.
+ */
+function restoreCase(line: string, marks = true): string {
+  const lower = line.toLowerCase();
+  const { prefixes, markers } = knownLabels();
+  const marker = markers.find((text) => text.toLowerCase() === lower);
+  if (marker) return marker;
+
+  let prefix: { text: string; at: number } | undefined;
+  for (const text of prefixes) {
+    const at = lower.indexOf(text.toLowerCase());
+    if (at === -1) continue;
+    if (
+      !prefix ||
+      at < prefix.at ||
+      (at === prefix.at && text.length > prefix.text.length)
+    ) {
+      prefix = { text, at };
+    }
+  }
+  if (prefix) {
+    const value = line.slice(prefix.at + prefix.text.length);
+    if (prefix.text === _$.REQUIRES) {
+      const copied = prefix.text + titleCase(value);
+      return _$.REQUIRES_LINE.test(copied) ? copied : prefix.text + value;
+    }
+    // marks after the value: no letter or digit, or one or two letters
+    const words = value.split(" ");
+    while (words.length > 1 && !/\d|\p{L}{3}/u.test(words.at(-1)!)) words.pop();
+    return prefix.text + words.join(" ");
+  }
+
+  if (_$.UNIDENTIFIED.test(titleCase(line))) return titleCase(line);
+
+  return restoreStatCase(line, marks) ?? line;
+}
+
+const statCaseIndexes = new WeakMap<object, Map<string, string>>();
+
+const statKey = (text: string) =>
+  text
+    .toLowerCase()
+    .split(STAT_VALUE)
+    .map((part, i) => (i % 2 ? "#" : part))
+    .join("");
+
+// Modifier texts by their lower case with every value as "#". Loading another
+// language replaces STATS_ITERATOR, and with it the index.
+function statCaseIndex(): Map<string, string> {
+  let index = statCaseIndexes.get(STATS_ITERATOR);
+  if (!index) {
+    index = new Map();
+    for (const entry of STATS_ITERATOR('"matchers"')) {
+      const stats =
+        "stats" in entry ? (entry.stats as (typeof entry)[]) : [entry];
+      for (const stat of stats) {
+        for (const matcher of stat.matchers) {
+          if (!matcher.string.includes("\n")) {
+            index.set(statKey(matcher.string), matcher.string);
+          }
+        }
+      }
+    }
+    statCaseIndexes.set(STATS_ITERATOR, index);
+  }
+  return index;
+}
+
+/**
+ * A modifier line as the game copies it, with the values of the line. With
+ * `marks`, up to MAX_STRIPPED_WORDS marks on each side are left out.
+ */
+function restoreStatCase(line: string, marks: boolean): string | undefined {
+  const index = statCaseIndex();
+  const words = line.split(" ");
+  const isMark = (word: string) => !HAS_WORD.test(word);
+  const limit = (count: number) =>
+    marks
+      ? Math.min(count === -1 ? words.length : count, MAX_STRIPPED_WORDS)
+      : 0;
+  const maxBefore = limit(words.findIndex((word) => !isMark(word)));
+  const maxAfter = limit(
+    [...words].reverse().findIndex((word) => !isMark(word)),
+  );
+  // fewest words left out first: the values of a modifier are marks too
+  for (let stripped = 0; stripped <= maxBefore + maxAfter; stripped += 1) {
+    for (let before = 0; before <= Math.min(stripped, maxBefore); before += 1) {
+      const after = stripped - before;
+      if (after > maxAfter) continue;
+      const text = words.slice(before, words.length - after).join(" ");
+      const copied = index.get(statKey(text));
+      if (!copied) continue;
+      const values = text.split(STAT_VALUE);
+      return copied
+        .split(STAT_VALUE)
+        .map((part, i) => (i % 2 ? values[i] : part))
+        .join("");
+    }
+  }
+  return undefined;
+}
+
 function classifyBody(lines: string[]): BodyLine[] {
   const body: BodyLine[] = [];
   // properties come first; the item type line above them has no known form
   let inProperties = true;
   for (let i = 0; i < lines.length; i += 1) {
-    const text = lines[i];
+    const text = restoreCase(lines[i]);
     const next = lines[i + 1] as string | undefined;
     if (isOwnSection(text)) {
       inProperties = false;
@@ -274,14 +423,14 @@ function classifyBody(lines: string[]): BodyLine[] {
       body.push({ text, section: "ignored", recognized: false });
     } else if (
       next &&
-      !isOwnSection(next) &&
-      !isStat(next) &&
-      isStat(`${text} ${next}`)
+      !isOwnSection(restoreCase(next)) &&
+      !isStat(restoreCase(next)) &&
+      isStat(restoreCase(`${lines[i]} ${next}`, false))
     ) {
       // the tooltip wrapped a long modifier
       inProperties = false;
       body.push({
-        text: `${text} ${next}`,
+        text: restoreCase(`${lines[i]} ${next}`, false),
         section: "modifiers",
         recognized: true,
       });

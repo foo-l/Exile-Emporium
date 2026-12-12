@@ -3,7 +3,7 @@ import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
-import { decodePngToBgra, decodePngToGrayscale } from "./image";
+import { decodePngToBgra, decodePngToGrayscale, enlargeForOcr } from "./image";
 
 let _heistGems: HeistGemFinder;
 let currentLanguage = "";
@@ -52,7 +52,7 @@ const WorkerBody = {
   async recognizeText(png: Uint8Array, lang: string, binDir: string) {
     return await enqueue(async () => {
       await ensureLanguage(lang, binDir);
-      const image = decodePngToGrayscale(png);
+      const image = enlargeForOcr(decodePngToGrayscale(png));
       Bindings.ocrSetImage(image.data, image.width, image.height, 1);
       Bindings.tessApi.SetVariable("tessedit_pageseg_mode", "3");
       Bindings.tessApi.Recognize();

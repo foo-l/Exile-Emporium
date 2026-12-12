@@ -522,7 +522,8 @@
   },
   "leveling": {
     "name": "Montée en niveau",
-    "enable_read_client_logs": "Activez la lecture de Client.txt dans Paramètres > Général pour suivre l'expérience",
+    "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",
+    "xp_log_off": "Activez la lecture de Client.txt dans Paramètres > Général pour suivre l'expérience",
     "exp_tracking": "Suivi d'expérience",
     "level_input": "Niveau de votre personnage",
     "open_settings": "Ouvrir Paramètres > Général",

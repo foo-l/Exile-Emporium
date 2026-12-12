@@ -517,7 +517,8 @@
   },
   "leveling": {
     "name": "Nivelación",
-    "enable_read_client_logs": "Activa la lectura de Client.txt en Configuración > General para seguir la experiencia",
+    "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",
+    "xp_log_off": "Activa la lectura de Client.txt en Configuración > General para seguir la experiencia",
     "exp_tracking": "Rastreador de experiencia",
     "level_input": "Nivel de tu personaje",
     "open_settings": "Abrir Configuración > General",

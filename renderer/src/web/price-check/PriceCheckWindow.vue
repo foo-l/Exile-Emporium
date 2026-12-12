@@ -261,6 +261,7 @@ import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
 import CheckPositionCircle from "./CheckPositionCircle.vue";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import { toParseError } from "@/web/item-check/parse-error";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import {
   PriceCheckWidget,
@@ -454,23 +455,7 @@ export default defineComponent({
             ? err("item.unknown")
             : ok(item),
         )
-        .mapErr((err) => {
-          if (err.startsWith("item.wrong_language")) {
-            const [errName, gameLang, eeLang] = err.split("|");
-            return {
-              name: `${errName}`,
-              message: `${errName}_help`,
-              rawText: e.clipboard,
-              format: [gameLang, eeLang],
-            };
-          }
-
-          return {
-            name: `${err}`,
-            message: `${err}_help`,
-            rawText: e.clipboard,
-          };
-        });
+        .mapErr((err) => toParseError(err, e.clipboard));
       performance.mark("price-check-parse-end");
       return newItem;
     }

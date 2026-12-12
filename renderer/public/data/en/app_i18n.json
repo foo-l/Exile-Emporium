@@ -10,7 +10,7 @@
   "no_price_data": "No price data",
   "no_price_data_hint": "No prices could be loaded for this league. This is usual on a league's first day. Searches on the trade site are not affected.",
   "change_league": "Change league",
-  "exchange_rate_title": "Price of 1 divine in {0}. Click for smaller amounts.",
+  "exchange_rate_title": "Price of 1 Divine Orb ({0}). Click for smaller amounts.",
   "realm": "Realm",
   "realm_intl": "International",
   "Add": "Add",
@@ -611,7 +611,8 @@
   },
   "leveling": {
     "name": "Leveling",
-    "enable_read_client_logs": "Turn on reading of Client.txt in Settings > General to track experience",
+    "enable_read_client_logs": "Leveling widgets require allowing reading of client logs",
+    "xp_log_off": "Turn on reading of Client.txt in Settings > General to track experience",
     "exp_tracking": "Experience Tracker",
     "show_exp": "Show experience gain percentage",
     "exp_label": "Exp",

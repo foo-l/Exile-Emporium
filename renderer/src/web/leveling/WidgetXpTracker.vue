@@ -58,7 +58,7 @@
       v-if="!readClientLog"
       class="mt-1 flex max-w-xs items-start gap-1 rounded bg-gray-800 p-1 text-gray-500"
     >
-      <span>{{ t("leveling.enable_read_client_logs") }}</span>
+      <span>{{ t("leveling.xp_log_off") }}</span>
       <button
         class="rounded px-1 leading-none text-gray-400"
         :title="t('leveling.open_settings')"

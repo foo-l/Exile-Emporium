@@ -483,7 +483,8 @@
     "tip_29": "Você pode adicionar teclas de atalhos com comandos customizados para o chat nas opções"
   },
   "leveling": {
-    "enable_read_client_logs": "Ative a leitura do Client.txt em Configurações > Geral para acompanhar a experiência",
+    "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
+    "xp_log_off": "Ative a leitura do Client.txt em Configurações > Geral para acompanhar a experiência",
     "exp_tracking": "Rastreador de Experiência",
     "level_input": "Nível do seu personagem",
     "open_settings": "Abrir Configurações > Geral",

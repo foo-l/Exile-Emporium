@@ -519,7 +519,8 @@
     "width": "Breite:"
   },
   "leveling": {
-    "enable_read_client_logs": "Aktiviere unter Einstellungen > Allgemein das Lesen der Client.txt, um Erfahrung zu verfolgen",
+    "enable_read_client_logs": "Leveling-Widgets erfordern die Erlaubnis, die Client-Log-Datei zu lesen",
+    "xp_log_off": "Aktiviere unter Einstellungen > Allgemein das Lesen der Client.txt, um Erfahrung zu verfolgen",
     "exp_astrict": "Die prozentualen Erfahrungserträge, wenn du über Stufe 95 bist, das Monsterlevel über 70 liegt oder du nicht 100 % Erfahrungszuwachs bekommst, sind möglicherweise nicht vollständig getestet und ungenau.",
     "exp_inspire": "Basierend auf: ",
     "exp_tracking": "Erfahrungstracker",

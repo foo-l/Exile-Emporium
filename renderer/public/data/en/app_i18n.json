@@ -435,6 +435,7 @@
     "instant_buyout": "Instant buyout",
     "no_price_note": "No price note",
     "seller_listings": "{0} listings by this seller",
+    "median_title": "Median of the {0} listings shown. The cheapest listings can be price fixing.",
     "item_level": "iLvl",
     "rank": "Rank",
     "gem_level": "Level",

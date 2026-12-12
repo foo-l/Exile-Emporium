@@ -110,6 +110,12 @@ Current filters, as labelled in the window:
 - Sanctified or Not Sanctified
 - Victorious, Cowardly or Deadly (the Ultimatum reward hint)
 
+## Bulk Listings
+
+For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in.
+
+A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
+
 ## Item Editor
 
 ![The item editor with the augment list](/images/itemEditor.png)

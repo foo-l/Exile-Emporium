@@ -342,6 +342,7 @@
     "instant_buyout": "即決購入",
     "no_price_note": "価格メモなし",
     "seller_listings": "この出品者の出品数: {0}",
+    "median_title": "表示中の{0}件の出品の中央値。最安の出品は価格操作の可能性があります。",
     "item_level": "アイテムレベル",
     "rank": "ランク",
     "gem_level": "レベル",

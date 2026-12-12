@@ -1,3 +1,4 @@
+import type { Route } from "@playwright/test";
 import { test, expect } from "./fake-host";
 import { ALCHEMY_STACK, GERMAN_ITEM, RARE_BOW } from "./items";
 
@@ -80,4 +81,94 @@ test("the bulk header titles the status marks, and the rate button names its pri
     page.getByTitle("Online, Away, Offline", { exact: true }),
   ).toBeVisible();
   await expect(page.getByTitle(/^Price of 1 Divine Orb/)).toBeVisible();
+});
+
+/** One listing per entry: [currency, amount of it asked for 1 item]. */
+function fakeBulkListings(
+  host: { onProxy: (p: RegExp, h: (r: Route) => unknown) => void },
+  prices: Record<string, number[]>,
+  hold?: Promise<void>,
+) {
+  host.onProxy(/\/api\/trade2\/exchange\//, async (route) => {
+    await hold;
+    const result: Record<string, unknown> = {};
+    for (const [currency, amounts] of Object.entries(prices)) {
+      amounts.forEach((amount, i) => {
+        const id = `${currency}${i}`;
+        result[id] = {
+          id,
+          listing: {
+            indexed: new Date(Date.now() - 3_600_000).toISOString(),
+            offers: [
+              {
+                exchange: { currency, amount },
+                item: { amount: 1, stock: 40 },
+              },
+            ],
+            account: {
+              name: `seller_${id}`,
+              online: { league: "Standard" },
+              lastCharacterName: `char_${id}`,
+            },
+          },
+        };
+      });
+    }
+    await route.fulfill({
+      json: { id: "bulk2", total: Object.keys(result).length, result },
+    });
+  });
+}
+
+test("the bulk view gives the median price of one unit, follows the currency button and says what it uses", async ({
+  page,
+  host,
+}) => {
+  fakeBulkListings(host, {
+    exalted: [10, 20, 40],
+    chaos: [1, 9, 2, 4],
+    divine: [0.5],
+  });
+  host.copyItem(ALCHEMY_STACK);
+
+  const line = page.getByTitle(/^Median of the/);
+  await expect(line).toHaveText("1 × Orb of Alchemy = 20");
+  await expect(line).toHaveAttribute(
+    "title",
+    "Median of the 3 listings shown. The cheapest listings can be price fixing.",
+  );
+  await expect(line.locator("img")).toHaveAttribute("src", "/images/exa.png");
+
+  await page.locator('button:has(img[src="/images/chaos.png"])').click();
+  await expect(line).toHaveText("1 × Orb of Alchemy = 3");
+  await expect(line).toHaveAttribute("title", /^Median of the 4 listings/);
+  await expect(line.locator("img")).toHaveAttribute("src", "/images/chaos.png");
+
+  await page.locator('button:has(img[src="/images/divine.png"])').click();
+  await expect(line).toHaveText("1 × Orb of Alchemy = 0.5");
+  await expect(line).toHaveAttribute("title", /^Median of the 1 listings/);
+});
+
+test("the single-unit line keeps the table where it is while the listings load", async ({
+  page,
+  host,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  fakeBulkListings(
+    host,
+    { exalted: [10, 20, 40], chaos: [1], divine: [1] },
+    held,
+  );
+  host.copyItem(ALCHEMY_STACK);
+
+  const table = page.locator("table.table-stripped");
+  await expect(table).toBeVisible();
+  await expect(page.getByTitle(/^Median of the/)).toHaveCount(0);
+  const before = await table.boundingBox();
+
+  release();
+  await expect(page.getByTitle(/^Median of the/)).toBeVisible();
+  const after = await table.boundingBox();
+  expect(after!.y).toBe(before!.y);
 });

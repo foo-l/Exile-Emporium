@@ -370,6 +370,7 @@
     "instant_buyout": "Sofortkauf",
     "no_price_note": "Kein Preishinweis",
     "seller_listings": "{0} Angebote dieses Verkäufers",
+    "median_title": "Median der {0} angezeigten Angebote. Die günstigsten Angebote können Preismanipulation sein.",
     "item_level": "iLvl",
     "rank": "Rang",
     "gem_level": "Stufe",

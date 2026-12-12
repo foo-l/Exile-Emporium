@@ -545,6 +545,11 @@
     "tip_28": "Puedes cambiar tu liga en la configuración.",
     "tip_29": "Puedes añadir teclas de acceso rápido personalizadas para los comandos de chat en la configuración."
   },
+  "currency_rates": {
+    "name": "Tasas de cambio",
+    "updated": "Actualizado {0}",
+    "loading": "Cargando precios…"
+  },
   "leveling": {
     "name": "Nivelación",
     "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",

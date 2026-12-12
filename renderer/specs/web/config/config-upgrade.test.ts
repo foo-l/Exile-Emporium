@@ -95,6 +95,17 @@ function withoutClipboardOptions(config: Saved): Saved {
   };
 }
 
+/** `widgets` and, after them, the currency rates widget that step 45 adds. */
+async function withRates(widgets: Saved[]): Promise<Saved[]> {
+  const rates = (await defaults()).widgets.find(
+    (w) => w.wmType === "currency-rates",
+  )!;
+  return [
+    ...widgets,
+    { ...rates, wmId: Math.max(...widgets.map((w) => w.wmId)) + 1 },
+  ];
+}
+
 /** The config `saved` upgrades to. Fails if the upgrade gave up and used the defaults. */
 async function upgrade(saved: Saved): Promise<Config> {
   const { AppConfig } = await boot(JSON.stringify(saved));
@@ -240,7 +251,32 @@ describe("upgrading a saved config", () => {
         .entries.map((entry) => entry.text)
         .slice(2),
     ).toEqual(['"Ignited Ground"', '"Burning Ground|Chilled Ground"']);
-    expect(upgraded.configVersion).toBe(44);
+    expect(upgraded.configVersion).toBe(45);
+  });
+
+  it("v44 gains the currency rates widget once and keeps one the user already has", async () => {
+    const saved = structuredClone(await defaults()) as unknown as {
+      configVersion: number;
+      widgets: Array<{ wmId: number; wmType: string; anchor?: { x: number } }>;
+    };
+    saved.configVersion = 44;
+    const added = saved.widgets.find((w) => w.wmType === "currency-rates")!;
+    saved.widgets = saved.widgets.filter((w) => w !== added);
+
+    const upgraded = (await upgrade(saved)) as unknown as typeof saved;
+    const rates = upgraded.widgets.filter((w) => w.wmType === "currency-rates");
+    expect(rates).toEqual([{ ...added, wmId: expect.any(Number) }]);
+    expect(upgraded.configVersion).toBe(45);
+
+    const own = { ...rates[0], anchor: { ...rates[0].anchor!, x: 7 } };
+    const kept = {
+      ...upgraded,
+      configVersion: 44,
+      widgets: [...upgraded.widgets.slice(0, -1), own],
+    };
+    expect(((await upgrade(kept)) as unknown as typeof saved).widgets).toEqual(
+      kept.widgets,
+    );
   });
 
   it("the current default config upgrades to itself", async () => {
@@ -261,15 +297,17 @@ describe("upgrading a saved config", () => {
     const upgraded = withoutClipboardOptions(upstreamV35);
     expect(config).toEqual({
       ...upgraded,
-      configVersion: 44,
+      configVersion: 45,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
       chatKey: "Enter",
       // upstream's default title; empty means find the game window
       windowTitle: "",
-      widgets: upgraded.widgets.map((w: Saved) =>
-        w.wmType === "item-check" ? { ...w, filterBladeKey: null } : w,
+      widgets: await withRates(
+        upgraded.widgets.map((w: Saved) =>
+          w.wmType === "item-check" ? { ...w, filterBladeKey: null } : w,
+        ),
       ),
     });
     expect(Object.keys(config)).toEqual(
@@ -335,8 +373,9 @@ describe("upgrading a saved config", () => {
   it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
     expect(await upgrade(forkV41)).toEqual({
       ...withoutClipboardOptions(forkV41),
-      configVersion: 44,
+      configVersion: 45,
       chatKey: "Enter",
+      widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
     });
   });
 
@@ -409,6 +448,7 @@ describe("upgrading an old config", () => {
     "item-check",
     "delve-grid",
     "library",
+    "currency-rates",
   ];
 
   /** Every widget id is unique and each single-instance widget is there once. */
@@ -434,7 +474,7 @@ describe("upgrading an old config", () => {
     const config = await upgrade(v22);
     const { TipsFrequency } = await import("@/web/Config");
     expect(config).toMatchObject({
-      configVersion: 44,
+      configVersion: 45,
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
@@ -485,7 +525,7 @@ describe("upgrading an old config", () => {
     expect(config.hideOverlayOnBlur).toBe(false);
   });
 
-  it("a config saved at any version from 16 to 36 upgrades to 44 with valid widgets and OCR off", async () => {
+  it("a config saved at any version from 16 to 36 upgrades to 45 with valid widgets and OCR off", async () => {
     const saved = fc.oneof(
       // 16 is the version of the first release, v0.0.1
       fc.record({
@@ -519,7 +559,7 @@ describe("upgrading an old config", () => {
             itemCopyMode: mode ?? undefined,
           });
           expectWidgetsValid(config);
-          expect(config.configVersion).toBe(44);
+          expect(config.configVersion).toBe(45);
           expect(config.screenOcrEnabled).toBe(false);
           expect(config.chatKey).toBe("Enter");
           expect(config.windowTitle).toBe(

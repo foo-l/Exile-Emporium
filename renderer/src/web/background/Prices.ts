@@ -5,6 +5,7 @@ import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
+import type { DivineRates } from "@/web/currency-rates/rows";
 
 export type NinjaSchema = NinjaSchemaV1;
 type NinjaSchemaV1 = {
@@ -83,7 +84,7 @@ export interface CoreCurrency {
   icon: string;
 }
 
-function getAvailableCoreCurrencies(): CoreCurrency[] {
+export function getAvailableCoreCurrencies(): CoreCurrency[] {
   return [
     {
       id: "exalted",
@@ -106,7 +107,7 @@ export const DivCurrency: CoreCurrency = {
   abbrev: "div",
   ref: "Divine Orb",
   text: "Divine Orb",
-  icon: "/images/div.png",
+  icon: "/images/divine.png",
 };
 
 export const usePoeninja = createGlobalState(() => {
@@ -152,7 +153,10 @@ export const usePoeninja = createGlobalState(() => {
   const noPriceData = shallowRef(false);
   // a ref, so that a price shown before the download finished is filled in after it
   const PRICES_DB = shallowRef<PriceDatabase>([]);
-  let lastUpdateTime = 0;
+  // when the data of the selected league was last loaded; 0 before the first load
+  const lastUpdateTime = shallowRef(0);
+  // the rates of a Divine Orb as the last load parsed them, for the rates widget
+  const divineRates = shallowRef<DivineRates>({});
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
 
@@ -163,7 +167,7 @@ export const usePoeninja = createGlobalState(() => {
     if (!league || !league.isPopular || league.realm !== "pc-ggg") return;
     if (
       !force &&
-      (Date.now() - lastUpdateTime < UPDATE_INTERVAL_MS ||
+      (Date.now() - lastUpdateTime.value < UPDATE_INTERVAL_MS ||
         Date.now() - lastInterestTime > INTEREST_SPAN_MS)
     )
       return;
@@ -212,19 +216,16 @@ export const usePoeninja = createGlobalState(() => {
       PRICES_DB.value = splitJsonBlob(jsonBlob, ninjaSchema);
 
       // TODO: update to search for requested currency instead of divine
-      const divineRates = ninjaXchg.rates;
+      const rates = ninjaXchg.rates;
       const preferred = selectedCoreCurrency.value;
+      divineRates.value = { exalted: rates?.exalted, chaos: rates?.chaos };
 
-      if (divineRates && Object.values(divineRates).some((v) => v >= 10)) {
-        if (
-          preferred &&
-          preferred.id !== "div" &&
-          divineRates[preferred.id] >= 5
-        ) {
-          xchgRate.value = divineRates[preferred.id];
+      if (rates && Object.values(rates).some((v) => v >= 10)) {
+        if (preferred && preferred.id !== "div" && rates[preferred.id] >= 5) {
+          xchgRate.value = rates[preferred.id];
           xchgRateCurrency.value = preferred.id;
         } else {
-          xchgRate.value = divineRates.exalted;
+          xchgRate.value = rates.exalted;
           xchgRateCurrency.value = "exalted";
         }
       }
@@ -232,7 +233,7 @@ export const usePoeninja = createGlobalState(() => {
       // Clear cache
       priceCache = new Map<string, CurrencyValue>();
 
-      lastUpdateTime = Date.now();
+      lastUpdateTime.value = Date.now();
     } catch (e) {
       console.warn(e);
     } finally {
@@ -434,6 +435,7 @@ export const usePoeninja = createGlobalState(() => {
   // the cache is computed from the prices and the rate, so it goes with them
   function reload() {
     xchgRate.value = undefined;
+    divineRates.value = {};
     PRICES_DB.value = [];
     noPriceData.value = false;
     priceCache = new Map<string, CurrencyValue>();
@@ -470,6 +472,9 @@ export const usePoeninja = createGlobalState(() => {
     queuePricesFetch,
     cachedCurrencyByQuery,
     noPriceData: readonly(noPriceData),
+    // read-only state of the rates widget: it shows what a load left here and never loads
+    divineRates: readonly(divineRates),
+    lastUpdateTime: readonly(lastUpdateTime),
     initialLoading: () => isLoading.value && !PRICES_DB.value.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),
     ITEM_DROP,

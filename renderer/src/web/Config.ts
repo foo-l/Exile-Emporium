@@ -227,7 +227,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 44,
+  configVersion: 45,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -849,6 +849,18 @@ export function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 44;
+  }
+
+  if (config.configVersion < 45) {
+    // the currency rates widget, hidden until it is shown from the menu
+    if (!config.widgets.some((w) => w.wmType === "currency-rates")) {
+      config.widgets.push({
+        ...defaultConfig().widgets.find((w) => w.wmType === "currency-rates")!,
+        wmId: Math.max(0, ...config.widgets.map((_) => _.wmId)) + 1,
+      });
+    }
+
+    config.configVersion = 45;
   }
   /* eslint-enable */
 

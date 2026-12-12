@@ -550,6 +550,11 @@
     "tip_28": "Vous pouvez changer votre ligue dans les paramètres.",
     "tip_29": "Vous pouvez ajouter des raccourcis de commande de chat personnalisés dans les paramètres."
   },
+  "currency_rates": {
+    "name": "Taux de change",
+    "updated": "Mis à jour {0}",
+    "loading": "Chargement des prix…"
+  },
   "leveling": {
     "name": "Montée en niveau",
     "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",

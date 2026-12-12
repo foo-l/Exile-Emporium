@@ -637,6 +637,11 @@
     "tip_28": "You can change your league in the settings.",
     "tip_29": "You can add custom chat command hotkeys in the settings."
   },
+  "currency_rates": {
+    "name": "Currency rates",
+    "updated": "Updated {0}",
+    "loading": "Loading prices…"
+  },
   "leveling": {
     "name": "Leveling",
     "enable_read_client_logs": "Leveling widgets require allowing reading of client logs",

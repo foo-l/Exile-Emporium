@@ -533,6 +533,11 @@
     "placeholder": "在這裡輸入你的筆記…",
     "width": "寬度："
   },
+  "currency_rates": {
+    "name": "通貨匯率",
+    "updated": "更新於 {0}",
+    "loading": "正在加載價格…"
+  },
   "leveling": {
     "name": "升級",
     "enable_read_client_logs": "升級小工具需要允許讀取客戶端日誌",

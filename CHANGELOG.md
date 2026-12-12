@@ -14,6 +14,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- The macOS guide says what a successful start looks like (the menu-bar icon), what to do when the permission is switched off or the app closes after the grant, that Rectangle, Spectacle and Secure Input can take hotkeys, what Control + Option + D does, that the macOS package is the one to use with CrossOver, how to set the window title through Open in Browser, the game display mode, and that another ad-hoc signed program with the app's identifier could use its permission. What was not tried on a Mac is marked (#NNN).
 - The interface is smaller and starts with fewer waits: its start-up script is about 98 KB smaller (the unused Vue template compiler is gone), its style sheet 37 KB, and 345 KB of unused icon fonts are no longer shipped. The interface texts and the game data files are loaded together instead of one after another (#230).
 - Prices are downloaded once at start when the core currency is not the default one (they were downloaded twice), the trade site's lists are no longer downloaded again on a language change, and saving the settings no longer rebuilds the whole configuration in the interface (#230).
 - OCR fallback: a screen read of a 1920x1080 game window takes about half the time. The app finds the tooltip in the image as it is and reads only that area enlarged, instead of the whole window enlarged, and the log has a line with the capture and recognition times of each read (#227).

@@ -105,7 +105,7 @@ Current filters, as labelled in the window:
 - Level (gem level)
 - Quality
 - Unidentified Tier, or Unidentified
-- Veiled
+- Unrevealed Modifiers (the number of "Desecrated Prefix" and "Desecrated Suffix" lines)
 - Foil Unique
 - Mirrored or Not Mirrored
 - Sanctified or Not Sanctified

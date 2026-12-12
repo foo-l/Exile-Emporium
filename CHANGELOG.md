@@ -53,6 +53,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The results header shows the listing type from the moment you search, also while the list loads, and names a currency other than the default. The button's tooltip lists everything it holds: listing type, currency, listed-since time and league. While the list loads the button cannot be used (#241).
 - macOS: when the Accessibility dialog comes back after a minute, it now has a **Restart** button (the likely fix when the switch is already on). After a restart that still has no permission, it goes straight to the advice to remove the app from the list and add it again. It no longer says the app starts by itself, it tells you when the app does not run from the Applications folder, and the app's log has a line with how the check ended (#242).
 - Price check: stats that add skill levels start at the item's value, for example 3 for +3, instead of one level lower (#NNN).
+- The price check's filter for unrevealed modifiers (the "Desecrated Prefix" and "Desecrated Suffix" lines) is named "Unrevealed Modifiers", as on the trade site, instead of "Veiled". In all ten languages (#NNN).
 
 ### Removed
 

@@ -7,6 +7,7 @@ title: Failed to load leagues
 When the app starts, it asks the trade site for the list of leagues. If that fails, the price-check window shows:
 
 > **Failed to load leagues**\
+> The league list is needed to choose a league for searches. The trade site may be down, in maintenance, or showing a check.\
 > Make sure the realm is not under maintenance. Also try clicking on the "Browser" button, you may need to complete a CAPTCHA there.
 
 The box has two buttons:

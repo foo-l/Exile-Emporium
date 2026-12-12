@@ -145,6 +145,36 @@ describe("the APIs pass the wait on", () => {
   });
 });
 
+describe("the APIs pass a trade site error on", () => {
+  it("useTradeApi keeps a web page as siteError and clears it for a new search", async () => {
+    const api = useTradeApi();
+    proxy().mockResolvedValueOnce(new Response("<html>", { status: 200 }));
+
+    await api.search(filters, [], createTestItem());
+    expect(api.siteError.value).toMatchObject({ kind: "page", status: 200 });
+    expect(api.error.value).toBe(api.siteError.value?.message);
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    proxy().mockResolvedValueOnce(jsonResponse({ error: { message: "Bad" } }));
+    await api.search(filters, [], createTestItem());
+    expect(api.siteError.value).toBeNull();
+    expect(api.error.value).toBe("Bad");
+  });
+
+  it("useBulkApi keeps a status as siteError", async () => {
+    const api = useBulkApi();
+    const item: ParsedItem = {
+      ...createTestItem(),
+      info: { ...createTestItem().info, refName: "Exalted Orb", tradeTag: "e" },
+    };
+    proxy().mockResolvedValueOnce(new Response("<html>", { status: 503 }));
+
+    await api.search(item, filters);
+
+    expect(api.siteError.value).toMatchObject({ kind: "status", status: 503 });
+  });
+});
+
 describe("useRateLimitCountdown", () => {
   beforeEach(() => {
     vi.useFakeTimers({

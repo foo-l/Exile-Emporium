@@ -154,9 +154,9 @@ describe("requestTradeResultList", () => {
       )
       .mockResolvedValueOnce(jsonResponse(found));
 
-    await expect(requestTradeResultList(body, "Standard")).rejects.toThrow(
-      SyntaxError,
-    );
+    await expect(
+      requestTradeResultList(body, "Standard"),
+    ).rejects.toMatchObject({ kind: "status", status: 503 });
     expect([...RATE_LIMIT_RULES.SEARCH]).toStrictEqual([limiter]);
     await vi.advanceTimersByTimeAsync(5_000);
     await expect(requestTradeResultList(body, "Standard")).resolves.toEqual(

@@ -181,7 +181,17 @@ describe("useLeagues", () => {
   );
 
   it.each([
-    ["a 503", reply({}, 503), expect.stringContaining("retry-after")],
+    ["a 503", reply({}, 503), "The trade site answered with status 503"],
+    [
+      "a web page",
+      {
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        json: async () => JSON.parse("<html>"),
+      } as unknown as Response,
+      "The trade site answered with a web page instead of data",
+    ],
     [
       "an error body",
       reply({ error: { code: 3, message: "Rate limit" } }),

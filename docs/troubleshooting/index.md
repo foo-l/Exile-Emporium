@@ -33,6 +33,9 @@ On this page:
 - [PoE2 window - No access (Windows)](#poe2-window-no-access-windows)
 - [Messages only in the log](#messages-only-in-the-log)
 - [Linux: reports on the upstream projects](#linux-reports-on-the-upstream-projects)
+- [The trade site sent a web page instead of data](#the-trade-site-sent-a-web-page-instead-of-data)
+- [The trade site answered with status N](#the-trade-site-answered-with-status-n)
+- [The trade site refused the search because of too many requests](#the-trade-site-refused-the-search-because-of-too-many-requests)
 - [Trade site request failed: Unexpected token ... is not valid JSON](#trade-site-request-failed-unexpected-token-is-not-valid-json)
 
 ## Unknown Item
@@ -206,9 +209,41 @@ Nothing in this fork has been tried on Linux. These reports are from the upstrea
 - [Some issues with running in Wayland](https://github.com/Kvan7/Exiled-Exchange-2/issues/673)
 - [Tray icon is not shown](https://github.com/SnosMe/awakened-poe-trade/issues/106)
 
+## The trade site sent a web page instead of data
+
+> **Trade site request failed**\
+> The trade site sent a web page instead of data. It may be down, in maintenance, or showing a check.\
+> Press "Open in browser", complete any check shown there, then press "Retry".
+
+**Cause:** the trade site answered a search with a web page. The app does not know why. The trade site may be down or in maintenance, or its bot protection may be asking for a check.
+
+**Fix:** press **Open in browser**, complete any check the page shows, then press **Retry**. The app never searches again by itself. If the trade site does not open in your normal browser either, wait until it works. The price check of an item that is traded in bulk (currency, for example) shows the same message.
+
+## The trade site answered with status N
+
+> **Trade site request failed**\
+> The trade site answered with status 503. It may be down, in maintenance, or asking for a check.\
+> Try again later with "Retry". If it keeps failing, press "Open in browser" and complete any check shown there.
+
+**Cause:** the trade site answered with an HTTP status that is not OK (here 503) and no error text of its own. The number is the status it sent. The app does not know why. The trade site may be down or in maintenance, or its bot protection may be asking for a check.
+
+**Fix:** wait a little and press **Retry**. If it keeps failing, press **Open in browser**, complete any check the page shows, then press **Retry**. When an error text comes from the trade site itself, the app shows that text instead.
+
+## The trade site refused the search because of too many requests
+
+> **Trade site request failed**\
+> The trade site refused the search because of too many requests (status 429).\
+> Wait a while before you search again, then press "Retry".
+
+**Cause:** the trade site answered 429 without saying how long to wait. When it does say, the app shows the box "Search limit reached" with a countdown instead.
+
+**Fix:** wait a while without searching, then press **Retry**. The app never searches again by itself.
+
 ## Trade site request failed: Unexpected token ... is not valid JSON
 
 ![invalid-json](/images/jsonError.png)
+
+Newer versions show [The trade site sent a web page instead of data](#the-trade-site-sent-a-web-page-instead-of-data) instead of this message.
 
 **Cause:** the trade site answered with a web page instead of data. This happens when the trade site is down or in maintenance, or when its bot protection checks the request.
 

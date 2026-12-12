@@ -34,6 +34,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - German uses "du" everywhere, and the German label of the "log item to CSV" hotkey now says what it does. The item level column header of the trade results is short in German, French and Spanish (iLvl, Niv. obj., Nv. obj.) (#213).
 - The documentation site fits phone screens: the sidebar sits above the page and wide code blocks scroll (#213).
 - When a search has to wait because of the trade site's search limit, the price check shows a neutral "Search limit reached" box that counts down the seconds, with Retry disabled until the count reaches zero, in place of the red "request failed" box with a fixed number. The same box is shown when the site answers with a wait time. The countdown never starts a search by itself. The texts of the "Rate limiting" tab can be translated. In all ten languages (#236).
+- Trade site errors say what happened and what to do, in all ten languages. A web page instead of data, a status that is not OK, a 429 without a wait time and a failed league list each get a cause and a next step in the existing error boxes, instead of "Unexpected token ... is not valid JSON". The app still never searches again by itself (#NNN).
 
 ### Removed
 

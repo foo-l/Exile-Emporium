@@ -9,6 +9,7 @@
   </div>
   <ui-error-box class="mx-4 mt-4" v-else-if="leagues.error.value">
     <template #name>{{ t("app.leagues_failed") }}</template>
+    <p>{{ t("app.leagues_failed_cause") }}</p>
     <p>{{ t("app.leagues_failed_help") }}</p>
     <template #actions>
       <button class="btn" @click="leagues.load">{{ t("Retry") }}</button>

@@ -15,15 +15,6 @@ export interface Account {
   };
 }
 
-export type TradeResponse<T> =
-  | (T & { error?: null })
-  | {
-      error: {
-        code: number;
-        message: string;
-      };
-    };
-
 export function apiToSatisfySearch(
   item: ParsedItem,
   stats: StatFilter[],

@@ -84,8 +84,10 @@ const ANCHOR = { anchor: { pos: "", x: 0, y: 0 } };
 // A picture is the name of an app file or of an upload, never an address or a path.
 const FILE_NAME = /^[^:/\\]+$/;
 
-// The overlay background is CSS: without a scheme, "//" or an escape it can name no other computer.
-const LOCAL_CSS = /^(?!.*\/\/)[^:\\]*$/;
+// The overlay background is put into CSS as it is. Only a plain colour is taken:
+// url() and its like load a picture, and the app's own /proxy/ address would
+// send that request to the trade site.
+const COLOUR = /^\s*(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\w\s.,%/+-]*\)|[a-z]+)\s*$/i;
 
 const HOTKEY_FIELD = /^hotkey|Key$/;
 
@@ -299,7 +301,7 @@ export function configFromText(input: string, current: Config): Config {
   if (
     !widgetsAreValid(result.widgets) ||
     !hotkeysAreValid(result) ||
-    !LOCAL_CSS.test(result.overlayBackground as string)
+    !COLOUR.test(result.overlayBackground as string)
   ) {
     throw new ConfigTextError("invalid");
   }

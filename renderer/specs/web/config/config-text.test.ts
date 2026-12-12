@@ -426,8 +426,24 @@ describe("values that would make the app act by itself", () => {
     },
   );
 
+  // the app's own server forwards /proxy/<host>/ to the trade site with the user's login
+  it.each([
+    "url(/proxy/www.pathofexile.com/api/trade2/data/items)",
+    "url(uploads/x.png)",
+    "linear-gradient(red, blue)",
+    "rgb(1, 2, 3) url(/config)",
+  ])("refuses an overlay background that is not a plain colour: %s", (bg) => {
+    expect(reasonOf(textOf((s) => (s.overlayBackground = bg)))).toBe("invalid");
+  });
+
   it("takes an overlay background that is a colour", () => {
-    for (const background of ["rgba(1, 2, 3, 0.5)", "#123456", "transparent"])
+    for (const background of [
+      "rgba(1, 2, 3, 0.5)",
+      "rgb(0 0 0 / 50%)",
+      "hsl(120deg 50% 50%)",
+      "#123456",
+      "transparent",
+    ])
       expect(reasonOf(textOf((s) => (s.overlayBackground = background)))).toBe(
         "accepted",
       );

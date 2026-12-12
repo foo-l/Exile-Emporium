@@ -6,8 +6,11 @@ import {
   ArmourHighValueRareItem,
   HighCritWeapon,
   ItemAllTheModifierTypes,
+  RareWithImplicit,
+  SpectreIncSpirit,
   TwoImplicitItem,
 } from "@specs/Parser/items";
+import { FilterTag } from "@/web/price-check/filters/interfaces";
 import { RARE_BOW, WAYSTONE } from "../../../../e2e/items";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
@@ -88,6 +91,57 @@ describe("tier detail of a stat row", () => {
     expect(filter.sources.length).toBe(1);
     expect(tierRange(filter, item)).toBeUndefined();
     expect(affixOf(filter)).toBeUndefined();
+  });
+
+  it("a property row from one ranged modifier gives no range", () => {
+    const { item, stats } = filters(SpectreIncSpirit.rawText);
+    const filter = stats.find((f) => f.statRef === "Spirit: #%")!;
+
+    expect(filter.sources[0].contributes?.min).toBe(51);
+    expect(tierRange(filter, item)).toBeUndefined();
+  });
+
+  it("an implicit row has no tier, so no range and no letter", () => {
+    const item = parseClipboard(RareWithImplicit.rawText)._unsafeUnwrap();
+    const filter = createPresets(item, createTestCreateOptions())
+      .presets.flatMap((preset) => preset.stats)
+      .find((f) => f.tag === FilterTag.Implicit)!;
+
+    expect(filter.sources[0].contributes?.min).toBe(7);
+    expect(tierRange(filter, item)).toBeUndefined();
+    expect(affixOf(filter)).toBeUndefined();
+  });
+
+  it("a corrupted modifier gives no letter", () => {
+    const { filter } = find(RARE_BOW, "# to Accuracy Rating");
+    const [source] = filter.sources;
+    const corrupted = {
+      ...filter,
+      sources: [
+        {
+          ...source,
+          modifier: {
+            ...source.modifier,
+            info: { ...source.modifier.info, generation: "corrupted" as const },
+          },
+        },
+      ],
+    };
+
+    expect(affixOf(corrupted)).toBeUndefined();
+  });
+
+  it("float noise is dropped from the bounds", () => {
+    const { item, filter } = find(RARE_BOW, "# to Accuracy Rating");
+    const [source] = filter.sources;
+    const noisy = {
+      ...filter,
+      sources: [
+        { ...source, contributes: { value: 0.5, min: 0.1 + 0.2, max: 0.7 } },
+      ],
+    };
+
+    expect(tierRange(noisy, item)?.text).toBe("0.3–0.7");
   });
 
   it("a two-value stat gives no range", () => {

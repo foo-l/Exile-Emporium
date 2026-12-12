@@ -235,14 +235,77 @@ describe("OCR item text", () => {
     const item = parseOcr(
       RARE_BOW_TOOLTIP.replace(
         "15% increased Light Radius",
-        "15% increased Liqht Radlus",
+        "15% increased Lqxt Rodlvs",
       ),
     );
 
     expect(item.statsByType).toHaveLength(4);
     expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
-      "15% increased Liqht Radlus",
+      "15% increased Lqxt Rodlvs",
     ]);
+  });
+
+  it("corrects misread letters in a modifier from the modifier data", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "15% INCREASED LIQHT RADLUS",
+      ).replace("+57 to Accuracy Rating", "+57 T0 ACCURACY RAT1NG"),
+    );
+
+    expect(statRefs(item)).toEqual(BOW_STATS);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("does not correct a modifier whose value was not read", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "increased Liqht Radius",
+      ),
+    );
+
+    expect(item.unknownModifiers.map((mod) => mod.text)).toEqual([
+      "increased Liqht Radius",
+    ]);
+  });
+
+  it("corrects a misread base type, property name and marks stuck to words", () => {
+    const draft = findItemInOcrText(
+      [
+        "CORRUPTION SHROUD",
+        "\u2018FUR PLATF)",
+        "BopDy ARMOUR",
+        "ARM0UR: 110",
+        "REQUIRES: 10 STRENGTH",
+        "* GRANTS SKIT: SHRAPNEL TRAP",
+        "+23 TO ARMOUR",
+        "PHYSICAL DAMAGE 1S PINNING",
+      ].join("\n"),
+    )!;
+
+    expect(draft.rarity).toBe(ItemRarity.Rare);
+    expect(draft.text.split("\n")).toEqual([
+      "CORRUPTION SHROUD",
+      "Fur Plate",
+      "BopDy ARMOUR",
+      "Armour: 110",
+      "Requires: 10 Strength",
+      "Grants Skill: SHRAPNEL TRAP",
+      "+23 to Armour",
+      "Physical Damage is Pinning",
+    ]);
+  });
+
+  it("finds a magic item whose base type has a mark stuck to it", () => {
+    const draft = findItemInOcrText(
+      ["HALE \u2018FUR PLATE)", "ARMOUR: 110", "+23 TO MAXIMUM LIFE"].join(
+        "\n",
+      ),
+    )!;
+
+    expect(draft.rarity).toBe(ItemRarity.Magic);
+    expect(parseOcr(draft.text).info.refName).toBe("Fur Plate");
   });
 
   it("parses the item when the requirements are misread", () => {

@@ -35,6 +35,8 @@ Up to 0.17.0-beta.3 every screen read stopped at the review first, and that wind
 
 The game draws tooltips in small capitals, so the text comes back in capitals, often with marks of the background beside a line. The app compares names, properties and modifiers without regard to case, leaves such marks out, and shows the lines as the game would copy them.
 
+Misread characters are corrected from the game data. A modifier, a property name or a base type that differs from exactly one text of the data in one character (two for a text of 16 characters or more) is replaced by that text; a property name may differ in one character more. A digit inside a word is read as the letter it looks like (`T0` as `TO`, `1S` as `IS`). Texts under 8 characters are not corrected, numbers are never changed, and a misread base type is looked for only when no item name was read exactly. Check the lines under **Review text** when a result looks wrong.
+
 Limits of the text conversion:
 
 - Gems are not located automatically.

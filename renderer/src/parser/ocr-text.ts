@@ -42,6 +42,17 @@ const STAT_VALUE = /([+-]?(?:#|\d+(?:\.\d+)?))/;
 const HAS_WORD = /\p{L}{3}/u;
 // Marks tried as not part of a modifier, on each side of its line.
 const MAX_STRIPPED_WORDS = 3;
+// Misread characters allowed when a text is compared with the game data.
+const maxMisread = (length: number) => (length < 8 ? 0 : length < 16 ? 1 : 2);
+// Answers kept for texts already compared with the game data.
+const REMEMBERED_TEXTS = 16384;
+// Letters that OCR reads as digits inside a word.
+const DIGIT_AS_LETTER: Record<string, string> = {
+  0: "o",
+  1: "i",
+  5: "s",
+  8: "b",
+};
 const STAT_TYPES = [
   ModifierType.Explicit,
   ModifierType.Implicit,
@@ -73,9 +84,29 @@ interface BodyLine {
  */
 export function findItemInOcrText(ocrText: string): OcrItemDraft | undefined {
   const lines = toLines(ocrText).filter((line) => HAS_WORD.test(line));
+  // a name with misread letters counts only when no name was read exactly
+  const best =
+    bestCandidate(lines, (name, names) => names.get(name)) ??
+    bestCandidate(lines, nearest);
+  if (!best) return undefined;
+
+  return {
+    text: [...best.header.lines, ...best.body.map((line) => line.text)].join(
+      "\n",
+    ),
+    rarity: best.header.rarity,
+  };
+}
+
+type NameLookup = (
+  name: string,
+  names: Map<string, string>,
+) => string | undefined;
+
+function bestCandidate(lines: string[], lookup: NameLookup) {
   let best:
     { header: Header; body: BodyLine[]; recognized: number } | undefined;
-  for (const header of findHeaders(lines)) {
+  for (const header of findHeaders(lines, lookup)) {
     const bodyStart = header.start + header.lines.length;
     const body = classifyBody(
       lines.slice(bodyStart, bodyStart + MAX_TOOLTIP_LINES),
@@ -106,14 +137,7 @@ export function findItemInOcrText(ocrText: string): OcrItemDraft | undefined {
       best = { header, body: body.slice(0, kept), recognized };
     }
   }
-  if (!best) return undefined;
-
-  return {
-    text: [...best.header.lines, ...best.body.map((line) => line.text)].join(
-      "\n",
-    ),
-    rarity: best.header.rarity,
-  };
+  return best;
 }
 
 /**
@@ -130,9 +154,9 @@ export function createClipboardFromOcr(
     rarity === ItemRarity.Rare || rarity === ItemRarity.Unique ? 2 : 1;
   if (headerLength === 1 && lines.length > 1) {
     // a line of other text above a normal item was taken for a rare name
-    const bases = lowerCaseIndex(ITEM_NS_NAMES);
-    const base = bases.get(lines[1].toLowerCase());
-    if (base && !bases.has(lines[0].toLowerCase())) {
+    const bases = nameIndex(ITEM_NS_NAMES);
+    const base = bases.get(nameKey(lines[1]));
+    if (base && !bases.has(nameKey(lines[0]))) {
       lines = [base, ...lines.slice(2)];
     }
   }
@@ -170,27 +194,151 @@ function toLines(text: string): string[] {
     .filter(Boolean);
 }
 
-const lowerCaseIndexes = new WeakMap<
-  () => Iterable<string>,
-  Map<string, string>
->();
+const nameIndexes = new WeakMap<() => Iterable<string>, Map<string, string>>();
+
+const wordKey = (word: string) =>
+  word.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
+/** A name in lower case, without the marks OCR sticks to the ends of words. */
+const nameKey = (text: string) =>
+  text.split(" ").map(wordKey).filter(Boolean).join(" ");
 
 // The tooltip header is drawn in small caps, which OCR reads as upper case.
 // Each name list scans the item data, so its index is built once per list;
 // loading another language replaces the list functions and so the indexes.
-function lowerCaseIndex(names: () => Iterable<string>): Map<string, string> {
-  let index = lowerCaseIndexes.get(names);
+function nameIndex(names: () => Iterable<string>): Map<string, string> {
+  let index = nameIndexes.get(names);
   if (!index) {
     index = new Map();
-    for (const name of names()) index.set(name.toLowerCase(), name);
-    lowerCaseIndexes.set(names, index);
+    for (const name of names()) index.set(nameKey(name), name);
+    nameIndexes.set(names, index);
   }
   return index;
 }
 
-function* findHeaders(lines: string[]): Generator<Header> {
-  const bases = lowerCaseIndex(ITEM_NS_NAMES);
-  const uniques = lowerCaseIndex(UNIQUE_NS_NAMES);
+let distanceRows = [new Uint16Array(64), new Uint16Array(64)];
+
+/**
+ * The edit distance of two texts, or undefined when it is above `max`. Only
+ * the cells within `max` of the diagonal are computed: this runs for every
+ * known text of a similar length.
+ */
+function editDistance(a: string, b: string, max: number): number | undefined {
+  if (Math.abs(a.length - b.length) > max) return undefined;
+  if (distanceRows[0].length <= b.length) {
+    distanceRows = [
+      new Uint16Array(b.length * 2),
+      new Uint16Array(b.length * 2),
+    ];
+  }
+  let [previous, row] = distanceRows;
+  const far = max + 1;
+  for (let j = 0; j <= Math.min(max, b.length); j += 1) previous[j] = j;
+  if (max < b.length) previous[max + 1] = far;
+  for (let i = 1; i <= a.length; i += 1) {
+    const from = Math.max(1, i - max);
+    const to = Math.min(b.length, i + max);
+    row[from - 1] = from === 1 ? i : far;
+    let least = row[from - 1];
+    for (let j = from; j <= to; j += 1) {
+      row[j] = Math.min(
+        previous[j] + 1,
+        row[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+        far,
+      );
+      if (row[j] < least) least = row[j];
+    }
+    if (least > max) return undefined;
+    if (to < b.length) row[to + 1] = far;
+    [previous, row] = [row, previous];
+  }
+  return previous[b.length] <= max ? previous[b.length] : undefined;
+}
+
+const count = (text: string, char: string) => text.split(char).length - 1;
+
+interface Known {
+  key: string;
+  text: string;
+  values: number;
+}
+const knownByLength = new WeakMap<Map<string, string>, Map<number, Known[]>>();
+const nearestKnown = new WeakMap<
+  Map<string, string>,
+  Map<string, string | undefined>
+>();
+
+// Only texts of nearly the same length can be a misreading of each other.
+function byLength(known: Map<string, string>): Map<number, Known[]> {
+  let lengths = knownByLength.get(known);
+  if (!lengths) {
+    lengths = new Map();
+    for (const [key, text] of known) {
+      const entry = { key, text, values: count(key, "#") };
+      const sameLength = lengths.get(key.length);
+      if (sameLength) sameLength.push(entry);
+      else lengths.set(key.length, [entry]);
+    }
+    knownByLength.set(known, lengths);
+  }
+  return lengths;
+}
+
+/**
+ * The known text that `key` is a misreading of: the one nearest to it within
+ * `misread` characters, when no other is as near. A value is never taken for
+ * a letter, so both have the same number of "#".
+ */
+function nearest(
+  key: string,
+  known: Map<string, string>,
+  misread = maxMisread(key.length),
+): string | undefined {
+  if (!misread) return undefined;
+  let cache = nearestKnown.get(known);
+  if (!cache) nearestKnown.set(known, (cache = new Map()));
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size >= REMEMBERED_TEXTS) cache.clear();
+
+  const lengths = byLength(known);
+  const values = count(key, "#");
+  let best: { text: string; distance: number } | undefined;
+  let tie = false;
+  let max = misread;
+  for (let length = key.length - misread; length <= key.length + misread;) {
+    for (const candidate of lengths.get(length++) ?? []) {
+      if (candidate.values !== values) continue;
+      const distance = editDistance(key, candidate.key, max);
+      if (distance === undefined) continue;
+      if (best && distance === best.distance) {
+        tie ||= candidate.text !== best.text;
+      } else {
+        best = { text: candidate.text, distance };
+        tie = false;
+        max = distance;
+      }
+    }
+  }
+  const found = tie ? undefined : best?.text;
+  cache.set(key, found);
+  return found;
+}
+
+/** The line with the digits inside its words read as letters: "T0", "RAT1NG". */
+const digitsAsLetters = (line: string) =>
+  line
+    .split(" ")
+    .map((word) =>
+      /\p{L}/u.test(word)
+        ? word.replace(/[0158]/g, (digit) => DIGIT_AS_LETTER[digit])
+        : word,
+    )
+    .join(" ");
+
+function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
+  const bases = nameIndex(ITEM_NS_NAMES);
+  const uniques = nameIndex(UNIQUE_NS_NAMES);
   const hasRarity = (base: string) => {
     const category = ITEM_BY_TRANSLATED("ITEM", base)?.[0].craftable?.category;
     return category != null && HAS_RARITY.has(category);
@@ -198,8 +346,7 @@ function* findHeaders(lines: string[]): Generator<Header> {
 
   for (const [i, line] of lines.entries()) {
     const base =
-      bases.get(line.toLowerCase()) ??
-      bases.get(withoutMarks(line).toLowerCase());
+      bases.get(nameKey(line)) ?? lookup(nameKey(withoutMarks(line)), bases);
     if (!base) continue;
     if (!hasRarity(base)) {
       yield { start: i, lines: [base] };
@@ -209,7 +356,7 @@ function* findHeaders(lines: string[]): Generator<Header> {
     const name = nameLine && (withoutMarks(nameLine) || nameLine);
     const unique =
       nameLine &&
-      (uniques.get(nameLine.toLowerCase()) ?? uniques.get(name!.toLowerCase()));
+      (uniques.get(nameKey(nameLine)) ?? lookup(nameKey(name!), uniques));
     if (unique) {
       yield { start: i - 1, lines: [unique, base], rarity: ItemRarity.Unique };
     } else if (name) {
@@ -225,13 +372,15 @@ function* findHeaders(lines: string[]): Generator<Header> {
   // shortcut: needs spaces between words, so not Japanese or Chinese names.
   for (const [i, line] of lines.entries()) {
     const words = line.split(" ");
+    const keys = words.map(wordKey);
     for (let length = words.length - 1; length > 0; length -= 1) {
       for (let start = 0; start + length <= words.length; start += 1) {
-        const base = bases.get(
-          words
+        const base = lookup(
+          keys
             .slice(start, start + length)
-            .join(" ")
-            .toLowerCase(),
+            .filter(Boolean)
+            .join(" "),
+          bases,
         );
         if (!base || !hasRarity(base)) continue;
         const name = [
@@ -285,21 +434,55 @@ const titleCase = (text: string) =>
     return word[0].toUpperCase() + word.slice(1);
   });
 
+const labelIndexes = new WeakMap<
+  object,
+  { prefixes: Map<string, string>; markers: Map<string, string> }
+>();
+
 // Property names and markers as the game copies them, by their lower case.
-// shortcut: built from the client strings on each call, about 200 short
-// strings; index them like the names if a profile shows this.
-function knownLabels(): { prefixes: string[]; markers: string[] } {
-  const prefixes = Object.values(_$).filter(
-    (value): value is string =>
-      typeof value === "string" && value.endsWith(": "),
-  );
-  const markers = [
-    _$.CORRUPTED,
-    _$.DOUBLE_CORRUPTED,
-    _$.MIRRORED,
-    _$.SANCTIFIED,
-  ];
-  return { prefixes, markers };
+// Loading another language replaces the client strings, and so the index.
+function knownLabels() {
+  let index = labelIndexes.get(_$);
+  if (!index) {
+    const byLowerCase = (texts: string[]) =>
+      new Map(texts.map((text) => [text.toLowerCase(), text]));
+    index = {
+      prefixes: byLowerCase(
+        Object.values(_$).filter(
+          (value): value is string =>
+            typeof value === "string" && value.endsWith(": "),
+        ),
+      ),
+      markers: byLowerCase([
+        _$.CORRUPTED,
+        _$.DOUBLE_CORRUPTED,
+        _$.MIRRORED,
+        _$.SANCTIFIED,
+      ]),
+    };
+    labelIndexes.set(_$, index);
+  }
+  return index;
+}
+
+/** The line with its misread property name replaced by the known one. */
+function withKnownLabel(line: string): string | undefined {
+  const at = line.indexOf(":");
+  if (at === -1) return undefined;
+  const { prefixes } = knownLabels();
+  const words = withoutMarks(line.slice(0, at)).toLowerCase().split(" ");
+  // the name is the last words before the colon; marks may stand before it
+  for (let start = 0; start < words.length; start += 1) {
+    const name = `${words.slice(start).join(" ")}: `;
+    // property names are few and end with a colon: one more misreading is safe
+    const misread = maxMisread(name.length) + 1;
+    const label =
+      prefixes.get(digitsAsLetters(name)) ??
+      nearest(name, prefixes, misread) ??
+      nearest(digitsAsLetters(name), prefixes, misread);
+    if (label) return label + line.slice(at + 1).trim();
+  }
+  return undefined;
 }
 
 /**
@@ -309,14 +492,31 @@ function knownLabels(): { prefixes: string[]; markers: string[] } {
  * the marks around it; other lines are returned unchanged.
  */
 function restoreCase(line: string, marks = true): string {
+  // every candidate item name classifies the lines below it again
+  const index = statCaseIndex();
+  let cache = restoredLines.get(index);
+  if (!cache) restoredLines.set(index, (cache = new Map()));
+  const key = `${marks}\n${line}`;
+  let restored = cache.get(key);
+  if (restored === undefined) {
+    if (cache.size >= REMEMBERED_TEXTS) cache.clear();
+    cache.set(key, (restored = restoreLineCase(line, marks)));
+  }
+  return restored;
+}
+
+// Keyed by the modifier index, which a language change replaces.
+const restoredLines = new WeakMap<object, Map<string, string>>();
+
+function restoreLineCase(line: string, marks: boolean): string {
   const lower = line.toLowerCase();
   const { prefixes, markers } = knownLabels();
-  const marker = markers.find((text) => text.toLowerCase() === lower);
+  const marker = markers.get(lower) ?? nearest(nameKey(line), markers);
   if (marker) return marker;
 
   let prefix: { text: string; at: number } | undefined;
-  for (const text of prefixes) {
-    const at = lower.indexOf(text.toLowerCase());
+  for (const [key, text] of prefixes) {
+    const at = lower.indexOf(key);
     if (at === -1) continue;
     if (
       !prefix ||
@@ -338,9 +538,21 @@ function restoreCase(line: string, marks = true): string {
     return prefix.text + words.join(" ");
   }
 
+  const labelled = withKnownLabel(line);
+  if (labelled) return restoreCase(labelled, marks);
+
   if (_$.UNIDENTIFIED.test(titleCase(line))) return titleCase(line);
 
-  return restoreStatCase(line, marks) ?? line;
+  // as read first; then with the misreadings the modifier data can correct
+  const index = statCaseIndex();
+  const asLetters = digitsAsLetters(line);
+  return (
+    restoreStatCase(line, marks, (key) => index.get(key)) ??
+    restoreStatCase(asLetters, marks, (key) => index.get(key)) ??
+    restoreStatCase(line, marks, (key) => nearest(key, index)) ??
+    restoreStatCase(asLetters, marks, (key) => nearest(key, index)) ??
+    line
+  );
 }
 
 const statCaseIndexes = new WeakMap<object, Map<string, string>>();
@@ -377,9 +589,13 @@ function statCaseIndex(): Map<string, string> {
 /**
  * A modifier line as the game copies it, with the values of the line. With
  * `marks`, up to MAX_STRIPPED_WORDS marks on each side are left out.
+ * `lookup` finds the modifier text for the line's text with "#" for values.
  */
-function restoreStatCase(line: string, marks: boolean): string | undefined {
-  const index = statCaseIndex();
+function restoreStatCase(
+  line: string,
+  marks: boolean,
+  lookup: (key: string) => string | undefined,
+): string | undefined {
   const words = line.split(" ");
   const isMark = (word: string) => !HAS_WORD.test(word);
   const limit = (count: number) =>
@@ -396,12 +612,12 @@ function restoreStatCase(line: string, marks: boolean): string | undefined {
       const after = stripped - before;
       if (after > maxAfter) continue;
       const text = words.slice(before, words.length - after).join(" ");
-      const copied = index.get(statKey(text));
+      const copied = lookup(statKey(text));
       if (!copied) continue;
-      const values = text.split(STAT_VALUE);
+      const values = text.split(STAT_VALUE).filter((_, i) => i % 2);
       return copied
         .split(STAT_VALUE)
-        .map((part, i) => (i % 2 ? values[i] : part))
+        .map((part, i) => (i % 2 ? values[(i - 1) / 2] : part))
         .join("");
     }
   }

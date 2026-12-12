@@ -241,7 +241,7 @@ Nothing in this fork has been tried on Linux. These reports are from the upstrea
 
 ## Trade site request failed: Unexpected token ... is not valid JSON
 
-![invalid-json](/images/jsonError.png)
+![The price check error Trade site request failed: Unexpected token, is not valid JSON, with Retry and Browser buttons](/images/jsonError.png)
 
 Newer versions show [The trade site sent a web page instead of data](#the-trade-site-sent-a-web-page-instead-of-data) instead of this message.
 

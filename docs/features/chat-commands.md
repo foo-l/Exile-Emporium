@@ -8,7 +8,7 @@ Each command has a text, a hotkey and a **press Enter** switch. With the switch 
 
 A new install has `/hideout` on `F5` and `/exit` on `F9`, and four more commands without a hotkey. The screenshot shows hotkeys a user added; it is from an older version that did not have the chat key setting.
 
-![Chat Commands](/images/ChatMacros.png)
+![The Chat settings page with six chat commands, such as /hideout, each with a hotkey](/images/ChatMacros.png)
 
 **Key that opens chat in game**, at the top of the page, must match your chat key in the game. It is `Enter` by default.
 

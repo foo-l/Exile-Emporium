@@ -5,17 +5,52 @@
   >
     <div class="bg-gray-900 px-4 py-1 text-center">{{ itemName }}</div>
     <div class="flex items-center gap-1 bg-gray-900 py-1">
-      <button class="btn flex-1" @click="openWiki">wiki</button>
-      <button class="btn flex-1" @click="openPoedb">poedb</button>
-      <button class="btn flex-1" @click="openFilterBlade">filter</button>
-      <button v-if="showCoE" class="btn flex-1" @click="openCoE">CoE</button>
+      <button
+        class="btn flex-1"
+        :title="titles.wiki"
+        :aria-label="titles.wiki"
+        @click="openWiki"
+      >
+        wiki
+      </button>
+      <button
+        class="btn flex-1"
+        :title="titles.poedb"
+        :aria-label="titles.poedb"
+        @click="openPoedb"
+      >
+        poedb
+      </button>
+      <button
+        class="btn flex-1"
+        :title="titles.filter"
+        :aria-label="titles.filter"
+        @click="openFilterBlade"
+      >
+        filter
+      </button>
+      <button
+        v-if="showCoE"
+        class="btn flex-1"
+        :title="titles.coe"
+        :aria-label="titles.coe"
+        @click="openCoE"
+      >
+        CoE
+      </button>
       <i class="fa-solid fa-ellipsis-vertical text-gray-600"></i>
-      <button class="btn flex-1 whitespace-nowrap" @click="stashSearch">
+      <button
+        class="btn flex-1 whitespace-nowrap"
+        :title="titles.stash"
+        @click="stashSearch"
+      >
         {{ t("item.find_in_stash") }}
       </button>
       <button
         v-if="showPrice"
         class="btn flex-1 whitespace-nowrap"
+        :title="titles.price"
+        :aria-label="titles.price"
         @click="findByPrice"
       >
         <i class="fas fa-dollar text-xs" />
@@ -41,13 +76,31 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ParsedItem } from "@/parser";
 import { itemIsModifiable } from "@/parser";
+import { AppConfig } from "@/web/Config";
 import * as actions from "./hotkeyable-actions";
+import { withKey } from "./hotkey-title";
+import type { ItemCheckWidget } from "./widget";
 
 const props = defineProps<{
   item: ParsedItem;
 }>();
 
 const { t } = useI18n();
+
+const titles = computed(() => {
+  const keys = AppConfig<ItemCheckWidget>("item-check")!;
+  return {
+    wiki: withKey(t("item.open_on_wiki"), keys.wikiKey),
+    poedb: withKey(t("item.open_on_poedb"), keys.poedbKey),
+    filter: withKey(t("item.open_on_filterblade"), keys.filterBladeKey),
+    coe: withKey(t("item.open_on_craftofexile"), keys.craftOfExileKey),
+    // the button has a text; the title only adds the key
+    stash: keys.stashSearchKey
+      ? withKey(t("item.find_in_stash"), keys.stashSearchKey)
+      : undefined,
+    price: withKey(t("item.find_same_priced"), keys.samePricedKey),
+  };
+});
 
 function stashSearch() {
   actions.findSimilarItems(props.item);

@@ -92,6 +92,7 @@
     "augment_sockets": "ソケット: {0}",
     "sentinel_charge": "チャージ: {0}",
     "find_in_stash": "スタッシュで見つける",
+    "find_same_priced": "価格メモでスタッシュから見つける、または価格メモと名前で見つける",
     "parse_error": "このテキストをアイテムとして読み取れませんでした",
     "parse_error_help": "アイテムにカーソルを合わせたまま、もう一度アイテムのホットキーを押してください。それでも失敗する場合は GitHub で報告してください。",
     "unknown": "不明なアイテム",
@@ -99,6 +100,8 @@
     "identification": "\"{0}\" ベースタイプの未識別ユニークアイテムの価格を確認しようとしています。どれですか？",
     "open_on_wiki": "Wikiでアイテムを開く",
     "open_on_poedb": "PoEDBでアイテムを開く",
+    "open_on_craftofexile": "Craft of Exileでベースアイテムを開く",
+    "open_on_filterblade": "FilterBladeでアイテムを開く",
     "info": "アイテム情報",
     "corrupted": "コラプト",
     "not_corrupted": "非コラプト",
@@ -269,7 +272,8 @@
   "widget_menu": {
     "add": "ウィジェットを追加…",
     "always_show": "アクティブなウィジェット用ボタンを表示",
-    "price_check": "価格チェック (Ctrl + V)"
+    "price_check": "価格チェック (Ctrl + V)",
+    "paste_item_text": "ここにアイテムのテキストを貼り付け ({0})"
   },
   "stopwatch": {
     "name": "ストップウォッチ",
@@ -302,6 +306,7 @@
     "has_outdated": "一部のステータスの表現が変更されました。設定で危険なマップモッズを確認および更新してください。(すべての古くなったステータスを削除するとこのメッセージは非表示になります)",
     "no_mods": "アイテムに修飾子がありません。",
     "profile": "プロフィール",
+    "mark_hint": "クリックでマークを切り替え：危険、警告、良い、なし",
     "search_selected": "選択のみ",
     "search_stat_col": "スタット (見つかった数: {0})",
     "new_mods_icon": "新しいモッズのアイコンを表示",
@@ -455,5 +460,11 @@
     "tip_27": "ログは設定の\"Debug\"タブで確認できます",
     "tip_28": "設定でリーグを変更できます",
     "tip_29": "設定でカスタムチャットコマンドのホットキーを追加できます"
+  },
+  "leveling": {
+    "enable_read_client_logs": "経験値を追跡するには、設定 > 一般 で Client.txt の読み取りをオンにしてください",
+    "exp_numbers_help": "あなたのレベル、このエリアで得られる経験値、そして低レベルペナルティを避けられる最低レベルを何レベル上回っているか（0または1が最適）",
+    "level_input": "キャラクターのレベル",
+    "open_settings": "設定 > 一般 を開く"
   }
 }

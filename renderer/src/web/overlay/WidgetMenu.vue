@@ -67,7 +67,7 @@
           class="block w-72 resize-y rounded bg-gray-700 px-2 py-1.5"
           rows="3"
           spellcheck="false"
-          :placeholder="t(':paste_item_text')"
+          :placeholder="t(':paste_item_text', [pasteKey])"
           @keydown.ctrl.enter.prevent="handleItemPaste"
           @keydown.meta.enter.prevent="handleItemPaste"
         ></textarea>
@@ -102,6 +102,7 @@ import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
 import { createManualItemTextPayload } from "./manual-item-text";
+import { pasteShortcut } from "./paste-shortcut";
 
 // widgets that have an icon for a title and no trNameKey of their own
 const ICON_ONLY_NAME_KEYS: Record<string, string> = {
@@ -218,6 +219,7 @@ export default defineComponent({
       },
       manualItemText,
       manualItemTextElement,
+      pasteKey: pasteShortcut(navigator.userAgent),
     };
   },
 });

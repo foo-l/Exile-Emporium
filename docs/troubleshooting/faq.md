@@ -41,7 +41,7 @@ title: FAQ
 
 - **Some items cannot be price checked.**
 
-  The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The other ways are the [experimental OCR fallback](/features/ocr), or typing the item text into the **Paste the item text here (Ctrl + V)** box in the overlay's widget menu.
+  The app reads the text the game copies. If the game copies nothing for an item (paste into a text editor to check), the app cannot read it through the clipboard. The other ways are the [experimental OCR fallback](/features/ocr), or typing the item text into the **Paste the item text here** box (it names Ctrl + V, or Cmd + V on macOS) in the overlay's widget menu.
 
 - **The window header says "No price data". Is something broken?**
 

@@ -93,6 +93,7 @@
     "augment_sockets": "插槽：{0}",
     "sentinel_charge": "充能：{0}",
     "find_in_stash": "在倉庫中尋找",
+    "find_same_priced": "依價格備註在倉庫中尋找，或依價格備註和名稱尋找",
     "parse_error": "無法將此文字辨識為物品",
     "parse_error_help": "請在游標位於物品上時再按一次物品快捷鍵。若持續失敗，請在 GitHub 上回報。",
     "unknown": "未知物品",
@@ -137,7 +138,8 @@
     "has_elemental_fire_affix": "火焰",
     "has_elemental_cold_affix": "冰冷",
     "has_elemental_lightning_affix": "閃電",
-    "open_on_craftofexile": "已褻瀆",
+    "open_on_craftofexile": "在 Craft of Exile 上開啟基底物品",
+    "open_on_filterblade": "在 FilterBlade 上開啟物品",
     "not_sanctified": "未聖化",
     "ascendancy_points": "天賦：{0}",
     "mod_desecrated": "已褻瀆",
@@ -297,7 +299,8 @@
   "widget_menu": {
     "add": "添加小工具…",
     "always_show": "顯示活躍小工具的按鈕",
-    "price_check": "價格檢查 (Ctrl + V)"
+    "price_check": "價格檢查 (Ctrl + V)",
+    "paste_item_text": "在此貼上物品文字 ({0})"
   },
   "stopwatch": {
     "name": "秒錶",
@@ -330,6 +333,7 @@
     "has_outdated": "某些屬性的措辭已更改。檢查並在設置中更新危險地圖詞綴。（此消息將在移除所有過期屬性後隱藏）",
     "no_mods": "物品沒有詞綴。",
     "profile": "配置文件",
+    "mark_hint": "點擊切換標記：危險、警告、良好、無",
     "search_selected": "僅搜索選中的",
     "search_stat_col": "屬性（找到：{0}）",
     "new_mods_icon": "顯示新詞綴圖標",
@@ -501,10 +505,13 @@
   },
   "leveling": {
     "name": "升級",
-    "enable_read_client_logs": "升級小工具需要允許讀取客戶端日誌",
+    "enable_read_client_logs": "在 設置 > 一般 中開啟讀取 Client.txt 以追蹤經驗值",
     "exp_tracking": "經驗值追蹤器",
+    "level_input": "你的角色等級",
+    "open_settings": "開啟 設置 > 一般",
     "show_exp": "顯示經驗值獲取率",
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",
+    "exp_numbers_help": "你的等級、在此區域獲得的經驗值，以及你比避免等級過低懲罰的最低等級高出幾級（0 或 1 最佳）",
     "exp_inspire": "根據： ",
     "exp_astrict": "*當角色等級高於 95 級、怪物等級高於 70 級，或是在某些情況下經驗值倍率並非 100% 時，顯示的經驗值獲取比例可能尚未經過完整測試，數值僅供參考，未必完全精確。"
   }

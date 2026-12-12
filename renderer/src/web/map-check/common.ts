@@ -33,6 +33,13 @@ export function decisionHasColor(decisionSet: string, profileName: number) {
   return decisionSet[idx] !== "-" && decisionSet[idx] !== "s";
 }
 
+/** Whether any modifier carries a mark in the shown profile. */
+export function hasMark(config: MapCheckConfig): boolean {
+  return config.selectedStats.some(({ decision }) =>
+    decisionHasColor(decision, config.profile),
+  );
+}
+
 export function nextDecision(current: string): string {
   switch (current) {
     case "d":

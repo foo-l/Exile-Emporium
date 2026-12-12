@@ -1,6 +1,10 @@
 <template>
   <div class="flex">
-    <button @click="handleClick" :class="[$style.cycleBtn, btnStyle().bg]">
+    <button
+      @click="handleClick"
+      :class="[$style.cycleBtn, btnStyle().bg]"
+      :title="t('map_check.mark_hint')"
+    >
       <i class="w-4 shrink-0 text-center" :class="btnStyle().icon" />
       <ItemModifierText :text="stat.matcher" :roll="stat.roll" />
     </button>
@@ -12,6 +16,7 @@
 
 <script setup lang="ts">
 import { computed, useCssModule } from "vue";
+import { useI18n } from "vue-i18n";
 import { PreparedStat } from "./prepare-map-stats";
 import { nextDecision, decisionCreate, type MapCheckConfig } from "./common.js";
 
@@ -22,6 +27,7 @@ const props = defineProps<{
   config: MapCheckConfig;
 }>();
 
+const { t } = useI18n();
 const $style = useCssModule();
 
 const entry = computed(() =>

@@ -93,6 +93,7 @@
     "augment_sockets": "Châsses : {0}",
     "sentinel_charge": "Charge : {0}",
     "find_in_stash": "Rechercher dans le coffre",
+    "find_same_priced": "Rechercher dans le coffre par note de prix, ou par note de prix et nom",
     "find_same_price": "Filtrer par",
     "find_same_price_type": "Filtrer par :",
     "price": "Prix uniquement",
@@ -105,6 +106,7 @@
     "open_on_wiki": "Ouvrir l'objet sur le wiki",
     "open_on_poedb": "Ouvrir l'objet sur PoEDB",
     "open_on_craftofexile": "Ouvrir l'objet de base sur Craft of Exile",
+    "open_on_filterblade": "Ouvrir l'objet sur FilterBlade",
     "info": "Infos de l'objet",
     "corrupted": "Corrompu",
     "not_corrupted": "Non corrompu",
@@ -297,7 +299,8 @@
   "widget_menu": {
     "add": "ajouter un widget…",
     "always_show": "Afficher le bouton pour les widgets actifs",
-    "price_check": "Vérifier le prix (Ctrl + V)"
+    "price_check": "Vérifier le prix (Ctrl + V)",
+    "paste_item_text": "Collez ici le texte de l'objet ({0})"
   },
   "stopwatch": {
     "name": "Chronomètre",
@@ -335,6 +338,7 @@
     "has_outdated": "La formulation de certaines statistiques a changé. Vérifiez et mettez à jour les mods de carte dangereux dans les paramètres. (Ce message sera masqué dès que vous aurez supprimé toutes les statistiques obsolètes)",
     "no_mods": "L'objet n'a aucun modificateur.",
     "profile": "Profil",
+    "mark_hint": "Cliquez pour changer la marque : danger, avertissement, bon, aucune",
     "search_selected": "Seulement sélectionné",
     "search_stat_col": "Statistique (trouvé : {0})",
     "new_mods_icon": "Afficher l'icône pour les nouveaux mods",
@@ -518,11 +522,14 @@
   },
   "leveling": {
     "name": "Montée en niveau",
-    "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",
+    "enable_read_client_logs": "Activez la lecture de Client.txt dans Paramètres > Général pour suivre l'expérience",
     "exp_tracking": "Suivi d'expérience",
+    "level_input": "Niveau de votre personnage",
+    "open_settings": "Ouvrir Paramètres > Général",
     "show_exp": "Afficher le pourcentage de gain d'expérience",
     "exp_tracking_help_tldr": "TLDR : essayez de maintenir « Over » à 0 ou 1",
     "exp_tracking_help": "Le widget de suivi de l'expérience affiche votre niveau actuel, le multiplicateur d'expérience actuel et à quel point vous êtes proche d'être sous-niveau. La pénalité d'expérience est appliquée immédiatement si vous êtes sur-niveau et lorsqu'une sous-niveau est de ⌊ niveau/16 + 3 ⌋. « Over » indique de combien de niveaux votre niveau actuel dépasse le bas de la « zone de sécurité ». Généralement 0 ou 1 signifie que vous tuez les monstres du niveau le plus élevé possible sans encourir la pénalité de sous-niveau",
+    "exp_numbers_help": "Votre niveau, l'expérience que vous gagnez dans cette zone et de combien de niveaux vous dépassez le niveau minimal qui évite la pénalité de sous-niveau (0 ou 1 est le mieux)",
     "exp_inspire": "Basé sur ",
     "exp_astrict": "Les pourcentages de gain d'expérience, lorsque vous dépassez le niveau 95 ou que le niveau du monstre dépasse 70, ou potentiellement lorsque vous n'êtes pas à 100 % de gain d'expérience, peuvent ne pas avoir été entièrement testés et être inexacts."
   },

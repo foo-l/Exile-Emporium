@@ -26,6 +26,9 @@
       <div class="px-8 pb-1 text-gray-400">
         {{ t("map_check.mod_count", [mapStats.length]) }}
       </div>
+      <div v-if="!hasMark(config)" class="px-8 pb-1 text-gray-500">
+        {{ t("map_check.mark_hint") }}
+      </div>
       <MapStatButton
         v-for="stat in mapStats"
         :key="stat.matcher + stat.type"
@@ -54,7 +57,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { ItemRarity, ParsedItem } from "@/parser";
 import { prepareMapStats } from "./prepare-map-stats";
-import { type MapCheckConfig, isOutdated } from "./common.js";
+import { type MapCheckConfig, hasMark, isOutdated } from "./common.js";
 
 import MapStatButton from "./MapStatButton.vue";
 import FullscreenImage from "@/web/ui/FullscreenImage.vue";

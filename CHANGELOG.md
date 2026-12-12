@@ -79,6 +79,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Three tips are gone because they described controls the app no longer has: the tier numbering setting, the "Fill Iron" button and a "Pseudo" button that opens the trade site. The tip about keeping the price check open now names the hotkey as the settings do, "Open without auto-hide", in all nine languages that have tips (#235).
 - Settings > Item info no longer shows the note about FilterBlade in languages where the FilterBlade hotkey is not offered (#235).
 - The Russian label of the price check's Hidden toggle read "свойство" (property), and the Traditional Chinese tooltip for Craft of Exile read "已褻瀆" (desecrated); both now say what the control does. Japanese, Korean and Russian got the missing Craft of Exile tooltip (#237).
+- A search you replaced before it was sent, for example by price checking another item or changing a filter, no longer uses up one of the trade site's allowed requests, so the new search no longer waits behind it (#NNN).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

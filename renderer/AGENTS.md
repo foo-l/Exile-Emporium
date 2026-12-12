@@ -108,7 +108,7 @@ Run from the repo root.
 - Library (alpha): off unless `enableAlphas` is on and `alphas` includes `"library"`. Main writes its files only while `libraryAlpha` is on in the host config.
 - Stash search: entry hotkeys become shortcuts only while `enableHotkeys` is on; toggling it calls `pushHostConfig()`.
 - Stopwatch: its hotkeys are `trigger-event` shortcuts with targets `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>`; the widget matches the same strings on `MAIN->CLIENT::widget-action`.
-- Tips are numbered from 1 to `TIP_COUNT` in `help/tips.ts`. A new tip adds `tips.tip_<n>` to `public/data/en/app_i18n.json` and raises `TIP_COUNT`.
+- The tips shown are the numbers in `TIP_IDS` in `help/tips.ts`; number `n` is the key `tips.tip_<n>`. A new tip adds its key to `public/data/en/app_i18n.json` and its number to `TIP_IDS`. A removed tip loses both, in every language, and its number is not used again (`specs/web/tips.test.ts`).
 - Components in `ui/` take text through props and slots; none reads `AppConfig()` or calls `useI18n`.
 - The user docs of these features are in `docs/features/`. Update the page when a feature's behaviour changes.
 

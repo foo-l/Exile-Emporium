@@ -2,7 +2,7 @@
 title: Map Check
 ---
 
-Map check lists the modifiers of a waystone and highlights the ones you have marked. It opens when you press the Item info hotkey on a waystone (also on invitations and Expedition logbooks). Set the hotkey in Settings → Hotkeys, row "Map check" or "Item info": both rows set the same key, and it is unbound by default.
+Map check lists the modifiers of a waystone and highlights the ones you have marked. It opens when you press the Item info hotkey on a waystone (also on invitations and Expedition logbooks). Set the hotkey in Settings → Hotkeys, row "Map check / Item info". It is unbound by default.
 
 ![Map Check](/images/MapCheck.png)
 

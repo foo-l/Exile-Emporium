@@ -42,7 +42,7 @@ export default defineComponent({
     },
     text: {
       type: String,
-      default: "Trade",
+      default: "trade_result.trade",
     },
   },
   setup(props) {

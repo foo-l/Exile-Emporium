@@ -373,3 +373,25 @@ test("the settings window slides in for 0.2 s", async ({ page }) => {
   expect(durations.length).toBeGreaterThan(0);
   expect(durations.every((d) => d === "0.2s")).toBe(true);
 });
+
+test("the Help page steps through the tips and leaves out the dropped ones", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+
+  const header = page.getByText(/^Tip #\d+$/);
+  const next = header.locator("xpath=../following-sibling::button");
+  const previous = header.locator("xpath=../preceding-sibling::button");
+  await expect(header).toHaveText("Tip #1");
+
+  // tip 5 described a setting the app no longer has
+  for (const number of [2, 3, 4, 6]) {
+    await next.click();
+    await expect(header).toHaveText(`Tip #${number}`);
+  }
+  for (const number of [4, 3, 2, 1, 29]) {
+    await previous.click();
+    await expect(header).toHaveText(`Tip #${number}`);
+  }
+});

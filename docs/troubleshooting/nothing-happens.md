@@ -28,8 +28,8 @@ Open the overlay (`Shift + Space` by default), click the cog button, and open **
 
 - Click into the game so that it has focus, then try again.
 - Look for a line about the hotkey being reserved, used twice, or taken by another program. See [Messages only in the log](/troubleshooting/#messages-only-in-the-log).
-- On a Mac, window managers such as Rectangle and Spectacle can hold the same key combination. This is reported for Awakened PoE Trade and has not been tried with this app. Change the key in one of the two programs.
-- On a Mac, Secure Input blocks hotkeys that use no modifier key, or only Shift or Option, in some programs. This is reported for a macOS hotkey library and has not been tried with this app. The default F5, F9 and `Shift + Space` are of that kind; `Ctrl + D` and `Ctrl + Alt + D` are not.
+- On a Mac, window managers such as Rectangle and Spectacle can take the same key combination. Players of Awakened PoE Trade report that quitting Rectangle helped; not tried with this app. Quit the other program, or change the key in one of the two.
+- On a Mac, while another program has Secure Input on, macOS blocks hotkeys that are a single key, Option + a key or Shift + Option + a key. This is reported by developers of other Mac apps and has not been tried with this app. The default `F5` and `F9` are single keys; if they do nothing, add Control to them.
 - Check which window the app chose. With **PoE window title** empty, a `[GameWindow]` line at start names the game it found, or says that it found none, found several, or could not look; it does not show the window title. With a title set, there is no such line. If the app chose the wrong window, or none, set **PoE window title** in **General** to the game window's title and restart the app. If the overlay does not open at all on a Mac, see [If the overlay never appears](/guide/macos#if-the-overlay-never-appears).
 
 **`No item text found` with `clipboard length: 0`** (on Linux: the length of the placeholder). The game copied nothing. Test the game alone:

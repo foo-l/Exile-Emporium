@@ -32,7 +32,7 @@ Steps:
 2. In **System Settings → Privacy & Security → Accessibility**, turn on Exile Emporium. If it is not in the list, unlock the settings and add it with the **+** button.
 3. The app continues once macOS reports the permission. If that does not happen within a minute, the dialog comes back and offers to restart the app.
 
-When the check passes, the app starts and its icon appears in the menu bar. That is what success looks like: the dialog is gone and the icon is there. (Read in `main/src/main.ts`: the menu-bar icon is created only after the permission check.)
+When the app has the permission, the dialog closes and the app's icon appears in the menu bar: that is a successful start. This was read in the code, not seen on a Mac.
 
 If the permission is still missing after one minute, the dialog comes back with the message "Exile Emporium still has no Accessibility permission." It then has three buttons: **Restart**, **Open Accessibility Settings** and **Quit**. **Quit** closes the app.
 
@@ -50,9 +50,9 @@ Once the app runs, its log (Debug page) has a line with how the check ended, for
 
 The app checks the permission only when it starts. If you switch it off while the app runs, the app does not notice and shows no message. Choose **Quit** in the menu of the app's icon in the menu bar and start the app again: the dialog then comes back.
 
-If the app closes by itself right after you turn the switch on, start it again from Applications. This is reported for Exiled Exchange 2 and Awakened PoE Trade and has not been seen with this app. The keyboard library the app uses ends the whole program when its start fails, and the app cannot catch that; this was read in the library's source, not seen.
+If the app closes by itself right after you turn the switch on, start it again from Applications. Closing right after the grant is reported for Exiled Exchange 2 and Awakened PoE Trade and has not been seen with this app. A likely cause, read in the source of the keyboard library the app uses and not seen: when the library fails to start, it ends the whole app.
 
-While the dialog waits, starting the app a second time does nothing: the second copy closes and does not bring the dialog forward. If you cannot see the dialog, look for it among the app's windows, for example with Cmd + Tab; this has not been tried.
+While the dialog waits, starting the app a second time does nothing: the second copy closes at once and does not bring the dialog forward. If you cannot see the dialog, switch to the app with Command + Tab; this has not been tried.
 
 ### If you come from Exiled Exchange 2 or Awakened PoE Trade
 
@@ -73,20 +73,20 @@ Screen Recording is needed for automatic window detection and for [OCR](/feature
 - Hotkeys use the Control key, not Command. `Ctrl + D` means Control + D.
 - The app copies items with Control + C (`Ctrl + C`) by default.
 - Chat commands and stash search paste with Command + V.
-- The price-check window (`Ctrl + D`) closes when you move the mouse away. `Ctrl + Alt + D` opens it so that it stays open; on a Mac that is Control + Option + D, because Electron names the Option key Alt. Not tried on a Mac. See [Quick Start](/guide/quick-start#default-hotkeys).
+- `Ctrl + Alt + D`, the price check that stays open when you move the mouse ([Quick Start](/guide/quick-start#default-hotkeys)), is Control + Option + D: the app's Alt is the Option key. Not tried on a Mac.
 - If a hotkey does nothing, another program may hold the key: see [Nothing happens when I try to price check](/troubleshooting/nothing-happens#find-the-cause).
 
 ## Game display mode
 
-Run the game in Windowed or Windowed Fullscreen, as [Download](/guide/download#requirements) says. For the upstream apps, players report no overlay over a game in full screen, or an overlay on the wrong display. Not tried with this fork on a Mac.
+Use Windowed or Windowed Fullscreen, as [Download](/guide/download#requirements) says. On a Mac, players of the upstream apps also report the overlay on the wrong display. Not tried with this fork.
 
 ## If the overlay never appears
 
-Click the app's icon in the menu bar and choose **Open in Browser**. The app's page opens in your browser with the overlay's menu. Click the cog button, open **General**, set **PoE window title** to the exact title of the game window, save, and restart the app. This is read from the code (`main/src/AppTray.ts`, `renderer/src/web/overlay/OverlayWindow.vue`) and has not been tried on a Mac. The menu entry **Settings/League** does not help here: it only shows a message that tells you to open the overlay in the game.
+Click the app's icon in the menu bar and choose **Open in Browser**. The app's page opens in your browser with the overlay's menu. Click the cog button, open **General**, set **PoE window title** to the exact title of the game window, save, and restart the app. This was read in the code and has not been tried on a Mac. The menu entry **Settings/League** does not help here: it only shows a message that tells you to open the overlay in the game.
 
 ## Game through CrossOver or Wine
 
-Use the macOS package here too, not the Windows build inside CrossOver. Reports for the upstream apps say their Windows build stopped working in CrossOver after Electron 39; it has not been tried with this fork. The macOS package does not run inside CrossOver. Whether it attaches to a game window that CrossOver runs has not been tried.
+Use the macOS package, which runs beside CrossOver, not the Windows build inside it. For the upstream apps, players report that the Windows build stopped working in CrossOver after Electron 39. Neither package has been tried with CrossOver for this fork.
 
 If the item copy fails, check that **Item copy mode** in Settings → General is "Plain (Ctrl + C)", the default. As the setting's hint says, turn on Advanced Mod Descriptions in the game if the copy lacks the full modifier text.
 

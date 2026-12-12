@@ -101,9 +101,15 @@ describe("sendEvent", () => {
 });
 
 describe("onReconnect", () => {
-  it("runs when the socket opens again, not on the first open", () => {
+  it("runs when the socket opens again, not on the first open", async () => {
+    // registered before the first open, as initConfig does
+    vi.resetModules();
+    ({ Host } = await import("@/web/background/IPC"));
     const callback = vi.fn();
     Host.onReconnect(callback);
+    const started = Host.init();
+    socket.opts.onopen();
+    await started;
 
     socket.opts.onclose({ code: 1006 });
     expect(callback).not.toHaveBeenCalled();

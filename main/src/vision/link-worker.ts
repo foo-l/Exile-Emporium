@@ -3,8 +3,13 @@ import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
-import { decodePngToBgra, decodePngToGrayscale, enlargeForOcr } from "./image";
-import { findTooltipLines, parseTsvWords } from "./tooltip";
+import {
+  decodePngToBgra,
+  decodePngToGrayscale,
+  invertImage,
+  type GrayscaleImage,
+} from "./image";
+import { parseTsvWords, readTooltipLines, type OcrWord } from "./tooltip";
 
 let _heistGems: HeistGemFinder;
 let currentLanguage = "";
@@ -33,6 +38,21 @@ async function ensureLanguage(lang: string, binDir: string) {
   }
 }
 
+function readWords(image: GrayscaleImage, pageMode: string): OcrWord[] {
+  // dark text on light, so that Tesseract need not try every line both ways
+  const dark = invertImage(image);
+  Bindings.ocrSetImage(dark.data, dark.width, dark.height, 1);
+  Bindings.tessApi.SetVariable("tessedit_pageseg_mode", pageMode);
+  Bindings.tessApi.SetVariable("tessedit_do_invert", "0");
+  try {
+    Bindings.tessApi.Recognize();
+    return parseTsvWords(Bindings.tessApi.GetTSVText(0));
+  } finally {
+    // the Heist gem lookup shares this Tesseract instance
+    Bindings.tessApi.SetVariable("tessedit_do_invert", "1");
+  }
+}
+
 const WorkerBody = {
   async init(binDir: string) {
     await Bindings.init(binDir);
@@ -53,20 +73,8 @@ const WorkerBody = {
   async recognizeText(png: Uint8Array, lang: string, binDir: string) {
     return await enqueue(async () => {
       await ensureLanguage(lang, binDir);
-      const image = enlargeForOcr(decodePngToGrayscale(png));
-      Bindings.ocrSetImage(image.data, image.width, image.height, 1);
-      Bindings.tessApi.SetVariable("tessedit_pageseg_mode", "3");
-      Bindings.tessApi.Recognize();
       // the tooltip alone when one stands out, otherwise all text of the window
-      const tooltip = findTooltipLines(
-        parseTsvWords(Bindings.tessApi.GetTSVText(0)),
-      );
-      if (tooltip) return tooltip;
-      const text = Bindings.tessApi.GetUTF8Text().trim();
-      return text
-        .split(/\r?\n/)
-        .map((line: string) => line.trim())
-        .filter(Boolean);
+      return readTooltipLines(decodePngToGrayscale(png), readWords);
     });
   },
 };

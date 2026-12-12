@@ -281,7 +281,8 @@ describe("Shortcuts item hotkey", () => {
 
     await h.press();
 
-    expect(h.ocr.updateOptions).toHaveBeenCalledWith("en");
+    // the language of the item read, so that the press that reads does not load it
+    expect(h.ocr.updateOptions).toHaveBeenCalledWith("de");
     expect(h.itemTexts()).toEqual([pressAgain]);
     expect(h.captureScreenshot).not.toHaveBeenCalled();
     expect(h.ocr.recognizeText).not.toHaveBeenCalled();
@@ -303,6 +304,11 @@ describe("Shortcuts item hotkey", () => {
     expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(PNG, "de");
     expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
     expect(h.overlay.assertOverlayActive).toHaveBeenCalledTimes(1);
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^info \[Shortcuts\] Screen read: capture \d+ ms, recognition \d+ ms, \d+ lines$/,
+      ),
+    );
   });
 
   // A fake read that settles 500 ms after the press, later than the real one.

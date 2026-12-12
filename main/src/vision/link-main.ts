@@ -34,7 +34,7 @@ export class OcrWorker {
 
   async findHeistGems(png: Uint8Array, lang: string) {
     const api = await this.start();
-    const transferable = Uint8Array.from(png);
+    const transferable = new Uint8Array(png);
     const result = await api.findHeistGems(
       Comlink.transfer(transferable, [transferable.buffer]),
       lang,
@@ -45,8 +45,8 @@ export class OcrWorker {
 
   async recognizeText(png: Uint8Array, lang: string) {
     const api = await this.start();
-    const transferable = Uint8Array.from(png);
-    return api.recognizeText(
+    const transferable = new Uint8Array(png);
+    return await api.recognizeText(
       Comlink.transfer(transferable, [transferable.buffer]),
       lang,
       this.binDir,

@@ -196,9 +196,10 @@ export class Shortcuts {
     this.screenOcrLanguage = screenOcrLanguage;
     this.clipboard.updateOptions(logKeys);
     // Heist gem recognition remains tied to the app language. Item OCR may use
-    // its independent language override. With OCR off nothing is recognized,
-    // so the worker is not started.
-    if (screenOcrEnabled) this.ocrWorker.updateOptions(this.appOcrLanguage);
+    // its independent language override; it is the common read, so its
+    // language is loaded ahead of the press. With OCR off nothing is
+    // recognized, so the worker is not started.
+    if (screenOcrEnabled) this.ocrWorker.updateOptions(this.screenOcrLanguage);
 
     // Upstream dropped this reservation when it stopped sending the show-mods
     // key. The fork's "advanced" copy mode still sends it, so keep it reserved.
@@ -456,10 +457,15 @@ export class Shortcuts {
     focusOverlay: boolean,
   ): Promise<boolean> {
     try {
+      const started = performance.now();
       const screenshot = await this.poeWindow.captureScreenshot();
+      const captured = performance.now();
       const paragraphs = await this.ocrWorker.recognizeText(
         screenshot,
         this.screenOcrLanguage,
+      );
+      this.logger.write(
+        `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines`,
       );
       if (!paragraphs.length) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");

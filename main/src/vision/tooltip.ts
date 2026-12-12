@@ -1,3 +1,11 @@
+import {
+  cropImage,
+  enlargeImage,
+  isSmallForOcr,
+  type Box,
+  type GrayscaleImage,
+} from "./image";
+
 /** A word as Tesseract reports it: its text and its box in the image. */
 export interface OcrWord {
   text: string;
@@ -55,6 +63,12 @@ const ROW_GAP = 4;
 const MIN_ROWS = 3;
 // Kept around the rows found: marks there are cleaned up by the item finder.
 const MARGIN = { side: 1.5, above: 0.5 };
+// Added around a tooltip found in a small image for the second, enlarged read:
+// the small read misses the name above the properties and rows at the ends.
+// shortcut: measured on four 1920x1080 captures, where a wider area read worse.
+const READ_MARGIN = { side: 2, above: 10, below: 3 };
+// Tesseract page segmentation modes.
+const PAGE = { automatic: "3", column: "4" };
 
 const LETTER = /\p{L}/gu;
 const hasWord = (text: string) => (text.match(LETTER)?.length ?? 0) >= 3;
@@ -128,19 +142,7 @@ function longestRun(rows: Row[], unit: number): Row[] {
   return best;
 }
 
-/**
- * The lines of the item tooltip among all words read from the game window, or
- * undefined when no tooltip stands out. The game centres every row of a
- * tooltip on one vertical line; chat, area names and marks of the background
- * are not centred on it.
- */
-export function findTooltipLines(words: OcrWord[]): string[] | undefined {
-  const heights = words
-    .filter((word) => hasWord(word.text))
-    .map((word) => word.height);
-  if (!heights.length) return undefined;
-  const unit = median(heights);
-
+function byLine(words: OcrWord[]): Map<string, OcrWord[]> {
   const lines = new Map<string, OcrWord[]>();
   for (const word of words) {
     const line = lines.get(word.line);
@@ -148,8 +150,42 @@ export function findTooltipLines(words: OcrWord[]): string[] | undefined {
     else lines.set(word.line, [word]);
   }
   for (const line of lines.values()) line.sort((a, b) => a.x - b.x);
+  return lines;
+}
 
-  const candidates = candidateRows(lines, unit);
+/**
+ * The area of the item tooltip among all words read from the game window, or
+ * undefined when no tooltip stands out. The game centres every row of a
+ * tooltip on one vertical line; chat, area names and marks of the background
+ * are not centred on it.
+ */
+export function findTooltipBox(words: OcrWord[]): Box | undefined {
+  return locateTooltip(words)?.box;
+}
+
+/** The area to read again, enlarged, around a tooltip found in a small image. */
+export function findTooltipArea(words: OcrWord[]): Box | undefined {
+  const found = locateTooltip(words);
+  if (!found) return undefined;
+  const { box, unit } = found;
+  return {
+    left: box.left - READ_MARGIN.side * unit,
+    right: box.right + READ_MARGIN.side * unit,
+    top: box.top - READ_MARGIN.above * unit,
+    bottom: box.bottom + READ_MARGIN.below * unit,
+  };
+}
+
+function locateTooltip(
+  words: OcrWord[],
+): { box: Box; unit: number } | undefined {
+  const heights = words
+    .filter((word) => hasWord(word.text))
+    .map((word) => word.height);
+  if (!heights.length) return undefined;
+  const unit = median(heights);
+
+  const candidates = candidateRows(byLine(words), unit);
   let tooltip: Row[] = [];
   for (const { centre } of candidates) {
     const run = longestRun(
@@ -193,18 +229,34 @@ export function findTooltipLines(words: OcrWord[]): string[] | undefined {
       ...tooltip.map((row) => row.halfWidth + Math.abs(row.centre - axis)),
     ) +
     MARGIN.side * unit;
-  const top = Math.min(...tooltip.map((row) => row.top)) - MARGIN.above * unit;
-  const bottom =
-    Math.max(...tooltip.map((row) => row.bottom)) + MARGIN.above * unit;
+  const box = {
+    left: axis - halfWidth,
+    right: axis + halfWidth,
+    top: Math.min(...tooltip.map((row) => row.top)) - MARGIN.above * unit,
+    bottom: Math.max(...tooltip.map((row) => row.bottom)) + MARGIN.above * unit,
+  };
+  return { box, unit };
+}
 
+const EVERYWHERE: Box = {
+  left: -Infinity,
+  right: Infinity,
+  top: -Infinity,
+  bottom: Infinity,
+};
+
+/** The lines made of the words whose middle is inside the area, from the top. */
+export function linesInside(words: OcrWord[], box = EVERYWHERE): string[] {
   const kept: Array<{ top: number; text: string }> = [];
-  for (const line of lines.values()) {
+  for (const line of byLine(words).values()) {
     const inside = line.filter((word) => {
+      const centre = word.x + word.width / 2;
       const middle = word.y + word.height / 2;
       return (
-        Math.abs(word.x + word.width / 2 - axis) <= halfWidth &&
-        middle >= top &&
-        middle <= bottom
+        centre >= box.left &&
+        centre <= box.right &&
+        middle >= box.top &&
+        middle <= box.bottom
       );
     });
     if (inside.length) {
@@ -215,4 +267,33 @@ export function findTooltipLines(words: OcrWord[]): string[] | undefined {
     }
   }
   return kept.sort((a, b) => a.top - b.top).map((line) => line.text);
+}
+
+/** The lines of the item tooltip, or undefined when no tooltip stands out. */
+export function findTooltipLines(words: OcrWord[]): string[] | undefined {
+  const box = findTooltipBox(words);
+  return box && linesInside(words, box);
+}
+
+/**
+ * The lines of the item tooltip in an image of the game window, or all lines
+ * when no tooltip stands out. `read` recognizes the words of an image with a
+ * page segmentation mode.
+ *
+ * A small window is read twice: as it is, which is enough to find the tooltip,
+ * then only the area around the tooltip, enlarged. That took less than half
+ * the time of reading the whole window enlarged, and gave cleaner text.
+ */
+export function readTooltipLines(
+  image: GrayscaleImage,
+  read: (image: GrayscaleImage, pageMode: string) => OcrWord[],
+): string[] {
+  let words = read(image, PAGE.automatic);
+  if (isSmallForOcr(image)) {
+    const area = findTooltipArea(words);
+    words = area
+      ? read(enlargeImage(cropImage(image, area)), PAGE.column)
+      : read(enlargeImage(image), PAGE.automatic);
+  }
+  return findTooltipLines(words) ?? linesInside(words);
 }

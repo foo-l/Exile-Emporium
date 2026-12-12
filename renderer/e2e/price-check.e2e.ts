@@ -490,3 +490,262 @@ test.describe("in the overlay window", () => {
     expect(tracked()).toBe(1);
   });
 });
+
+import { readFileSync } from "node:fs";
+import type { FakeHost, Page } from "./fake-host";
+import { MAGIC_MAUL } from "./items";
+
+const searchButton = (page: Page) =>
+  page.getByRole("button", { name: "Search", exact: true });
+
+// The app starts with one search allowed in 5 s and takes the real limits from
+// the first answer: this one allows many, so a test can search again and again.
+const ROOMY_LIMITS = {
+  "x-rate-limit-rules": "Ip",
+  "x-rate-limit-ip": "100:60:60",
+  "x-rate-limit-ip-state": "1:60:0",
+};
+
+function allowManySearches(host: FakeHost) {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      headers: ROOMY_LIMITS,
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: host.listings.length,
+      },
+    }),
+  );
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) =>
+    route.fulfill({ headers: ROOMY_LIMITS, json: { result: host.listings } }),
+  );
+}
+
+const TWO_UNKNOWN_MODIFIERS = `${RARE_BOW}{ Suffix Modifier "of Nonsense" (Tier: 3) }
+Gains 7 Banana Charges per Zorp
+{ Suffix Modifier "of Gibberish" (Tier: 2) }
+Wibbles 12% more Frobnicators
+`;
+
+function ndjson<T>(file: string): T[] {
+  return readFileSync(`public/data/en/${file}`, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+// The trade site's item and stat lists as the app's own data has them, with one
+// base type and one stat more: the lists a game update would bring.
+function biggerTradeLists() {
+  const items = ndjson<{ refName: string }>("items.ndjson").map((item) => ({
+    type: item.refName,
+  }));
+  const statsByType = new Map<string, Array<{ id: string; text: string }>>();
+  for (const stat of ndjson<{
+    ref: string;
+    trade?: { ids?: Record<string, string[]> };
+  }>("stats.ndjson")) {
+    for (const [type, ids] of Object.entries(stat.trade?.ids ?? {})) {
+      const entries = statsByType.get(type) ?? [];
+      statsByType.set(type, entries);
+      for (const id of ids) entries.push({ id, text: stat.ref });
+    }
+  }
+  statsByType.get("explicit")!.push({
+    id: "explicit.stat_1",
+    text: "# to Test Stat",
+  });
+  return {
+    items: {
+      result: [{ id: "all", entries: [...items, { type: "Test Base" }] }],
+    },
+    stats: {
+      result: [...statsByType].map(([id, entries]) => ({ id, entries })),
+    },
+  };
+}
+
+// The trade site's lists a game update would bring, served from now on.
+function answerWithBiggerLists(host: FakeHost) {
+  const lists = biggerTradeLists();
+  host.onProxy(/\/api\/trade2\/data\/items$/, (route) =>
+    route.fulfill({ json: lists.items }),
+  );
+  host.onProxy(/\/api\/trade2\/data\/stats$/, (route) =>
+    route.fulfill({ json: lists.stats }),
+  );
+}
+
+test("Update item data loads the trade data again and offers Retry Item", async ({
+  page,
+  host,
+}) => {
+  answerWithBiggerLists(host);
+  const loads = (name: string) =>
+    host.proxied.filter((request) => request.url.endsWith(`/data/${name}`))
+      .length;
+  expect(loads("items")).toBe(1);
+  expect(loads("stats")).toBe(1);
+
+  host.copyItem(TWO_UNKNOWN_MODIFIERS);
+  await page.getByRole("button", { name: "Update item data" }).click();
+
+  await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry Item" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update item data" }),
+  ).toBeHidden();
+  expect(loads("items")).toBe(2);
+  expect(loads("stats")).toBe(2);
+});
+
+// bug: Retry Item sits in the stats form and is a submit button, so a click also starts a search
+// (ReloadTradeData.vue line 11 has no type="button"; FiltersBlock.vue line 216 submits to CheckedItem.vue line 14)
+test.fail(
+  "Retry Item checks the item once more without starting a search",
+  async ({ page, host }) => {
+    answerWithBiggerLists(host);
+    host.copyItem(TWO_UNKNOWN_MODIFIERS);
+    await page.getByRole("button", { name: "Update item data" }).click();
+    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+
+    // a stat ticked in the meantime is unticked again, as in a new check
+    const accuracy = page.getByRole("button", {
+      name: "57 to Accuracy Rating",
+    });
+    await accuracy.click();
+    await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
+    await page.getByRole("button", { name: "Retry Item" }).click();
+
+    await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
+    await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
+    // the modifiers are still unknown, so the box keeps its answer
+    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+    // a copied rare item is not searched before Search is asked for
+    await expect(
+      page.getByRole("button", { name: "Search", exact: true }),
+    ).toBeVisible();
+    expect(host.proxied.filter((request) => request.method === "POST")).toEqual(
+      [],
+    );
+  },
+);
+
+test("Update item data says when the trade site has no new data", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(TWO_UNKNOWN_MODIFIERS);
+  await page.getByRole("button", { name: "Update item data" }).click();
+
+  await expect(page.getByText("No new data found")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry Item" })).toHaveCount(0);
+});
+
+test("Update item data says when the trade data could not be loaded", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/data\/items$/, (route) =>
+    route.fulfill({ status: 503, body: "" }),
+  );
+  host.copyItem(TWO_UNKNOWN_MODIFIERS);
+  await page.getByRole("button", { name: "Update item data" }).click();
+
+  await expect(
+    page.getByText("Loading fallback data failed, try again later"),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Retry Item" })).toHaveCount(0);
+});
+
+test("the same item keeps its chosen currency, another item has the default", async ({
+  page,
+  host,
+}) => {
+  allowManySearches(host);
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  const header = page.locator("button:has(.fa-history)");
+  await expect(header).toHaveText("Instant");
+
+  await header.hover();
+  await page.getByRole("radio", { name: "Chaos Orb" }).click();
+  await expect(header).toHaveText("Instant, Chaos Orb");
+
+  // the same item again: the choice stays
+  host.copyItem(RARE_BOW);
+  await expect(searchButton(page)).toBeVisible();
+  await searchButton(page).click();
+  await expect(header).toHaveText("Instant, Chaos Orb");
+
+  // another item starts with the default
+  host.copyItem(MAGIC_MAUL);
+  await expect(searchButton(page)).toBeVisible();
+  await searchButton(page).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect(header).toHaveText("Instant");
+});
+
+test.describe("the host and the price check window", () => {
+  // by this user agent the page takes itself for the overlay window
+  test.use({ userAgent: "Mozilla/5.0 Chrome/130.0.0.0 Electron/33.0.0" });
+
+  test("the host can hide the price check", async ({ page, host }) => {
+    host.copyItem(RARE_BOW, { focusOverlay: false });
+    await expect(page.getByText("Category: Bow")).toBeVisible();
+
+    host.emit({
+      name: "MAIN->OVERLAY::hide-exclusive-widget",
+      payload: undefined,
+    });
+
+    await expect(page.getByText("Category: Bow")).toBeHidden();
+    await expect(page.locator("#price-window")).toBeHidden();
+  });
+});
+
+test("the OCR review keeps the text when it still holds no item, and uses the chosen rarity", async ({
+  page,
+  host,
+}) => {
+  const words = "Clearfell Encampment\nsome words";
+  host.copyItem(words, { ocrDraft: true });
+  const draft = page.getByLabel("Recognized text");
+  const rarity = page.getByLabel("Rarity");
+  const notFound = page.getByText("No known item was found");
+  const proceed = page.getByRole("button", { name: "Continue to price check" });
+  await expect(notFound).toBeVisible();
+  // an item that was not found is taken for a rare one
+  await expect(rarity).toHaveValue("Rare");
+
+  // another rarity does not make words an item: the box, its message and the text stay
+  await rarity.selectOption({ label: "Normal" });
+  await proceed.click();
+  await expect(notFound).toBeVisible();
+  await expect(draft).toHaveValue(words);
+  await expect(rarity).toHaveValue("Normal");
+
+  // a rare takes its first line for the name and its second for the base type, a magic item only the first
+  const item = [
+    "Rider Bow",
+    "Physical Damage: 36-61",
+    "Attacks per Second: 1.20",
+    "+57 to Accuracy Rating",
+  ].join("\n");
+  await draft.fill(item);
+  await rarity.selectOption({ label: "Rare" });
+  await proceed.click();
+  await expect(notFound).toBeVisible();
+  await expect(draft).toHaveValue(item);
+  await expect(page.getByText("Category: Bow")).toBeHidden();
+
+  await rarity.selectOption({ label: "Magic" });
+  await proceed.click();
+  await expect(page.getByText("Category: Bow")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
+  await expect(draft).toBeHidden();
+});

@@ -17,7 +17,7 @@ const LATER_MESSAGE = "Exile Emporium still has no Accessibility permission.";
 const LATER_DETAIL =
   "If the switch for Exile Emporium is already on in the list, press Restart: macOS sometimes reports the permission to an app only after a restart. If the switch is off, press Open Accessibility Settings and turn it on.";
 const MISMATCH_DETAIL =
-  'The app was restarted and macOS still reports no permission. If the switch for Exile Emporium is on, macOS holds an entry that does not match this copy of the app. In System Settings, open Privacy & Security > Accessibility (macOS 27 names this list "Device Control and Data Access"), select Exile Emporium in the list, remove it with the − button, then add it again with the + button. Press Open Accessibility Settings to go there.';
+  'The app was restarted and macOS still reports no permission. Press Open Accessibility Settings. If the switch for Exile Emporium is off, turn it on. If it is on, macOS holds an entry that does not match this copy of the app: select Exile Emporium in the list, remove it with the − button, then add it again with the + button. The list is in System Settings under Privacy & Security > Accessibility (macOS 27 names it "Device Control and Data Access").';
 const SETTINGS_URL =
   "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
 

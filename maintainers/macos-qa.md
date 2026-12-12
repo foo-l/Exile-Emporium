@@ -15,8 +15,11 @@ Run this checklist on both Apple Silicon and Intel Macs where available. Record 
 - Use a downloaded (quarantined) copy dragged into Applications.
 - Grant the app itself, without touching the contents of the bundle, and confirm it starts.
 - Wait 60 seconds without the permission and confirm the round 2 dialog ("Exile Emporium still has no Accessibility permission.") appears.
-- With the switch on but the app still asking, quit, start the app again, and note whether it starts.
-- If it still asks, remove the entry with the − button, add it again, and confirm the app starts.
+- Confirm the round 2 dialog has the buttons Restart, Open Accessibility Settings and Quit.
+- With the switch on but the app still asking, press Restart, and note whether the app starts again by itself and then runs.
+- If it asks again after that restart, confirm the dialog says the app was restarted; remove the entry with the − button, add it again, and confirm the app continues.
+- Start a copy from the mounted disk image without the permission and confirm the dialog says "Exile Emporium does not run from the Applications folder"; confirm the copy in Applications does not say it.
+- Once the app runs, open the Debug page and confirm the log has one line that starts with `info [Accessibility] Permission:`.
 - Update to the next version and confirm the grant is still there.
 
 ## Item copy under CrossOver or Whisky

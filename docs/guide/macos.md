@@ -38,7 +38,7 @@ If the permission is still missing after one minute, the dialog comes back with 
 
 If the switch is already on, press **Restart** in the dialog: the app starts again by itself. macOS sometimes reports the permission to an app only after a restart; this is reported for other apps and has not been seen with this one.
 
-If the app then asks again, the dialog says that it was restarted and that macOS holds an entry that does not match this copy of the app. In the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. Press **Open Accessibility Settings** to go there. The app continues once macOS reports the permission.
+If the app then asks again, the dialog says that it was restarted. Press **Open Accessibility Settings**. If the switch is off, turn it on. If it is on, macOS holds an entry that does not match this copy of the app: in the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app continues once macOS reports the permission.
 
 If the dialog says "Exile Emporium does not run from the Applications folder", quit the app, move it into Applications and start it from there. For a copy that runs from the disk image or the Downloads folder, macOS can keep a permission entry that does not match it.
 

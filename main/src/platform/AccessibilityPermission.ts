@@ -67,7 +67,7 @@ const LATER_ROUND = {
 const MISMATCH_ROUND = {
   message: STILL_MISSING,
   detail:
-    'The app was restarted and macOS still reports no permission. If the switch for Exile Emporium is on, macOS holds an entry that does not match this copy of the app. In System Settings, open Privacy & Security > Accessibility (macOS 27 names this list "Device Control and Data Access"), select Exile Emporium in the list, remove it with the − button, then add it again with the + button. Press Open Accessibility Settings to go there.',
+    'The app was restarted and macOS still reports no permission. Press Open Accessibility Settings. If the switch for Exile Emporium is off, turn it on. If it is on, macOS holds an entry that does not match this copy of the app: select Exile Emporium in the list, remove it with the − button, then add it again with the + button. The list is in System Settings under Privacy & Security > Accessibility (macOS 27 names it "Device Control and Data Access").',
 };
 
 const plural = (n: number) => `${n} round${n === 1 ? "" : "s"} of the dialog`;

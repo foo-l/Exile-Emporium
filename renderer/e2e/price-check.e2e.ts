@@ -396,7 +396,7 @@ test("the marks in a listing row carry titles", async ({ page, host }) => {
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page.getByText("5 exalted")).toBeVisible();
-  await expect(page.getByTitle("Online")).toHaveCount(2);
+  await expect(page.getByTitle("Online", { exact: true })).toHaveCount(2);
   await expect(page.getByTitle("No price note")).toHaveCount(2);
 });
 

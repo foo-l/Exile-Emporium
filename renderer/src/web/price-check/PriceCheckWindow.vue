@@ -21,6 +21,8 @@
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
+        :title-hint="t('change_league')"
+        :close-title="t('Close')"
       >
         <ui-popover
           v-if="stableOrbCost && xchgRateCurrency?.id"
@@ -28,7 +30,10 @@
           boundary="#price-window"
         >
           <template #target>
-            <button>
+            <button
+              :title="t('exchange_rate_title', [xchgRateCurrency.abbrev])"
+              :aria-label="t('exchange_rate_title', [xchgRateCurrency.abbrev])"
+            >
               <i class="fas fa-exchange-alt" /> {{ stableOrbCost }}
             </button>
           </template>

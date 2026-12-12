@@ -36,7 +36,11 @@
       class="layout-column grow"
       :onMouseenter="hidePodium"
     >
-      <AppTitleBar @close="cancel" :title="t('settings.title')" />
+      <AppTitleBar
+        @close="cancel"
+        :title="t('settings.title')"
+        :close-title="t('Close')"
+      />
       <div class="flex min-h-0 grow">
         <div
           class="flex flex-col gap-1 bg-gray-900 pl-2 pt-2"

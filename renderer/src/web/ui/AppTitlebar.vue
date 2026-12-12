@@ -1,12 +1,20 @@
 <template>
   <div :class="$style.titlebar">
     <slot />
-    <button @click="emit('click')" class="truncate">{{ title }}</button>
+    <button
+      @click="emit('click')"
+      class="truncate"
+      :title="titleHint"
+      :aria-label="titleHint ? `${title}, ${titleHint}` : undefined"
+    >
+      {{ title }}<i v-if="titleHint" class="fas fa-caret-down ml-1 text-xs" />
+    </button>
     <button
       @click.stop="emit('close')"
       tabindex="-1"
       :class="[$style.button, $style.close]"
-      title="Close"
+      :title="closeTitle"
+      :aria-label="closeTitle"
     >
       <i class="fas fa-window-close"></i>
     </button>
@@ -14,9 +22,15 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title?: string;
-}>();
+withDefaults(
+  defineProps<{
+    title?: string;
+    /** what the title button does; also marks it as a button with a caret */
+    titleHint?: string;
+    closeTitle?: string;
+  }>(),
+  { closeTitle: "Close" },
+);
 
 const emit = defineEmits<{
   (e: "click" | "close"): void;

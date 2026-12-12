@@ -78,7 +78,7 @@ export let STAT_BY_REF_V2: (name: string) => StatOrGroup | undefined = () =>
 export let STATS_ITERATOR: (
   includes: string,
   andIncludes?: string[],
-) => Generator<Stat> = function* () {};
+) => Generator<StatOrGroup> = function* () {};
 
 export let TRADE_ITEM_BY_REF: (
   itemQuery: {
@@ -288,7 +288,7 @@ async function loadStats(language: string) {
     return { stat, matcher };
   };
 
-  STATS_ITERATOR = ndjsonFindLines<Stat>(ndjson);
+  STATS_ITERATOR = ndjsonFindLines<StatOrGroup>(ndjson);
 }
 
 export function pseudoStatByRef(ref: string): Stat | undefined {

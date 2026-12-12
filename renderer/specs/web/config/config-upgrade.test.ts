@@ -167,7 +167,7 @@ describe("loading config.json", () => {
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {
       ...withoutClipboardOptions(forkV41),
-      configVersion: 44,
+      configVersion: 45,
       chatKey: "Enter",
       futureFlag: 7,
     };
@@ -199,7 +199,50 @@ describe("the default config", () => {
   });
 });
 
+describe("the default stash searches", () => {
+  it("for rolling maps each match a modifier text of the Path of Exile 2 stat data", async () => {
+    const stats = fs
+      .readFileSync(
+        path.join(__dirname, "../../../public/data/en/stats.ndjson"),
+        "utf8",
+      )
+      .toLowerCase();
+    const mapRolling = (await defaults()).widgets.find(
+      (w) => w.wmTitle === "Map rolling",
+    ) as unknown as { entries: Array<{ text: string }> };
+    // the game's search ignores case
+    const searches = mapRolling.entries.map((entry) =>
+      entry.text.replaceAll('"', "").toLowerCase(),
+    );
+
+    expect(searches.length).toBeGreaterThan(0);
+    expect(searches.filter((text) => !stats.includes(text))).toEqual([]);
+  });
+});
+
 describe("upgrading a saved config", () => {
+  it("v43 gets the 1.0 name of the shipped Burning Ground search and keeps the user's own searches", async () => {
+    const saved = structuredClone(await defaults()) as unknown as {
+      configVersion: number;
+      widgets: Array<{ wmTitle: string; entries: Array<{ text: string }> }>;
+    };
+    saved.configVersion = 43;
+    const texts = () =>
+      saved.widgets.find((w) => w.wmTitle === "Map rolling")!.entries;
+    texts()[2].text = '"Burning Ground"';
+    texts()[3].text = '"Burning Ground|Chilled Ground"';
+
+    const upgraded = (await upgrade(saved)) as unknown as typeof saved;
+
+    expect(
+      upgraded.widgets
+        .find((w) => w.wmTitle === "Map rolling")!
+        .entries.map((entry) => entry.text)
+        .slice(2),
+    ).toEqual(['"Ignited Ground"', '"Burning Ground|Chilled Ground"']);
+    expect(upgraded.configVersion).toBe(44);
+  });
+
   it("the current default config upgrades to itself", async () => {
     expect(await upgrade(await defaults())).toEqual(await defaults());
   });
@@ -218,7 +261,7 @@ describe("upgrading a saved config", () => {
     const upgraded = withoutClipboardOptions(upstreamV35);
     expect(config).toEqual({
       ...upgraded,
-      configVersion: 43,
+      configVersion: 44,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
@@ -292,7 +335,7 @@ describe("upgrading a saved config", () => {
   it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
     expect(await upgrade(forkV41)).toEqual({
       ...withoutClipboardOptions(forkV41),
-      configVersion: 43,
+      configVersion: 44,
       chatKey: "Enter",
     });
   });
@@ -391,7 +434,7 @@ describe("upgrading an old config", () => {
     const config = await upgrade(v22);
     const { TipsFrequency } = await import("@/web/Config");
     expect(config).toMatchObject({
-      configVersion: 43,
+      configVersion: 44,
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
@@ -442,7 +485,7 @@ describe("upgrading an old config", () => {
     expect(config.hideOverlayOnBlur).toBe(false);
   });
 
-  it("a config saved at any version from 16 to 36 upgrades to 43 with valid widgets and OCR off", async () => {
+  it("a config saved at any version from 16 to 36 upgrades to 44 with valid widgets and OCR off", async () => {
     const saved = fc.oneof(
       // 16 is the version of the first release, v0.0.1
       fc.record({
@@ -476,7 +519,7 @@ describe("upgrading an old config", () => {
             itemCopyMode: mode ?? undefined,
           });
           expectWidgetsValid(config);
-          expect(config.configVersion).toBe(43);
+          expect(config.configVersion).toBe(44);
           expect(config.screenOcrEnabled).toBe(false);
           expect(config.chatKey).toBe("Enter");
           expect(config.windowTitle).toBe(

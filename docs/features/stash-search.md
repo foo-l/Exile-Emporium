@@ -2,7 +2,7 @@
 title: Stash Search
 ---
 
-Save text to use for searching in the stash or vendors. You can also bind keybinds to these. While not affiliated, [poe2.re](https://poe2.re/waystone) is extremely useful for generating regexes for various things you want to search for. Check out the [PoE Wiki](https://www.poewiki.net/wiki/Guide:Regex) for more information on PoE's version of Regex.
+Save text to use for searching in the stash or vendors. You can also bind keybinds to these. While not affiliated, [poe2.re](https://poe2.re/waystone) is extremely useful for generating regexes for various things you want to search for (its source is now at [veiset/poe.re](https://github.com/veiset/poe.re)). Check out the [PoE Wiki](https://www.poewiki.net/wiki/Guide:Regex) for more information on PoE's version of Regex; that guide is written for Path of Exile 1, and its examples with sockets and links do not apply here.
 
 Two stash search widgets come with the app: "Map rolling" and "Dump sorting". To open one, press the overlay key (`Shift + Space` by default) and click its name in the overlay menu. To add another, click the three dots in the overlay menu and choose "Stash search". You can have as many as you want.
 
@@ -12,11 +12,13 @@ Clicking a button presses `Ctrl + F` in the game, pastes the text and presses `E
 
 ## Map Rolling
 
-Map (waystone) rolling helps to find waystones with certain mods. It starts with these searches: `"Increased Pack Size"`, `"Additional Packs"`, `"Burning Ground"` and `"Less Recovery Rate"`.
+Map (waystone) rolling helps to find waystones with certain mods. It starts with these searches: `"Increased Pack Size"`, `"Additional Packs"`, `"Ignited Ground"` and `"Less Recovery Rate"`.
+
+The third search was `"Burning Ground"` before game version 1.0, where the modifier is now "Area has patches of Ignited Ground". The app changes that search for you when it still has the text it shipped with. The pictures below were taken before the change.
 
 ![Map rolling](/images/StashSearchMapRolling.png)
 
-For example, clicking "Burning Ground" pastes `"Burning Ground"` into the search bar of the stash or vendor window. The game then highlights every waystone that has that mod.
+For example, clicking "Ignited Ground" pastes `"Ignited Ground"` into the search bar of the stash or vendor window. The game then highlights every waystone that has that mod.
 
 ![Stash Search burning ground](/images/MapRollingBurning.png)
 
@@ -48,4 +50,6 @@ A friendly name is shown on the button in place of the search text. This helps w
 
 ## Settings
 
-Hover the widget and click Edit. You can change the widget title, and for each search its text, friendly name and hotkey. Drag the handle on the left to reorder searches, click `x` to delete one, and click "Add" for a new one. The text field turns red above 250 characters.
+Hover the widget and click Edit. You can change the widget title, and for each search its text, friendly name and hotkey. Drag the handle on the left to reorder searches, click `x` to delete one, and click "Add" for a new one. The text field turns red above 250 characters, the longest search the game accepts.
+
+Put words in quotes to match them together, separate alternatives with `|`, and separate two quoted parts with a space when both must match.

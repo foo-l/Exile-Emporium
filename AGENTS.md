@@ -14,6 +14,7 @@ Before changing a part (`main/`, `renderer/`, `docs/`, `dataParser/`, `maintaine
 - Keep PRs small, coherent, and limited to their named phase or step. Do not mix unrelated work, such as a rename, repository setup, and a feature, in one PR.
 - Never claim platform or GeForce NOW compatibility without evidence from the relevant runtime. State what was tested and what remains unverified.
 - Agent guidance is this file plus one `AGENTS.md` in each part: `main/`, `renderer/`, `docs/`, `dataParser/`, `maintainers/` and `.github/`. Each stays under 200 lines and has a `CLAUDE.md` beside it that only imports it (`@AGENTS.md`). A rule goes into the file of the part it belongs to; sub-folders get no such files. When a change makes one of these files wrong, fix it in the same PR.
+- Once a week, and after every game patch, do the game data check of [`maintainers/game-data.md`](maintainers/game-data.md) and add a row to its log: the experience tracker, the map check, the stash search and the item data rest on game facts that change.
 - Keep the dependency and security automation, the required CI checks, branch protection, Pages, agent guidance, and the setup and release documents working and accurate on the fork.
 
 ## Product requirements

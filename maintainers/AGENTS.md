@@ -13,6 +13,7 @@ Records for running the fork: the current state, the record of every pull reques
 - `roadmap.md` holds what is ahead, in order. Finished work is in `history.md`.
 - `prerelease-plan.md` is the plan of the experimental pre-release line: the interface review, the feature research, the steps and the packaging. Its tables stay as written. A merged step gets its row in `history.md` with the step number in the phase column, and the next step is named in `status.md`.
 - `macos-problems.md` records the study of macOS problems reported for the upstream apps (2026-12-11) and the state of each in the fork. Update a row's state when a pull request or a test on a Mac changes it.
+- `game-data.md` is the check of the game facts the app depends on (the experience formula, the waystone modifiers, the stash search texts, the item data): what depends on them, where to look, the procedure, and a log with one row per check. The check is due once a week and after every game patch; a row is added also when nothing changed.
 - `poe1-plan.md` and `price-service-plan.md` are plans the owner deferred on 2026-12-11. They are not started; `roadmap.md`, "Deferred plans", lists them. Do not build from them before the owner says so.
 - The dependency update policy is not here: it is in `.github/CONTRIBUTING.md`, "Dependency updates".
 

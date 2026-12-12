@@ -37,7 +37,7 @@ SafeZone = \begin{cases}
 \end{cases}
 ```
 
-When the player is outside of the "safe zone", the experience gained is reduced. Exile Emporium uses a formula close to the PoE1 one, tuned to match the [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts):
+When the player is outside of the "safe zone", the experience gained is reduced. Exile Emporium uses a formula close to the PoE1 one, tuned to match the [data](https://discord.com/channels/1327009865008152576/1327009867902357576/1415958443172565115) gathered by [CrimsonCasts](https://www.youtube.com/@CrimsonCasts) (the link needs a Discord account):
 
 ```tex
 Multiplier = \max\left(1\%, \left(\frac{PlayerLevel + 5}{PlayerLevel + 5 + Diff^{2.5}}\right)^{1.3}\right)
@@ -45,7 +45,14 @@ Multiplier = \max\left(1\%, \left(\frac{PlayerLevel + 5}{PlayerLevel + 5 + Diff^
 
 `Diff` is the level difference between you and the monsters, minus the safe zone.
 
-An asterisk appears after "Exp" when the area level is above 70 or your level is 95 or higher. These numbers have not been tested in PoE2, and PoE1 has extra experience penalties at high levels that the app does not model.
+What is measured and what is not (checked on 2026-12-12, game version 1.0.0):
+
+- The game does not publish this formula. The numbers come from players who counted the experience of single kills during early access.
+- A public sheet of such counts, ["Mob EXP"](https://docs.google.com/spreadsheets/d/e/2PACX-1vQXAkfpqYLhtwR5cZW7-Zw1od1oornJvdVsCAYuZn7Cp7arCUCuEwv6TsE4935ghXc7U157IjgbFc4_/pubhtml), has rows for players at or below the area level, in areas of level 10 and 42. The formula above reproduces them: a level 31 player in a level 42 area gets 13.75% in both. The guide [How To: Campaign EXP](https://mobalytics.gg/poe-2/profile/guythatdies/guides/how-to-campaign-exp) gives the same formula.
+- No measurement was found for a player above the monster level, for the 1% floor, for areas above level 70 or for level 95 and higher.
+- The patch notes of version 1.0.0 say that the experience gained throughout the campaign was adjusted. They name no change of the penalty, and no counts from 1.0 were found.
+
+An asterisk appears after "Exp" when the area level is above 70 or your level is 95 or higher. These numbers have not been tested in PoE2, and PoE1 has extra experience penalties at high levels that the app does not model. Waystone tiers 1 to 16 are area levels 65 to 80, so the asterisk shows from tier 7.
 
 ## Settings
 

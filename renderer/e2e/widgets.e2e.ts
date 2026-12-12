@@ -411,7 +411,7 @@ test("a stash search edited in its settings shows the new entries and is saved",
       entries: [
         { id: 1, name: "Packs", text: '"Increased Pack Size"' },
         { id: 2, text: '"Additional Packs"' },
-        { id: 3, text: '"Burning Ground"' },
+        { id: 3, text: '"Ignited Ground"' },
         { id: 4, text: '"Less Recovery Rate"' },
         { id: 5, name: "", text: '"A made-up modifier"', hotkey: null },
       ],

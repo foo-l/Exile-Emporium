@@ -64,7 +64,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - Log lines start with a level and a tag: `logger.write("warn [Shortcuts] ...")`.
 - `docs/troubleshooting/index.md` quotes log lines of this package word for word. When a quoted message changes, change it there.
 - `docs/reference/what-the-app-reads.md` tells users what this process reads, writes and contacts. Update it when that changes.
-- The flags `--listen=[host][:port]`, `--no-overlay` and `--no-updates` are documented in `docs/reference/command-line.md`.
+- The flags `--listen=[host][:port]`, `--no-overlay` and `--no-updates` are documented in `docs/reference/command-line.md`, and so is `--after-permission-restart`, which the app passes only to its own relaunch from the Accessibility dialog (`platform/restartMark.ts`). Any other `app.relaunch` uses `plainRelaunchArgs`, so that the mark does not stick.
 - `renderer/e2e/fake-host.ts` stands in for this process (`/config`, `/events`, the proxy) in the e2e tests. Keep it in step when those change.
 
 ## Local server (`server.ts`, `proxy.ts`, `host-files/requestGuards.ts`)

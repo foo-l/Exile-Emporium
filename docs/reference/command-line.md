@@ -43,6 +43,10 @@ With `--listen=0.0.0.0`, or any address other than `127.0.0.1`, every device on 
 
 The app still checks for updates at start and every 16 hours, and shows when one is available. It does not download or install it. This option only matters where the app downloads updates itself: the Windows installer build, the Linux AppImage and, as an experiment, macOS. The portable Windows build never downloads updates.
 
+## `--after-permission-restart`
+
+On macOS, the app sets this itself when you press **Restart** in the Accessibility permission dialog. A start that carries it and still has no permission goes straight to the advice for an entry that does not match this copy of the app. Do not add it by hand. Starting the app from Finder never carries it.
+
 ## Electron options
 
 The app is built on Electron, so it also accepts [Electron's command-line options](https://www.electronjs.org/docs/latest/api/command-line-switches).

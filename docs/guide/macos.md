@@ -30,15 +30,19 @@ Steps:
 
 1. At start, the app shows a dialog titled "Accessibility permission required" with the message "Exile Emporium needs Accessibility permission to run." Choose **Open Accessibility Settings**.
 2. In **System Settings → Privacy & Security → Accessibility**, turn on Exile Emporium. If it is not in the list, unlock the settings and add it with the **+** button.
-3. The app starts by itself once the switch is on.
+3. The app continues once macOS reports the permission. If that does not happen within a minute, the dialog comes back and offers to restart the app.
 
-If the permission is still missing after one minute, the dialog comes back with the message "Exile Emporium still has no Accessibility permission." Choose **Quit** in either dialog to close the app.
+If the permission is still missing after one minute, the dialog comes back with the message "Exile Emporium still has no Accessibility permission." It then has three buttons: **Restart**, **Open Accessibility Settings** and **Quit**. **Quit** closes the app.
 
 ### If the switch is on and the app still asks
 
-First press **Quit** in the dialog and start Exile Emporium again. macOS sometimes reports the permission to an app only after a restart; this is reported for other apps and has not been seen with this one.
+If the switch is already on, press **Restart** in the dialog: the app starts again by itself. macOS sometimes reports the permission to an app only after a restart; this is reported for other apps and has not been seen with this one.
 
-If the app then asks again, macOS holds an entry that does not match this copy of the app. In the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app starts by itself once the switch is on.
+If the app then asks again, the dialog says that it was restarted. Press **Open Accessibility Settings**. If the switch is off, turn it on. If it is on, macOS holds an entry that does not match this copy of the app: in the list, select Exile Emporium, remove it with the **−** button, then add it again with the **+** button. The app continues once macOS reports the permission.
+
+If the dialog says "Exile Emporium does not run from the Applications folder", quit the app, move it into Applications and start it from there. For a copy that runs from the disk image or the Downloads folder, macOS can keep a permission entry that does not match it.
+
+Once the app runs, its log (Debug page) has a line with how the check ended, for example `info [Accessibility] Permission: trusted after 1 round of the dialog`.
 
 ### If you come from Exiled Exchange 2 or Awakened PoE Trade
 

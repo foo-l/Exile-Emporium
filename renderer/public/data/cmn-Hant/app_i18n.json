@@ -19,7 +19,7 @@
     "leagues_failed": "加載聯盟失敗",
     "leagues_failed_help": "確保該區域未進行維護。也嘗試點擊“瀏覽器”按鈕，可能需要在那裡完成 CAPTCHA 驗證。",
     "leagues_failed_help_alt": "價格檢查一個物品，並遵循那裡錯誤描述中的指示。",
-    "leagues_failed_cause": "搜尋時需要聯盟清單才能選擇聯盟。交易網站可能已停止服務、正在維護，或正在顯示驗證。請按「Retry」重新載入聯盟清單。",
+    "leagues_failed_cause": "搜尋時需要聯盟清單才能選擇聯盟。請按「Retry」重新載入聯盟清單。",
     "thanks_3rd_party": "這個工具依賴於 {0}，考慮支持它們！",
     "toggle_browser_hint": "按 {0} 在瀏覽器和遊戲間切換。",
     "contact_me": "可在 PoE Discord 群組中聯繫我，",

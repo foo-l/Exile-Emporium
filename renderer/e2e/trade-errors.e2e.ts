@@ -128,7 +128,7 @@ test("a failed league list says what it is needed for and offers Retry", async (
   await expect(page.getByText("Failed to load leagues")).toBeVisible();
   await expect(
     page.getByText(
-      'The league list is needed to choose a league for searches. The trade site may be down, in maintenance, or showing a check. Press "Retry" to load the list again.',
+      'The league list is needed to choose a league for searches. Press "Retry" to load the list again.',
     ),
   ).toBeVisible();
   await expect(page.getByText(/serviceWorker|"retry-after"/)).toBeHidden();

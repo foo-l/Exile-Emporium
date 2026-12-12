@@ -19,7 +19,7 @@
     "leagues_failed": "Error al cargar ligas",
     "leagues_failed_help": "Asegúrate de que el reino no esté en mantenimiento. También haz clic en el botón \"Navegador\", es posible que debas resolver un CAPTCHA.",
     "leagues_failed_help_alt": "Realiza una comprobación de precios y sigue las instrucciones en la descripción del error.",
-    "leagues_failed_cause": "La lista de ligas hace falta para elegir una liga en las búsquedas. El sitio de comercio puede estar caído, en mantenimiento o mostrando una verificación. Pulse \"Retry\" para cargar la lista de nuevo.",
+    "leagues_failed_cause": "La lista de ligas hace falta para elegir una liga en las búsquedas. Pulse \"Retry\" para cargar la lista de nuevo.",
     "thanks_3rd_party": "Esta herramienta depende de {0}; ¡considera la posibilidad de apoyarles!",
     "toggle_browser_hint": "Presiona {0} para alternar entre el navegador y el juego.",
     "contact_me": "Contáctame en uno de los Discords de PoE,",

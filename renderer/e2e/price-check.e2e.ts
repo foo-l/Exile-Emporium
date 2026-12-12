@@ -35,6 +35,40 @@ test("price check of a rare item searches the trade site and lists the results",
   );
 });
 
+test("the rarity chips pick which rarity the search asks for", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const chip = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const border = (name: string) =>
+    chip(name).evaluate((el) => getComputedStyle(el).borderTopColor);
+  await expect(chip("Normal")).toBeVisible();
+  await expect(chip("Magic")).toBeVisible();
+
+  const off = await border("Rare");
+  await chip("Rare").click();
+  await expect.poll(() => border("Rare")).not.toBe(off);
+  // a second chip replaces the first
+  await chip("Magic").click();
+  await expect.poll(() => border("Rare")).toBe(off);
+  await expect.poll(() => border("Magic")).not.toBe(off);
+
+  // moving the pointer from the filters to the Search area starts the search
+  // (the button is gone at once, so there is no hit target to wait for)
+  await page
+    .getByRole("button", { name: "Search", exact: true })
+    .hover({ force: true });
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  const search = host.proxied.find((request) => request.method === "POST");
+  expect(search?.body).toMatchObject({
+    query: {
+      filters: { type_filters: { filters: { rarity: { option: "magic" } } } },
+    },
+  });
+});
+
 test("Search is the primary button and reacts to the pointer", async ({
   page,
   host,

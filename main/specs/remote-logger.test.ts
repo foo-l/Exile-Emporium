@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HISTORY_LIMIT } from "../src/RemoteLogger";
+import { LOG_HISTORY_LIMIT as HISTORY_LIMIT } from "@ipc/LogHistory";
 import { createFakeServer } from "./fake-server";
 
 describe("Logger", () => {

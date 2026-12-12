@@ -183,6 +183,8 @@ type IpcLogEntry = Event<
   "MAIN->CLIENT::log-entry",
   {
     message: string;
+    /** The whole log so far, sent on connect: replaces what the client holds. */
+    replace?: boolean;
   }
 >;
 

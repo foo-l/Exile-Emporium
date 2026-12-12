@@ -84,6 +84,11 @@ export class FakeHost {
     });
   }
 
+  /** The host drops the connection; the page opens a new one after a second. (Code 1011: the page does not reconnect after a normal close.) */
+  dropSocket() {
+    this.socket?.close({ code: 1011 });
+  }
+
   /** Stores an uploaded file under the hash of its contents, as the host does, and serves it back. */
   async handleUpload(route: Route) {
     const request = route.request();
@@ -334,3 +339,19 @@ export const test = base.extend<{ host: FakeHost }>({
 });
 
 export { expect, type Locator, type Page } from "@playwright/test";
+
+/** Records the addresses the page opens in the browser instead of opening them. */
+export async function recordOpenedPages(page: Page) {
+  await page.evaluate(() => {
+    const opened: string[] = [];
+    Object.assign(window, { opened });
+    window.open = (url) => {
+      opened.push(String(url));
+      return null;
+    };
+  });
+  return async () =>
+    await page.evaluate(
+      () => (window as unknown as { opened: string[] }).opened,
+    );
+}

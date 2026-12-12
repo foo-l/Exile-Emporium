@@ -137,4 +137,4 @@ Run from the repo root.
 - A widget's `hide`, `edit`, `move` and `delete` buttons show only while the pointer is over the widget: hover it first.
 - A button with a Font Awesome icon has the icon's glyph in its accessible name, so `getByRole("button", { name, exact: true })` does not find it: match its text without `exact`.
 - For a timer (the stopwatch, the one second press on `delete`) call `page.clock.install()` before the timer starts, then `pauseAt` and `runFor`. Pause only after the "add widget…" list has closed: with a paused clock it stays open.
-- A page opened with `window.open` is not covered by the fixture's routes and would reach the network: replace `window.open` in the page and check the addresses (`item-check.e2e.ts`).
+- A page opened with `window.open` is not covered by the fixture's routes and would reach the network: call `recordOpenedPages(page)` from `fake-host.ts`, which replaces `window.open` and returns a function that lists the addresses.

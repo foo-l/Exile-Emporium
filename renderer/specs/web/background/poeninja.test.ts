@@ -277,6 +277,21 @@ describe("downloads", () => {
   });
 });
 
+describe("core currency names", () => {
+  it("are the game's names in the language of the item data, also after a language change without a new price load", async () => {
+    const { prices } = await loaded();
+    const { coreCurrencyName } = await import("@/web/background/Prices");
+    const [exalted, chaos] = prices.availableCoreCurrencies.value;
+    expect(coreCurrencyName(exalted)).toBe("Exalted Orb");
+
+    await (await import("@/assets/data")).loadForLang("de");
+
+    expect(coreCurrencyName(exalted)).toBe("Erhabene Sphäre");
+    expect(coreCurrencyName(chaos)).toBe("Chaossphäre");
+    expect(overviewCalls()).toHaveLength(1);
+  });
+});
+
 describe("findPriceByQuery", () => {
   it("finds a name and variant exactly, in its namespace", async () => {
     const { prices } = await loaded();

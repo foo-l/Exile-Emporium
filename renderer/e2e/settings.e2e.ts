@@ -271,6 +271,30 @@ test("the price check settings do not offer the price prediction, which does not
   await expect(page.getByText("Show price prediction")).toBeHidden();
 });
 
+test("the currency names of the price check settings follow a language change at once", async ({
+  page,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  // the names are shown once the prices are loaded
+  await expect(
+    page.getByRole("radio", { name: "Exalted Orb", exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "General", exact: true }).click();
+  await page
+    .locator('select:has(option[value="en"]) >> nth=0')
+    .selectOption("de");
+  await page.getByRole("button", { name: "Preisprüfung", exact: true }).click();
+
+  await expect(
+    page.getByRole("radio", { name: "Erhabene Sphäre", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: "Chaossphäre", exact: true }),
+  ).toBeVisible();
+});
+
 test("entering a private league explains that the trade site needs a sign-in", async ({
   page,
 }) => {

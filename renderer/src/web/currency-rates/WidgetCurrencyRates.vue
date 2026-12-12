@@ -50,12 +50,12 @@ import { WidgetSpec } from "../overlay/interfaces";
 import { CurrencyRatesWidget } from "./widget";
 import { rateRows, RateCurrency } from "./rows";
 import {
+  coreCurrencyName,
   DivCurrency,
   getAvailableCoreCurrencies,
   usePoeninja,
 } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
-import { ITEM_BY_REF } from "@/assets/data";
 import { luxonLocale } from "../luxon-locale";
 
 const CURRENCIES = [DivCurrency, ...getAvailableCoreCurrencies()];
@@ -115,8 +115,8 @@ export default defineComponent({
       ),
       // the name is the game's, in the language of the app
       currency(id: RateCurrency) {
-        const { ref, text, icon } = CURRENCIES.find((c) => c.id === id)!;
-        return { icon, text: ITEM_BY_REF("ITEM", ref)?.[0].name ?? text };
+        const currency = CURRENCIES.find((c) => c.id === id)!;
+        return { icon: currency.icon, text: coreCurrencyName(currency) };
       },
     };
   },

@@ -19,7 +19,7 @@ The app never reads game memory or network traffic, and it never changes game fi
 - The price-check press after a failed copy, within 15 seconds. That press reads the screen instead of the clipboard.
 - Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default, and the app does not register it while the OCR fallback is off.
 
-In both cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. The images are not stored or sent anywhere. See the [OCR guide](/features/ocr).
+In both cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not stored or sent anywhere. See the [OCR guide](/features/ocr).
 
 **Window titles** of the open windows, without their contents, to find the game window:
 

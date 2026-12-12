@@ -100,6 +100,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - Code reachable from `link-worker.ts` runs in a worker thread without Electron. Import `electron` only in `link-main.ts`. `link-main.ts` imports `link-worker.ts` with `import type` only, so that the worker code stays out of `dist/main.js`.
 - Keep the worker lazy. `OcrWorker` starts it on the first call that needs it, and `Shortcuts` calls `updateOptions` only with OCR on, so Tesseract is not loaded while OCR is unused.
 - `recognizeText` passes the image through `enlargeForOcr` (`image.ts`): an image under 1600 px tall is doubled, because Tesseract missed item names in a 1080 px window. Both numbers were measured on 1920x1080 captures only; measure before changing them.
+- `recognizeText` returns only the lines of the item tooltip when `findTooltipLines` (`tooltip.ts`) finds one in the word boxes of Tesseract's TSV output, otherwise all lines. The game centres every row of a tooltip on one vertical line; a row with a skill icon is centred with the icon. The sizes in `tooltip.ts` are in word heights and were measured on four 1920x1080 captures; the words of one are the fixture of `specs/ocr-tooltip.test.ts`.
 - The worker runs language changes and recognitions one at a time (`enqueue` in `link-worker.ts`): they share one Tesseract instance. A new worker method that uses it goes through `enqueue`.
 - Heist gem recognition uses the app language (Russian, otherwise English). Item OCR uses `screenOcrLanguage`; the renderer resolves `auto` before it sends it.
 

@@ -7,7 +7,7 @@ export function fillsDisplayHeight(bounds: Rectangle, display: Rectangle) {
 }
 
 interface TitleBarCut {
-  adjustBoundsForMacTitleBar(bounds: Rectangle): Rectangle;
+  adjustBoundsForMacTitleBar: (bounds: Rectangle) => Rectangle;
 }
 
 /**

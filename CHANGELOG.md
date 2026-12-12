@@ -6,14 +6,14 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
-- The price check no longer ticks pseudo filters (sums such as total Elemental Resistance) by itself; tick the ones you want to search for (#NNN)
-- The price check window keeps a small gap to the game's panel and to the top and bottom of the screen (#NNN)
+- The price check no longer ticks pseudo filters (sums such as total Elemental Resistance) by itself; tick the ones you want to search for (#258)
+- The price check window keeps a small gap to the game's panel and to the top and bottom of the screen (#258)
 
 ### Fixed
 
-- An item read from the screen is searched at once, also a rare one, and its window stays open when the pointer moves: the overlay takes the focus for it (#NNN)
-- An item read from the screen no longer lists the grey help text at the bottom of its tooltip as modifiers: lines below the last recognised modifier are left out (#NNN)
-- macOS: over a fullscreen game or stream the overlay was 32 px lower and shorter than the game, so the price check sat too close to the game's panel and off-centre (#NNN)
+- An item read from the screen is searched at once, also a rare one, and its window stays open when the pointer moves: the overlay takes the focus for it (#258)
+- An item read from the screen no longer lists the grey help text at the bottom of its tooltip as modifiers: lines below the last recognised modifier are left out (#258)
+- macOS: over a fullscreen game or stream the overlay was 32 px lower and shorter than the game, so the price check sat too close to the game's panel and off-centre (#258)
 
 ## [0.17.0-beta.4] - 2026-12-12
 

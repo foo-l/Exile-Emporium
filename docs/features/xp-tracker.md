@@ -30,7 +30,7 @@ In PoE2 you gain experience by killing monsters. The experience gained is based 
 
 The player gains 100% of the experience for killing a monster given they have close enough player level to the monster's level. This area can be considered the "safe zone". The safe zone formula is the same [as in PoE1](https://www.poewiki.net/wiki/Experience#Experience_penalties), but it is set to 0 if the player level is greater than the monster's level.
 
-![Safe Zone Formula](/images/safeZoneFormula.svg)
+![Formula: safe zone equals 3 plus player level divided by 16, rounded down, when the player level is at most the monster level; otherwise 0](/images/safeZoneFormula.svg)
 
 ```tex
 SafeZone = \begin{cases}
@@ -60,7 +60,7 @@ An asterisk appears after "Exp" when the area level is above 70 or your level is
 
 Turn on **Allow reading of Client.txt file**. The same setting is in the "Leveling" tab and in General settings.
 
-![Leveling Settings](/images/LevelingSettings1.png)
+![The PoE log file setting with a path ending in Client.txt, and the unchecked box Allow reading of Client.txt file](/images/LevelingSettings1.png)
 
 The XP widget appears in the overlay menu only while this setting is on.
 
@@ -68,17 +68,17 @@ Leave the log file path empty to let the app look in the default install folders
 
 **Show experience gain percentage** hides or shows the "Exp" value.
 
-![Leveling Settings 2](/images/LevelingSettings2.png)
+![The checked box Show experience gain percentage](/images/LevelingSettings2.png)
 
 ## Usage
 
 To open, click the "XP" button on the main overlay window.
 
-![Main Overlay](/images/mainWidget.png)
+![The overlay menu bar with an XP button next to the search button](/images/mainWidget.png)
 
 This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. The widget stays on screen when the overlay is closed, until you hide it. The [stopwatch](/features/widgets#stopwatch) follows different rules.
 
-![XP Widget](/images/XpWidget.png)
+![The XP widget showing level 14, Exp 100.0% and Over 3](/images/XpWidget.png)
 
 The buttons of the widget (hide, edit, move) and its level and area fields take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game.
 

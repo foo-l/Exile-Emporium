@@ -33,7 +33,7 @@ Other actions have no hotkey by default, so they do not clash with other program
 
 When you price check an item, a window like this appears:
 
-![Price check of rare boots](/images/RareCheck.png)
+![The price check window of a pair of rare boots, with stat filters and a list of trade results, next to the game inventory](/images/RareCheck.png)
 
 The app does not decide which stats matter. You tick the stats and filters to search for. Which stats are worth searching for comes from knowing the game's builds.
 

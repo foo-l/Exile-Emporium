@@ -7,7 +7,7 @@ title: FAQ
 - **Where can I change settings and the league?**
 
   Open Path of Exile 2 and press the overlay key, `Shift + Space` by default. Click the button with the cog icon. The tray menu item "Settings/League" only shows these steps. Every setting is listed in [Settings](/reference/settings).
-  ![overlay](/images/overlay-keybind.png)
+  ![The overlay menu bar with the settings, search, Map rolling and Dump sorting buttons](/images/overlay-keybind.png)
 
 - **Where can I find the logs?**
 
@@ -22,10 +22,10 @@ title: FAQ
 - **I want to `Ctrl + Scroll` stash tabs without zooming my character.**
 
   Turn off "Mousewheel Zoom" in the game's options.
-  ![mousewheel zoom](/images/mousewheel-zoom.png)
+  ![The game option Mousewheel Zoom](/images/mousewheel-zoom.png)
 
   You can still zoom with keys:
-  ![zoom keybinds](/images/zoom-keybinds.png)
+  ![The game options Zoom the camera in with Control plus Page Up, and Zoom the camera out with Control plus Page Down](/images/zoom-keybinds.png)
 
 - **Do private leagues work?**
 

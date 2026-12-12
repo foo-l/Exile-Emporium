@@ -28,7 +28,8 @@ import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 
-// Refs are English in every language; all 40 bundled ones are skill levels.
+// Refs are English in every language file. Matches only stats that add skill
+// levels, not "Grants Skill: Level #" (the level of a granted skill).
 const SKILL_LEVEL_REF = "# to Level of ";
 
 export interface FiltersCreationContext {

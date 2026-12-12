@@ -49,8 +49,9 @@ Run from the repo root.
 - A new saved setting goes into `Config` or a widget's config type, gets a default in `defaultConfig()` or the widget's `initInstance`, and gets a step in `upgradeConfig()`. Raise `configVersion` in both the step and `defaultConfig()`.
 - Config versions from 36 on differ from upstream's. A migration taken from upstream gets the next fork number (upstream's 36 is the fork's 40). A config above 36 without `screenOcrEnabled` is read as upstream's and runs the fork's steps from 37, so every fork config keeps that key.
 - `screenOcrEnabled` defaults to `false`. The checkbox in `settings/general.vue` is the only control that turns it on.
-- `wmType` is saved in the user's config; renaming one needs a migration. The stopwatch's type is `timer` and the XP tracker's is `experience-tracker`.
+- `wmType` is saved in the user's config; renaming one needs a migration. The stopwatch's type is `timer`, the XP tracker's `experience-tracker` and the currency rates widget's `currency-rates`.
 - The config is not saved on each change. It is saved when the window loses focus, when a price check or item check closes, and on Save in the settings; `saveConfig()` does nothing while an exclusive widget is shown.
+- Settings as text (`src/web/ConfigText.ts`, the last section of `settings/general.vue`): an import runs `upgradeConfig` and then a shape check built from `defaultConfig()`, so a new setting or widget field needs no change there. A setting that is a path, selects the game window, or turns on a read of the screen or of a file goes into `LOCAL_FIELDS` (never exported, never imported). A new text a widget loads from a source (an address, a path) must be refused or dropped in `safeWidgets`; a new language also goes into `LANGUAGES`; a new hotkey field must be named `hotkey…` or `…Key`, because the check reads every such field as a key combination.
 - A saved config that cannot be parsed or upgraded is replaced by the defaults in memory. Saves are then sent with `isTemporary`, so the user's file is kept.
 
 ## Widgets and overlay (`src/web/overlay`)
@@ -94,6 +95,7 @@ Run from the repo root.
 ## Prices (`src/web/background`, `src/web/price-check/trends`)
 
 - `usePoeninja()` downloads poe.ninja-format data from `api.exiledexchange2.dev`, not from poe.ninja; only the links open poe.ninja. It loads only for a league the trade site lists that is not private, on the `pc-ggg` realm.
+- The currency rates widget (`currency-rates/`) only reads `divineRates`, `lastUpdateTime` and `initialLoading()` from the store. It never loads, so showing it adds no request; keep it that way (`widgets.e2e.ts` counts the requests). The title bar and the widget round a rate with `roundRate`.
 - Timed refreshes skip data nobody asked for recently: callers use `queuePricesFetch()` (prices) or `expressInterest()` (trade lists).
 - `findPriceByQuery` finds `name` and `variant` by string search in the downloaded text, so `getDetailsId` (`trends/getDetailsId.ts`) must spell them exactly as the price data does, in English for every client language.
 - `related-items/RelatedItems.vue` matches drop list entries by the id `NS::name` or `NS::name // variant`, built from `getDetailsId`. Changing either format breaks the match.

@@ -393,6 +393,15 @@
   "settings": {
     "title": "Configurações - Exile Emporium",
     "unsaved_changes": "Alterações não salvas",
+    "section_settings_text": "Configurações como texto",
+    "settings_text_hint": "Exporte as configurações mostradas nesta janela como texto, ou cole o texto de configurações de outra instalação e importe-o. Os caminhos dos arquivos do jogo, o nome da conta, o título da janela, o registro de teclas, o OCR de tela e a leitura do registro nunca são exportados nem importados.",
+    "settings_text_export": "Exportar",
+    "settings_text_copy": "Copiar",
+    "settings_text_import": "Importar",
+    "settings_text_loaded": "As configurações foram carregadas nesta janela. Confira as teclas de atalho e os comandos de chat e salve: eles vêm do texto colado e agem no jogo quando a tecla é pressionada.",
+    "settings_text_invalid": "Este texto de configurações não é válido. Nada foi alterado.",
+    "settings_text_newer": "Este texto vem de uma versão mais recente do aplicativo. Nada foi alterado.",
+    "settings_text_too_long": "Este texto é longo demais. Nada foi alterado.",
     "language": "Idioma",
     "private_league": "ou Liga privada",
     "account_name": "Nome da conta",
@@ -502,6 +511,11 @@
     "tip_27": "Os Logs são mostrados na aba de \"Depuração\" nas opções",
     "tip_28": "Você pode trocar a liga nas opções",
     "tip_29": "Você pode adicionar teclas de atalhos com comandos customizados para o chat nas opções"
+  },
+  "currency_rates": {
+    "name": "Taxas de câmbio",
+    "updated": "Atualizado {0}",
+    "loading": "Carregando preços…"
   },
   "leveling": {
     "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",

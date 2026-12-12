@@ -371,6 +371,15 @@
   "settings": {
     "title": "設定 - Exile Emporium",
     "unsaved_changes": "未保存の変更があります",
+    "section_settings_text": "設定をテキストで扱う",
+    "settings_text_hint": "このウィンドウの設定をテキストとして書き出すか、別の環境の設定テキストを貼り付けて読み込みます。ゲームのファイルパス、アカウント名、ウィンドウタイトル、キー入力の記録、画面OCR、ログの読み取りは書き出しにも読み込みにも含まれません。",
+    "settings_text_export": "書き出し",
+    "settings_text_copy": "コピー",
+    "settings_text_import": "読み込み",
+    "settings_text_loaded": "設定をこのウィンドウに読み込みました。ショートカットキーとチャットコマンドを確認してから保存してください。貼り付けたテキスト由来で、キーを押すとゲーム内で実行されます。",
+    "settings_text_invalid": "設定テキストとして正しくありません。何も変更されていません。",
+    "settings_text_newer": "このテキストは、より新しいバージョンのアプリのものです。何も変更されていません。",
+    "settings_text_too_long": "テキストが長すぎます。何も変更されていません。",
     "language": "言語",
     "private_league": "またはプライベートリーグ",
     "account_name": "アカウント名",
@@ -481,6 +490,11 @@
     "tip_27": "ログは設定の\"Debug\"タブで確認できます",
     "tip_28": "設定でリーグを変更できます",
     "tip_29": "設定でカスタムチャットコマンドのホットキーを追加できます"
+  },
+  "currency_rates": {
+    "name": "通貨レート",
+    "updated": "更新 {0}",
+    "loading": "価格を読み込み中…"
   },
   "leveling": {
     "xp_log_off": "エリアレベルを入力するか、設定 > 一般 で Client.txt の読み取りをオンにしてください",

@@ -404,6 +404,15 @@
   "settings": {
     "title": "Configuración - Exile Emporium",
     "unsaved_changes": "Cambios sin guardar",
+    "section_settings_text": "Ajustes como texto",
+    "settings_text_hint": "Exporta los ajustes que se muestran en esta ventana como texto, o pega el texto de ajustes de otra instalación e impórtalo. Las rutas de los archivos del juego, el nombre de la cuenta, el título de la ventana, el registro de teclas, el OCR de pantalla y la lectura del registro nunca se exportan ni se importan.",
+    "settings_text_export": "Exportar",
+    "settings_text_copy": "Copiar",
+    "settings_text_import": "Importar",
+    "settings_text_loaded": "Los ajustes se cargaron en esta ventana. Revisa las teclas rápidas y los comandos de chat y guarda: vienen del texto pegado y actúan en el juego cuando se pulsa su tecla.",
+    "settings_text_invalid": "Este texto de ajustes no es válido. No se cambió nada.",
+    "settings_text_newer": "Este texto viene de una versión más reciente de la aplicación. No se cambió nada.",
+    "settings_text_too_long": "Este texto es demasiado largo. No se cambió nada.",
     "language": "Idioma",
     "private_league": "o Liga privada",
     "account_name": "Nombre de cuenta",
@@ -535,6 +544,11 @@
     "tip_27": "Los registros se muestran en la pestaña \"Depuración\" de la configuración.",
     "tip_28": "Puedes cambiar tu liga en la configuración.",
     "tip_29": "Puedes añadir teclas de acceso rápido personalizadas para los comandos de chat en la configuración."
+  },
+  "currency_rates": {
+    "name": "Tasas de cambio",
+    "updated": "Actualizado {0}",
+    "loading": "Cargando precios…"
   },
   "leveling": {
     "name": "Nivelación",

@@ -151,7 +151,7 @@ test("the price check window says when no prices could be loaded for the league"
 
   host.copyItem(RARE_BOW);
 
-  const label = page.getByText("No price data");
+  const label = page.locator("#price-window").getByText("No price data");
   await expect(label).toBeVisible();
   await expect(label).toHaveAttribute(
     "title",

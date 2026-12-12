@@ -261,6 +261,7 @@ import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
 import CheckPositionCircle from "./CheckPositionCircle.vue";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import { roundRate } from "@/web/currency-rates/round-rate";
 import { toParseError } from "@/web/item-check/parse-error";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import {
@@ -515,7 +516,7 @@ export default defineComponent({
     const leagues = useLeagues();
     const title = computed(() => leagues.selectedId.value || "Exile Emporium");
     const stableOrbCost = computed(() =>
-      xchgRate.value ? Math.round(xchgRate.value) : null,
+      xchgRate.value ? roundRate(xchgRate.value) : null,
     );
     const isBrowserShown = computed(() =>
       props.config.wmFlags.includes("has-browser"),

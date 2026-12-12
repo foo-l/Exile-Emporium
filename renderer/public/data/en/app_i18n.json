@@ -470,6 +470,15 @@
   "settings": {
     "title": "Settings - Exile Emporium",
     "unsaved_changes": "Unsaved changes",
+    "section_settings_text": "Settings as text",
+    "settings_text_hint": "Export the settings shown in this window as text, or paste settings text from another install and import it. Game file paths, the account name, the window title, key logging, screen OCR and log reading are never exported or imported.",
+    "settings_text_export": "Export",
+    "settings_text_copy": "Copy",
+    "settings_text_import": "Import",
+    "settings_text_loaded": "The settings were loaded into this window. Check the hotkeys and the chat commands, then press Save: they come from the pasted text and act in the game when their key is pressed.",
+    "settings_text_invalid": "This is not valid settings text. Nothing was changed.",
+    "settings_text_newer": "This text comes from a newer version of the app. Nothing was changed.",
+    "settings_text_too_long": "This text is too long. Nothing was changed.",
     "language": "Language",
     "private_league": "or Private League",
     "private_league_sign_in": "Private leagues need you to sign in to the trade site: turn on \"Enable builtin browser\" in these settings, open the browser from a price check and sign in there.",
@@ -627,6 +636,11 @@
     "tip_27": "Logs are shown under the \"Debug\" tab in settings.",
     "tip_28": "You can change your league in the settings.",
     "tip_29": "You can add custom chat command hotkeys in the settings."
+  },
+  "currency_rates": {
+    "name": "Currency rates",
+    "updated": "Updated {0}",
+    "loading": "Loading prices…"
   },
   "leveling": {
     "name": "Leveling",

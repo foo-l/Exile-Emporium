@@ -7,7 +7,7 @@ Widgets are shown in the overlay, which opens with the overlay key (`Shift + Spa
 | Widget | Hide | Edit | Move | Delete |
 | --- | --- | --- | --- | --- |
 | Stash search, Image strip, Notepad | yes | yes | yes | yes |
-| Item search, XP tracker, Item data | yes | yes | yes | no |
+| Item search, XP tracker, Currency rates, Item data | yes | yes | yes | no |
 | Stopwatch | no | yes | yes | yes |
 | Item info and Map check | yes | yes | no | no |
 
@@ -98,3 +98,13 @@ Pause it with the pause button.
 To bind the keys, hover the stopwatch and click `Edit`. Remember to hit `Save` after changing the keybinds. Both keys are unbound for a new stopwatch.
 
 ![The Stopwatch settings page with the hotkeys Start and Pause and Reset, both Not Set](/images/StopwatchSettings.png)
+
+## Currency rates
+
+The currency rates widget shows what a Divine Orb and an Exalted Orb are worth, as three short rows: `1 : N` with the icon of each currency at its ends. They are 1 Divine Orb in Exalted Orbs, 1 Divine Orb in Chaos Orbs, and 1 Exalted Orb in Chaos Orbs. When an Exalted Orb is worth less than a Chaos Orb, the third row is written the other way round (1 Chaos Orb in Exalted Orbs), so the number is not 0. The numbers are rounded to whole numbers, as in the exchange rate in the title bar of the price check window. Under the rows are the league and the time the prices were last loaded, written as is usual in the app's language.
+
+The numbers come from the price data the app already loads for the selected league. The widget adds no request: it shows what is there and updates when the price data does. Hiding or showing it does not change when the app loads prices. See [What the app reads](/reference/what-the-app-reads) for when that is.
+
+If a rate is missing in the data, that row is left out. While the prices load the widget says "Loading prices…", and when the league has no price data it says "No price data". It does not show a spinner alone, and neither text is an error.
+
+To show it, open the overlay and click the currency rates button (two arrows) in the overlay menu. It starts at the left edge of the screen, about halfway down. Use `Move` to place it elsewhere and `Hide` to put it away. It has no `Delete` button.

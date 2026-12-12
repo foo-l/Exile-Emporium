@@ -6,7 +6,7 @@
 
 Path of Exile 2 overlay for price checking items and other in-game tools. Windows, macOS, and Linux builds are packaged by this repository's CI and published on its [Releases page](https://github.com/foo-l/Exile-Emporium/releases).
 
-> **Every release so far is a pre-release (beta); the newest is 0.17.0-beta.3.** It has not been run against the game. The Windows installer, the portable `.exe`, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
+> **Every release so far is a pre-release (beta); the newest is 0.17.0-beta.4.** It has not been run against the game. The Windows installer, the portable `.exe`, the AppImage and the packaged macOS app have not been started; the build starts only the unpacked Windows and Linux apps. The [download page](https://foo-l.github.io/Exile-Emporium/guide/download) says what was tested.
 
 ## About this fork
 

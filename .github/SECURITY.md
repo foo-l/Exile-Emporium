@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the newest release of this fork gets security fixes. Until the first normal release, v0.17.0, that is the newest pre-release; today it is 0.17.0-beta.3. A fix ships as a new release, with a GitHub security advisory named in its notes.
+Only the newest release of this fork gets security fixes. Until the first normal release, v0.17.0, that is the newest pre-release; today it is 0.17.0-beta.4. A fix ships as a new release, with a GitHub security advisory named in its notes.
 
 ## Reporting a Vulnerability
 

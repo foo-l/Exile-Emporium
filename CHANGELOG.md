@@ -37,6 +37,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback and Heist gem lookup: when the OCR worker crashed, every later press waited without end. The press now fails with a log line and the next press starts a new worker; a language that cannot be loaded is logged (#228).
+- The game's "show advanced item descriptions" key from the game configuration file was not known when the hotkeys were first registered at start, so the copy key used Alt until the settings were next saved (#228).
+- Reading `Client.txt`: a read that was under way when the log path or the setting changed left an error behind, and a failed read stopped the reading until the app was restarted (#228).
+- The log shown in Settings, Debug keeps its newest 200,000 characters instead of growing for as long as the app runs (#228).
 - Settings: Save writes the settings file at once. The file was written only when the overlay next lost focus, so quitting right after Save could lose the change (#229).
 - The hotkeys of a deleted widget (stash search, stopwatch) stayed active until the next settings save or restart (#229).
 - Price check: an error of an earlier search that arrived late replaced the results of the newer search (#229).

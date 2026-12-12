@@ -1,4 +1,4 @@
-import { createServer } from "http";
+import { createServer, request } from "http";
 import type { AddressInfo } from "net";
 import { Readable, Writable } from "stream";
 import {
@@ -31,6 +31,7 @@ vi.mock("electron", () => ({
 /** Stands in for Electron's ClientRequest: keeps the body, answers when told. */
 class FakeNetRequest extends Writable {
   readonly chunks: Buffer[] = [];
+  readonly abort = vi.fn();
   readonly finished = new Promise<void>((resolve) =>
     this.once("finish", resolve),
   );
@@ -138,6 +139,7 @@ describe("HttpProxy", () => {
     expect(res.status).toBe(200);
     expect(res.body.toString()).toBe('{"id":1}');
     expect(net.request).toHaveBeenCalledTimes(1);
+    expect(upstream.abort).not.toHaveBeenCalled();
     expect(sentOptions()).toMatchObject({
       url: "https://www.pathofexile.com/api/trade2/search/poe2/Standard",
       method: "POST",
@@ -218,6 +220,23 @@ describe("HttpProxy", () => {
     expect(logger.history).toContain(
       "error [proxy] net::ERR_CONNECTION_RESET (www.pathofexile.com)",
     );
+  });
+
+  it("aborts the upstream request when the client goes away", async () => {
+    const { address, port } = server.address() as AddressInfo;
+    const client = request({
+      host: address,
+      port,
+      path: SEARCH,
+      method: "POST",
+      headers: { cookie: SESSION },
+    });
+    client.on("error", () => {});
+    client.end("{}");
+    const upstream = await nextNetRequest();
+    client.destroy();
+
+    await vi.waitFor(() => expect(upstream.abort).toHaveBeenCalledOnce());
   });
 
   it("removes the Partitioned attribute from cookies the sites set", () => {

@@ -585,4 +585,34 @@ describe("Shortcuts item hotkey", () => {
     expect(h.ocr.findHeistGems).not.toHaveBeenCalled();
     expect(h.sendEventTo).not.toHaveBeenCalled();
   });
+
+  it("logs a warning when loading the OCR language fails", async () => {
+    const h = await setup();
+    h.ocr.updateOptions.mockRejectedValueOnce(new Error("no model"));
+
+    h.configure(true);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringMatching(/^warn \[Shortcuts\] .*no model/),
+    );
+  });
+
+  it("a failure after a good copy is not taken for a failed copy", async () => {
+    const h = await setup({ ocrOn: true });
+    h.readItemText.mockResolvedValue("Rarity: Rare");
+    h.overlay.assertOverlayActive.mockImplementationOnce(() => {
+      throw new Error("no overlay");
+    });
+
+    await h.press();
+    await h.press();
+
+    expect(h.itemTexts()).not.toContainEqual(pressAgain);
+    expect(h.readItemText).toHaveBeenCalledTimes(2);
+    expect(h.captureScreenshot).not.toHaveBeenCalled();
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringMatching(/^error \[Shortcuts\] .*no overlay/),
+    );
+  });
 });

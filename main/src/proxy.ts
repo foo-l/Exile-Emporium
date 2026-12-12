@@ -77,6 +77,11 @@ export class HttpProxy {
         res.destroy(err);
       });
 
+      // the client went away before the whole answer was sent
+      res.on("close", () => {
+        if (!res.writableFinished) proxyReq.abort();
+      });
+
       req.pipe(proxyReq as unknown as NodeJS.WritableStream);
     });
     session.defaultSession.webRequest.onHeadersReceived((details, next) => {

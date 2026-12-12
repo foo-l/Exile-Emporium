@@ -28,13 +28,17 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - In the Hotkeys settings a field waiting for a key has a border and says "Press a key", only keys that cannot be cleared are red when empty, and Map check and Item info share one row (#213).
 - The buttons over a widget (hide, edit, move, delete) are easier to read on a bright game scene, and the inactive move handles have a light edge. The Move button reads "done" while a widget is being moved, and the delete button says "hold to delete" (#213).
 - Every button of the overlay menu has a name for screen readers and a tooltip. A widget without a title is named by its type and number, for example "Stopwatch #12". The "..." button is called "More widgets" (#213).
-- The paste box in the overlay menu says "Paste the item text here (Ctrl + V)" and the button under it says "Price check". The "ready" notice names the overlay key and the price-check key (left out when not set) and stays for 4 seconds instead of 2.5 (#213).
+- The paste box in the overlay menu says "Paste the item text here (Ctrl + V)", with Cmd + V on macOS, and the button under it says "Price check". The "ready" notice names the overlay key and the price-check key (left out when not set) and stays for 4 seconds instead of 2.5 (#213, #237).
 - Stopwatch: the "paused" badge no longer covers the seconds, and the play/pause and reset buttons have a hover title (#213).
 - XP tracker: the Exp and Over values are lighter red and green and easier to read. The "Exp" and "Over" labels can be translated, and the help text says "In short" instead of "TLDR" (#213).
 - Map check: a "Modifiers: N" row above the list shows how many modifiers the map has (#213).
 - German uses "du" everywhere, and the German label of the "log item to CSV" hotkey now says what it does. The item level column header of the trade results is short in German, French and Spanish (iLvl, Niv. obj., Nv. obj.) (#213).
 - The documentation site fits phone screens: the sidebar sits above the page and wide code blocks scroll (#213).
 - When a search has to wait because of the trade site's search limit, the price check shows a neutral "Search limit reached" box that counts down the seconds, with Retry disabled until the count reaches zero, in place of the red "request failed" box with a fixed number. The same box is shown when the site answers with a wait time. The countdown never starts a search by itself. The texts of the "Rate limiting" tab can be translated. In all ten languages (#236).
+- OCR fallback: when no item text was copied, the price check window says so in a quiet box that tells what to do, with a Settings button that opens Settings > General (the button does not turn OCR on). The "press the same hotkey again" notice and "Reading the item from the screen" (now with a spinner) use the same box, OCR errors use the error box, and an item read from the screen no longer offers "Update item data" for a modifier that was not recognized. The OCR messages are in all ten languages (#237).
+- Settings: Save is the highlighted button and "Unsaved changes" shows at the bottom while the window holds a change that is not saved. A hotkey that two actions share is red, with a tooltip. The key field beside the Ctrl and Alt buttons takes the key alone, whatever else is held, and `F12` says in the field that it cannot be used. The Hotkeys page explains the price check keys and the Map check / Item info key in a line under each, and the Debug page says what the log is for and shows a check mark after Copy log (#237).
+- Price check: the league name in the title bar has a caret and a tooltip, because it is a button. The exchange rate, the Trade buttons and the status dots of the listings have tooltips, a right-click on Trade shows "Copied" for a second, and listing times such as "4 min. ago" follow the app language (#237).
+- Widgets: the Item info buttons say in a tooltip where they go and which key is bound to them, and text that is not an item shows "This text could not be read as an item" instead of nothing. Map check says how a click marks a modifier, in a tooltip and in a line that shows while the profile has no mark. While Client.txt is not read, the XP tracker shows its numbers in grey with a line that says why and a button that opens Settings > General. (#237).
 
 ### Removed
 
@@ -67,6 +71,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The Trade button of the price check is shown in the app language. It read "Trade" in every language (#235).
 - Three tips are gone because they described controls the app no longer has: the tier numbering setting, the "Fill Iron" button and a "Pseudo" button that opens the trade site. The tip about keeping the price check open now names the hotkey as the settings do, "Open without auto-hide", in all nine languages that have tips (#235).
 - Settings > Item info no longer shows the note about FilterBlade in languages where the FilterBlade hotkey is not offered (#235).
+- The Russian label of the price check's Hidden toggle read "свойство" (property), and the Traditional Chinese tooltip for Craft of Exile read "已褻瀆" (desecrated); both now say what the control does. Japanese, Korean and Russian got the missing Craft of Exile tooltip (#237).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

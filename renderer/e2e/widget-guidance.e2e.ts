@@ -39,15 +39,15 @@ test.describe("item info buttons", () => {
   test("name where each button goes", async ({ page, host }) => {
     host.copyItem(RARE_BOW, { target: "item-check" });
 
-    await expect(
-      page.getByRole("button", { name: "Open item on wiki" }),
-    ).toHaveAttribute("title", "Open item on wiki");
-    await expect(
-      page.getByRole("button", { name: "Open item on PoEDB" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Open item on FilterBlade" }),
-    ).toBeVisible();
+    for (const [text, title] of [
+      ["wiki", "Open item on wiki"],
+      ["poedb", "Open item on PoEDB"],
+      ["filter", "Open item on FilterBlade"],
+    ]) {
+      await expect(
+        page.getByRole("button", { name: text, exact: true }),
+      ).toHaveAttribute("title", title);
+    }
   });
 
   test("say that $ searches by the price note, and by the name when set", async ({
@@ -66,15 +66,27 @@ test.describe("item info buttons", () => {
   });
 
   test("add the key of an action that has one", async ({ page, host }) => {
-    await restartWith(page, host, "item-check", { wikiKey: "Ctrl + W" });
-    host.copyItem(RARE_BOW, { target: "item-check" });
+    await restartWith(page, host, "item-check", {
+      wikiKey: "Ctrl + W",
+      stashSearchKey: "Ctrl + S",
+      samePricedKey: "Ctrl + P",
+    });
+    host.copyItem(`${RARE_BOW}--------\nNote: ~b/o 10 divine\n`, {
+      target: "item-check",
+    });
 
     await expect(
-      page.getByRole("button", { name: "Open item on wiki (Ctrl + W)" }),
+      page.getByRole("button", { name: "wiki", exact: true }),
     ).toHaveAttribute("title", "Open item on wiki (Ctrl + W)");
     await expect(
-      page.getByRole("button", { name: "Open item on PoEDB", exact: true }),
-    ).toBeVisible();
+      page.getByRole("button", { name: "poedb", exact: true }),
+    ).toHaveAttribute("title", "Open item on PoEDB");
+    await expect(
+      page.getByRole("button", { name: "Find in Stash", exact: true }),
+    ).toHaveAttribute("title", /\(Ctrl \+ S\)$/);
+    await expect(
+      page.getByRole("button", { name: /^Find in Stash by .*\(Ctrl \+ P\)$/ }),
+    ).toHaveAttribute("title", /\(Ctrl \+ P\)$/);
   });
 });
 
@@ -102,8 +114,30 @@ test.describe("map check", () => {
       page.getByRole("button", { name: "28% increased Monster Damage" }),
     ).toHaveAttribute(
       "title",
-      "Click to cycle the mark: danger, warning, good, none",
+      "Click to cycle the mark: danger, warning, good, seen",
     );
+  });
+
+  test("the hint does not make the widget wider", async ({ page, host }) => {
+    host.copyItem(WAYSTONE, { target: "item-check" });
+    const modifier = page.getByRole("button", {
+      name: "28% increased Monster Damage",
+    });
+    const widget = modifier.locator(
+      "xpath=ancestor::div[contains(@class,'flex-col')][1]",
+    );
+    await expect(page.getByText("Modifiers: 3")).toBeVisible();
+    const without = (await widget.boundingBox())!.width;
+
+    await page.getByRole("button", { name: "II", exact: true }).click();
+    await expect(
+      page.getByText("Click to cycle the mark: danger, warning, good, seen", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    const withHint = (await widget.boundingBox())!.width;
+
+    expect(Math.abs(withHint - without)).toBeLessThanOrEqual(1);
   });
 
   test("tells once, in profile II, that no modifier is marked", async ({
@@ -112,7 +146,7 @@ test.describe("map check", () => {
   }) => {
     host.copyItem(WAYSTONE, { target: "item-check" });
     const hint = page.getByText(
-      "Click to cycle the mark: danger, warning, good, none",
+      "Click to cycle the mark: danger, warning, good, seen",
       { exact: true },
     );
 
@@ -158,6 +192,52 @@ test.describe("XP tracker while Client.txt is not read", () => {
     await expect(
       page.getByText("Allow reading of Client.txt file"),
     ).toBeVisible();
+  });
+
+  test("keeps the hint inside the frame of the widget", async ({ page }) => {
+    await open(page);
+
+    const frame = page
+      .getByRole("spinbutton", { name: "Your character level" })
+      .locator("xpath=ancestor::div[2]");
+    const hint = page.getByText("Type the area level");
+    const [frameBox, hintBox] = [
+      await frame.boundingBox(),
+      await hint.boundingBox(),
+    ];
+    expect(frameBox).not.toBeNull();
+    expect(hintBox).not.toBeNull();
+    expect(hintBox!.x).toBeGreaterThanOrEqual(frameBox!.x - 1);
+    expect(hintBox!.y).toBeGreaterThanOrEqual(frameBox!.y - 1);
+    expect(hintBox!.x + hintBox!.width).toBeLessThanOrEqual(
+      frameBox!.x + frameBox!.width + 1,
+    );
+    expect(hintBox!.y + hintBox!.height).toBeLessThanOrEqual(
+      frameBox!.y + frameBox!.height + 1,
+    );
+  });
+
+  test("the hint does not make the widget wider", async ({ page, host }) => {
+    const hint = page.getByText("Type the area level");
+    const frameWidth = async (readClientLog: boolean) => {
+      host.config = JSON.stringify({ ...config, readClientLog });
+      await host.restart(page);
+      await open(page);
+      await expect(page.getByText("Exp:")).toBeVisible();
+      const frame = page
+        .getByRole("spinbutton", { name: "Your character level" })
+        .locator("xpath=ancestor::div[2]");
+      return (await frame.boundingBox())!.width;
+    };
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+
+    const without = await frameWidth(true);
+    await expect(hint).toBeHidden();
+    const withHint = await frameWidth(false);
+    await expect(hint).toBeVisible();
+
+    expect(Math.abs(withHint - without)).toBeLessThanOrEqual(1);
   });
 
   test("shows the numbers in colour and no hint once it is read", async ({

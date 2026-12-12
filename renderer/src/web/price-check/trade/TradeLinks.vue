@@ -75,7 +75,12 @@ export default defineComponent({
         return priceCheck.builtinBrowser;
       }),
       async copy() {
-        await navigator.clipboard.writeText(props.getLink());
+        try {
+          await navigator.clipboard.writeText(props.getLink());
+        } catch {
+          // the browser refused: "Copied" stays away
+          return;
+        }
         copied.value = true;
         clearTimeout(copiedTimer);
         copiedTimer = setTimeout(() => (copied.value = false), COPIED_MS);

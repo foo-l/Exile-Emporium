@@ -10,7 +10,9 @@
         : modelValue || t('settings.no_key')
     "
     :title="duplicate ? t('settings.hotkey_duplicate') : undefined"
-    :aria-label="duplicate ? t('settings.hotkey_duplicate') : undefined"
+    :aria-label="
+      duplicate ? `${modelValue}, ${t('settings.hotkey_duplicate')}` : undefined
+    "
     :class="{
       'placeholder-red-400':
         (required && !modelValue) || (duplicate && !focused),

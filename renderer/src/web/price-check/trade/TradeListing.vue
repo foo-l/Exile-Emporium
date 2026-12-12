@@ -231,14 +231,11 @@ export default defineComponent({
       window.removeEventListener("keyup", handleKeyUp);
     });
 
-    const statusLegend = [
-      "status_online",
-      "status_afk",
-      "status_offline",
-      "instant_buyout",
-    ]
-      .map((key) => t(`:${key}`))
-      .join(", ");
+    const statusLegend = computed(() =>
+      ["status_online", "status_afk", "status_offline", "instant_buyout"]
+        .map((key) => t(`:${key}`))
+        .join(", "),
+    );
 
     return {
       t,

@@ -90,6 +90,14 @@ v0.17.0-beta.3, 2026-12-11 (times UTC): v0.17.0-beta.2 plus the game's item and 
 - **The download page was ahead of the release for 19 minutes.** The merge of #211 deployed the documentation site at 19:32 with links to the 0.17.0-beta.3 files, which were published at 19:51. The links were not tried in that window; before publishing they point to files that do not exist (step 4).
 - **Not run:** the packaged macOS app (it waits in the Accessibility dialog), the Accessibility permission turned on for a packaged build, the installer, the portable `.exe` and the AppImage, the update from v0.17.0-beta.2 to v0.17.0-beta.3, the app against the game, the new item data against the game or the trade site, GeForce NOW.
 
+## Result of v0.17.0-beta.4
+
+v0.17.0-beta.4, 2026-12-12 (times UTC): everything merged after v0.17.0-beta.3 up to #255. Version in #256, merged at 10:33:49 as `b75a6b70`; draft created, then the annotated tag pushed at 10:34:05; Build run 48963840066 passed all four jobs (`renderer` and the packages for Ubuntu, Windows and macOS: this time GitHub gave a macOS runner, so all 11 files come from the Build); published at 10:41:36 as an immutable pre-release, 7 minutes 31 seconds after the tag.
+
+- Checked before publishing: the 11 file names; `latest.yml`, `latest-mac.yml` and `latest-linux.yml` give version 0.17.0-beta.4; the macOS zip has the sha512 of `latest-mac.yml`; the app of the zip has version 0.17.0-beta.4, `designated => identifier "io.github.foo-l.exile-emporium"`, passes `codesign --verify --deep --strict`, is `x86_64` and `arm64`, has 7 files in `licenses` and an `app-update.yml` with `owner: foo-l` and `repo: Exile-Emporium`. After publishing: `gh release verify` succeeded, `gh release verify-asset` succeeded for the macOS zip, and the dmg's download address answered a one-byte range request with 206.
+- Not done, to save the owner's usage limit: the dmg, the installer, the portable `.exe` and the AppImage were not downloaded and unpacked (step 9), `verify-asset` ran for one file of 11, and the wait for the Build of `master` (step 4) was skipped. Not run: the app of the release's own files, the installer, the portable `.exe`, the AppImage, an update from v0.17.0-beta.3, the app against the game, GeForce NOW.
+- On the owner's request ("i want the build locally first") an app built on the owner's Mac from `b75a6b70` with Node 26.15.0 was put into `/Applications` at 10:38 UTC and started at 10:40, before the release was published, in place of a test build of the code of #255 installed earlier that morning; the process ran, and what it showed on screen was not seen by the lead.
+
 ## Dry run
 
 First run before the first release, on the fork only. It runs steps 5 to 9 on a test version and is never published. A later dry run keeps a `-dryrun.N` version: copies of a beta version skip tags of another pre-release kind *(same source as the rule on tags, not run)*, and its step 6 deletes the tag with the draft.

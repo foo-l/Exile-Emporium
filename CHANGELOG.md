@@ -16,6 +16,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The listings of an item search have a grey line above the table with the typical asking price: the middle price of the first ten sellers, each counted once, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low", because it is likely price fixing. It uses only the listings of the search and adds no request. In all ten languages (#250).
 - The overlay's widget menu can list your last five price checks: turn on **Keep the item text of the last 5 price checks** in the price check settings (off by default). Clicking one checks it again; **Clear** empties the list and turning the setting off deletes it. Only copied or pasted items are kept, never text read from the screen, and the list stays out of **Settings as text**. In all ten languages (#250).
 - Price check: with advanced descriptions, a stat row that comes from one modifier shows P or S for a prefix or suffix, and the roll range of its tier, for example 41–60, taken from the copied text (#250).
+- Price check: each stat row offers the item's value and, with advanced descriptions, the worst roll of its tier under its boxes; a value you pick is remembered for that stat and can be forgotten in the row or in Settings > Price check. In all ten languages (#NNN).
 
 ### Changed
 

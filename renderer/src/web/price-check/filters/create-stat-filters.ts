@@ -12,6 +12,7 @@ import {
   translateStatWithRoll,
 } from "@/parser/modifiers";
 import { percentRoll, percentRollDelta, roundRoll } from "./util";
+import { quickOf } from "./quick-rolls";
 import {
   FilterTag,
   ItemHasEmptyModifier,
@@ -577,6 +578,10 @@ export function calculatedStatToFilter(
 
     if (translation.negate) {
       filterAdjustmentForNegate(filter.roll);
+    }
+
+    if (usedBetter !== StatBetter.NotComparable && !filter.roll.bounds) {
+      filter.roll.quick = quickOf(filter.roll, roll.value, translation.negate);
     }
   }
 

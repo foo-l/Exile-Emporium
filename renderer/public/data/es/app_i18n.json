@@ -374,6 +374,7 @@
     "instant_buyout": "Compra instantánea",
     "no_price_note": "Sin nota de precio",
     "seller_listings": "{0} anuncios de este vendedor",
+    "median_title": "Mediana de los {0} anuncios mostrados. Los anuncios más baratos pueden ser manipulación de precios.",
     "rank": "Rango",
     "gem_level": "Nivel",
     "gem_sockets": "Casilleros",

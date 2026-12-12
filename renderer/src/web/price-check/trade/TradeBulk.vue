@@ -49,6 +49,25 @@
       </div>
       <trade-links v-if="result" class="shrink-0" :get-link="makeTradeLink" />
     </div>
+    <div
+      class="mb-1 flex items-center pl-2 text-gray-500"
+      style="min-height: 1.375rem"
+    >
+      <span
+        v-if="unitPrice"
+        class="flex min-w-0 items-center whitespace-nowrap"
+        :title="t(':median_title', [unitPrice.count])"
+      >
+        <!-- a long name is cut, never wrapped: a second row would push the table down -->
+        <span class="truncate">{{ "1 \u00d7 " + item.info.name }}</span>
+        <span>{{ "\u00a0= " + unitPrice.price }}</span>
+        <img
+          :src="currencyIcon"
+          class="trade-bulk-currency-icon shrink-0"
+          style="margin-left: 0.25rem"
+        />
+      </span>
+    </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
@@ -192,6 +211,13 @@ import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
+import { medianUnitPrice } from "./bulk-unit-price";
+
+const CURRENCY_ICONS = {
+  xchgExalted: "/images/exa.png",
+  xchgChaos: "/images/chaos.png",
+  xchgStable: "/images/divine.png",
+};
 
 export default defineComponent({
   components: {
@@ -256,6 +282,9 @@ export default defineComponent({
       }
     });
 
+    const unitPrice = computed(() => medianUnitPrice(selectedResults.value));
+    const currencyIcon = computed(() => CURRENCY_ICONS[selectedCurr.value]);
+
     function makeTradeLink(_have?: string[]) {
       const have =
         _have ??
@@ -286,6 +315,8 @@ export default defineComponent({
       result,
       selectedResults,
       selectedCurr,
+      unitPrice,
+      currencyIcon,
       execSearch: () => {
         search(props.item, props.filters);
       },

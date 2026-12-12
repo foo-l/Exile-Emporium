@@ -341,6 +341,7 @@
     "instant_buyout": "즉시 구매",
     "no_price_note": "가격 메모 없음",
     "seller_listings": "이 판매자의 매물 {0}개",
+    "median_title": "표시된 매물 {0}개의 중앙값. 가장 저렴한 매물은 가격 조작일 수 있습니다.",
     "item_level": "아이템 레벨",
     "rank": "등급",
     "gem_level": "젬 레벨",

@@ -382,6 +382,7 @@
     "instant_buyout": "Achat instantané",
     "no_price_note": "Pas de note de prix",
     "seller_listings": "{0} annonces de ce vendeur",
+    "median_title": "Médiane des {0} annonces affichées. Les annonces les moins chères peuvent être de la manipulation de prix.",
     "travel": "Voyager",
     "item_level": "Niv. obj.",
     "rank": "Rang",

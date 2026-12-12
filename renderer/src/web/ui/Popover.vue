@@ -13,6 +13,7 @@ import {
   onMounted,
   onBeforeUnmount,
   ref,
+  watch,
   PropType,
 } from "vue";
 import tippy, { Instance, Placement } from "tippy.js";
@@ -49,6 +50,10 @@ export default defineComponent({
       type: String,
       default: "span",
     },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
   },
   setup(props) {
     const target = ref<HTMLElement>(null!);
@@ -80,7 +85,13 @@ export default defineComponent({
           ],
         },
       });
+      if (props.disabled) instance.disable();
     });
+
+    watch(
+      () => props.disabled,
+      (disabled) => (disabled ? instance.disable() : instance.enable()),
+    );
 
     onBeforeUnmount(() => {
       instance.destroy();

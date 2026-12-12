@@ -1,14 +1,14 @@
 <template>
   <div v-if="!error" class="layout-column min-h-0" style="height: auto">
     <div class="mb-2 flex pl-2">
-      <div class="mr-2 flex items-baseline text-gray-500">
+      <div class="mr-2 flex shrink-0 items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
         <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
         <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
       </div>
-      <online-filter v-if="list" :filters="filters" api="trade" />
+      <online-filter :filters="filters" api="trade" :loading="!list" />
       <div class="flex-1"></div>
-      <trade-links v-if="list" :get-link="makeTradeLink" />
+      <trade-links v-if="list" class="shrink-0" :get-link="makeTradeLink" />
     </div>
 
     <div class="layout-column overflow-y-auto overflow-x-hidden">
@@ -123,7 +123,8 @@
   />
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
-    <p>{{ error }}</p>
+    <trade-site-error-text v-if="siteError" :error="siteError" />
+    <p v-else>{{ error }}</p>
     <p v-if="error && errorFix">{{ errorFix }}</p>
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
@@ -147,6 +148,7 @@ import {
 import { useI18nNs } from "@/web/i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
+import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-trade";
 import { getTradeEndpoint } from "./common";
 import { AppConfig } from "@/web/Config";
@@ -175,6 +177,7 @@ export default defineComponent({
     TradeLinks,
     TradeItem,
     UiErrorBox,
+    TradeSiteErrorText,
     UiPopover,
   },
   props: {
@@ -193,8 +196,14 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, rateLimitWait, searchResult, groupedResults, search } =
-      useTradeApi();
+    const {
+      error,
+      rateLimitWait,
+      siteError,
+      searchResult,
+      groupedResults,
+      search,
+    } = useTradeApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -255,6 +264,7 @@ export default defineComponent({
       },
       error,
       rateLimitWait,
+      siteError,
       errorFix: computed(() => {
         if (error.value?.startsWith("Query is too complex.")) {
           return t(":fix_complex_query");

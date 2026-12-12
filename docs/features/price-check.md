@@ -40,7 +40,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 
 The screenshot is from an older version: the "Rune" tag is now called "Augment".
 
-![Example rare price check](/images/RareCheck.png)
+![The price check window of a pair of rare boots, with stat filters and a list of trade results, next to the game inventory](/images/RareCheck.png)
 
 <!-- no toc -->
 1. [Window Header](#window-header)
@@ -96,7 +96,7 @@ Current filters, as labelled in the window:
 - Map Tier
 - Points (awarded ascendancy points)
 - Area Level
-- Rarity (magic and normal items)
+- Rarity (normal, magic and rare items): the Normal, Magic and Rare buttons pick the rarity the search asks for; with none lit, it asks for any non-unique item. Click the lit button again to turn it off
 - Item Level
 - Req. Level
 - Stock
@@ -109,6 +109,12 @@ Current filters, as labelled in the window:
 - Mirrored or Not Mirrored
 - Sanctified or Not Sanctified
 - Victorious, Cowardly or Deadly (the Ultimatum reward hint)
+
+## Bulk Listings
+
+For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in.
+
+A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
 ## Item Editor
 
@@ -152,13 +158,13 @@ Catalysts can be applied to rings, amulets, and jewels to increase some of the m
 
 ## Stat Filters
 
-![Stat filters](/images/itemStats.png)
+![The stat filters of a weapon: Total DPS and Physical DPS checked, other stats unchecked, with tier tags](/images/itemStats.png)
 
 Each stat filter corresponds to (usually) one stat filter line on the trade site. There are a couple special cases but save for pseudos, it should almost match.
 
 ### Basic Structure
 
-![One stat filter](/images/singleStatFilter.png)
+![One stat filter: 30% reduced Attribute Requirements, unchecked, with the Explicit and Tier 2 tags and the value 30](/images/singleStatFilter.png)
 
 As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used.
 
@@ -170,7 +176,7 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 
 ### Tags
 
-![Tags under a stat filter](/images/statTags.png)
+![The tags Fractured and Tier 1 under a stat filter](/images/statTags.png)
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
@@ -180,7 +186,7 @@ A pseudo filter adds up every modifier of the item that counts toward one pseudo
 
 ### Property Filters
 
-![Property filters of a weapon](/images/weaponFilters.png)
+![The property filters of a weapon: Physical DPS checked, Attacks per Second and Critical Hit Chance unchecked](/images/weaponFilters.png)
 
 Some rows are properties of the item, not modifiers: Physical DPS, Attacks per Second, Critical Hit Chance, Armour, Evasion Rating and others. They are the weapon and equipment filters of the trade site.
 
@@ -193,7 +199,7 @@ The Elemental DPS row also has a button for each kind of elemental damage the it
 
 ### Uniques
 
-![A slider under a stat of a unique](/images/uniqueSlider.png)
+![A slider under a stat of a unique, set from 10 to 15](/images/uniqueSlider.png)
 
 A stat of a unique that can roll a range has a slider under it. The slider shows the range and where this item's roll is in it; drag it to set the minimum or maximum of the filter. A stat that not every copy of the unique has is tagged `variant`.
 
@@ -217,7 +223,7 @@ Below the stat filters:
 
 ## Online Filters
 
-After a search, the button next to "Matched" shows the listing type (Instant, Online or Offline). Hover it to change the listing type and the other options of the "online" section of the trade site.
+As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
 ## Trade Link
 

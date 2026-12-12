@@ -6,13 +6,15 @@ title: Exile Emporium
 
 Exile Emporium is an overlay for Path of Exile 2. Hover an item in the game and press a hotkey. The app copies the item text, shows the item's stats and searches the official trade site for similar items.
 
-![A unique helmet priced in Path of Exile 2](/images/UniqueCheck.png)
+[Download](/guide/download) the installer, portable .exe, AppImage or macOS app. Every release so far is a pre-release (beta).
+
+![The price check window of the unique helmet Atziri's Disdain, listing trade results, next to the game inventory](/images/UniqueCheck.png)
 
 Item parsing and pricing work for Path of Exile 2 only. The app also finds a Path of Exile 1 window, but it reads PoE1 items as PoE2 items, so their results are wrong. It says so once when it attaches to such a window, and names [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade), the tool for Path of Exile 1.
 
 ## Get started
 
-1. [Download](/guide/download). Every release so far is a pre-release (beta).
+1. [Download](/guide/download).
 2. [Quick Start](/guide/quick-start): the default hotkeys and how a price check works.
 3. Setup for your system: [Windows](/guide/windows), [macOS](/guide/macos) or [Linux](/guide/linux). Playing through GeForce NOW: [GeForce NOW](/guide/geforce-now).
 4. Something does not work: [Troubleshooting](/troubleshooting/).

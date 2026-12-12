@@ -3,6 +3,7 @@ import { AppConfig } from "@/web/Config";
 import { Ref, ComputedRef, shallowRef, shallowReactive, computed } from "vue";
 import { ItemFilters } from "../filters/interfaces";
 import { RateLimitWaitError } from "./RateLimitWaitError";
+import { TradeSiteError } from "./TradeSiteError";
 import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
 
 export function useBulkApi() {
@@ -17,6 +18,7 @@ export function useBulkApi() {
   let searchId = 0;
   const error = shallowRef<string | null>(null);
   const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
+  const siteError = shallowRef<TradeSiteError | null>(null);
   const result = shallowRef<BulkSearchExtended | null>(null);
 
   async function search(item: ParsedItem, filters: ItemFilters) {
@@ -25,6 +27,7 @@ export function useBulkApi() {
     try {
       error.value = null;
       rateLimitWait.value = null;
+      siteError.value = null;
       result.value = null;
 
       // override, because at league start many players set wrong price, and this breaks optimistic search
@@ -72,6 +75,7 @@ export function useBulkApi() {
   function setError(err: Error) {
     error.value = err.message;
     rateLimitWait.value = err instanceof RateLimitWaitError ? err : null;
+    siteError.value = err instanceof TradeSiteError ? err : null;
   }
 
   function getResultsByHave(
@@ -120,5 +124,5 @@ export function useBulkApi() {
     return { listed: _result, listedLazy };
   }
 
-  return { error, rateLimitWait, result, search };
+  return { error, rateLimitWait, siteError, result, search };
 }

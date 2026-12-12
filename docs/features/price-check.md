@@ -75,6 +75,8 @@ The rate comes from the price data the app loads from upstream's price service, 
 
 When no prices could be loaded for the selected league, the exchange rate is replaced by the label **No price data**, and its tooltip says so. This is usual on the first day of a league, when the price service has no prices yet; it also shows when the service cannot be reached. Price estimates and trends are missing until the service has prices, and the app asks again while you check items, at the latest after half an hour. Searches on the trade site do not depend on the price service.
 
+For currency and other items traded on the Currency Exchange, a line under the price trend says so and when the app loaded the prices, for example "Currency Exchange via poe.ninja · updated 14:05". A load from an earlier day shows its date.
+
 ## Name Block
 
 ![Name block set to the item class](/images/namePlate.png)

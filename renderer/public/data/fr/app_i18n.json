@@ -406,6 +406,8 @@
     "quality": "Qualité",
     "base_item": "Objet de base",
     "graph_7d": "7 derniers jours",
+    "cx_source": "Marché d'échange via poe.ninja · mis à jour {0}",
+    "cx_source_title": "Transactions du marché d'échange du jeu, au format de poe.ninja. Chargé à {0} ; l'application les recharge au plus toutes les demi-heures pendant que vous vérifiez des prix.",
     "getting_price": "Obtention du prix {0}",
     "getting_price_from": "depuis poe.ninja …",
     "you_have": "Vous avez",

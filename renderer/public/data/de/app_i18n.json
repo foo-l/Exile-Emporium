@@ -400,6 +400,8 @@
     "quality": "Qualität",
     "base_item": "Basisgegenstand",
     "graph_7d": "Letzte 7 Tage",
+    "cx_source": "Währungsmarkt über poe.ninja · aktualisiert {0}",
+    "cx_source_title": "Handel auf dem Währungsmarkt des Spiels, im Format von poe.ninja. Geladen um {0}; die App lädt sie während der Preisabfragen höchstens alle 30 Minuten neu.",
     "getting_price": "Hole Preis {0}",
     "getting_price_from": "von poe.ninja …",
     "you_have": "Du hast",

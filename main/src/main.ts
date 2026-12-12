@@ -16,7 +16,6 @@ import { AppTray } from "./AppTray";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
-import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
 import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
 
@@ -69,6 +68,10 @@ let tray: AppTray;
 
     if (process.env.VITE_DEV_SERVER_URL) {
       try {
+        // loaded here only: production builds leave this branch out
+        const { installExtension, VUEJS_DEVTOOLS } = await import(
+          "electron-devtools-installer"
+        );
         await installExtension(VUEJS_DEVTOOLS);
         logger.write("info Vue Devtools installed");
       } catch (error) {
@@ -148,6 +151,8 @@ let tray: AppTray;
               cfg.screenOcrEnabled,
             );
             logGameWindowTarget(target);
+            // updateActions reserves the chord with the game's show-mods key
+            await gameConfig.readConfig(cfg.gameConfig ?? "");
             shortcuts.updateActions(
               cfg.shortcuts,
               cfg.stashScroll,
@@ -160,7 +165,6 @@ let tray: AppTray;
             );
             shortcuts.updateDelay(cfg.clipboardReadDelay);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
-            gameConfig.readConfig(cfg.gameConfig ?? "");
             appUpdater.checkAtStartup();
             tray.overlayKey = cfg.overlayKey;
             fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);

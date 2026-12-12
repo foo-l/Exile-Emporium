@@ -139,8 +139,16 @@ export async function startServer(
   websocketServer.on("connection", (socket) => {
     lastActiveClient = socket;
     socket.on("message", (bytes) => {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
-      const event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;
+      let event: IpcEvent;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;
+      } catch (error) {
+        logger.write(
+          `warn [server] Ignored a message that is not JSON: ${String(error)}`,
+        );
+        return;
+      }
       if (event.name === "CLIENT->MAIN::used-recently") {
         lastActiveClient = socket;
       }
@@ -151,6 +159,8 @@ export async function startServer(
       if (clients.size === 1) {
         lastActiveClient = clients.values().next().value!;
         evBus.emit("CLIENT->MAIN::used-recently", { isOverlay: true });
+      } else if (lastActiveClient === socket) {
+        lastActiveClient = clients.values().next().value;
       }
     });
     sendEventTo("last-active", {

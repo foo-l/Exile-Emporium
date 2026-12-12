@@ -228,4 +228,30 @@ describe("local server", () => {
       expect(fs.readFileSync(configPath, "utf8")).toBe(contents),
     );
   });
+
+  it("logs a message that is not JSON and keeps the connection", async () => {
+    const a = await connect("/events", { cookie: true });
+    a.ws.send("not json");
+
+    await vi.waitFor(() => expect(logger.history).toContain("warn [server] "));
+    expect(a.ws.readyState).toBe(WebSocket.OPEN);
+  });
+
+  it("sends to another client when the last active one closes", async () => {
+    const a = await connect("/events", { cookie: true });
+    const b = await connect("/events", { cookie: true });
+    const c = await connect("/events", { cookie: true });
+    const received: unknown[] = [];
+    for (const { ws } of [a, b])
+      ws.on("message", (data) => received.push(data));
+    c.ws.close();
+
+    await vi.waitFor(() => {
+      mod.sendEventTo("last-active", {
+        name: "MAIN->CLIENT::log-entry",
+        payload: { message: "x" },
+      });
+      expect(received.length).toBeGreaterThan(0);
+    });
+  });
 });

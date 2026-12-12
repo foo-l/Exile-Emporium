@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   workers: 0,
+  last: undefined as undefined | import("events").EventEmitter,
+  terminated: 0,
   api: {
     init: vi.fn(),
     changeLanguage: vi.fn(),
@@ -10,13 +12,23 @@ const state = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("worker_threads", () => ({
-  Worker: class {
-    constructor() {
-      state.workers += 1;
-    }
-  },
-}));
+vi.mock("worker_threads", async () => {
+  const { EventEmitter } = await import("events");
+  return {
+    Worker: class extends EventEmitter {
+      constructor() {
+        super();
+        state.workers += 1;
+        state.last = this;
+      }
+      terminate() {
+        state.terminated += 1;
+        this.emit("exit", 1);
+        return Promise.resolve(1);
+      }
+    },
+  };
+});
 vi.mock("comlink", () => ({
   wrap: () => state.api,
   transfer: (value: unknown) => value,
@@ -39,6 +51,7 @@ const PNG = new Uint8Array([1, 2, 3]);
 describe("OcrWorker", () => {
   beforeEach(() => {
     state.workers = 0;
+    state.terminated = 0;
     for (const method of Object.values(state.api)) method.mockReset();
     state.api.recognizeText.mockResolvedValue(["a line"]);
   });
@@ -78,10 +91,38 @@ describe("OcrWorker", () => {
     );
   });
 
-  it("still recognizes after the worker failed to initialise", async () => {
-    state.api.init.mockRejectedValue(new Error("no assets"));
+  it("rejects when the worker fails to initialise, and starts a new one on the next call", async () => {
+    state.api.init.mockRejectedValueOnce(new Error("no assets"));
     const ocr = new OcrWorker();
 
+    await expect(ocr.recognizeText(PNG, "en")).rejects.toThrow("no assets");
+    expect(state.terminated).toBe(1);
+
     expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
+    expect(state.workers).toBe(2);
+  });
+
+  it("rejects the call in flight when the worker crashes, and starts a new one on the next call", async () => {
+    const ocr = new OcrWorker();
+    await ocr.recognizeText(PNG, "en");
+    state.api.recognizeText.mockReturnValueOnce(new Promise(() => {}));
+
+    const pending = ocr.recognizeText(PNG, "en");
+    await vi.waitFor(() =>
+      expect(state.api.recognizeText).toHaveBeenCalledTimes(2),
+    );
+    state.last!.emit("error", new Error("out of memory"));
+    state.last!.emit("exit", 1);
+
+    await expect(pending).rejects.toThrow("out of memory");
+    expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
+    expect(state.workers).toBe(2);
+  });
+
+  it("rejects a warm-up whose language fails to load", async () => {
+    state.api.changeLanguage.mockRejectedValue(new Error("no model"));
+    const ocr = new OcrWorker();
+
+    await expect(ocr.updateOptions("ru")).rejects.toThrow("no model");
   });
 });

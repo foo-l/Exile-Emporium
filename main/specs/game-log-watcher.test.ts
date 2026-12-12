@@ -189,4 +189,38 @@ describe("GameLogWatcher", () => {
       timeout: 300,
     });
   });
+
+  it("logs a failed read and reads again at the next change", async () => {
+    await fs.writeFile(logFile, "");
+    const { watcher, logger, received } = createWatcher();
+    await watcher.restart(logFile, true);
+    const { file } = (watcher as unknown as { _state: { file: fs.FileHandle } })
+      ._state;
+    vi.spyOn(file, "read").mockRejectedValueOnce(new Error("disk gone"));
+
+    await fs.appendFile(logFile, "after\n");
+    fileChanged();
+    await vi.waitFor(() =>
+      expect(logger.history).toContain("error [GameLogWatcher] "),
+    );
+    fileChanged();
+    await vi.waitFor(() => expect(received()).toEqual(["after"]));
+  });
+
+  it("stops a read quietly when reading is turned off during it", async () => {
+    await fs.writeFile(logFile, "x".repeat(300 * 1024) + "\n");
+    const { watcher, emit, logger } = createWatcher();
+    await watcher.restart(logFile, true);
+    const read = vi.spyOn(
+      (watcher as unknown as { _state: { file: fs.FileHandle } })._state.file,
+      "read",
+    );
+    await emit("CLIENT->MAIN::re-parse-log", undefined);
+    await watcher.restart(logFile, false);
+    const reads = read.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(read.mock.calls.length).toBe(reads);
+    expect(logger.history).not.toContain("error");
+  });
 });

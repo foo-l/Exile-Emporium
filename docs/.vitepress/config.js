@@ -20,6 +20,8 @@ export default defineConfig({
   ],
   // Link-preview and canonical tags, per page. Works with mpa: true (runs at build time).
   transformHead({ pageData, siteConfig }) {
+    // 404.html is served for every missing URL: it has no address of its own.
+    if (pageData.isNotFound) return [];
     const path = pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/, "$1");
     const url = `${SITE_URL}${path}`;
     const title = pageData.title && pageData.title !== SITE_TITLE

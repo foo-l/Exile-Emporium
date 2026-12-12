@@ -55,7 +55,7 @@ Run in `docs/`.
 
 - The site has its own theme, `.vitepress/theme/Layout.vue`; the VitePress default theme is not used. `Layout.vue` renders only `themeConfig.sidebar` and `themeConfig.socialLinks`, so default-theme options such as `nav` or `search` have no effect.
 - `mpa: true`: pages ship no JavaScript files. Vue in a page (`<script setup>`, `v-if`) runs at build time only. Interactivity in the browser needs a `<script client>` block.
-- `transformHead` in `config.js` adds the link-preview tags (`og:*`, `twitter:card`) and the canonical link of each page: the title is the page title plus the site title, the description is the page's frontmatter `description` or the site description. There is no share image on purpose.
+- `transformHead` in `config.js` adds the link-preview tags (`og:*`, `twitter:card`) and the canonical link of each page except the 404 page: the title is the page title plus the site title, the description is the page's frontmatter `description` or the site description. There is no share image on purpose.
 - `Layout.vue` starts with a "Skip to content" link to `#content` (the `<main>`); keep it the first focusable element.
 - `base` must stay `/Exile-Emporium/`, the fork's GitHub Pages path.
 - Tailwind and PostCSS are configured in the `postcss` key of `package.json`. There is no `tailwind.config.js`.

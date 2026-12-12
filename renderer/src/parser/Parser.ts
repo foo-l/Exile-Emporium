@@ -4,6 +4,7 @@ import {
   CLIENT_STRINGS_REF as _$REF,
   ITEM_BY_REF,
   STAT_BY_MATCH_STR,
+  STATS_ITERATOR,
   BaseType,
   ITEM_BY_TRANSLATED,
   TRADE_ITEM_BY_REF,
@@ -1360,11 +1361,39 @@ function parsePlainRun(run: string[], item: ParsedItem) {
   return { modType, mod };
 }
 
+// The first lines of the multi-line stat texts of the loaded language, with
+// every number and "#" written "#" (a line of an item has numbers, the data "#").
+const NUMBER_OR_PLACEHOLDER = /[+-]?(?:\d+(?:\.\d+)?|#)(?:\([^)]*\))?/g;
+const plainKey = (line: string) => line.replace(NUMBER_OR_PLACEHOLDER, "#");
+let multiLineStarts:
+  { source: typeof STATS_ITERATOR; keys: Set<string> } | undefined;
+
+function startsMultiLineStat(line: string) {
+  if (multiLineStarts?.source !== STATS_ITERATOR) {
+    const keys = new Set<string>();
+    for (const statOrGroup of STATS_ITERATOR("\\n")) {
+      const stats = "stats" in statOrGroup ? statOrGroup.stats : [statOrGroup];
+      for (const { matchers } of stats) {
+        for (const { string } of matchers) {
+          const end = string.indexOf("\n");
+          if (end !== -1) keys.add(plainKey(string.slice(0, end)));
+        }
+      }
+    }
+    multiLineStarts = { source: STATS_ITERATOR, keys };
+  }
+  return multiLineStarts.keys.has(plainKey(line));
+}
+
 // Item text without "{ Prefix Modifier ... }" headers: copied without the
 // advanced description, or read from the screen by OCR.
 // Nothing marks where a modifier ends, so a line is one modifier. Only a line
-// that is no stat by itself may start a run of lines that, as a whole, is the
-// text of one stat (like linesToStatStrings, shortest first).
+// that is no stat by itself, or that starts the text of a multi-line stat, may
+// start a run of lines that, as a whole, is the text of one stat (like
+// linesToStatStrings, shortest first). The text of the whole run wins over its
+// first line. No text in the data is made only of lines that are stats by
+// themselves (specs/Parser/plain-multiline-modifiers.test.ts checks it), so
+// "one modifier or several" has no ambiguous case.
 function parsePlainModifiers(section: string[], item: ParsedItem) {
   performance.mark("parsePlainModifiers");
   if (
@@ -1383,15 +1412,16 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
   const unknown: ParsedItem["unknownModifiers"] = [];
   for (let start = 0; start < section.length; start += 1) {
     let { modType, mod } = parsePlainRun([section[start]], item);
-    for (
-      let count = 2;
-      !mod && count <= MAX_PLAIN_MOD_LINES && start + count <= section.length;
-      count += 1
-    ) {
+    const longest = Math.min(
+      !mod || startsMultiLineStat(section[start]) ? MAX_PLAIN_MOD_LINES : 1,
+      section.length - start,
+    );
+    for (let count = 2; count <= longest; count += 1) {
       const run = parsePlainRun(section.slice(start, start + count), item);
       if (run.mod) {
         ({ modType, mod } = run);
         start += count - 1;
+        break;
       }
     }
     if (mod) {

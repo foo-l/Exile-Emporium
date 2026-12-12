@@ -202,7 +202,8 @@ describe("ensureAccessibilityPermission", () => {
 
   it.each([
     ["first", [false], [1]],
-    ["later", [false, false], [OPEN, QUIT]],
+    // round 1 has two buttons: 0 is Open there
+    ["later", [false, false], [0, QUIT]],
   ])(
     "adds the Applications sentence in the %s round only when the app is elsewhere",
     async (_name, trusted, answers) => {
@@ -210,6 +211,7 @@ describe("ensureAccessibilityPermission", () => {
         isInApplicationsFolder: vi.fn(() => false),
       });
       await runFlow(elsewhere);
+      expect(elsewhere.showMessageBox).toHaveBeenCalledTimes(answers.length);
       for (const [o] of elsewhere.showMessageBox.mock.calls) {
         expect(o.detail).toContain(APPLICATIONS_HINT);
       }

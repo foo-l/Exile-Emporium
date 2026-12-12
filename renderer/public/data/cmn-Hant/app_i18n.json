@@ -513,9 +513,11 @@
   "leveling": {
     "name": "升級",
     "enable_read_client_logs": "升級小工具需要允許讀取客戶端日誌",
-    "xp_log_off": "在 設置 > 一般 中開啟讀取 Client.txt 以追蹤經驗值",
+    "xp_log_off": "輸入區域等級，或在 設置 > 一般 中開啟讀取 Client.txt",
     "exp_tracking": "經驗值追蹤器",
     "level_input": "你的角色等級",
+    "area_label": "區域",
+    "area_input": "區域等級。換界石階級 1 至 16 為區域等級 65 至 80。",
     "open_settings": "開啟 設置 > 一般",
     "show_exp": "顯示經驗值獲取率",
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",

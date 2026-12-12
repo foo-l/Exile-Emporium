@@ -142,7 +142,7 @@ test.describe("XP tracker while Client.txt is not read", () => {
 
     await expect(
       page.getByText(
-        "Turn on reading of Client.txt in Settings > General to track experience",
+        "Type the area level, or turn on reading of Client.txt in Settings > General",
       ),
     ).toBeVisible();
     await expect(page.getByText("Exp:")).toBeVisible();
@@ -173,7 +173,25 @@ test.describe("XP tracker while Client.txt is not read", () => {
 
     await expect(page.getByText("Exp:")).toBeVisible();
     await expect(page.getByText("100.0%")).toHaveClass(/text-green-400/);
-    await expect(page.getByText("Turn on reading of Client.txt")).toBeHidden();
+    await expect(page.getByText("Type the area level")).toBeHidden();
+  });
+
+  test("a typed area level hides the hint and gives the numbers", async ({
+    page,
+  }) => {
+    await open(page);
+    const area = page.getByRole("spinbutton", { name: /^Area level\./ });
+    await expect(area).toBeVisible();
+    await expect(area).toHaveAttribute("title", /^Area level\. Waystone tiers/);
+
+    // level 1, area 5: safe zone 0 + 3 = 3, over = 3 - (5 - 1) = -1, diff 4 - 3 = 1, (6 / 7) ** 1.3 = 81.8%
+    await area.fill("5");
+
+    await expect(page.getByText("Type the area level")).toBeHidden();
+    await expect(page.getByText("81.8%")).toHaveClass(/text-red-400/);
+    await expect(page.getByText("-1", { exact: true })).toHaveClass(
+      /text-red-400/,
+    );
   });
 });
 

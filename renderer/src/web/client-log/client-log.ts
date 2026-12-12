@@ -15,6 +15,7 @@ export const useClientLog = createGlobalState(() => {
   const areaLevel = shallowRef<number>(1);
   const zoneName = shallowRef<string>("G1_1"); // default to riverbank
   const playerLevel = shallowRef<number>(1);
+  const areaLevelTyped = shallowRef<boolean>(false);
   const lastCharacter = shallowRef<string>("");
   let gameStartMillis = 0;
   let logParseVersion = 0; // UPDATE ME IF GAME LOG FORMAT CHANGES, so the default is correct for current game version
@@ -80,6 +81,14 @@ export const useClientLog = createGlobalState(() => {
     playerLevel.value = level;
   }
 
+  function setAreaLevel(level: number | "") {
+    if (level === "") {
+      return;
+    }
+    areaLevel.value = level;
+    areaLevelTyped.value = true;
+  }
+
   function testOnlyResetGameMillis() {
     gameStartMillis = 0;
   }
@@ -89,7 +98,9 @@ export const useClientLog = createGlobalState(() => {
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     zoneName: readonly(zoneName),
+    areaLevelTyped: readonly(areaLevelTyped),
     setPlayerLevel,
+    setAreaLevel,
     testOnlyResetGameMillis,
   };
 });

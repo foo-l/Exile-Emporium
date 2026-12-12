@@ -1155,6 +1155,34 @@ describe("clientLog", () => {
   });
 });
 
+describe("typed area level", () => {
+  const zoneLine =
+    '2026/04/26 09:39:04 1785887765 2caa22d2 [DEBUG Client 443804] Generating level 2 area "G1_2" with seed 175573176';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupTests();
+    useClientLog().testOnlyResetGameMillis();
+  });
+
+  it("sets the level and the flag, ignores an empty string", () => {
+    const log = useClientLog();
+    log.setAreaLevel(70);
+    expect(log.areaLevel.value).toBe(70);
+    expect(log.areaLevelTyped.value).toBe(true);
+    log.setAreaLevel("");
+    expect(log.areaLevel.value).toBe(70);
+  });
+
+  it("is overwritten by a later zone line, which keeps the flag", () => {
+    const log = useClientLog();
+    log.setAreaLevel(70);
+    log.handleLine(zoneLine);
+    expect(log.areaLevel.value).toBe(2);
+    expect(log.areaLevelTyped.value).toBe(true);
+  });
+});
+
 describe("local performance tests", () => {
   let lines: string[] = [];
 

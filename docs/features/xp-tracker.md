@@ -15,7 +15,7 @@ The app reads only the lines the game adds while the app runs. Two lines matter 
 - The zone and its monster level come from the debug line `Generating level N area "ZONE" with seed N`. Towns and hideouts are ignored.
 - Your level comes from the chat line `NAME (CLASS) is now level N`. The app matches this line in its own language, so the app language must be the same as the game language.
 
-**GeForce NOW.** The widget cannot work when you play through GeForce NOW. The game then runs on a remote computer and writes `Client.txt` there, so your computer has no log to read, and the widget has no other source for the area level. With log reading on, the app's log says so: `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.`
+**GeForce NOW.** The game then runs on a remote computer and writes `Client.txt` there, so your computer has no log to read. Type the area level in the widget's **Area** field instead (see [Usage](#usage)). It stays until you change it; in maps that is once per waystone tier. With log reading on, the app's log says so: `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.`
 
 What the app keeps from the log:
 
@@ -87,8 +87,11 @@ The buttons of the widget (hide, edit, move) and its level field take clicks onl
   - It resets to 1 when you enter the first zone of Act 1, since only a new character can be there
   - It can be manually set by selecting and typing in the current player level
     - Or by clicking and using scroll wheel, like all other number input fields
-- The middle item "Exp" is the current experience multiplier
-- The right most number is the number of levels over the "ideal" player level for this zone
+- "Area" is the area level, the monster level of the zone
+  - The log sets it when you enter a zone. Where the log is not read, type it: the number stays until you change it or the log sets it again. In maps that is once per waystone tier ([tiers and area levels](#background)).
+  - Typing a number turns the numbers from grey to colour and hides the hint to turn on log reading. Nothing is read from the game or the screen.
+- "Exp" is the current experience multiplier
+- The right most number, "Over", is the number of levels over the "ideal" player level for this zone
   - Ideal player level is basically the lowest player level vs the current monster level without getting any XP penalties
 
 The overall goal would be to keep the "Exp" multiplier at 100% to not lose out on any XP. This boils down to just always staying in the safe zone.

@@ -5,7 +5,7 @@
       class="mb-2 flex items-baseline justify-between pl-2"
       style="min-height: 1.375rem"
     >
-      <div class="flex items-center text-gray-500">
+      <div class="flex min-w-0 items-center text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
         <span v-if="!result" class="text-gray-600">...</span>
         <div v-else class="flex items-center">
@@ -42,12 +42,12 @@
             <img src="/images/divine.png" class="trade-bulk-currency-icon" />
             <span>{{ result.xchgStable.listed.value?.total ?? "?" }}</span>
           </button>
-          <span class="ml-1"
-            ><online-filter :filters="filters" api="bulk"
-          /></span>
         </div>
+        <span class="ml-1 min-w-0"
+          ><online-filter :filters="filters" api="bulk" :loading="!result"
+        /></span>
       </div>
-      <trade-links v-if="result" :get-link="makeTradeLink" />
+      <trade-links v-if="result" class="shrink-0" :get-link="makeTradeLink" />
     </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">

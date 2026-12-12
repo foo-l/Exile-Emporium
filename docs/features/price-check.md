@@ -217,7 +217,7 @@ Below the stat filters:
 
 ## Online Filters
 
-After a search, the button next to "Matched" shows the listing type (Instant, Online or Offline). Hover it to change the listing type and the other options of the "online" section of the trade site.
+As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
 ## Trade Link
 

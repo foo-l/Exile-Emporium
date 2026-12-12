@@ -23,7 +23,7 @@
       >
       <span
         v-if="outlier"
-        class="ml-1 font-sans text-xs"
+        class="mx-1 font-sans text-xs"
         :title="t(':outlier_title')"
         >{{ t(":outlier") }}</span><span
         v-if="result.listedTimes > 2"

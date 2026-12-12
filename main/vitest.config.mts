@@ -18,16 +18,16 @@ export default defineConfig({
         "autoUpdate": process.env.COVERAGE_RATCHET
           ? (v: number) => Math.floor(v) - 1
           : false,
-        "lines": 12,
-        "statements": 11,
-        "functions": 15,
-        "branches": 9,
+        "lines": 65,
+        "statements": 65,
+        "functions": 69,
+        "branches": 60,
         // Rename this key when the file moves: a glob that matches no files passes silently.
         "src/host-files/requestGuards.ts": {
-          lines: 60,
-          statements: 57,
-          functions: 62,
-          branches: 65,
+          lines: 99,
+          statements: 96,
+          functions: 99,
+          branches: 94,
         },
       },
     },

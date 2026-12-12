@@ -112,10 +112,13 @@ export default defineComponent({
     const millis = ref(0);
     const prevTick = ref(0);
 
-    const timerId = setInterval(updateTime, 1000);
-    onUnmounted(() => {
+    // ticks only while running; a stopped stopwatch has no timer
+    let timerId: ReturnType<typeof setInterval> | undefined;
+    function clearTimer() {
       clearInterval(timerId);
-    });
+      timerId = undefined;
+    }
+    onUnmounted(clearTimer);
 
     const formatted = computed(() => {
       const dur = Duration.fromMillis(millis.value).shiftTo(
@@ -134,10 +137,13 @@ export default defineComponent({
     function start() {
       isRunning.value = true;
       prevTick.value = Date.now();
+      clearTimer();
+      timerId = setInterval(updateTime, 1000);
       wm.setFlag(props.config.wmId, "invisible-on-blur", false);
     }
     function stop() {
       updateTime();
+      clearTimer();
       isRunning.value = false;
       if (millis.value < 1000) {
         wm.setFlag(props.config.wmId, "invisible-on-blur", true);

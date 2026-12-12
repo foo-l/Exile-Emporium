@@ -19,6 +19,7 @@ import {
   createTestItem,
   createTestStatFilter,
 } from "@specs/helper";
+import { RareItem } from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
 
 function getFetchResult(idPrefix: string) {
@@ -283,5 +284,54 @@ describe("createTradeRequest", () => {
     expect(() => createTradeRequest(unknown, [], createTestItem())).toThrow(
       "Invalid category: Unknown",
     );
+  });
+});
+
+describe("corruption options", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  function misc(statusLines: string[], edit?: (f: ItemFilters) => void) {
+    const text = statusLines.map((line) => `--------\n${line}\n`).join("");
+    const item = parseClipboard(`${RareItem.rawText}${text}`)._unsafeUnwrap();
+    const filters = createFilters(item, createTestCreateOptions());
+    edit?.(filters);
+    return createTradeRequest(filters, [], item).query.filters.misc_filters
+      ?.filters;
+  }
+
+  it("not corrupted: asks for uncorrupted items", () => {
+    const f = misc([]);
+    expect(f?.corrupted?.option).toBe("false");
+    expect(f?.twice_corrupted).toBeUndefined();
+  });
+
+  it("corrupted once: leaves out twice corrupted items", () => {
+    const f = misc(["Corrupted"]);
+    expect(f?.twice_corrupted?.option).toBe("false");
+    expect(f?.corrupted).toBeUndefined();
+  });
+
+  it("twice corrupted: sends no corruption option", () => {
+    const f = misc(["Twice Corrupted"]);
+    expect(f?.corrupted).toBeUndefined();
+    expect(f?.twice_corrupted).toBeUndefined();
+  });
+
+  it("twice corrupted toggled to Not Corrupted: asks for uncorrupted items", () => {
+    const f = misc(["Twice Corrupted"], (filters) => {
+      filters.corrupted!.value = false;
+    });
+    expect(f?.corrupted?.option).toBe("false");
+    expect(f?.twice_corrupted).toBeUndefined();
+  });
+
+  it("corrupted and sanctified: no corruption option", () => {
+    const f = misc(["Corrupted", "Sanctified"]);
+    expect(f?.corrupted).toBeUndefined();
+    expect(f?.twice_corrupted).toBeUndefined();
+    expect(f?.sanctified).toBeUndefined();
   });
 });

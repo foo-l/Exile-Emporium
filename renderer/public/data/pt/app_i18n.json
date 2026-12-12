@@ -74,7 +74,7 @@
     "augment_sockets": "Engastes: {0}",
     "sentinel_charge": "Carga: {0}",
     "find_in_stash": "Encontrar no baú",
-    "find_same_priced": "Encontrar itens com o mesmo preço no baú",
+    "find_same_priced": "Encontrar no baú pela nota de preço, ou pela nota de preço e nome",
     "find_same_price": "Filtrar por:",
     "find_same_price_type": "Filtrar por:",
     "price": "Somente Preço",

@@ -75,7 +75,7 @@
     "augment_sockets": "Châsses : {0}",
     "sentinel_charge": "Charge : {0}",
     "find_in_stash": "Rechercher dans le coffre",
-    "find_same_priced": "Rechercher les objets au même prix dans le coffre",
+    "find_same_priced": "Rechercher dans le coffre par note de prix, ou par note de prix et nom",
     "find_same_price": "Filtrer par",
     "find_same_price_type": "Filtrer par :",
     "price": "Prix uniquement",

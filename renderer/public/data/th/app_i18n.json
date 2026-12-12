@@ -56,7 +56,7 @@
     "augment_sockets": "ช่อง: {0}",
     "sentinel_charge": "ประจุ: {0}",
     "find_in_stash": "หาในคลัง",
-    "find_same_priced": "หาไอเทมราคาเดียวกันในคลัง",
+    "find_same_priced": "หาในคลังด้วยโน้ตราคา หรือด้วยโน้ตราคาและชื่อ",
     "find_same_price": "กรองโดย",
     "find_same_price_type": "กรองโดย:",
     "price": "ราคาเท่านั้น",

@@ -75,7 +75,7 @@
     "augment_sockets": "插槽：{0}",
     "sentinel_charge": "充能：{0}",
     "find_in_stash": "在倉庫中尋找",
-    "find_same_priced": "在倉庫中尋找相同價格的物品",
+    "find_same_priced": "依價格備註在倉庫中尋找，或依價格備註和名稱尋找",
     "parse_error": "無法將此文字辨識為物品",
     "parse_error_help": "請在游標位於物品上時再按一次物品快捷鍵。若持續失敗，請在 GitHub 上回報。",
     "unknown": "未知物品",

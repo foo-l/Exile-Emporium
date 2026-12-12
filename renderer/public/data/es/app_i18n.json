@@ -73,7 +73,7 @@
     "augment_sockets": "Zócalo: {0}",
     "sentinel_charge": "Carga: {0}",
     "find_in_stash": "Encontrar en el alijo",
-    "find_same_priced": "Encontrar objetos con el mismo precio en el alijo",
+    "find_same_priced": "Encontrar en el alijo por nota de precio, o por nota de precio y nombre",
     "parse_error": "Este texto no se pudo leer como un objeto",
     "parse_error_help": "Pulsa de nuevo la tecla de objeto con el puntero sobre un objeto. Si sigue fallando, infórmalo en GitHub.",
     "unknown": "Objeto desconocido",

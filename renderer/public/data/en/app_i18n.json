@@ -120,7 +120,7 @@
     "augment_sockets": "Sockets: {0}",
     "sentinel_charge": "Charge: {0}",
     "find_in_stash": "Find in Stash",
-    "find_same_priced": "Find items with the same price in Stash",
+    "find_same_priced": "Find in Stash by price note, or by price note and name",
     "find_same_price": "Filter by",
     "find_same_price_type": "Filter by:",
     "price": "Price Only",

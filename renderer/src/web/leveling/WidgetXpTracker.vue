@@ -56,7 +56,7 @@
     </div>
     <div
       v-if="!readClientLog"
-      class="flex max-w-xs items-start gap-1 px-1 pt-1 text-gray-500"
+      class="mt-1 flex max-w-xs items-start gap-1 rounded bg-gray-800 p-1 text-gray-500"
     >
       <span>{{ t("leveling.enable_read_client_logs") }}</span>
       <button

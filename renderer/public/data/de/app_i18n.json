@@ -74,7 +74,7 @@
     "augment_sockets": "Fassungen: {0}",
     "sentinel_charge": "Ladung: {0}",
     "find_in_stash": "Im Versteck finden",
-    "find_same_priced": "Gegenstände mit gleichem Preis im Versteck finden",
+    "find_same_priced": "Im Versteck nach Preisnotiz finden, oder nach Preisnotiz und Name",
     "parse_error": "Dieser Text konnte nicht als Gegenstand gelesen werden",
     "parse_error_help": "Drücke die Gegenstands-Taste noch einmal, während der Mauszeiger über einem Gegenstand ist. Wenn es weiter fehlschlägt, melde es auf GitHub.",
     "unknown": "Unbekannter Gegenstand",

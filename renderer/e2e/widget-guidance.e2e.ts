@@ -50,6 +50,21 @@ test.describe("item info buttons", () => {
     ).toBeVisible();
   });
 
+  test("say that $ searches by the price note, and by the name when set", async ({
+    page,
+    host,
+  }) => {
+    host.copyItem(`${RARE_BOW}--------\nNote: ~b/o 10 divine\n`, {
+      target: "item-check",
+    });
+
+    await expect(
+      page.getByRole("button", {
+        name: "Find in Stash by price note, or by price note and name",
+      }),
+    ).toBeVisible();
+  });
+
   test("add the key of an action that has one", async ({ page, host }) => {
     await restartWith(page, host, "item-check", { wikiKey: "Ctrl + W" });
     host.copyItem(RARE_BOW, { target: "item-check" });

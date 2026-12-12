@@ -42,6 +42,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Price check: the league name in the title bar has a caret and a tooltip, because it is a button. The exchange rate, the Trade buttons and the status dots of the listings have tooltips, a right-click on Trade shows "Copied" for a second, and listing times such as "4 min. ago" follow the app language (#237).
 - Widgets: the Item info buttons say in a tooltip where they go and which key is bound to them, and text that is not an item shows "This text could not be read as an item" instead of nothing. Map check says how a click marks a modifier, in a tooltip and in a line that shows while the profile has no mark. While Client.txt is not read, the XP tracker shows its numbers in grey with a line that says why and a button that opens Settings > General. (#237).
 - Trade site errors say what happened and what to do, in all ten languages. A web page instead of data, a status that is not OK, a 429 without a wait time and a failed league list each get a cause and a next step in the existing error boxes, instead of "Unexpected token ... is not valid JSON". The app still never searches again by itself (#239).
+- The results header shows the listing type from the moment you search, also while the list loads, and names a currency other than the default. The button's tooltip lists everything it holds: listing type, currency, listed-since time and league. While the list loads the button cannot be used (#NNN).
 
 ### Removed
 
@@ -75,7 +76,6 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Three tips are gone because they described controls the app no longer has: the tier numbering setting, the "Fill Iron" button and a "Pseudo" button that opens the trade site. The tip about keeping the price check open now names the hotkey as the settings do, "Open without auto-hide", in all nine languages that have tips (#235).
 - Settings > Item info no longer shows the note about FilterBlade in languages where the FilterBlade hotkey is not offered (#235).
 - The Russian label of the price check's Hidden toggle read "свойство" (property), and the Traditional Chinese tooltip for Craft of Exile read "已褻瀆" (desecrated); both now say what the control does. Japanese, Korean and Russian got the missing Craft of Exile tooltip (#237).
-- The results header shows the listing type from the moment you search, also while the list loads, and names a currency other than the default. The button's tooltip lists everything it holds: listing type, currency, listed-since time and league. While the list loads the button cannot be used (#NNN).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

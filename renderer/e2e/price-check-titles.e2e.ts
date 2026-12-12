@@ -135,18 +135,18 @@ test("the bulk view gives the median price of one unit, follows the currency but
   await expect(line).toHaveText("1 × Orb of Alchemy = 20");
   await expect(line).toHaveAttribute(
     "title",
-    "Median of the 3 listings shown. The cheapest listings can be price fixing.",
+    "Median of the listings shown (3). The cheapest listings can be price fixing.",
   );
   await expect(line.locator("img")).toHaveAttribute("src", "/images/exa.png");
 
   await page.locator('button:has(img[src="/images/chaos.png"])').click();
   await expect(line).toHaveText("1 × Orb of Alchemy = 3");
-  await expect(line).toHaveAttribute("title", /^Median of the 4 listings/);
+  await expect(line).toHaveAttribute("title", /^Median of the listings shown \(4\)/);
   await expect(line.locator("img")).toHaveAttribute("src", "/images/chaos.png");
 
   await page.locator('button:has(img[src="/images/divine.png"])').click();
   await expect(line).toHaveText("1 × Orb of Alchemy = 0.5");
-  await expect(line).toHaveAttribute("title", /^Median of the 1 listings/);
+  await expect(line).toHaveAttribute("title", /^Median of the listings shown \(1\)/);
 });
 
 test("the single-unit line keeps the table where it is while the listings load", async ({

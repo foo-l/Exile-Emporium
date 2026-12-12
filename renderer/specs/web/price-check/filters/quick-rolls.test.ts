@@ -1,5 +1,8 @@
 import { parseClipboard } from "@/parser";
 import { createPresets } from "@/web/price-check/filters/create-presets";
+import { calculatedStatToFilter } from "@/web/price-check/filters/create-stat-filters";
+import { StatBetter } from "@/assets/data";
+import { ModifierType } from "@/parser/modifiers";
 import {
   MAX_REMEMBERED_STATS,
   applyRemembered,
@@ -13,7 +16,10 @@ import {
 import { tierRange } from "@/web/price-check/filters/tier-detail";
 import type { StatFilter } from "@/web/price-check/filters/interfaces";
 import { createTestCreateOptions } from "@specs/helper";
+import * as specItems from "@specs/Parser/items";
+import * as e2eItems from "../../../../e2e/items";
 import {
+  TestItem,
   ArmourHighValueRareItem,
   HighCritWeapon,
   TwoImplicitItem,
@@ -124,6 +130,14 @@ describe("quick values of a stat row", () => {
     expect(dp).toBe(true);
     expect(quick?.side).toBe("max");
     expect(quick!.exact).toBeGreaterThanOrEqual(value);
+    // what "Exact value" (percent 0) fills on that side
+    const item = parseClipboard(text)._unsafeUnwrap();
+    const { presets } = createPresets(item, {
+      ...createTestCreateOptions(),
+      searchStatRange: 0,
+    });
+    const exactRow = presets[0].stats.find((f) => f.statRef === BLEEDING)!;
+    expect(quick!.exact).toBe(exactRow.roll!.max);
   });
 
   it("two modifiers give no tier", () => {
@@ -157,6 +171,90 @@ describe("quick values of a stat row", () => {
     for (const filter of presets[0].stats) {
       expect(quickChoices(filter, item, {})).toEqual([]);
     }
+  });
+
+  it("a remembered value changes no row of a unique, not even a fixed one", () => {
+    for (const text of [UniqueItem.rawText, plain(UniqueItem.rawText)]) {
+      const { item, presets } = build(text);
+      const choices = Object.fromEntries(
+        presets[0].stats.map((f) => [f.statRef, "exact"]),
+      ) as StatRollChoices;
+      const before = JSON.stringify(presets);
+
+      applyRemembered(presets, item, choices, false);
+
+      expect(JSON.stringify(presets)).toBe(before);
+    }
+  });
+
+  it("a tier value equal to the item's value is shown once, as the value", () => {
+    const { item, filter } = rowOf(
+      RARE_BOW.replace(
+        "+57(41-60) to Accuracy Rating",
+        "+41(41-60) to Accuracy Rating",
+      ),
+      ACCURACY,
+    );
+    filter.roll!.default = { min: 30, max: 50 };
+
+    expect(quickChoices(filter, item, {})).toEqual([
+      { kind: "exact", value: 41, lit: false },
+    ]);
+  });
+
+  it("every row offers what Exact value fills, and a row that fills both boxes offers nothing", () => {
+    const fixtures = [
+      ...Object.values(specItems).flatMap((v) =>
+        v instanceof TestItem ? [v.rawText] : [],
+      ),
+      ...Object.values(e2eItems).filter((v) => typeof v === "string"),
+    ];
+    let checked = 0;
+    for (const raw of fixtures) {
+      for (const text of [raw, plain(raw)]) {
+        const parsed = parseClipboard(text);
+        if (parsed.isErr()) continue;
+        const item = parsed.value;
+        const { presets } = createPresets(item, createTestCreateOptions());
+        const exact = createPresets(item, {
+          ...createTestCreateOptions(),
+          searchStatRange: 0,
+        }).presets;
+        presets.forEach((preset, p) =>
+          preset.stats.forEach((filter, f) => {
+            const roll = filter.roll;
+            if (typeof roll?.min === "number" && typeof roll.max === "number") {
+              expect(roll.quick, filter.statRef).toBeUndefined();
+            }
+            if (!roll?.quick) return;
+            checked++;
+            expect(roll.quick.exact, filter.statRef).toBe(
+              exact[p].stats[f].roll![roll.quick.side],
+            );
+          }),
+        );
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
+  });
+
+  it("a stat that is neither better high nor low offers nothing", () => {
+    const { item, filter } = rowOf(RARE_BOW, ACCURACY);
+    const row = calculatedStatToFilter(
+      {
+        stat: {
+          ...filter.sources[0].stat.stat,
+          better: StatBetter.NotComparable,
+        },
+        type: ModifierType.Explicit,
+        sources: filter.sources,
+      },
+      10,
+      item,
+    );
+
+    expect(row.roll?.min).toBe(57);
+    expect(row.roll?.quick).toBeUndefined();
   });
 
   it("a pick fills the box, checks the row and never reverses the range", () => {
@@ -236,9 +334,11 @@ describe("the remembered choices", () => {
     expect(Object.keys(choices).length).toBe(MAX_REMEMBERED_STATS);
     expect(Object.keys(choices)[0]).toBe("stat 5");
 
-    choices = remember(choices, "stat 5", "tier");
-    expect(Object.keys(choices).at(-1)).toBe("stat 5");
-    expect(choices["stat 5"]).toBe("tier");
+    choices = remember(choices, "stat 100", "tier");
+    expect(Object.keys(choices).at(-1)).toBe("stat 100");
+    expect(choices["stat 100"]).toBe("tier");
+    // a re-pick pushes nobody out
+    expect(Object.keys(choices)[0]).toBe("stat 5");
     expect(Object.keys(choices).length).toBe(MAX_REMEMBERED_STATS);
   });
 
@@ -254,6 +354,37 @@ describe("the remembered choices", () => {
     expect(recall(choices, "c")).toBeUndefined();
     expect(recall(choices, "toString")).toBeUndefined();
     expect(recall(null as unknown as StatRollChoices, "a")).toBeUndefined();
+  });
+
+  it("from a hand-edited config neither throw nor change a fill", async () => {
+    setupTests();
+    await init("en");
+    const hostile: unknown[] = [
+      { [ACCURACY]: 5 },
+      { [ACCURACY]: ["exact"] },
+      { [ACCURACY]: { kind: "exact" } },
+      { [ACCURACY]: null },
+      JSON.parse(
+        `{"__proto__": "exact", "constructor": "tier", "toString": "exact"}`,
+      ),
+      ["exact"],
+      null,
+      "exact",
+    ];
+    for (const choices of hostile as StatRollChoices[]) {
+      const { item, presets } = build(RARE_BOW);
+      const before = JSON.stringify(presets);
+
+      applyRemembered(presets, item, choices, false);
+
+      expect(JSON.stringify(presets)).toBe(before);
+      const row = presets[0].stats.find((f) => f.statRef === ACCURACY)!;
+      expect(quickChoices(row, item, choices).some((c) => c.lit)).toBe(false);
+      expect(recall(remember(choices, ACCURACY, "tier"), ACCURACY)).toBe(
+        "tier",
+      );
+    }
+    expect(Object.getPrototypeOf({})).toBe(Object.prototype);
   });
 
   it("forget one ref and keep the others", () => {

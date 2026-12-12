@@ -23,16 +23,25 @@ const KINDS: readonly string[] = ["exact", "tier"];
 type Side = "min" | "max";
 
 // What "Exact value" would put in the box: the item matches its own search.
-// `rawValue` is the value on the stat's own scale; a negated stat is flipped.
+// `rawValue` and `bounds` (the clamp of an advanced copy) are on the stat's
+// own scale; a negated stat is flipped as the fill is.
 export function quickOf(
   roll: Pick<StatFilterRoll, "min" | "dp">,
   rawValue: number,
   negate: boolean,
+  bounds?: { min: number; max: number },
 ): NonNullable<StatFilterRoll["quick"]> {
-  const value = negate ? -rawValue : rawValue;
+  const low = Math.max(
+    percentRoll(rawValue, -0, Math.floor, roll.dp),
+    bounds?.min ?? -Infinity,
+  );
+  const high = Math.min(
+    percentRoll(rawValue, +0, Math.ceil, roll.dp),
+    bounds?.max ?? Infinity,
+  );
   return typeof roll.min === "number"
-    ? { side: "min", exact: percentRoll(value, -0, Math.floor, roll.dp) }
-    : { side: "max", exact: percentRoll(value, +0, Math.ceil, roll.dp) };
+    ? { side: "min", exact: negate ? -high : low }
+    : { side: "max", exact: negate ? -low : high };
 }
 
 function own(choices: StatRollChoices): StatRollChoices {

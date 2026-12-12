@@ -580,8 +580,17 @@ export function calculatedStatToFilter(
       filterAdjustmentForNegate(filter.roll);
     }
 
-    if (usedBetter !== StatBetter.NotComparable && !filter.roll.bounds) {
-      filter.roll.quick = quickOf(filter.roll, roll.value, translation.negate);
+    if (
+      usedBetter !== StatBetter.NotComparable &&
+      item.rarity !== ItemRarity.Unique &&
+      !filter.roll.bounds
+    ) {
+      filter.roll.quick = quickOf(
+        filter.roll,
+        roll.value,
+        translation.negate,
+        item.rollRangesUnknown ? undefined : filterBounds,
+      );
     }
   }
 

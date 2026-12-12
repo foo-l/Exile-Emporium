@@ -19,7 +19,7 @@
     "leagues_failed": "Échec du chargement des ligues",
     "leagues_failed_help": "Assurez-vous que le serveur n'est pas en maintenance. Essayez également de cliquer sur le bouton \"Navigateur\" ; vous devrez peut‑être y compléter un CAPTCHA.",
     "leagues_failed_help_alt": "Vérifiez le prix d'un objet et suivez les instructions dans la description de l'erreur.",
-    "leagues_failed_cause": "La liste des ligues sert à choisir une ligue pour les recherches. Le site de commerce est peut-être hors service, en maintenance ou affiche une vérification.",
+    "leagues_failed_cause": "La liste des ligues sert à choisir une ligue pour les recherches. Le site de commerce est peut-être hors service, en maintenance ou affiche une vérification. Appuyez sur \"Retry\" pour recharger la liste.",
     "thanks_3rd_party": "Cet outil repose sur {0}, envisagez de les soutenir !",
     "toggle_browser_hint": "Appuyez sur {0} pour basculer entre le navigateur et le jeu.",
     "contact_me": "Contactez‑moi sur l'un des Discords de PoE,",

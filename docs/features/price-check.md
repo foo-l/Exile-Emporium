@@ -96,7 +96,7 @@ Current filters, as labelled in the window:
 - Map Tier
 - Points (awarded ascendancy points)
 - Area Level
-- Rarity (magic and normal items)
+- Rarity (normal, magic and rare items): the Normal, Magic and Rare buttons pick the rarity the search asks for. Click the lit one again to search all non-unique items. The first search keeps the default of each item
 - Item Level
 - Req. Level
 - Stock

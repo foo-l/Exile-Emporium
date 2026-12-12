@@ -159,7 +159,9 @@ After one minute without the permission it comes back with another message:
 
 **Cause:** macOS lets the app receive hotkeys and send the copy keys only with Accessibility permission. If the app is already switched on in the list, either macOS has not yet reported the permission to the running app, or it holds an entry that does not match this copy of the app.
 
-**Fix:** press **Open Accessibility Settings** and turn the app on. The app starts by itself once the switch is on. If it is already on, press **Quit** and start the app again; if it then asks again, remove the entry with the **−** button and add it again with **+**. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
+**Fix:** press **Open Accessibility Settings** and turn the app on. The app continues once macOS reports the permission. If the switch is already on, press **Restart**; if the dialog then says the app was restarted, remove the entry with the **−** button and add it again with **+**. If the dialog says "Exile Emporium does not run from the Applications folder", quit, move the app into Applications and start it from there. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
+
+The app's log has one line with how the check ended, for example `info [Accessibility] Permission: trusted after 1 round of the dialog`. It also says `trusted at start`, or `trusted after a restart from the dialog`.
 
 ## PoE2 window - No access (Windows)
 

@@ -19,6 +19,11 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { FileWriter } from "./host-files/FileWriter";
 import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
+import {
+  hasRestartMark,
+  markedRelaunchArgs,
+  plainRelaunchArgs,
+} from "./platform/restartMark";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -29,10 +34,12 @@ if (process.platform !== "darwin") {
 }
 app.enableSandbox();
 let tray: AppTray;
+// the permission check ends before the logger exists; its line is written once it does
+let permissionOutcome: string | undefined;
 
 (async () => {
   if (process.platform === "darwin") {
-    const hasPermission = await ensureAccessibilityPermission({
+    const permission = await ensureAccessibilityPermission({
       isTrusted: () => systemPreferences.isTrustedAccessibilityClient(false),
       whenReady: async () => {
         await app.whenReady();
@@ -45,9 +52,18 @@ let tray: AppTray;
         await shell.openExternal(url);
       },
       waitUntil,
+      restart: () => {
+        app.relaunch({ args: markedRelaunchArgs(process.argv) });
+        app.quit();
+      },
+      // a development run is never in Applications; do not hint there
+      isInApplicationsFolder: () =>
+        !app.isPackaged || app.isInApplicationsFolder(),
+      startedAfterRestart: hasRestartMark(process.argv),
     });
-    if (!hasPermission) {
-      console.warn("Accessibility permission not granted, exiting");
+    permissionOutcome = permission.outcome;
+    if (!permission.granted) {
+      console.warn(`${permission.outcome}, exiting`);
       app.quit();
       return;
     }
@@ -59,6 +75,7 @@ let tray: AppTray;
   await app.whenReady().then(async () => {
     tray = new AppTray(eventPipe);
     const logger = new Logger(eventPipe);
+    if (permissionOutcome) logger.write(permissionOutcome);
     const gameConfig = new GameConfig(eventPipe, logger);
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe);
@@ -140,7 +157,8 @@ let tray: AppTray;
         };
         poeWindow.on("target-change", logGameWindowTarget);
         poeWindow.on("restart-needed", () => {
-          app.relaunch();
+          // a later start must not carry the mark of the permission dialog
+          app.relaunch({ args: plainRelaunchArgs(process.argv) });
           app.quit();
         });
         const applyHostConfig = async (cfg: HostConfig) => {

@@ -876,7 +876,7 @@ export function upgradeConfig(_config: Config): Config {
     // the quick value the player picked for each stat, none yet
     for (const widget of config.widgets) {
       if (widget.wmType === "price-check") {
-        (widget as widget.PriceCheckWidget).statRollChoices = {};
+        (widget as widget.PriceCheckWidget).statRollChoices ??= {};
       }
     }
 

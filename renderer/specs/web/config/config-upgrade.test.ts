@@ -308,6 +308,26 @@ describe("upgrading a saved config", () => {
     expect(upgraded.configVersion).toBe(47);
   });
 
+  it("remembered stat values are kept, at 47 and by the step from 46", async () => {
+    for (const configVersion of [46, 47]) {
+      const saved = structuredClone(await defaults()) as unknown as Saved;
+      saved.configVersion = configVersion;
+      const choices = {
+        "# to Accuracy Rating": "exact",
+        "+# to Strength": "tier",
+      };
+      saved.widgets.find(
+        (w: Saved) => w.wmType === "price-check",
+      )!.statRollChoices = choices;
+
+      const upgraded = (await upgrade(saved)) as unknown as Saved;
+      expect(
+        upgraded.widgets.find((w: Saved) => w.wmType === "price-check")
+          ?.statRollChoices,
+      ).toEqual(choices);
+    }
+  });
+
   it("a damaged price check history is switched off or cut to five on load", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.priceCheckHistory = "oops";

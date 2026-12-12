@@ -604,7 +604,11 @@ test("a picked value is remembered and can be forgotten", async ({
   host.copyItem(RARE_BOW);
   let row = statRow(page, ACCURACY_ROW);
   await row.hover();
-  await row.getByRole("button", { name: "57", exact: true }).click();
+  const picked = row.getByRole("button", { name: "57", exact: true });
+  await picked.click();
+  // neither the pointer nor the focus stays in the row
+  await picked.blur();
+  await page.mouse.move(0, 0);
 
   host.copyItem(RARE_BOW);
   row = statRow(page, ACCURACY_ROW);

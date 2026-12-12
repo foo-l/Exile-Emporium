@@ -648,3 +648,48 @@ describe("the list of languages", () => {
     expect([...text.LANGUAGES].sort()).toEqual(folders);
   });
 });
+
+describe("remembered stat values", () => {
+  const choicesOf = (config: Config) =>
+    (config.widgets.find((w) => w.wmType === "price-check") as Json)
+      .statRollChoices;
+
+  it("go out with the export and come back with the import", () => {
+    const config = defaultConfig();
+    const choices = {
+      "# to Accuracy Rating": "exact",
+      "+# to Strength": "tier",
+    };
+    (
+      config.widgets.find((w) => w.wmType === "price-check") as Json
+    ).statRollChoices = choices;
+
+    const back = text.configFromText(
+      text.configToText(config),
+      defaultConfig(),
+    );
+    expect(choicesOf(back)).toEqual(choices);
+  });
+
+  it("are refused when they are not a record, and lose the forbidden keys", () => {
+    for (const value of [["exact"], null, "exact", 5]) {
+      expect(
+        reasonOf(
+          textOf((s) => (widgetOf(s, "price-check").statRollChoices = value)),
+        ),
+      ).toBe("invalid");
+    }
+    const input = textOf(
+      (s) =>
+        (widgetOf(s, "price-check").statRollChoices = { a: "exact", b: 5 }),
+    ).replace(
+      '"a":"exact"',
+      '"__proto__":"tier","constructor":"exact","a":"exact"',
+    );
+    expect(input).toContain('"__proto__"');
+    expect(choicesOf(text.configFromText(input, defaultConfig()))).toEqual({
+      a: "exact",
+      b: 5,
+    });
+  });
+});

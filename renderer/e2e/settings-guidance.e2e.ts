@@ -81,7 +81,13 @@ test.describe("the settings footer", () => {
     await page
       .locator('select:has(option[value="en"]) >> nth=0')
       .selectOption("de");
-    await expect(page.getByText(NOTE)).toBeHidden();
+    // wait for the German interface: the English note cannot be seen after that
+    await expect(
+      page.getByRole("button", { name: "Allgemein", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Unsaved changes|Ungespeicherte Änderungen/),
+    ).toBeHidden();
   });
 
   test("opening General with an alpha feature on is not a change", async ({
@@ -134,7 +140,7 @@ test.describe("hotkey fields", () => {
     await expect(twice.first()).toHaveClass(/placeholder-red-400/);
     await expect(twice.first()).toHaveAttribute(
       "aria-label",
-      "Also used by another action",
+      "Shift + Space, Also used by another action",
     );
 
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -195,6 +201,9 @@ test.describe("hotkey fields", () => {
     await delve.click();
     await press(page, "F12");
     await expect(page.getByPlaceholder("F12 cannot be used")).toBeFocused();
+    // a key that is not stored (a bare modifier) takes the message away
+    await press(page, "Shift");
+    await expect(page.getByPlaceholder("Press a key")).toBeFocused();
     await delve.blur();
     await delve.focus();
     await expect(page.getByPlaceholder("Press a key")).toBeFocused();
@@ -263,11 +272,20 @@ test.describe("the debug page", () => {
       payload: { message: "x\n" },
     });
     await page.evaluate(() => {
-      navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+      navigator.clipboard.writeText = () => {
+        (window as unknown as { refused: boolean }).refused = true;
+        return Promise.reject(new Error("denied"));
+      };
     });
     const copy = page.getByRole("button", { name: "Copy log" });
     await copy.click();
-    await page.waitForTimeout(300);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { refused?: boolean }).refused,
+        ),
+      )
+      .toBe(true);
     await expect(copy.locator("i.fa-check")).toHaveCount(0);
     expect(errors).toEqual([]);
   });

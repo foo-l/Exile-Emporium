@@ -263,9 +263,11 @@ export default defineComponent({
 
     const { t } = useI18nNs("trade_result");
 
-    const statusLegend = ["status_online", "status_afk", "status_offline"]
-      .map((key) => t(`:${key}`))
-      .join(", ");
+    const statusLegend = computed(() =>
+      ["status_online", "status_afk", "status_offline"]
+        .map((key) => t(`:${key}`))
+        .join(", "),
+    );
 
     return {
       t,

@@ -57,7 +57,7 @@
       </div>
       <div
         v-if="!readClientLog"
-        class="flex max-w-xs items-start gap-1 px-2 pb-1 text-gray-500"
+        class="flex w-0 min-w-full items-start gap-1 px-2 pb-1 text-gray-500"
       >
         <span>{{ t("leveling.xp_log_off") }}</span>
         <button

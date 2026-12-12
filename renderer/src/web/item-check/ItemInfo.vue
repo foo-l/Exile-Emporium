@@ -5,26 +5,15 @@
   >
     <div class="bg-gray-900 px-4 py-1 text-center">{{ itemName }}</div>
     <div class="flex items-center gap-1 bg-gray-900 py-1">
-      <button
-        class="btn flex-1"
-        :title="titles.wiki"
-        :aria-label="titles.wiki"
-        @click="openWiki"
-      >
+      <button class="btn flex-1" :title="titles.wiki" @click="openWiki">
         wiki
       </button>
-      <button
-        class="btn flex-1"
-        :title="titles.poedb"
-        :aria-label="titles.poedb"
-        @click="openPoedb"
-      >
+      <button class="btn flex-1" :title="titles.poedb" @click="openPoedb">
         poedb
       </button>
       <button
         class="btn flex-1"
         :title="titles.filter"
-        :aria-label="titles.filter"
         @click="openFilterBlade"
       >
         filter
@@ -33,7 +22,6 @@
         v-if="showCoE"
         class="btn flex-1"
         :title="titles.coe"
-        :aria-label="titles.coe"
         @click="openCoE"
       >
         CoE

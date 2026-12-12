@@ -51,6 +51,7 @@ Run from the repo root.
 - `screenOcrEnabled` defaults to `false`. The checkbox in `settings/general.vue` is the only control that turns it on.
 - `wmType` is saved in the user's config; renaming one needs a migration. The stopwatch's type is `timer` and the XP tracker's is `experience-tracker`.
 - The config is not saved on each change. It is saved when the window loses focus, when a price check or item check closes, and on Save in the settings; `saveConfig()` does nothing while an exclusive widget is shown.
+- Settings as text (`src/web/ConfigText.ts`, the last section of `settings/general.vue`): an import runs `upgradeConfig` and then a shape check built from `defaultConfig()`, so a new setting or widget field needs no change there. A setting that is a path, selects the game window, or turns on a read of the screen or of a file goes into `LOCAL_FIELDS` (never exported, never imported). A new text a widget loads from a source (an address, a path) must be refused or dropped in `safeWidgets`; a new language also goes into `LANGUAGES`; a new hotkey field must be named `hotkey…` or `…Key`, because the check reads every such field as a key combination.
 - A saved config that cannot be parsed or upgraded is replaced by the defaults in memory. Saves are then sent with `isTemporary`, so the user's file is kept.
 
 ## Widgets and overlay (`src/web/overlay`)

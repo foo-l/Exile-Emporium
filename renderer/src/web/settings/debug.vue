@@ -22,11 +22,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeUnmount, ref } from "vue";
+import { defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp, configModelValue } from "./utils";
 import { Host } from "@/web/background/IPC";
+import { useCopyFeedback } from "./copy-feedback";
 
 export default defineComponent({
   name: "settings.debug",
@@ -34,27 +35,14 @@ export default defineComponent({
   props: configProp(),
   setup(props) {
     const { t } = useI18n();
-    const copied = ref(false);
-    let resetCopied: ReturnType<typeof setTimeout> | undefined;
-    onBeforeUnmount(() => clearTimeout(resetCopied));
+    const { copied, copy } = useCopyFeedback();
 
     return {
       t,
       copied,
       logs: Host.logs,
       logKeys: configModelValue(() => props.config, "logKeys"),
-      async copyLogs() {
-        try {
-          await navigator.clipboard.writeText(Host.logs.value);
-        } catch {
-          // the browser refused: the check mark stays away
-          copied.value = false;
-          return;
-        }
-        copied.value = true;
-        clearTimeout(resetCopied);
-        resetCopied = setTimeout(() => (copied.value = false), 2000);
-      },
+      copyLogs: () => copy(Host.logs.value),
     };
   },
 });

@@ -12,7 +12,7 @@ The app never reads game memory or network traffic, and it never changes game fi
 
 ## On your computer
 
-**The clipboard**, once per press of an item hotkey: the price check, the item window (**Map check** / **Item info**), the **Item info** action keys and the Library's **Log item to csv** key. The app sends the copy keys, waits for **Clipboard read delay**, and reads the clipboard once. Chat commands and stash search put text into the clipboard to paste it, but do not read it.
+**The clipboard**, once per press of an item hotkey: the price check, the item window (**Map check** / **Item info**), the **Item info** action keys and the Library's **Log item to csv** key. The app sends the copy keys, waits for **Clipboard read delay**, and reads the clipboard once. Chat commands and stash search put text into the clipboard to paste it, but do not read it. The **Settings as text** box in **General** does not read it either: you paste into the box yourself.
 
 **The screen**, only while **Experimental screen OCR fallback** is on in **General**. It is off by default. Then the app reads the screen in two cases:
 
@@ -40,7 +40,7 @@ On macOS it lists titles only when Screen Recording is allowed, and never asks f
 
 ## What the app writes
 
-**The clipboard.** Before each copy, the app empties the clipboard (on Linux it puts a placeholder text there). Chat commands and stash search put their text into it. Whatever you had copied before is not restored. Right-clicking **Trade** and **Copy log** also put text into it.
+**The clipboard.** Before each copy, the app empties the clipboard (on Linux it puts a placeholder text there). Chat commands and stash search put their text into it. Whatever you had copied before is not restored. Right-clicking **Trade**, **Copy log** and **Copy** in **Settings as text** also put text into it.
 
 **Files**, all in the config folder that the tray menu's **Open config folder** opens, unless you chose another folder:
 

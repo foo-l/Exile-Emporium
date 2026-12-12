@@ -48,11 +48,14 @@ Run in `docs/`.
 
 - Images go in `images/` and are linked as `/images/<file>`. `public/` is only for files served at a fixed URL, such as `favicon.png`.
 - `README.md` embeds images by repository path (`./docs/images/<file>`), which the build does not check. Before deleting or renaming an image, grep the whole repository for its name.
+- Every image has alt text that says what it shows (which window, which state), not its file name. A purely decorative image gets `alt=""`.
 - No source files of image editors (`.pdn`, `.psd`) and no image that no page uses.
 
 ## Theme and config
 
 - The site has its own theme, `.vitepress/theme/Layout.vue`; the VitePress default theme is not used. `Layout.vue` renders only `themeConfig.sidebar` and `themeConfig.socialLinks`, so default-theme options such as `nav` or `search` have no effect.
 - `mpa: true`: pages ship no JavaScript files. Vue in a page (`<script setup>`, `v-if`) runs at build time only. Interactivity in the browser needs a `<script client>` block.
+- `transformHead` in `config.js` adds the link-preview tags (`og:*`, `twitter:card`) and the canonical link of each page: the title is the page title plus the site title, the description is the page's frontmatter `description` or the site description. There is no share image on purpose.
+- `Layout.vue` starts with a "Skip to content" link to `#content` (the `<main>`); keep it the first focusable element.
 - `base` must stay `/Exile-Emporium/`, the fork's GitHub Pages path.
 - Tailwind and PostCSS are configured in the `postcss` key of `package.json`. There is no `tailwind.config.js`.

@@ -4,7 +4,7 @@ title: Item Data
 
 Helps to collect data on crafting results of items.
 
-![Single Item Rolling UI](/images/SingleItemRollingUI.png)
+![The item library widget with a session name field MySession, a play button, Session Rolls 0 and None added](/images/SingleItemRollingUI.png)
 
 The name shown will be the csv file name, above it would be `mySession.csv`. Pressing the play button starts the session and opens the file: a new file gets the header line, an existing one is appended to. Each press of the "Log item to csv" hotkey during a session copies the item under the cursor and writes one line. The stop button ends the session and closes the file. The count of rolls is shown along with the latest modifiers name.
 
@@ -14,19 +14,19 @@ While a session runs, the widget stays on screen when the overlay is closed.
 
 To enable, Experimental features must be enabled in the "General" tab of the settings then enable "Item Data Collection"
 
-![Experimental features](/images/expFeatures.png)
+![The checkbox Enable experimental features, unchecked](/images/expFeatures.png)
 
 The widget will then appear on the main overlay UI as a book icon. Clicking it will open the widget.
 
-![widget icon](/images/libraryWidgetIcon.png)
+![The overlay menu bar with the book icon of the item library widget circled](/images/libraryWidgetIcon.png)
 
 ## Settings
 
 Settings can be accessed via clicking edit on the side of the widget
 
-![edit widget](/images/editWidget.png)
+![The menu of a widget with the cursor on Edit](/images/editWidget.png)
 
-![Single Item Rolling Settings](/images/LibrarySettings.png)
+![The item library settings: the hotkey Log item to csv, Not Set, and the Output Folder path](/images/LibrarySettings.png)
 
 - **Log item to csv**: the hotkey that logs the item. It is unbound by default.
 - **Output Folder**: where the csv files are saved. Leave it empty to use the `csv-data` folder inside the config folder.

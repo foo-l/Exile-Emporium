@@ -708,43 +708,45 @@ test("the currency rates widget says in words that the prices are loading", asyn
   await expect(widget.getByText("Loading prices…")).toBeHidden();
 });
 
-test("showing, hiding and reading the currency rates widget adds no request to the price service", async ({
+test("a start asks the price service for the same files with the currency rates widget shown or hidden", async ({
   page,
   host,
 }) => {
   const entry = page.getByRole("button", { name: /^Currency rates/ });
-  const priceCheck = async () => {
+  // a hidden widget stays in the page, so its rows show when the data is in
+  const loaded = page.getByText("1 : 300");
+  /** The requests of one start with the widget `shown`, then a show, a hide and a price check. */
+  const requestsOfAStart = async (shown: boolean) => {
+    // the previous start's load is over, so none of its requests count here
+    await expect(loaded).toBeAttached();
+    const before = priceRequests(host);
+    await restartWithRates(page, host, { shown });
+    await expect(loaded).toBeAttached();
+    const widget = await ratesWidget(page);
+    if (!shown) await entry.click();
+    await pointAt(widget);
+    await action(widget, "hide").click();
+    await entry.click();
     host.copyItem(RARE_BOW);
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page.getByText("5 exalted")).toBeVisible();
+    return priceRequests(host) - before;
   };
-  // The app loads the prices when it starts and sometimes twice (a league change
-  // follows the first load), so the requests of the start are not compared
-  // between runs. The rows show once the data is in; from then on a request
-  // would be new.
 
-  // hidden at the start, then shown, hidden, shown, and a price check beside it
-  const beforeHidden = priceRequests(host);
-  await restartWithRates(page, host, { shown: false });
-  await entry.click();
-  const widget = await ratesWidget(page);
-  await expect(widget.getByText("1 : 300")).toBeVisible();
-  const loadedHidden = priceRequests(host) - beforeHidden;
-  expect(loadedHidden).toBeGreaterThan(0);
-  await pointAt(widget);
-  await action(widget, "hide").click();
-  await entry.click();
-  await priceCheck();
-  expect(priceRequests(host) - beforeHidden).toBe(loadedHidden);
+  const hidden = await requestsOfAStart(false);
+  // one load of the price data is three files
+  expect(hidden).toBe(3);
+  expect(await requestsOfAStart(true)).toBe(hidden);
+});
 
-  // shown at the start, and a price check beside it
-  const beforeShown = priceRequests(host);
-  await restartWithRates(page, host, { shown: true });
-  await expect((await ratesWidget(page)).getByText("1 : 300")).toBeVisible();
-  const loadedShown = priceRequests(host) - beforeShown;
-  expect(loadedShown).toBeGreaterThan(0);
-  await priceCheck();
-  expect(priceRequests(host) - beforeShown).toBe(loadedShown);
+test("the currency rates widget writes the update time as the app's language does", async ({
+  page,
+  host,
+}) => {
+  // the browser's own language is English, which would write "7:22 AM"
+  await restartWithRates(page, host, { shown: true, language: "de" });
+  const widget = await ratesWidget(page, "de");
+  await expect(widget.getByText(/^Aktualisiert \d{2}:\d{2}$/)).toBeVisible();
 });
 
 for (const language of ["de", "ru", "th"]) {

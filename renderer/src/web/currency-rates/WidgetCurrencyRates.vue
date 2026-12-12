@@ -44,6 +44,7 @@
 <script lang="ts">
 import { computed, defineComponent, PropType } from "vue";
 import { useI18n } from "vue-i18n";
+import { DateTime } from "luxon";
 import Widget from "../overlay/Widget.vue";
 import { WidgetSpec } from "../overlay/interfaces";
 import { CurrencyRatesWidget } from "./widget";
@@ -55,6 +56,7 @@ import {
 } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
 import { ITEM_BY_REF } from "@/assets/data";
+import { luxonLocale } from "../luxon-locale";
 
 const CURRENCIES = [DivCurrency, ...getAvailableCoreCurrencies()];
 
@@ -87,7 +89,7 @@ export default defineComponent({
     },
   },
   setup() {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     // only reads: this widget never loads prices or starts a timer
     const { divineRates, lastUpdateTime, initialLoading } = usePoeninja();
     const leagues = useLeagues();
@@ -106,10 +108,10 @@ export default defineComponent({
       stateText,
       league: computed(() => leagues.selectedId.value),
       updatedAt: computed(() =>
-        new Date(lastUpdateTime.value).toLocaleTimeString([], {
-          hour: "numeric",
-          minute: "2-digit",
-        }),
+        // in the app's language, as the listing times are
+        DateTime.fromMillis(lastUpdateTime.value)
+          .setLocale(luxonLocale(locale.value))
+          .toLocaleString(DateTime.TIME_SIMPLE),
       ),
       // the name is the game's, in the language of the app
       currency(id: RateCurrency) {

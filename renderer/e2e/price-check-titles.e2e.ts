@@ -17,6 +17,7 @@ test("right-click on Trade copies the link and shows Copied for a moment", async
   await expect(page.getByRole("button", { name: /^Trade/ })).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toContain("pathofexile.com/trade2/search");
+  await expect(page.getByRole("button", { name: "Copied" })).toBeHidden();
 });
 
 test("the trade button says what it opens and the listing legend names the marks", async ({

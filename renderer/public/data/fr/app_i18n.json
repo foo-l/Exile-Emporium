@@ -11,7 +11,7 @@
   "no_price_data_hint": "Aucun prix n'a pu être chargé pour cette ligue. C'est habituel le premier jour d'une ligue. Les recherches sur le site d'échange ne sont pas concernées.",
   "Close": "Fermer",
   "change_league": "Changer de ligue",
-  "exchange_rate_title": "Prix de 1 divine en {0}. Cliquez pour des quantités plus petites.",
+  "exchange_rate_title": "Prix de 1 Orbe divine en {0}. Cliquez pour des quantités plus petites.",
   "realm": "Région",
   "realm_intl": "International",
   "app": {

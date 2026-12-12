@@ -7,7 +7,7 @@
       :title="titleHint"
       :aria-label="titleHint ? `${title}, ${titleHint}` : undefined"
     >
-      {{ title }}<i v-if="titleHint" class="fas fa-caret-down ml-1 text-xs" />
+      {{ title }}<i v-if="titleHint" class="fas fa-chevron-down ml-1 text-xs" />
     </button>
     <button
       @click.stop="emit('close')"

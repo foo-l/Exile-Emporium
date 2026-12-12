@@ -32,7 +32,6 @@
           <template #target>
             <button
               :title="t('exchange_rate_title', [xchgRateCurrency.abbrev])"
-              :aria-label="t('exchange_rate_title', [xchgRateCurrency.abbrev])"
             >
               <i class="fas fa-exchange-alt" /> {{ stableOrbCost }}
             </button>

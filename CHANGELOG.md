@@ -80,6 +80,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Three tips are gone because they described controls the app no longer has: the tier numbering setting, the "Fill Iron" button and a "Pseudo" button that opens the trade site. The tip about keeping the price check open now names the hotkey as the settings do, "Open without auto-hide", in all nine languages that have tips (#235).
 - Settings > Item info no longer shows the note about FilterBlade in languages where the FilterBlade hotkey is not offered (#235).
 - The Russian label of the price check's Hidden toggle read "свойство" (property), and the Traditional Chinese tooltip for Craft of Exile read "已褻瀆" (desecrated); both now say what the control does. Japanese, Korean and Russian got the missing Craft of Exile tooltip (#237).
+- Jewel modifiers that are only a name, such as "Legacy of Gold" or the keystone name "Oasis", were not recognized when the item was copied without advanced descriptions or read by OCR. They are now found like in the advanced copy (#244).
+- A search you replaced before it was sent, for example by price checking another item or changing a filter, no longer uses up one of the trade site's allowed requests, so the new search no longer waits behind it (#244).
+- Settings, Debug: after the interface lost its connection to the app and connected again, the log showed every line twice, and it kept growing in memory without a limit. The log is now shown once, and only its newest 200,000 characters are kept, as the app already did (#244).
+- Settings changed in the moment the connection between the interface and the app dropped were not written until the next change, so the old settings stayed in the file and the hotkeys stayed as they were. They are now written as soon as the connection is back, unless settings were saved in another window in the meantime; those are then kept (#244).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

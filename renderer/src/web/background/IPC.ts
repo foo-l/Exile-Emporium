@@ -4,19 +4,26 @@ import type {
   UpdateInfo,
   HostState,
 } from "@ipc/types";
+import { trimLogHistory } from "@ipc/LogHistory";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
 
 class HostTransport {
   private evBus = new EventTarget();
   private socket!: Sockette;
+  // sockette gives no access to the socket's state, so it is followed here
+  private connected = false;
+  private hasOpened = false;
+  private reconnectListeners: Array<() => void> = [];
   logs = shallowRef("");
   version = shallowRef("0.0.00000");
   updateInfo = shallowRef<UpdateInfo>({ state: "initial" });
 
   async init() {
     this.onEvent("MAIN->CLIENT::log-entry", (entry) => {
-      this.logs.value += entry.message;
+      this.logs.value = trimLogHistory(
+        entry.replace ? entry.message : this.logs.value + entry.message,
+      );
     });
     this.onEvent("MAIN->CLIENT::updater-state", (info) => {
       this.updateInfo.value = info;
@@ -26,7 +33,15 @@ class HostTransport {
         onmessage: (e) => {
           this.selfDispatch(JSON.parse(e.data));
         },
-        onopen: resolve,
+        onopen: (e) => {
+          this.connected = true;
+          if (this.hasOpened) this.reconnectListeners.forEach((cb) => cb());
+          this.hasOpened = true;
+          resolve(e);
+        },
+        onclose: () => {
+          this.connected = false;
+        },
       });
     });
   }
@@ -39,8 +54,16 @@ class HostTransport {
     );
   }
 
-  sendEvent(event: IpcEvent) {
+  /** False when the socket is not open: nothing is sent, and sockette does not queue it. */
+  sendEvent(event: IpcEvent): boolean {
+    if (!this.connected) return false;
     this.socket.send(JSON.stringify(event));
+    return true;
+  }
+
+  /** `cb` runs each time the socket opens again after it was lost. */
+  onReconnect(cb: () => void) {
+    this.reconnectListeners.push(cb);
   }
 
   onEvent<Name extends IpcEvent["name"]>(

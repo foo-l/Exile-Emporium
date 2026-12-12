@@ -199,7 +199,15 @@ export class Shortcuts {
     // its independent language override; it is the common read, so its
     // language is loaded ahead of the press. With OCR off nothing is
     // recognized, so the worker is not started.
-    if (screenOcrEnabled) this.ocrWorker.updateOptions(this.screenOcrLanguage);
+    if (screenOcrEnabled) {
+      this.ocrWorker
+        .updateOptions(this.screenOcrLanguage)
+        .catch((error: unknown) => {
+          this.logger.write(
+            `warn [Shortcuts] Could not load the OCR language "${this.screenOcrLanguage}": ${String(error)}`,
+          );
+        });
+    }
 
     // Upstream dropped this reservation when it stopped sending the show-mods
     // key. The fork's "advanced" copy mode still sends it, so keep it reserved.
@@ -370,61 +378,68 @@ export class Shortcuts {
                   process.platform === "darwin",
                 );
               })
-              .then((clipboard) => {
-                this.nextPressScreenRead.clipboardRead(
-                  true,
-                  this.screenOcrEnabled,
-                  Date.now(),
-                );
-                this.areaTracker.removeListeners();
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::item-text",
-                  payload: {
-                    target: action.target,
-                    clipboard,
-                    position: pressPosition,
-                    focusOverlay: Boolean(action.focusOverlay),
-                  },
-                });
-                if (action.focusOverlay && this.overlay.wasUsedRecently) {
-                  this.overlay.assertOverlayActive();
-                }
-              })
-              .catch(() => {
-                if (action.target !== "price-check") return;
-                this.nextPressScreenRead.clipboardRead(
-                  false,
-                  this.screenOcrEnabled,
-                  Date.now(),
-                );
-                if (this.screenOcrEnabled) {
-                  this.sendOcrNotice(
-                    action.target,
-                    pressPosition,
-                    Boolean(action.focusOverlay),
-                    "press-again",
+              .then(
+                (clipboard) => {
+                  this.nextPressScreenRead.clipboardRead(
+                    true,
+                    this.screenOcrEnabled,
+                    Date.now(),
                   );
-                } else {
-                  void this.poeWindow
-                    .detectHostEnvironment(
-                      this.screenOcrEnabled || process.platform !== "linux",
-                    )
-                    .then((hostEnvironment) => {
-                      this.sendOcrSuggestion(
-                        action.target,
-                        pressPosition,
-                        Boolean(action.focusOverlay),
-                        hostEnvironment,
-                      );
-                    })
-                    .catch(() => {
-                      this.sendOcrSuggestion(
-                        action.target,
-                        pressPosition,
-                        Boolean(action.focusOverlay),
-                      );
-                    });
-                }
+                  this.areaTracker.removeListeners();
+                  this.server.sendEventTo("last-active", {
+                    name: "MAIN->CLIENT::item-text",
+                    payload: {
+                      target: action.target,
+                      clipboard,
+                      position: pressPosition,
+                      focusOverlay: Boolean(action.focusOverlay),
+                    },
+                  });
+                  if (action.focusOverlay && this.overlay.wasUsedRecently) {
+                    this.overlay.assertOverlayActive();
+                  }
+                },
+                () => {
+                  if (action.target !== "price-check") return;
+                  this.nextPressScreenRead.clipboardRead(
+                    false,
+                    this.screenOcrEnabled,
+                    Date.now(),
+                  );
+                  if (this.screenOcrEnabled) {
+                    this.sendOcrNotice(
+                      action.target,
+                      pressPosition,
+                      Boolean(action.focusOverlay),
+                      "press-again",
+                    );
+                  } else {
+                    void this.poeWindow
+                      .detectHostEnvironment(
+                        this.screenOcrEnabled || process.platform !== "linux",
+                      )
+                      .then((hostEnvironment) => {
+                        this.sendOcrSuggestion(
+                          action.target,
+                          pressPosition,
+                          Boolean(action.focusOverlay),
+                          hostEnvironment,
+                        );
+                      })
+                      .catch(() => {
+                        this.sendOcrSuggestion(
+                          action.target,
+                          pressPosition,
+                          Boolean(action.focusOverlay),
+                        );
+                      });
+                  }
+                },
+              )
+              .catch((error: unknown) => {
+                this.logger.write(
+                  `error [Shortcuts] Item hotkey failed: ${String(error)}`,
+                );
               });
           } else if (
             entry.action.type === "ocr-text" &&

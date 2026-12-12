@@ -22,14 +22,17 @@ export function addFileUploadRoutes(server: Server) {
     if (req.method !== "POST" || !req.url?.startsWith("/uploads/")) return;
     if (refuseOthers(req, res)) return;
 
-    let contents = Buffer.alloc(0);
-    req.on("data", (chunk) => {
-      if (contents.length > 16_000_000) {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      if (size > 16_000_000) {
         return req.destroy();
       }
-      contents = Buffer.concat([contents, chunk]);
+      chunks.push(chunk);
+      size += chunk.length;
     });
     req.once("end", () => {
+      const contents = Buffer.concat(chunks);
       const hash = crypto.createHash("md5").update(contents).digest("hex");
       // the query and fragment are not part of the name, as in resolveInside
       const filename = `${hash}${path.extname(req.url!.split(/[?#]/)[0])}`;

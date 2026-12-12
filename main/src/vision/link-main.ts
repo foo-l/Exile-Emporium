@@ -6,50 +6,84 @@ import type { WorkerAPI } from "./link-worker";
 import { app } from "electron";
 import path from "path";
 
+interface RunningWorker {
+  api: Comlink.Remote<WorkerAPI>;
+  // rejects when the thread errors or exits: Comlink calls to it never settle
+  stopped: Promise<never>;
+}
+
 export class OcrWorker {
   private binDir = getOcrAssetsDir();
-  private api?: Promise<Comlink.Remote<WorkerAPI>>;
+  private running?: Promise<RunningWorker>;
 
   // The worker loads Tesseract and OpenCV. It is started by the first call
   // that needs it, so the app does not pay for it while OCR is unused.
+  // A worker that failed to start or stopped is dropped; the next call starts
+  // a new one.
   private async start() {
-    this.api ??= (async () => {
-      const worker = new Worker(path.join(__dirname, "vision.js"));
-      const api = Comlink.wrap<WorkerAPI>(nodeEndpoint(worker));
-      try {
-        await api.init(this.binDir);
-      } catch {}
-      return api;
-    })();
-    return await this.api;
+    if (!this.running) {
+      const running = this.spawn();
+      this.running = running;
+      running
+        .then(async ({ stopped }) => await stopped)
+        .catch(() => {
+          if (this.running === running) this.running = undefined;
+        });
+    }
+    return await this.running;
+  }
+
+  private async spawn(): Promise<RunningWorker> {
+    const worker = new Worker(path.join(__dirname, "vision.js"));
+    const stopped = new Promise<never>((_resolve, reject) => {
+      worker.on("error", reject);
+      worker.on("exit", (code) => {
+        reject(new Error(`OCR worker stopped (exit code ${code})`));
+      });
+    });
+    const api = Comlink.wrap<WorkerAPI>(nodeEndpoint(worker));
+    try {
+      await Promise.race([api.init(this.binDir), stopped]);
+    } catch (error) {
+      void worker.terminate();
+      throw error;
+    }
+    return { api, stopped };
+  }
+
+  private async call<T>(
+    method: (api: Comlink.Remote<WorkerAPI>) => Promise<T>,
+  ): Promise<T> {
+    const { api, stopped } = await this.start();
+    return await Promise.race([method(api), stopped]);
   }
 
   /** Starts the worker and loads the language ahead of the first use. */
   async updateOptions(lang: string) {
-    try {
-      const api = await this.start();
-      await api.changeLanguage(lang, this.binDir);
-    } catch {}
+    await this.call(async (api) => await api.changeLanguage(lang, this.binDir));
   }
 
   async findHeistGems(png: Uint8Array, lang: string) {
-    const api = await this.start();
     const transferable = new Uint8Array(png);
-    const result = await api.findHeistGems(
-      Comlink.transfer(transferable, [transferable.buffer]),
-      lang,
-      this.binDir,
+    return await this.call(
+      async (api) =>
+        await api.findHeistGems(
+          Comlink.transfer(transferable, [transferable.buffer]),
+          lang,
+          this.binDir,
+        ),
     );
-    return result;
   }
 
   async recognizeText(png: Uint8Array, lang: string) {
-    const api = await this.start();
     const transferable = new Uint8Array(png);
-    return await api.recognizeText(
-      Comlink.transfer(transferable, [transferable.buffer]),
-      lang,
-      this.binDir,
+    return await this.call(
+      async (api) =>
+        await api.recognizeText(
+          Comlink.transfer(transferable, [transferable.buffer]),
+          lang,
+          this.binDir,
+        ),
     );
   }
 }

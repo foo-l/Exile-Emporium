@@ -60,7 +60,7 @@ export class GameLogWatcher {
           this.fileWriter.flushClientLogFile();
           this.rewind();
           this._state.isReading = true;
-          this.readToEOF();
+          void this.readToEOF();
         } else {
           this.logger.write(
             "warn [GameLogWatcher] Asked to re-parse log but currently reading, skipping",
@@ -75,21 +75,13 @@ export class GameLogWatcher {
       this.logger.write("info [GameLogWatcher] disabled");
       // Forget the path, so that turning reading on again with the same path watches again.
       this._wantedPath = null;
-      if (this._state) {
-        unwatchFile(this._state.path);
-        await this._state.file.close();
-        this._state = null;
-      }
+      await this.closeFile();
       return;
     }
 
     if (this._wantedPath !== logFile) {
       this._wantedPath = logFile;
-      if (this._state) {
-        unwatchFile(this._state.path);
-        await this._state.file.close();
-        this._state = null;
-      }
+      await this.closeFile();
     } else {
       return;
     }
@@ -131,42 +123,70 @@ export class GameLogWatcher {
     }
   }
 
+  private async closeFile() {
+    const state = this._state;
+    if (!state) return;
+    // cleared first, so that a read in progress stops instead of reading a closed file
+    this._state = null;
+    unwatchFile(state.path);
+    await state.file.close();
+  }
+
   private handleFileChange() {
     if (this._state && !this._state.isReading) {
       this._state.isReading = true;
-      this.readToEOF();
+      void this.readToEOF();
     }
   }
 
   private async readToEOF() {
-    if (!this._state) return;
+    const state = this._state;
+    if (!state) return;
 
-    const { file, readBuff, offset } = this._state;
-    const { bytesRead } = await file.read(readBuff, 0, readBuff.length, offset);
+    try {
+      // restart may close the file and replace the state during any await
+      while (this._state === state) {
+        const { bytesRead } = await state.file.read(
+          state.readBuff,
+          0,
+          state.readBuff.length,
+          state.offset,
+        );
+        if (this._state !== state) return;
 
-    if (bytesRead) {
-      // A line or a character can span two reads: decode one stream and keep the unfinished line.
-      const str =
-        this._state.partialLine +
-        this._state.decoder.decode(readBuff.subarray(0, bytesRead), {
-          stream: true,
-        });
-      const lines = str.split("\n");
-      this._state.partialLine = lines.pop()!;
-      this.server.sendEventTo("broadcast", {
-        name: "MAIN->CLIENT::game-log",
-        payload: {
-          lines: lines.map((line) => line.trim()).filter((line) => line.length),
-        },
-      });
-      this._state.offset += bytesRead;
-      this.readToEOF();
-    } else if ((await file.stat()).size < offset) {
-      // The file was truncated: read it again from the start.
-      this.rewind();
-      this.readToEOF();
-    } else {
-      this._state.isReading = false;
+        if (bytesRead) {
+          // A line or a character can span two reads: decode one stream and keep the unfinished line.
+          const str =
+            state.partialLine +
+            state.decoder.decode(state.readBuff.subarray(0, bytesRead), {
+              stream: true,
+            });
+          const lines = str.split("\n");
+          state.partialLine = lines.pop()!;
+          this.server.sendEventTo("broadcast", {
+            name: "MAIN->CLIENT::game-log",
+            payload: {
+              lines: lines
+                .map((line) => line.trim())
+                .filter((line) => line.length),
+            },
+          });
+          state.offset += bytesRead;
+        } else if ((await state.file.stat()).size < state.offset) {
+          // The file was truncated: read it again from the start.
+          if (this._state === state) this.rewind();
+        } else {
+          return;
+        }
+      }
+    } catch (error) {
+      if (this._state === state) {
+        this.logger.write(
+          `error [GameLogWatcher] Failed to read the log file: ${String(error)}`,
+        );
+      }
+    } finally {
+      state.isReading = false;
     }
   }
 

@@ -51,123 +51,134 @@ export class HeistGemFinder {
 
   ocrScreenshot(screenshot: ImageData): OcrResult {
     let elapsed = 0;
+    // OpenCV Mats live in wasm memory: each is deleted even when a step throws
     const colorMat = Bindings.cvMatFromImage(screenshot);
+    try {
+      const scale = screenshot.height / REFERENCE_HEIGHT;
+      const graySize = new cv.Size(
+        Math.floor(screenshot.width / scale),
+        REFERENCE_HEIGHT,
+      );
+      const grayMat = new cv.Mat();
+      const { needleMat } = this;
+      let matches: ReturnType<typeof findNonZeroWeights>;
+      try {
+        elapsed += timeIt(() => {
+          if (scale > 2.1) {
+            cv.resize(
+              colorMat,
+              grayMat,
+              new cv.Size(graySize.width * 2, graySize.height * 2),
+              0,
+              0,
+              cv.INTER_LINEAR,
+            );
+            cv.resize(
+              grayMat,
+              grayMat,
+              new cv.Size(graySize.width, graySize.height),
+              0,
+              0,
+              cv.INTER_LINEAR,
+            );
+          } else {
+            cv.resize(
+              colorMat,
+              grayMat,
+              new cv.Size(graySize.width, graySize.height),
+              0,
+              0,
+              cv.INTER_LINEAR,
+            );
+          }
+          cv.cvtColor(grayMat, grayMat, cv.COLOR_BGR2GRAY);
+        });
 
-    const scale = screenshot.height / REFERENCE_HEIGHT;
-    const graySize = new cv.Size(
-      Math.floor(screenshot.width / scale),
-      REFERENCE_HEIGHT,
-    );
-    const grayMat = new cv.Mat();
-    elapsed += timeIt(() => {
-      if (scale > 2.1) {
-        cv.resize(
-          colorMat,
-          grayMat,
-          new cv.Size(graySize.width * 2, graySize.height * 2),
-          0,
-          0,
-          cv.INTER_LINEAR,
-        );
-        cv.resize(
-          grayMat,
-          grayMat,
-          new cv.Size(graySize.width, graySize.height),
-          0,
-          0,
-          cv.INTER_LINEAR,
-        );
-      } else {
-        cv.resize(
-          colorMat,
-          grayMat,
-          new cv.Size(graySize.width, graySize.height),
-          0,
-          0,
-          cv.INTER_LINEAR,
-        );
+        const matchesMat = grayMat;
+        elapsed += timeIt(() => {
+          cv.matchTemplate(grayMat, needleMat, matchesMat, cv.TM_CCOEFF_NORMED);
+          cv.threshold(
+            matchesMat,
+            matchesMat,
+            TEMPLATE_THRESHOLD,
+            1,
+            cv.THRESH_TOZERO,
+          );
+          matches = findNonZeroWeights(matchesMat);
+        });
+      } finally {
+        grayMat.delete();
       }
-      cv.cvtColor(grayMat, grayMat, cv.COLOR_BGR2GRAY);
-    });
-
-    const { needleMat } = this;
-    const matchesMat = grayMat;
-    let matches: ReturnType<typeof findNonZeroWeights>;
-    elapsed += timeIt(() => {
-      cv.matchTemplate(grayMat, needleMat, matchesMat, cv.TM_CCOEFF_NORMED);
-      cv.threshold(
-        matchesMat,
-        matchesMat,
-        TEMPLATE_THRESHOLD,
-        1,
-        cv.THRESH_TOZERO,
+      const clusteredMatches = groupWeightedPoints(
+        matches!,
+        Math.hypot(needleMat.cols, needleMat.rows),
       );
-      matches = findNonZeroWeights(matchesMat);
-    });
-    matchesMat.delete();
-    const clusteredMatches = groupWeightedPoints(
-      matches!,
-      Math.hypot(needleMat.cols, needleMat.rows),
-    );
-    const lines = findLines(clusteredMatches, LINE_Y_DIST_TOLERANCE);
+      const lines = findLines(clusteredMatches, LINE_Y_DIST_TOLERANCE);
 
-    const recognizedLines: OcrResult["recognized"] = [];
-    for (const line of lines) {
-      const topLeft = new cv.Point(
-        // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-        (Math.min(line[0].x, line[1].x) + needleMat.cols) * scale,
-        (Math.min(line[0].y, line[1].y) - 1) * scale,
-      );
-      const bottomRight = new cv.Point(
-        Math.max(line[0].x, line[1].x) * scale,
-        // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-        (Math.max(line[0].y, line[1].y) + needleMat.rows) * scale,
-      );
+      const recognizedLines: OcrResult["recognized"] = [];
+      for (const line of lines) {
+        const topLeft = new cv.Point(
+          // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+          (Math.min(line[0].x, line[1].x) + needleMat.cols) * scale,
+          (Math.min(line[0].y, line[1].y) - 1) * scale,
+        );
+        const bottomRight = new cv.Point(
+          Math.max(line[0].x, line[1].x) * scale,
+          // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
+          (Math.max(line[0].y, line[1].y) + needleMat.rows) * scale,
+        );
 
-      const roiSize = new cv.Size(
-        bottomRight.x - topLeft.x,
-        bottomRight.y - topLeft.y,
-      );
-      const roiRect = new cv.Rect(topLeft, roiSize);
-      const roiColor = colorMat.roi(roiRect);
-      const roiHsv = new cv.Mat();
+        const roiSize = new cv.Size(
+          bottomRight.x - topLeft.x,
+          bottomRight.y - topLeft.y,
+        );
+        const roiRect = new cv.Rect(topLeft, roiSize);
+        const roiColor = colorMat.roi(roiRect);
+        try {
+          const roiHsv = new cv.Mat();
+          try {
+            elapsed += timeIt(() => {
+              cv.cvtColor(roiColor, roiHsv, cv.COLOR_BGR2HSV_FULL);
+              cv.inRange(roiHsv, this.hsvMin, this.hsvMax, roiHsv);
+              cv.bitwise_not(roiHsv, roiHsv);
+            });
 
-      elapsed += timeIt(() => {
-        cv.cvtColor(roiColor, roiHsv, cv.COLOR_BGR2HSV_FULL);
-        cv.inRange(roiHsv, this.hsvMin, this.hsvMax, roiHsv);
-        cv.bitwise_not(roiHsv, roiHsv);
-      });
-      roiColor.delete();
-
-      Bindings.ocrSetImage(
-        roiHsv.data,
-        roiHsv.cols,
-        roiHsv.rows,
-        roiHsv.channels(),
-      );
-      roiHsv.delete();
-      tessApi.SetVariable("tessedit_pageseg_mode", "7"); // single line mode
-      elapsed += timeIt(() => {
-        tessApi.Recognize();
-      });
-      const text = tessApi.GetUTF8Text().trim();
-      const confidence = tessApi.MeanTextConf();
-      if (text.length > 0 && confidence > 30) {
-        recognizedLines.push({ text, confidence });
+            Bindings.ocrSetImage(
+              roiHsv.data,
+              roiHsv.cols,
+              roiHsv.rows,
+              roiHsv.channels(),
+            );
+          } finally {
+            roiHsv.delete();
+          }
+        } finally {
+          roiColor.delete();
+        }
+        tessApi.SetVariable("tessedit_pageseg_mode", "7"); // single line mode
+        elapsed += timeIt(() => {
+          tessApi.Recognize();
+        });
+        const text = tessApi.GetUTF8Text().trim();
+        const confidence = tessApi.MeanTextConf();
+        if (text.length > 0 && confidence > 30) {
+          recognizedLines.push({ text, confidence });
+        }
       }
+
+      const linesWeight = lines.flatMap(([p0, p1]) => [p0.weight, p1.weight]);
+      const results = {
+        elapsed,
+        matches: matches!.length,
+        clusters: clusteredMatches.length,
+        linesMin: Math.min(...linesWeight),
+        linesMax: Math.max(...linesWeight),
+        recognized: recognizedLines,
+      };
+      // console.log(results)
+      return results;
+    } finally {
+      colorMat.delete();
     }
-    colorMat.delete();
-
-    const linesWeight = lines.flatMap(([p0, p1]) => [p0.weight, p1.weight]);
-    const results = {
-      elapsed,
-      matches: matches!.length,
-      clusters: clusteredMatches.length,
-      linesMin: Math.min(...linesWeight),
-      linesMax: Math.max(...linesWeight),
-      recognized: recognizedLines,
-    };
-    // console.log(results)
-    return results;
   }
 }

@@ -82,6 +82,35 @@
             <i class="fas fa-search mr-1" />{{ t("price_check.name") }}
           </button>
         </div>
+        <div v-if="history" class="flex flex-col">
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-sm text-gray-500">{{ t(":history") }}</div>
+            <button
+              v-if="history.length"
+              class="rounded px-1 text-sm text-gray-500 hover:bg-gray-800"
+              @click="clearHistory"
+            >
+              {{ t(":history_clear") }}
+            </button>
+          </div>
+          <div v-if="!history.length" class="text-sm text-gray-500">
+            {{ t(":history_empty") }}
+          </div>
+          <button
+            v-for="row in history"
+            :key="row.text"
+            class="flex w-full gap-2 rounded px-1 text-left hover:bg-gray-800"
+            :title="row.name"
+            @click="checkAgain(row.text, $event)"
+          >
+            <span class="min-w-0 flex-1 truncate" :class="row.nameClass">{{
+              row.name
+            }}</span>
+            <span class="shrink-0 tabular-nums text-gray-500">{{
+              row.time
+            }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </widget>
@@ -102,6 +131,11 @@ import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
 import { createManualItemTextPayload } from "./manual-item-text";
+import { DateTime } from "luxon";
+import { useI18n } from "vue-i18n";
+import { AppConfig } from "@/web/Config";
+import { luxonLocale } from "@/web/luxon-locale";
+import { RARITY_CLASS, entryTimeFormat } from "@/web/price-check/history";
 import { pasteShortcut } from "./paste-shortcut";
 
 // widgets that have an icon for a title and no trNameKey of their own
@@ -141,6 +175,7 @@ export default defineComponent({
   setup(props) {
     const wm = inject<WidgetManager>("wm")!;
     const { t } = useI18nNs("widget_menu");
+    const { locale } = useI18n();
     const manualItemText = ref("");
     const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
     const typeNameOf = (wmType: string) => {
@@ -177,9 +212,51 @@ export default defineComponent({
         });
     });
 
+    // the price check of a text, from the middle of `target`
+    function checkText(text: string, target: HTMLElement) {
+      const rect = target.getBoundingClientRect();
+      const payload = createManualItemTextPayload(text, {
+        x: window.screenX + rect.x + rect.width / 2,
+        y: window.screenY + rect.y + rect.height / 2,
+      });
+      if (!payload) return false;
+
+      Host.selfDispatch({
+        name: "MAIN->CLIENT::item-text",
+        payload,
+      });
+      return true;
+    }
+
+    const history = computed(() => {
+      const entries = AppConfig().priceCheckHistory;
+      if (entries === null) return null;
+      const now = Date.now();
+      return entries.map(({ text, name, rarity, time }) => ({
+        text,
+        name,
+        nameClass: (rarity && RARITY_CLASS[rarity]) || "text-gray-100",
+        // today the time, any other day the date, in the app's language
+        time: DateTime.fromMillis(time)
+          .setLocale(luxonLocale(locale.value))
+          .toLocaleString(
+            entryTimeFormat(time, now) === "time"
+              ? DateTime.TIME_SIMPLE
+              : DateTime.DATE_SHORT,
+          ),
+      }));
+    });
+
     return {
       t,
       widgets,
+      history,
+      clearHistory() {
+        AppConfig().priceCheckHistory = [];
+      },
+      checkAgain(text: string, event: MouseEvent) {
+        checkText(text, event.currentTarget as HTMLElement);
+      },
       instantiableWidgets: computed(() => {
         return registry.widgets
           .filter(({ widget }) => widget.instances === "multi")
@@ -204,18 +281,7 @@ export default defineComponent({
           return;
         }
 
-        const inputRect = target.getBoundingClientRect();
-        const payload = createManualItemTextPayload(clipboard, {
-          x: window.screenX + inputRect.x + inputRect.width / 2,
-          y: window.screenY + inputRect.y + inputRect.height / 2,
-        });
-        if (!payload) return;
-
-        Host.selfDispatch({
-          name: "MAIN->CLIENT::item-text",
-          payload,
-        });
-        manualItemText.value = "";
+        if (checkText(clipboard, target)) manualItemText.value = "";
       },
       manualItemText,
       manualItemTextElement,

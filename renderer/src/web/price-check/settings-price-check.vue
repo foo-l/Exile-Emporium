@@ -131,6 +131,9 @@
     <ui-checkbox class="mb-4" v-model="showCursor">{{
       t(":cursor_pos")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="keepHistory">{{
+      t(":history", [historySize])
+    }}</ui-checkbox>
 
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":use_tooltip_hover") }}</div>
@@ -262,6 +265,7 @@ import OnlineFilterCore from "./trade/OnlineFilterCore.vue";
 import { ItemFilters } from "./filters/interfaces.js";
 import UiCollapsable from "../ui/UiCollapsable.vue";
 import { AUGMENT_DATA_BY_AUGMENT } from "@/assets/data/index.js";
+import { HISTORY_SIZE } from "./history";
 
 export default defineComponent({
   name: "price_check.name",
@@ -305,6 +309,14 @@ export default defineComponent({
         "activateStockFilter",
       ),
       showCursor: configModelValue(() => configWidget.value, "showCursor"),
+      historySize: HISTORY_SIZE,
+      // on is an empty list, off is null: the list goes when the switch does
+      keepHistory: computed({
+        get: () => props.config.priceCheckHistory !== null,
+        set: (on: boolean) => {
+          props.config.priceCheckHistory = on ? [] : null;
+        },
+      }),
       builtinBrowser: configModelValue(
         () => configWidget.value,
         "builtinBrowser",

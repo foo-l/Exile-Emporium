@@ -124,6 +124,7 @@ import {
   Config,
 } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
+import { historyAfterSettingsSave } from "@/web/price-check/history";
 import { Host } from "@/web/background/IPC";
 import type {
   Widget,
@@ -344,6 +345,11 @@ export default defineComponent({
     return {
       t,
       save() {
+        // checks recorded while this window was open stay
+        configClone.value!.priceCheckHistory = historyAfterSettingsSave(
+          AppConfig().priceCheckHistory,
+          configClone.value!.priceCheckHistory,
+        );
         updateConfig(configClone.value!);
         // saveConfig does nothing while this exclusive widget is shown
         wm.hide(props.config.wmId);

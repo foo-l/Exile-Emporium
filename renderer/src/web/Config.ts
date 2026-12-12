@@ -14,6 +14,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import type { PriceCheckEntry } from "./price-check/history";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -224,10 +225,11 @@ export interface Config {
   alphas: Array<"library" | "beta-coe">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
+  priceCheckHistory: PriceCheckEntry[] | null; // null is off and keeps nothing
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 45,
+  configVersion: 46,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -304,6 +306,7 @@ export const defaultConfig = (): Config => ({
   alphas: [],
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false, // default to false, opt-in only
+  priceCheckHistory: null,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -861,6 +864,13 @@ export function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 45;
+  }
+
+  if (config.configVersion < 46) {
+    // the list of recent price checks, off until the user turns it on
+    config.priceCheckHistory = null;
+
+    config.configVersion = 46;
   }
   /* eslint-enable */
 

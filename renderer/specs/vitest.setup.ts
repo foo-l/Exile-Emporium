@@ -164,6 +164,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     alphas: [],
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
+    priceCheckHistory: null,
     hideOverlayOnBlur: false,
   };
 

@@ -305,7 +305,10 @@
     "add": "agregar widget…",
     "always_show": "Mostrar botón para widgets activos",
     "price_check": "Comprobación de precios (Ctrl + V)",
-    "paste_item_text": "Pega aquí el texto del objeto ({0})"
+    "paste_item_text": "Pega aquí el texto del objeto ({0})",
+    "history": "Comprobaciones recientes",
+    "history_empty": "Los objetos que compruebes aparecerán aquí.",
+    "history_clear": "Borrar"
   },
   "stopwatch": {
     "name": "Temporizador",
@@ -474,6 +477,7 @@
     "fill_rolls": "Llenar valores de estadísticas",
     "fill_roll_exact": "Valor exacto",
     "cursor_pos": "Mostrar posición memorizada del cursor",
+    "history": "Guardar el texto del objeto de las últimas {0} comprobaciones de precios",
     "extra_delay": "Tiempo adicional para prevenir limitación de velocidad falsa",
     "warn_expensive": "Los siguientes ajustes son un compromiso entre aumentar la carga en el sitio web de PoE y una comprobación de precios conveniente / búsqueda más precisa.",
     "accurate_collapsed": "Mostrar indicación en listados colapsados",

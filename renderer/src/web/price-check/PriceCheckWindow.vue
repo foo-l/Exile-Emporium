@@ -247,6 +247,7 @@ import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { AppConfig } from "@/web/Config";
+import { addToHistory, keepsCheck } from "./history";
 import type { HostEnvironment } from "@ipc/HostEnvironment";
 import {
   createClipboardFromOcr,
@@ -442,6 +443,13 @@ export default defineComponent({
 
       if (item.value.isOk()) {
         queuePricesFetch();
+        if (keepsCheck(e)) {
+          const { info, rarity } = item.value.value;
+          AppConfig().priceCheckHistory = addToHistory(
+            AppConfig().priceCheckHistory,
+            { text: e.clipboard, name: info.name, rarity, time: Date.now() },
+          );
+        }
       }
       performance.mark("price-check-event-end");
     });

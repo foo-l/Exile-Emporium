@@ -34,6 +34,7 @@
       <HotkeyInput
         v-model="schema.config.nonModKey.value"
         class="w-20"
+        :hold-key="schema.config.modKey.value"
         :required="schema.required"
         no-mod-keys
       />
@@ -57,6 +58,8 @@ export interface HotkeySchema {
         readonly nonModKey: { value: string | null };
       };
   readonly required?: boolean;
+  // a line of help under the hotkey
+  readonly help?: string;
 }
 
 const props = defineProps<{

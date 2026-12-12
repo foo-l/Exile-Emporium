@@ -45,6 +45,7 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
+const { t } = useI18n();
 
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = findWidget<PriceCheckWidget>(
@@ -62,6 +63,9 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   return [
     {
       translationKey: "price_check.name",
+      help: t("settings.price_check_hotkey_help", [
+        priceCheckWidget.hotkeyHold,
+      ]),
       items: [
         {
           translationKey: "price_check.hotkey",
@@ -84,6 +88,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
     {
       translationKey: ["map_check.name", "item.info"],
       config: _configModelValue(itemCheckWidget, "hotkey"),
+      help: t("settings.item_check_hotkey_help"),
     },
     {
       translationKey: "settings.delve_grid",
@@ -93,6 +98,4 @@ const hotkeys = computed<HotkeySchema[]>(() => {
 });
 
 const stashScroll = configModelValue(() => props.config, "stashScroll");
-
-const { t } = useI18n();
 </script>

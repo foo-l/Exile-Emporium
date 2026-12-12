@@ -37,7 +37,7 @@ The page has five headings.
 
 ### Item reading
 
-- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item.
+- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item. Only advanced descriptions carry the tiers, prefixes, suffixes and roll ranges that the price check shows.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
 - **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.
@@ -68,7 +68,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Copy** puts the box on the clipboard and shows a check mark on the button.
 - **Import** reads the box. Paste the text into the box yourself: the app never reads the clipboard for this. The settings of the text replace those in this window, and the window shows "Unsaved changes". Nothing is saved, and nothing is sent to the game or to the app's main part, until you press **Save**. **Cancel** or closing the window drops the import.
 - The text goes through the same upgrade as `config.json`, so text from an older version works. Text from a newer version is refused, and so is text that is not valid settings text or longer than 1,000,000 characters. A refused import says why and changes nothing.
-- These are never exported and never imported: the PoE log file and the PoE config file paths, the account name, the PoE window title, **Record all key presses**, **Experimental screen OCR fallback**, **Allow reading of Client.txt file**, and the Library's **Output Folder**. After an import they keep the values you have now, so text from another person cannot turn on reading of the screen or of the log, or point the app at other files.
+- These are never exported and never imported: the PoE log file and the PoE config file paths, the account name, the PoE window title, **Record all key presses**, **Experimental screen OCR fallback**, **Allow reading of Client.txt file**, the price-check history and its switch, and the Library's **Output Folder**. After an import they keep the values you have now, so text from another person cannot turn on reading of the screen or of the log, or point the app at other files.
 - Pictures of an Image strip widget are files in the config folder, and only their names are in the text. On another computer they show as broken until you add the pictures there. An entry that is a web address or a path instead of a file name is left out of an import. The built-in browser state of the price check is not imported either. Text whose **Background when the Overlay is clickable** is not a plain colour is refused.
 - Hotkeys, chat commands and stash search entries come from the text and act in the game when their key is pressed. Check them before you press **Save**.
 
@@ -82,6 +82,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Always select "Stock" filter**: off by default.
 - **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).
 - **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
+- **Keep the item text of the last 5 price checks**: off by default. The overlay's widget menu lists the last five items you copied or pasted for a price check; click one to check it again. Items read from the screen are not kept. The texts are saved in `config.json`. Turning it off and saving deletes them.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
 - **Default all filters to enabled**: off by default.
 - **Default to "Base item" filter for magic items**: off by default.

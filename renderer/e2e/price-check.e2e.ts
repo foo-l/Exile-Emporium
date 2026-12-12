@@ -35,6 +35,35 @@ test("price check of a rare item searches the trade site and lists the results",
   );
 });
 
+test("an advanced copy shows the tier range and the affix of each stat", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
+  await expect(page.getByTitle("Tier 1", { exact: true })).toHaveText("41–60");
+  await expect(
+    page.getByTitle("Suffix Modifier", { exact: true }).first(),
+  ).toHaveText("S");
+});
+
+test("a plain copy shows no tier detail", async ({ page, host }) => {
+  host.copyItem(
+    RARE_BOW.replace(/^\{.*\}\n/gm, "").replace(/\(\d+-\d+\)/g, ""),
+  );
+
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
+  await expect(page.getByTitle("Tier 1", { exact: true })).toHaveCount(0);
+  await expect(page.getByTitle("Suffix Modifier", { exact: true })).toHaveCount(
+    0,
+  );
+});
+
 test("the rarity chips pick which rarity the search asks for", async ({
   page,
   host,

@@ -35,6 +35,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Trade Link](#trade-link)
 - [Search Results](#search-results)
 - [Rate Limit](#rate-limit)
+- [Recent Price Checks](#recent-price-checks)
 
 ## Overview
 
@@ -180,6 +181,8 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
+With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
+
 ### Pseudos
 
 A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The filters for the exact stats are still there, under [Hidden Filters](#hidden-filters).
@@ -233,6 +236,12 @@ The "Trade" button opens the search on the trade site in your default browser. R
 
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
+A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+
 ## Rate Limit
 
 The trade site limits how many searches you can make. Click the "Rate limiting" button to see the current limits and queues. It turns red when searches have to wait. When a search would have to wait more than a moment, the app does not send it. A grey "Search limit reached" box counts down the seconds, and Retry is enabled when the count reaches zero. The countdown never starts a search by itself.
+
+## Recent Price Checks
+
+With **Keep the item text of the last 5 price checks** on in the price check settings, the overlay's widget menu lists the last five items you price checked, newest first. Click one to check it again, as if you had pasted its text. **Clear** empties the list.

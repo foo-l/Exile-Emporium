@@ -11,6 +11,28 @@
       <trade-links v-if="list" class="shrink-0" :get-link="makeTradeLink" />
     </div>
 
+    <div
+      class="mb-1 flex items-center pl-2 text-gray-500"
+      style="min-height: 1.375rem"
+    >
+      <span
+        v-if="summary"
+        class="flex min-w-0 items-center whitespace-nowrap"
+        :title="t(':asking_title', [summary.sellers])"
+      >
+        <span>{{
+          t(":asking_price", [
+            `${summary.typical.priceAmount} ${summary.typical.priceCurrency}`,
+          ])
+        }}</span>
+        <img
+          v-if="priceIcon"
+          :src="priceIcon"
+          class="trade-bulk-currency-icon shrink-0"
+          style="margin-left: 0.25rem"
+        />
+      </span>
+    </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
@@ -71,6 +93,7 @@
               :show-seller="showSeller"
               :item-level="filters.itemLevel"
               :quality="filters.quality"
+              :outlier="summary?.outliers.has(result.id)"
             />
           </template>
         </tbody>
@@ -164,6 +187,14 @@ import { useTradeApi } from "./trade-api";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
+import { usePoeninja } from "@/web/background/Prices";
+import { summarizeListings } from "./listing-summary";
+
+const PRICE_ICONS: Record<string, string> = {
+  exalted: "/images/exa.png",
+  chaos: "/images/chaos.png",
+  divine: "/images/divine.png",
+};
 
 const SHOW_RESULTS = 20;
 
@@ -208,6 +239,11 @@ export default defineComponent({
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
     const { t } = useI18nNs("trade_result");
+    const { divineRates } = usePoeninja();
+    // reads the rates too, so the line fills in when the price data arrives
+    const summary = computed(() =>
+      summarizeListings(groupedResults.value, divineRates.value),
+    );
 
     function makeTradeLink() {
       return searchResult.value
@@ -248,6 +284,10 @@ export default defineComponent({
 
     return {
       t,
+      summary,
+      priceIcon: computed(
+        () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
+      ),
       statusLegend,
       list: searchResult,
       groupedResults: computed(() => [

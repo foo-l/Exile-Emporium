@@ -11,7 +11,9 @@
         ])
       }}
     </div>
-    <button class="btn w-fit" @click="retryItem">{{ t("Retry Item") }}</button>
+    <button type="button" class="btn w-fit" @click="retryItem">
+      {{ t("Retry Item") }}
+    </button>
   </div>
   <div v-else-if="loadedCounts">
     {{ t("poe2_new.no_data") }}
@@ -19,6 +21,7 @@
   <div v-else-if="err">{{ t(err) }}</div>
   <button
     v-else-if="!isLoading"
+    type="button"
     class="btn"
     :class="{ 'my-2': buttonMargin }"
     @click="reloadData"

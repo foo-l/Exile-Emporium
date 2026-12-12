@@ -290,21 +290,13 @@ export default defineComponent({
     );
 
     watch(
-      // any widget that requires client log
+      // the XP tracker works without the log; turning reading on only brings it back
       () => configClone.value?.readClientLog,
       (curr, prev) => {
-        if (curr === prev || curr === undefined) return;
+        if (curr === prev || !curr) return;
         const xpTracker = findWidget("experience-tracker", configClone.value!);
-        if (curr) {
-          // Show widgets requiring this setting
-          if (xpTracker) {
-            enableWidget(xpTracker);
-          }
-        } else {
-          // Hide widgets requiring this setting
-          if (xpTracker) {
-            disableWidget(xpTracker);
-          }
+        if (xpTracker) {
+          enableWidget(xpTracker);
         }
       },
     );

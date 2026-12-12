@@ -701,37 +701,35 @@ test("Update item data loads the trade data again and offers Retry Item", async 
   expect(loads("stats")).toBe(2);
 });
 
-// bug: Retry Item sits in the stats form and is a submit button, so a click also starts a search
-// (ReloadTradeData.vue line 14 has no type="button"; FiltersBlock.vue line 216 submits to CheckedItem.vue line 14)
-test.fail(
-  "Retry Item checks the item once more without starting a search",
-  async ({ page, host }) => {
-    answerWithBiggerLists(host);
-    host.copyItem(TWO_UNKNOWN_MODIFIERS);
-    await page.getByRole("button", { name: "Update item data" }).click();
-    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+test("Retry Item checks the item once more without starting a search", async ({
+  page,
+  host,
+}) => {
+  answerWithBiggerLists(host);
+  host.copyItem(TWO_UNKNOWN_MODIFIERS);
+  await page.getByRole("button", { name: "Update item data" }).click();
+  await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
 
-    // a stat ticked in the meantime is unticked again, as in a new check
-    const accuracy = page.getByRole("button", {
-      name: "57 to Accuracy Rating",
-    });
-    await accuracy.click();
-    await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
-    await page.getByRole("button", { name: "Retry Item" }).click();
+  // a stat ticked in the meantime is unticked again, as in a new check
+  const accuracy = page.getByRole("button", {
+    name: "57 to Accuracy Rating",
+  });
+  await accuracy.click();
+  await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
+  await page.getByRole("button", { name: "Retry Item" }).click();
 
-    await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
-    await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
-    // the modifiers are still unknown, so the box keeps its answer
-    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
-    // a copied rare item is not searched before Search is asked for
-    await expect(
-      page.getByRole("button", { name: "Search", exact: true }),
-    ).toBeVisible();
-    expect(host.proxied.filter((request) => request.method === "POST")).toEqual(
-      [],
-    );
-  },
-);
+  await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
+  // the modifiers are still unknown, so the box keeps its answer
+  await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+  // a copied rare item is not searched before Search is asked for
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeVisible();
+  expect(host.proxied.filter((request) => request.method === "POST")).toEqual(
+    [],
+  );
+});
 
 test("Update item data says when the trade site has no new data", async ({
   page,

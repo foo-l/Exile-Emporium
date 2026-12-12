@@ -65,7 +65,7 @@ Run from the repo root.
 
 - A page is a component whose `name` is its translation key (shown in the menu), with props from `configProp()` and an entry in `menuByType()` in `SettingsWindow.vue`.
 - Pages edit `props.config`, a copy made when the window opens; a widget's page also gets `configWidget`. Save applies the copy with `updateConfig`, `saveConfig` and `pushHostConfig`; Cancel drops it. A write to `AppConfig()` from a page bypasses Cancel.
-- Watches in `SettingsWindow.vue` hide the XP tracker while `readClientLog` is off and the library widget while its alpha is off. Update them if a widget type changes.
+- Watches in `SettingsWindow.vue` put the XP tracker back in the menu when `readClientLog` is turned on (turning it off leaves the tracker alone: it works without the log) and hide the library widget while its alpha is off. Update them if a widget type changes.
 
 ## Price check (`src/web/price-check`)
 

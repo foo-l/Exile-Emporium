@@ -94,6 +94,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Settings changed in the moment the connection between the interface and the app dropped were not written until the next change, so the old settings stayed in the file and the hotkeys stayed as they were. They are now written as soon as the connection is back, unless settings were saved in another window in the meantime; those are then kept (#244).
 - Settings > Price check: after a change of the app language, the names of the base currencies (Exalted Orb, Chaos Orb) stayed in the old language for up to half an hour. They now change with the language (#248).
 - Item text copied without advanced descriptions, or read from the screen by OCR: the main modifier of the Timeless Jewels Undying Hate and Heroic Tragedy (for example "Glorifying the defilement of N souls in tribute to Kurgal" with the lines below it) was not read, so it was missing from the search. It is now read as one modifier (#249).
+- Retry Item in the price check no longer starts a search; it only checks the item once more, and the "Update item data" button does not start one either (#NNN).
+- Choose file on a second image strip adds the picture to that strip, not to the first one (#NNN).
+- When the app cannot read its settings at start, it shows "Exile Emporium could not start. Restart the app. If this message stays, report it with this detail: ..." instead of an empty window (#NNN).
+- Turning off reading of Client.txt no longer takes the XP tracker out of the overlay menu; the tracker works without the log (#NNN).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

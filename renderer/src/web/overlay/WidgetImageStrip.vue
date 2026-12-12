@@ -49,18 +49,17 @@
         </template>
         <template #footer v-if="isEditing">
           <div :class="$style.card" class="flex items-center justify-center">
-            <input
-              type="file"
-              id="file"
-              class="hidden"
-              accept="image/*"
-              @input="handleFile"
-            />
             <label
               class="cursor-pointer rounded px-2 py-1 text-gray-400 hover:bg-gray-700"
-              for="file"
-              ><i class="fas fa-file-import"></i> {{ t("choose_file") }}</label
             >
+              <input
+                type="file"
+                class="hidden"
+                accept="image/*"
+                @input="handleFile"
+              />
+              <i class="fas fa-file-import"></i> {{ t("choose_file") }}
+            </label>
           </div>
         </template>
       </DndContainer>

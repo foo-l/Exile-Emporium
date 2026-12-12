@@ -73,7 +73,7 @@
         v-if="!readClientLog && !areaLevelTyped"
         class="flex w-0 min-w-full items-start gap-1 px-2 pb-1 text-gray-500"
       >
-        <span>{{ t("leveling.xp_log_off") }}</span>
+        <span class="text-balance">{{ t("leveling.xp_log_off") }}</span>
         <button
           class="rounded px-1 leading-none text-gray-400"
           :title="t('leveling.open_settings')"

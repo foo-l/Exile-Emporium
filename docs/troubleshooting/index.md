@@ -161,7 +161,7 @@ After one minute without the permission it comes back with another message:
 
 **Fix:** press **Open Accessibility Settings** and turn the app on. The app continues once macOS reports the permission. If the switch is already on, press **Restart**; if the dialog then says the app was restarted, remove the entry with the **−** button and add it again with **+**. If the dialog says "Exile Emporium does not run from the Applications folder", quit, move the app into Applications and start it from there. The list has another name on macOS 27 (**Device Control and Data Access** on 27.0 to 27.2). **Quit** closes the app. Steps: [macOS setup](/guide/macos#accessibility-required).
 
-The app's log has one line with how the check ended, for example `info [Accessibility] Permission: trusted after 1 round of the dialog`. It also says `trusted at start`, or `trusted after a restart from the dialog`.
+The app's log has one line with how the check ended, for example `info [Accessibility] Permission: trusted at start` or `info [Accessibility] Permission: trusted after 1 round of the dialog`.
 
 ## PoE2 window - No access (Windows)
 

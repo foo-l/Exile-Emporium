@@ -233,22 +233,46 @@ test("the item listings show the typical asking price and dim the bait", async (
   const mark = "Under half the typical asking price: likely price fixing";
   await expect(row(page, /^1 exalted/).getByTitle(mark)).toHaveText("low");
   await expect(row(page, /^2 exalted/).getByTitle(mark)).toHaveText("low");
+  await expect(row(page, /^1 exalted/)).toHaveClass(/text-gray-500/);
   await expect(row(page, /^11 exalted/)).toBeVisible();
+  await expect(row(page, /^11 exalted/)).not.toHaveClass(/text-gray-500/);
   await expect(page.getByTitle(mark)).toHaveCount(2);
 });
 
-test("with fewer than three sellers the line is empty and the table does not move", async ({
+test("with fewer than three sellers the line is empty", async ({
   page,
   host,
 }) => {
   host.copyItem(RARE_BOW);
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
-  const table = page.locator("table.table-stripped");
-  await expect(table).toBeVisible();
-  const before = await table.boundingBox();
   await expect(row(page, /^5 exalted/)).toBeVisible();
   await expect(page.getByTitle(ASKING)).toHaveCount(0);
+});
+
+test("the typical price line keeps the table where it is while the listings load", async ({
+  page,
+  host,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  host.listings = [1, 2, 11, 12, 14, 15].map((amount) =>
+    listing(`t${amount}`, amount, "exalted"),
+  );
+  host.onProxy(/\/api\/trade2\/fetch\//, async (route) => {
+    await held;
+    await route.fulfill({ json: { result: host.listings } });
+  });
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  const table = page.locator("table.table-stripped");
+  await expect(table).toBeVisible();
+  await expect(page.getByTitle(ASKING)).toHaveCount(0);
+  const before = await table.boundingBox();
+
+  release();
+  await expect(page.getByTitle(ASKING)).toBeVisible();
   const after = await table.boundingBox();
   expect(after!.y).toBe(before!.y);
 });

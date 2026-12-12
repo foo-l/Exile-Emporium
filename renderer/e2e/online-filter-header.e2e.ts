@@ -97,11 +97,19 @@ test("the button is in the header while the list loads, cannot be used then, and
   await expect(page.locator(".fa-dna")).toBeVisible();
   await expect(button).toHaveText("Instant");
   await expect(button).toBeDisabled();
+  // the popover cannot open: a filter change now would start another search
+  type TippyRef = { _tippy: { state: { isEnabled: boolean } } };
+  const popoverEnabled = () =>
+    button.evaluate(
+      (el) => (el.parentElement as unknown as TippyRef)._tippy.state.isEnabled,
+    );
+  expect(await popoverEnabled()).toBe(false);
   const loading = (await button.boundingBox())!;
 
   release();
   await expect(page.getByText("5 exalted")).toBeVisible();
   await expect(button).toBeEnabled();
+  expect(await popoverEnabled()).toBe(true);
   const loaded = (await button.boundingBox())!;
   expect(loaded.y).toBe(loading.y);
   expect(loaded.height).toBe(loading.height);

@@ -9,6 +9,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The XP tracker has an "Area" field: type the area level and it gives its numbers without `Client.txt`, so it works through GeForce NOW, where the log stays on the remote computer. The hint now says "Type the area level, or turn on reading of Client.txt in Settings > General". In all ten languages (#238).
 - With **Allow reading of Client.txt file** on, the log says when the game runs through GeForce NOW: the game writes its log file on the remote computer, so the XP tracker and the client log get no data. The XP tracker page, the GeForce NOW guide and the troubleshooting page say it too, and the XP tracker page now says that the widget's buttons need the overlay open (#233).
 - When the app attaches to a Path of Exile 1 window, the overlay says once per start that items are read and priced as Path of Exile 2 items, and names Awakened PoE Trade for the first game. In all ten languages (#221).
+- The bulk listings of a stackable item have a line above the table with the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown, because the cheapest ones can be price fixing, and its tooltip says so. In all ten languages (#241).
+- The price check's filters have Normal, Magic and Rare buttons for normal, magic and rare items. One click searches only that rarity, a second click on the lit one goes back to all non-unique items; the first search is unchanged. The buttons are translated in all ten languages (#241).
 
 ### Changed
 
@@ -42,6 +44,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Trade site errors say what happened and what to do, in all ten languages. A web page instead of data, a status that is not OK, a 429 without a wait time and a failed league list each get a cause and a next step in the existing error boxes, instead of "Unexpected token ... is not valid JSON". The app still never searches again by itself (#239).
 - Documentation site: page and section titles are larger than the headings below them, the download page has one table with the download links, and the home page has a download link under its first paragraph (#240).
 - The documentation site has a "Skip to content" link for keyboard users, descriptive text for its pictures for screen readers, and a title and description that show when a link to a page is pasted into a chat or forum (#240).
+- The results header shows the listing type from the moment you search, also while the list loads, and names a currency other than the default. The button's tooltip lists everything it holds: listing type, currency, listed-since time and league. While the list loads the button cannot be used (#241).
 
 ### Removed
 

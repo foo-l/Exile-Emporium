@@ -96,7 +96,7 @@ Current filters, as labelled in the window:
 - Map Tier
 - Points (awarded ascendancy points)
 - Area Level
-- Rarity (magic and normal items)
+- Rarity (normal, magic and rare items): the Normal, Magic and Rare buttons pick the rarity the search asks for; with none lit, it asks for any non-unique item. Click the lit button again to turn it off
 - Item Level
 - Req. Level
 - Stock
@@ -109,6 +109,12 @@ Current filters, as labelled in the window:
 - Mirrored or Not Mirrored
 - Sanctified or Not Sanctified
 - Victorious, Cowardly or Deadly (the Ultimatum reward hint)
+
+## Bulk Listings
+
+For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in.
+
+A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
 ## Item Editor
 
@@ -217,7 +223,7 @@ Below the stat filters:
 
 ## Online Filters
 
-After a search, the button next to "Matched" shows the listing type (Instant, Online or Offline). Hover it to change the listing type and the other options of the "online" section of the trade site.
+As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
 ## Trade Link
 

@@ -20,30 +20,30 @@ export default defineConfig({
         "autoUpdate": process.env.COVERAGE_RATCHET
           ? (v: number) => Math.floor(v) - 1
           : false,
-        "lines": 50,
-        "statements": 50,
-        "functions": 49,
-        "branches": 46,
+        "lines": 72,
+        "statements": 72,
+        "functions": 73,
+        "branches": 67,
         // Rename this key when the folder moves: a glob that matches no files passes silently.
         "src/parser/**": {
-          lines: 74,
-          statements: 74,
-          functions: 87,
-          branches: 66,
+          lines: 81,
+          statements: 81,
+          functions: 92,
+          branches: 72,
         },
         // Rename this key when the folder moves: a glob that matches no files passes silently.
         "src/web/price-check/trade/**": {
-          lines: 31,
-          statements: 30,
-          functions: 25,
-          branches: 29,
+          lines: 69,
+          statements: 69,
+          functions: 76,
+          branches: 58,
         },
         // Rename this key when the folder moves: a glob that matches no files passes silently.
         "src/web/price-check/filters/**": {
-          lines: 51,
-          statements: 50,
-          functions: 56,
-          branches: 50,
+          lines: 70,
+          statements: 69,
+          functions: 70,
+          branches: 71,
         },
       },
     },

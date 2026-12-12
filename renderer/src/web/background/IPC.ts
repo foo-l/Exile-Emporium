@@ -4,6 +4,7 @@ import type {
   UpdateInfo,
   HostState,
 } from "@ipc/types";
+import { trimLogHistory } from "@ipc/LogHistory";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
 
@@ -16,7 +17,9 @@ class HostTransport {
 
   async init() {
     this.onEvent("MAIN->CLIENT::log-entry", (entry) => {
-      this.logs.value += entry.message;
+      this.logs.value = trimLogHistory(
+        entry.replace ? entry.message : this.logs.value + entry.message,
+      );
     });
     this.onEvent("MAIN->CLIENT::updater-state", (info) => {
       this.updateInfo.value = info;

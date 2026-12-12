@@ -165,7 +165,7 @@ export async function startServer(
     });
     sendEventTo("last-active", {
       name: "MAIN->CLIENT::log-entry",
-      payload: { message: logger.history },
+      payload: { message: logger.history, replace: true },
     });
   });
 

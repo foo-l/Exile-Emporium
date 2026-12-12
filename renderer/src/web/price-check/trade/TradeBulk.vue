@@ -146,6 +146,13 @@
       </table>
     </div>
   </div>
+  <rate-limit-wait-box
+    v-else-if="rateLimitWait"
+    class="mb-4"
+    :wait="rateLimitWait"
+    @retry="execSearch"
+    @open-browser="openTradeLink"
+  />
   <ui-error-box class="mb-4" v-else>
     <template #name>{{ t(":error") }}</template>
     <p>{{ error }}</p>
@@ -177,11 +184,12 @@ import { ParsedItem } from "@/parser";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
+import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: { OnlineFilter, RateLimitWaitBox, TradeLinks, UiErrorBox },
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,
@@ -194,7 +202,7 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, result, search } = useBulkApi();
+    const { error, rateLimitWait, result, search } = useBulkApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -255,6 +263,7 @@ export default defineComponent({
     return {
       t,
       error,
+      rateLimitWait,
       result,
       selectedResults,
       selectedCurr,

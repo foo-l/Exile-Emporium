@@ -8,6 +8,7 @@ import {
   adjustRateLimits,
   tradeTag,
   preventQueueCreation,
+  throwIfRefusedFor,
 } from "./common";
 import { RateLimiter } from "./RateLimiter";
 import { ItemFilters } from "../filters/interfaces";
@@ -87,6 +88,7 @@ async function requestTradeResultList(
       },
     );
     adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers);
+    throwIfRefusedFor(response);
 
     const _data = (await response.json()) as TradeResponse<SearchResult>;
     if (_data.error) {

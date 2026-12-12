@@ -1,21 +1,5 @@
-import { test, expect, type Page } from "./fake-host";
+import { test, expect, recordOpenedPages, type Page } from "./fake-host";
 import { RARE_BOW, WAYSTONE } from "./items";
-
-/** Records the addresses the page opens in the browser instead of opening them. */
-async function recordOpenedPages(page: Page) {
-  await page.evaluate(() => {
-    const opened: string[] = [];
-    Object.assign(window, { opened });
-    window.open = (url) => {
-      opened.push(String(url));
-      return null;
-    };
-  });
-  return async () =>
-    await page.evaluate(
-      () => (window as unknown as { opened: string[] }).opened,
-    );
-}
 
 const mark = (page: Page, modifier: string) =>
   page.getByRole("button", { name: modifier }).locator("i");

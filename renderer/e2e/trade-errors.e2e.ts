@@ -134,3 +134,90 @@ test("a failed league list says what it is needed for and offers Retry", async (
   await expect(page.getByText(/serviceWorker|"retry-after"/)).toBeHidden();
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
 });
+
+const webviewSrc = (page: Page) =>
+  page.locator("webview").evaluate((el) => (el as HTMLIFrameElement).src);
+
+test("a failed league list loads again with Retry, and Browser opens the trade site inside the window", async ({
+  page,
+  host,
+}) => {
+  let loads = 0;
+  host.onProxy(/\/api\/trade2\/data\/leagues$/, (route) =>
+    ++loads === 1
+      ? answer(route, 503)
+      : route.fulfill({
+          json: {
+            result: [{ id: "Standard", realm: "poe2", text: "Standard" }],
+          },
+        }),
+  );
+  await host.restart(page);
+  host.copyItem(RARE_BOW);
+  await expect(page.getByText("Failed to load leagues")).toBeVisible();
+  await expect(search(page)).toBeHidden();
+
+  await page.getByRole("button", { name: "Retry" }).click();
+
+  await expect(page.getByText("Failed to load leagues")).toBeHidden();
+  await expect(search(page)).toBeVisible();
+  expect(loads).toBe(2);
+
+  // the same failure again, now with the browser
+  host.onProxy(/\/api\/trade2\/data\/leagues$/, (route) => answer(route, 503));
+  await host.restart(page);
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Browser" }).click();
+
+  await expect(page.locator("webview")).toBeAttached();
+  expect(await webviewSrc(page)).toBe(
+    "https://www.pathofexile.com/api/trade2/data/leagues",
+  );
+  await expect(
+    page.getByText("to switch between browser and game."),
+  ).toBeVisible();
+  await expect(page.getByText("Shift + Space")).toBeVisible();
+});
+
+test("a league list that is never answered shows that it is loading", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/data\/leagues$/, () => new Promise(() => {}));
+  await host.restart(page);
+  host.copyItem(RARE_BOW);
+
+  await expect(page.getByText("Loading leagues…")).toBeVisible();
+  await expect(search(page)).toBeHidden();
+});
+
+test("Open in browser on a trade error shows the trade site in the window with the switch hint", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) => answer(route, 503));
+  host.copyItem(RARE_BOW);
+  await search(page).click();
+  await expect(
+    page.getByText(/^The trade site answered with status 503\./),
+  ).toBeVisible();
+  const requests = host.proxied.length;
+
+  await page.getByRole("button", { name: "Open in browser" }).click();
+
+  await expect(page.locator("webview")).toBeAttached();
+  expect(await webviewSrc(page)).toMatch(
+    /^https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard\?q=\{.*"stats"/,
+  );
+  await expect(
+    page.getByText("to switch between browser and game."),
+  ).toBeVisible();
+  // the window keeps the filters beside the browser and sends nothing more
+  const filters = page.getByRole("button", { name: "Item Level:" });
+  await expect(filters).toBeVisible();
+  expect(host.proxied).toHaveLength(requests);
+
+  await page.locator("#price-window").getByTitle("Close").click();
+  await expect(page.locator("webview")).toBeHidden();
+  await expect(filters).toBeHidden();
+});

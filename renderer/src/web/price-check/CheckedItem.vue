@@ -73,6 +73,8 @@ import {
   nextTick,
   computed,
   ComponentPublicInstance,
+  inject,
+  Ref,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
@@ -143,6 +145,7 @@ export default defineComponent({
         )!.stats,
     );
     const doSearch = ref(false);
+    const fromOcr = inject<Ref<boolean>>("item-from-ocr", ref(false));
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     // TradeListing.vue OR TradeBulk.vue
@@ -184,6 +187,8 @@ export default defineComponent({
           doSearch.value = false;
         } else {
           doSearch.value = Boolean(
+            // a screen read ends after the hotkey is released, so it searches at once
+            fromOcr.value ||
             item.rarity === ItemRarity.Unique ||
             item.category === ItemCategory.HeistBlueprint ||
             item.category === ItemCategory.SanctumRelic ||

@@ -10,6 +10,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- The interface is smaller and starts with fewer waits: its start-up script is about 98 KB smaller (the unused Vue template compiler is gone), its style sheet 37 KB, and 345 KB of unused icon fonts are no longer shipped. The interface texts and the game data files are loaded together instead of one after another (#230).
+- Prices are downloaded once at start when the core currency is not the default one (they were downloaded twice), the trade site's lists are no longer downloaded again on a language change, and saving the settings no longer rebuilds the whole configuration in the interface (#230).
 - OCR fallback: a screen read of a 1920x1080 game window takes about half the time. The app finds the tooltip in the image as it is and reads only that area enlarged, instead of the whole window enlarged, and the log has a line with the capture and recognition times of each read (#227).
 - OCR fallback: an item read from the screen is price checked at once, without the review step in between. The result says that it was read from the screen, and a "Review text" button shows the recognized text to correct and search again. The review still comes first when no item can be read from the text (#223).
 - Changes of Exiled Exchange 2 now come from its `master` branch, the one it releases from, and no longer from its unreleased `dev` branch. The fork holds everything of both branches up to 2026-12-11 (#217, #219).
@@ -37,6 +39,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- An item or base type name whose internal lookup key matched another record's stopped the item from being read ("item.parse_error"); such a name is now treated as not found (#230).
 - OCR fallback and Heist gem lookup: when the OCR worker crashed, every later press waited without end. The press now fails with a log line and the next press starts a new worker; a language that cannot be loaded is logged (#228).
 - The game's "show advanced item descriptions" key from the game configuration file was not known when the hotkeys were first registered at start, so the copy key used Alt until the settings were next saved (#228).
 - Reading `Client.txt`: a read that was under way when the log path or the setting changed left an error behind, and a failed read stopped the reading until the app was restarted (#228).

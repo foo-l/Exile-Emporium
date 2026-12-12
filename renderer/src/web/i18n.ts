@@ -3,7 +3,17 @@ import { nextTick } from "vue";
 
 let _global: I18n;
 
+function fetchMessages(lang: string) {
+  return fetch(`${import.meta.env.BASE_URL}data/${lang}/app_i18n.json`).then(
+    (r) => r.json(),
+  );
+}
+
 export async function init(lang: string) {
+  const [en, messages] = await Promise.all([
+    fetchMessages("en"),
+    lang !== "en" ? fetchMessages(lang) : undefined,
+  ]);
   const plugin = createI18n<false>({
     legacy: false,
     locale: "en",
@@ -11,23 +21,20 @@ export async function init(lang: string) {
     fallbackFormat: true,
     fallbackWarn: false,
     missingWarn: false,
-    messages: {
-      en: await (
-        await fetch(`${import.meta.env.BASE_URL}data/en/app_i18n.json`)
-      ).json(),
-    },
+    messages: { en },
   });
   _global = plugin.global;
-  await loadLang(lang);
+  await setLang(lang, messages);
   return plugin;
 }
 
 export async function loadLang(lang: string): Promise<void> {
-  if (lang !== "en") {
-    const messages = await (
-      await fetch(`${import.meta.env.BASE_URL}data/${lang}/app_i18n.json`)
-    ).json();
-    _global.setLocaleMessage(lang, messages);
+  await setLang(lang, lang !== "en" ? await fetchMessages(lang) : undefined);
+}
+
+async function setLang(lang: string, messages: unknown) {
+  if (messages) {
+    _global.setLocaleMessage(lang, messages as Record<string, unknown>);
   }
   const prevLang = _global.locale.value;
   _global.locale.value = lang;

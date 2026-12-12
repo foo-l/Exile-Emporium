@@ -30,15 +30,19 @@ export default defineConfig({
     cssLicensesPlugin(LICENSE_FILE),
   ],
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@ipc": path.resolve(__dirname, "./src/../../ipc"),
-      "@specs": path.resolve(__dirname, "./specs"),
-    },
+    alias: [
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+      { find: "@ipc", replacement: path.resolve(__dirname, "./src/../../ipc") },
+      { find: "@specs", replacement: path.resolve(__dirname, "./specs") },
+      // vuedraggable's UMD build does require("vue"), which would bundle a second Vue with the template compiler
+      { find: /^vue$/, replacement: "vue/dist/vue.runtime.esm-bundler.js" },
+    ],
     extensions: [".ts", ".js", ".vue", ".json"],
   },
   define: {
     "import.meta.vitest": "undefined",
+    // i18n.ts uses the Composition API only (legacy: false)
+    "__VUE_I18N_LEGACY_API__": "false",
   },
   server: {
     proxy: {

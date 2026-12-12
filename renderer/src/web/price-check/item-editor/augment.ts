@@ -41,8 +41,9 @@ export function useAugment(
     throw new Error("Augment index out of bounds");
   }
 
-  // deep copy
-  const oldItem = JSON.parse(JSON.stringify(item)) as ParsedItem;
+  // shallow copy: below, newMods and statsByType get new arrays and nothing
+  // read by recalculateItemProperties is changed in place
+  const oldItem = { ...item };
 
   // remove old augment stats from item
   item.newMods = item.newMods.filter(

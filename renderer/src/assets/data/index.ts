@@ -1,7 +1,6 @@
 import fnv1a from "@sindresorhus/fnv1a";
 import type {
   BaseType,
-  DropEntry,
   AugmentDataByAugment,
   AugmentDataByTradeId,
   Stat,
@@ -18,7 +17,6 @@ import { ItemRarity } from "@/parser/ParsedItem";
 
 export * from "./interfaces";
 
-export let ITEM_DROP: DropEntry[];
 export let CLIENT_STRINGS: TranslationDict;
 export let CLIENT_STRINGS_REF: TranslationDict;
 export let APP_PATRONS: Array<{ from: string; months: number; style: number }>;
@@ -159,26 +157,20 @@ function itemNamesFromLines(items: Generator<BaseType>) {
   };
 }
 
+function fetchData(file: string) {
+  return fetch(`${import.meta.env.BASE_URL}data/${file}`);
+}
+
 async function loadItems(language: string) {
-  const ndjson = await (
-    await fetch(`${import.meta.env.BASE_URL}data/${language}/items.ndjson`)
-  ).text();
+  const [ndjson, names, refNames] = await Promise.all([
+    fetchData(`${language}/items.ndjson`).then((r) => r.text()),
+    fetchData(`${language}/items-name.index.bin`).then((r) => r.arrayBuffer()),
+    fetchData(`${language}/items-ref.index.bin`).then((r) => r.arrayBuffer()),
+  ]);
 
   const INDEX_WIDTH = 2;
-  const indexNames = new Uint32Array(
-    await (
-      await fetch(
-        `${import.meta.env.BASE_URL}data/${language}/items-name.index.bin`,
-      )
-    ).arrayBuffer(),
-  );
-  const indexRefNames = new Uint32Array(
-    await (
-      await fetch(
-        `${import.meta.env.BASE_URL}data/${language}/items-ref.index.bin`,
-      )
-    ).arrayBuffer(),
-  );
+  const indexNames = new Uint32Array(names);
+  const indexRefNames = new Uint32Array(refNames);
 
   function commonFind(index: Uint32Array, prop: "name" | "refName") {
     return function (
@@ -205,7 +197,8 @@ async function loadItems(language: string) {
         }
         start = end + 1;
       }
-      return out;
+      // empty when the hash belongs to another record
+      return out.length ? out : undefined;
     };
   }
 
@@ -223,25 +216,17 @@ async function loadItems(language: string) {
 }
 
 async function loadStats(language: string) {
-  const ndjson = await (
-    await fetch(`${import.meta.env.BASE_URL}data/${language}/stats.ndjson`)
-  ).text();
+  const [ndjson, refs, matchers] = await Promise.all([
+    fetchData(`${language}/stats.ndjson`).then((r) => r.text()),
+    fetchData(`${language}/stats-ref.index.bin`).then((r) => r.arrayBuffer()),
+    fetchData(`${language}/stats-matcher.index.bin`).then((r) =>
+      r.arrayBuffer(),
+    ),
+  ]);
 
   const INDEX_WIDTH = 2;
-  const indexRef = new Uint32Array(
-    await (
-      await fetch(
-        `${import.meta.env.BASE_URL}data/${language}/stats-ref.index.bin`,
-      )
-    ).arrayBuffer(),
-  );
-  const indexMatcher = new Uint32Array(
-    await (
-      await fetch(
-        `${import.meta.env.BASE_URL}data/${language}/stats-matcher.index.bin`,
-      )
-    ).arrayBuffer(),
-  );
+  const indexRef = new Uint32Array(refs);
+  const indexMatcher = new Uint32Array(matchers);
 
   STAT_BY_REF_V2 = function (ref: string) {
     let start = dataBinarySearch(
@@ -330,15 +315,15 @@ export function stat(text: string) {
 }
 
 export async function init(lang: string) {
-  CLIENT_STRINGS_REF = await loadClientStrings("en");
-  ITEM_DROP = await (
-    await fetch(`${import.meta.env.BASE_URL}data/item-drop.json`)
-  ).json();
-  APP_PATRONS = await (
-    await fetch(`${import.meta.env.BASE_URL}data/patrons.json`)
-  ).json();
-
-  await loadForLang(lang);
+  await Promise.all([
+    loadClientStrings("en").then((strings) => (CLIENT_STRINGS_REF = strings)),
+    fetchData("patrons.json")
+      .then((r) => r.json())
+      .then((patrons) => (APP_PATRONS = patrons)),
+    loadForLang(lang),
+  ]);
+  // the trade site's lists are the English ones whatever the language
+  tradeDataLoaded = loadTradeData();
 
   let failed = false;
   const missing = [];
@@ -362,11 +347,12 @@ export async function init(lang: string) {
 }
 
 export async function loadForLang(lang: string) {
-  CLIENT_STRINGS = await loadClientStrings(lang);
-  await loadItems(lang);
-  await loadStats(lang);
+  await Promise.all([
+    loadClientStrings(lang).then((strings) => (CLIENT_STRINGS = strings)),
+    loadItems(lang),
+    loadStats(lang),
+  ]);
   loadUltraLateItems();
-  tradeDataLoaded = loadTradeData();
 }
 
 // Settles when the trade site's item and stat lists have arrived or failed to.

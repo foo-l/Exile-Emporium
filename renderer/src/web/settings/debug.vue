@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from "vue";
+import { defineComponent, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp, configModelValue } from "./utils";
@@ -36,6 +36,7 @@ export default defineComponent({
     const { t } = useI18n();
     const copied = ref(false);
     let resetCopied: ReturnType<typeof setTimeout> | undefined;
+    onBeforeUnmount(() => clearTimeout(resetCopied));
 
     return {
       t,

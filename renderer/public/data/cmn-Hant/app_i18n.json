@@ -365,7 +365,7 @@
     "hotkey_duplicate": "另一個操作也使用此按鍵",
     "hotkey_no_modifiers": "不可搭配 Ctrl、Shift 或 Alt",
     "hotkey_not_allowed": "無法使用 {0}",
-    "price_check_hotkey_help": "在遊戲中將指標移到物品上後按下。指標移開時視窗會關閉。要操作視窗時，請按住 {0}，並將指標移到視窗上。",
+    "price_check_hotkey_help": "在遊戲中將指標移到物品上後按下。在自動隱藏模式下，指標移開時視窗會關閉。要操作視窗時，請按住 {0}，並將指標移到視窗上。",
     "item_check_hotkey_help": "在物品上按下：換界石及其他類似地圖的物品會開啟地圖檢查，其他物品則開啟物品信息。",
     "overlay": "輔助介面",
     "stash_scroll": "倉庫頁捲動",

@@ -205,7 +205,7 @@ test("the hotkeys page explains the price check and the item check keys", async 
   await openPage(page, "Hotkeys");
   await expect(
     page.getByText(
-      "Point at an item in the game and press. The window closes when you move the pointer away. To use it, hold Ctrl and move the pointer onto the window.",
+      "Point at an item in the game and press. In auto-hide mode the window closes when you move the pointer away. To use it, hold Ctrl and move the pointer onto the window.",
     ),
   ).toBeVisible();
   await expect(

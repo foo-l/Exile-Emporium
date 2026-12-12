@@ -358,7 +358,7 @@
     "hotkey_duplicate": "Também usada por outra ação",
     "hotkey_no_modifiers": "Sem Ctrl, Shift ou Alt",
     "hotkey_not_allowed": "{0} não pode ser usado",
-    "price_check_hotkey_help": "Aponte para um item no jogo e pressione a tecla de atalho. A janela fecha quando você afasta o ponteiro. Para usá-la, mantenha {0} pressionada e mova o ponteiro para a janela.",
+    "price_check_hotkey_help": "Aponte para um item no jogo e pressione a tecla de atalho. No modo de auto-ocultação, a janela fecha quando você afasta o ponteiro. Para usá-la, mantenha {0} pressionada e mova o ponteiro para a janela.",
     "item_check_hotkey_help": "Aponte para um item e pressione a tecla de atalho: pedras-guia e outros itens semelhantes a mapas abrem a verificação de mapa; os demais itens abrem as informações do item.",
     "overlay": "Sobreposição",
     "stash_scroll": "Rolagem da aba do baú",

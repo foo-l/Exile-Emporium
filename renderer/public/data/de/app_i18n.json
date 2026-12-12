@@ -372,7 +372,7 @@
     "hotkey_duplicate": "Wird auch von einer anderen Aktion verwendet",
     "hotkey_no_modifiers": "Ohne Ctrl, Shift oder Alt",
     "hotkey_not_allowed": "{0} kann nicht verwendet werden",
-    "price_check_hotkey_help": "Zeige im Spiel auf einen Gegenstand und drücke die Tastenkombination. Das Fenster schließt sich, wenn du den Mauszeiger wegbewegst. Halte {0} gedrückt und bewege den Zeiger auf das Fenster, um es zu benutzen.",
+    "price_check_hotkey_help": "Zeige im Spiel auf einen Gegenstand und drücke die Tastenkombination. Im Modus mit automatischem Verstecken schließt sich das Fenster, wenn du den Mauszeiger wegbewegst. Halte {0} gedrückt und bewege den Zeiger auf das Fenster, um es zu benutzen.",
     "item_check_hotkey_help": "Zeige auf einen Gegenstand und drücke die Tastenkombination: Wegsteine und andere kartenähnliche Gegenstände öffnen die Kartenprüfung, alle anderen die Gegenstandsinformationen.",
     "stash_scroll": "Scrollen in der Truhe",
     "delve_grid": "Raster für die Delve-Karte",

@@ -1,0 +1,280 @@
+import { test, expect, type FakeHost, type Page } from "./fake-host";
+import { RARE_BOW, WAYSTONE } from "./items";
+
+const WINDOWS_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0";
+const MAC_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0";
+
+/** The overlay window loses the focus to the game, which is when the config is saved. */
+const loseFocus = (page: Page) =>
+  page.evaluate(() => window.dispatchEvent(new Event("blur")));
+
+/** Gives a widget of the saved config new fields and starts the app again with it. */
+async function restartWith(
+  page: Page,
+  host: FakeHost,
+  wmType: string,
+  fields: Record<string, unknown>,
+) {
+  await loseFocus(page);
+  await expect
+    .poll(() =>
+      host.received.some((event) => event.name === "CLIENT->MAIN::save-config"),
+    )
+    .toBe(true);
+  const saved = host.received.findLast(
+    (event) => event.name === "CLIENT->MAIN::save-config",
+  );
+  if (saved?.name !== "CLIENT->MAIN::save-config") throw new Error("no config");
+  const config = JSON.parse(saved.payload.contents);
+  Object.assign(
+    config.widgets.find((w: { wmType: string }) => w.wmType === wmType),
+    fields,
+  );
+  host.config = JSON.stringify(config);
+  await host.restart(page);
+}
+
+test.describe("item info buttons", () => {
+  test("name where each button goes", async ({ page, host }) => {
+    host.copyItem(RARE_BOW, { target: "item-check" });
+
+    for (const [text, title] of [
+      ["wiki", "Open item on wiki"],
+      ["poedb", "Open item on PoEDB"],
+      ["filter", "Open item on FilterBlade"],
+    ]) {
+      await expect(
+        page.getByRole("button", { name: text, exact: true }),
+      ).toHaveAttribute("title", title);
+    }
+  });
+
+  test("say that $ searches by the price note, and by the name when set", async ({
+    page,
+    host,
+  }) => {
+    host.copyItem(`${RARE_BOW}--------\nNote: ~b/o 10 divine\n`, {
+      target: "item-check",
+    });
+
+    await expect(
+      page.getByRole("button", {
+        name: "Find in Stash by price note, or by price note and name",
+      }),
+    ).toBeVisible();
+  });
+
+  test("add the key of an action that has one", async ({ page, host }) => {
+    await restartWith(page, host, "item-check", {
+      wikiKey: "Ctrl + W",
+      stashSearchKey: "Ctrl + S",
+      samePricedKey: "Ctrl + P",
+    });
+    host.copyItem(`${RARE_BOW}--------\nNote: ~b/o 10 divine\n`, {
+      target: "item-check",
+    });
+
+    await expect(
+      page.getByRole("button", { name: "wiki", exact: true }),
+    ).toHaveAttribute("title", "Open item on wiki (Ctrl + W)");
+    await expect(
+      page.getByRole("button", { name: "poedb", exact: true }),
+    ).toHaveAttribute("title", "Open item on PoEDB");
+    await expect(
+      page.getByRole("button", { name: "Find in Stash", exact: true }),
+    ).toHaveAttribute("title", /\(Ctrl \+ S\)$/);
+    await expect(
+      page.getByRole("button", { name: /^Find in Stash by .*\(Ctrl \+ P\)$/ }),
+    ).toHaveAttribute("title", /\(Ctrl \+ P\)$/);
+  });
+});
+
+test("the item check of text that is no item shows the parse error", async ({
+  page,
+  host,
+}) => {
+  host.copyItem("this is not an item", { target: "item-check" });
+
+  await expect(
+    page.getByText("This text could not be read as an item"),
+  ).toBeVisible();
+  await expect(page.getByText("Press the item hotkey again")).toBeVisible();
+  // nothing was sent to the game
+  expect(
+    host.received.filter((e) => e.name === "CLIENT->MAIN::user-action"),
+  ).toEqual([]);
+});
+
+test.describe("map check", () => {
+  test("says on each modifier how a click marks it", async ({ page, host }) => {
+    host.copyItem(WAYSTONE, { target: "item-check" });
+
+    await expect(
+      page.getByRole("button", { name: "28% increased Monster Damage" }),
+    ).toHaveAttribute(
+      "title",
+      "Click to cycle the mark: danger, warning, good, seen",
+    );
+  });
+
+  test("the hint does not make the widget wider", async ({ page, host }) => {
+    host.copyItem(WAYSTONE, { target: "item-check" });
+    const modifier = page.getByRole("button", {
+      name: "28% increased Monster Damage",
+    });
+    const widget = modifier.locator(
+      "xpath=ancestor::div[contains(@class,'flex-col')][1]",
+    );
+    await expect(page.getByText("Modifiers: 3")).toBeVisible();
+    const without = (await widget.boundingBox())!.width;
+
+    await page.getByRole("button", { name: "II", exact: true }).click();
+    await expect(
+      page.getByText("Click to cycle the mark: danger, warning, good, seen", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    const withHint = (await widget.boundingBox())!.width;
+
+    expect(Math.abs(withHint - without)).toBeLessThanOrEqual(1);
+  });
+
+  test("tells once, in profile II, that no modifier is marked", async ({
+    page,
+    host,
+  }) => {
+    host.copyItem(WAYSTONE, { target: "item-check" });
+    const hint = page.getByText(
+      "Click to cycle the mark: danger, warning, good, seen",
+      { exact: true },
+    );
+
+    // the default config marks a modifier in profile I
+    await expect(page.getByText("Modifiers: 3")).toBeVisible();
+    await expect(hint).toBeHidden();
+
+    await page.getByRole("button", { name: "II", exact: true }).click();
+    await expect(hint).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "28% increased Monster Damage" })
+      .click();
+    await expect(hint).toBeHidden();
+  });
+});
+
+test.describe("XP tracker while Client.txt is not read", () => {
+  const open = async (page: Page) => {
+    await page.getByRole("button", { name: "XP", exact: true }).click();
+  };
+
+  test("explains the frozen numbers and opens the settings", async ({
+    page,
+  }) => {
+    await open(page);
+
+    await expect(
+      page.getByText(
+        "Turn on reading of Client.txt in Settings > General to track experience",
+      ),
+    ).toBeVisible();
+    await expect(page.getByText("Exp:")).toBeVisible();
+    await expect(page.getByText("100.0%")).toHaveClass(/text-gray-500/);
+    await expect(
+      page.getByTitle(/^Your level, the experience you get in this area/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("spinbutton", { name: "Your character level" }),
+    ).toHaveAttribute("title", "Your character level");
+
+    await page.getByRole("button", { name: "Open Settings > General" }).click();
+    await expect(
+      page.getByText("Allow reading of Client.txt file"),
+    ).toBeVisible();
+  });
+
+  test("keeps the hint inside the frame of the widget", async ({ page }) => {
+    await open(page);
+
+    const frame = page
+      .getByRole("spinbutton", { name: "Your character level" })
+      .locator("xpath=ancestor::div[2]");
+    const hint = page.getByText("Turn on reading of Client.txt");
+    const [frameBox, hintBox] = [
+      await frame.boundingBox(),
+      await hint.boundingBox(),
+    ];
+    expect(frameBox).not.toBeNull();
+    expect(hintBox).not.toBeNull();
+    expect(hintBox!.x).toBeGreaterThanOrEqual(frameBox!.x - 1);
+    expect(hintBox!.y).toBeGreaterThanOrEqual(frameBox!.y - 1);
+    expect(hintBox!.x + hintBox!.width).toBeLessThanOrEqual(
+      frameBox!.x + frameBox!.width + 1,
+    );
+    expect(hintBox!.y + hintBox!.height).toBeLessThanOrEqual(
+      frameBox!.y + frameBox!.height + 1,
+    );
+  });
+
+  test("the hint does not make the widget wider", async ({ page, host }) => {
+    const hint = page.getByText("Turn on reading of Client.txt");
+    const frameWidth = async (readClientLog: boolean) => {
+      host.config = JSON.stringify({ ...config, readClientLog });
+      await host.restart(page);
+      await open(page);
+      await expect(page.getByText("Exp:")).toBeVisible();
+      const frame = page
+        .getByRole("spinbutton", { name: "Your character level" })
+        .locator("xpath=ancestor::div[2]");
+      return (await frame.boundingBox())!.width;
+    };
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+
+    const without = await frameWidth(true);
+    await expect(hint).toBeHidden();
+    const withHint = await frameWidth(false);
+    await expect(hint).toBeVisible();
+
+    expect(Math.abs(withHint - without)).toBeLessThanOrEqual(1);
+  });
+
+  test("shows the numbers in colour and no hint once it is read", async ({
+    page,
+    host,
+  }) => {
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+    config.readClientLog = true;
+    host.config = JSON.stringify(config);
+    await host.restart(page);
+    await open(page);
+
+    await expect(page.getByText("Exp:")).toBeVisible();
+    await expect(page.getByText("100.0%")).toHaveClass(/text-green-400/);
+    await expect(page.getByText("Turn on reading of Client.txt")).toBeHidden();
+  });
+});
+
+test.describe("paste box of the widget menu", () => {
+  test.describe("on Windows", () => {
+    test.use({ userAgent: WINDOWS_AGENT });
+
+    test("names Ctrl + V", async ({ page }) => {
+      await expect(
+        page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+      ).toBeVisible();
+    });
+  });
+
+  test.describe("on macOS", () => {
+    test.use({ userAgent: MAC_AGENT });
+
+    test("names Cmd + V", async ({ page }) => {
+      await expect(
+        page.getByPlaceholder("Paste the item text here (Cmd + V)"),
+      ).toBeVisible();
+    });
+  });
+});

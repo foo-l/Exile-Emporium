@@ -40,7 +40,7 @@
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
-              <div class="pl-4 pr-2">
+              <div class="pl-4 pr-2" :title="statusLegend">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
                   t(":listed")
                 }}</span>
@@ -231,8 +231,15 @@ export default defineComponent({
       window.removeEventListener("keyup", handleKeyUp);
     });
 
+    const statusLegend = computed(() =>
+      ["status_online", "status_afk", "status_offline", "instant_buyout"]
+        .map((key) => t(`:${key}`))
+        .join(", "),
+    );
+
     return {
       t,
+      statusLegend,
       list: searchResult,
       groupedResults: computed(() => [
         ...groupedResults.value,

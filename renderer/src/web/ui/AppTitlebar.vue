@@ -1,12 +1,20 @@
 <template>
   <div :class="$style.titlebar">
     <slot />
-    <button @click="emit('click')" class="truncate">{{ title }}</button>
+    <button
+      @click="emit('click')"
+      class="truncate"
+      :title="titleHint"
+      :aria-label="titleHint ? `${title}, ${titleHint}` : undefined"
+    >
+      {{ title }}<i v-if="titleHint" class="fas fa-chevron-down ml-1 text-xs" />
+    </button>
     <button
       @click.stop="emit('close')"
       tabindex="-1"
       :class="[$style.button, $style.close]"
-      title="Close"
+      :title="t('Close')"
+      :aria-label="t('Close')"
     >
       <i class="fas fa-window-close"></i>
     </button>
@@ -14,9 +22,15 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
 defineProps<{
   title?: string;
+  /** what the title button does; also marks it as a button with a caret */
+  titleHint?: string;
 }>();
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: "click" | "close"): void;

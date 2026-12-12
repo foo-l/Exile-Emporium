@@ -43,7 +43,7 @@ Setup for each system: [Windows](/guide/windows), [macOS](/guide/macos), [Linux]
 - Path of Exile 2. The app reads Path of Exile 1 items as PoE2 items, so PoE1 prices are wrong. When it attaches to a Path of Exile 1 window it shows a notice that says so, once per start. For Path of Exile 1, use [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade); both apps have the same default hotkeys, so change them in one if you run both.
 - Game display mode: Windowed or Windowed Fullscreen. Upstream says the overlay does not work in Fullscreen. This fork has not tested any display mode.
 - Game language: English, Russian, Portuguese, French, German, Spanish, Korean, Traditional Chinese, Japanese or Thai. Simplified Chinese and Turkish are not supported. Set **Language** in Settings → General to the game's language.
-- GeForce NOW may not copy item text back to your computer. See [GeForce NOW](/guide/geforce-now).
+- GeForce NOW may not copy item text to your computer. See [GeForce NOW](/guide/geforce-now).
 
 ## If you also use Kvan7's Exiled Exchange 2
 

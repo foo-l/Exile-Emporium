@@ -5,57 +5,80 @@
     :inline-edit="false"
     move-handles="top-bottom"
   >
-    <div
-      class="min-h-10"
-      :class="[
-        $style['xpContainer'],
-        {
-          'min-w-48': config.showExp,
-          'min-w-32': !config.showExp,
-        },
-      ]"
-    >
-      <input
-        :class="$style['xpInput']"
-        min="1"
-        max="100"
-        step="1"
-        type="number"
-        v-model.number="characterLevel"
-        @mousewheel.stop
-      />
-      <div v-if="config.showExp">
-        {{ t("leveling.exp_label") }}
-        {{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
-        <span
-          class="font-semibold"
-          :class="{
-            'text-red-400': expPenalty !== '100.0',
-            'text-green-400': expPenalty === '100.0',
-          }"
-          >{{ expPenalty }}%</span
-        >
+    <div :class="$style['xpFrame']">
+      <div
+        class="min-h-8"
+        :title="t('leveling.exp_numbers_help')"
+        :class="[
+          $style['xpContainer'],
+          {
+            'min-w-48': config.showExp,
+            'min-w-32': !config.showExp,
+          },
+        ]"
+      >
+        <input
+          :class="$style['xpInput']"
+          min="1"
+          max="100"
+          step="1"
+          type="number"
+          v-model.number="characterLevel"
+          :title="t('leveling.level_input')"
+          :aria-label="t('leveling.level_input')"
+          @mousewheel.stop
+        />
+        <div v-if="config.showExp">
+          {{ t("leveling.exp_label")
+          }}{{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
+          <span
+            class="font-semibold"
+            :class="{
+              'text-gray-500': !readClientLog,
+              'text-red-400': readClientLog && expPenalty !== '100.0',
+              'text-green-400': readClientLog && expPenalty === '100.0',
+            }"
+            >{{ expPenalty }}%</span
+          >
+        </div>
+        <div>
+          {{ t("leveling.over_label") }}:
+          <span
+            class="font-semibold"
+            :class="{
+              'text-gray-500': !readClientLog,
+              'text-red-400': readClientLog && overIdeal < 0,
+              'text-green-400':
+                readClientLog && (overIdeal === 0 || overIdeal === 1),
+            }"
+            >{{ overIdeal }}</span
+          >
+        </div>
       </div>
-      <div>
-        {{ t("leveling.over_label") }}:
-        <span
-          class="font-semibold"
-          :class="{
-            'text-red-400': overIdeal < 0,
-            'text-green-400': overIdeal === 0 || overIdeal === 1,
-          }"
-          >{{ overIdeal }}</span
+      <div
+        v-if="!readClientLog"
+        class="flex w-0 min-w-full items-start gap-1 px-2 pb-1 text-gray-500"
+      >
+        <span>{{ t("leveling.xp_log_off") }}</span>
+        <button
+          class="rounded px-1 leading-none text-gray-400"
+          :title="t('leveling.open_settings')"
+          :aria-label="t('leveling.open_settings')"
+          @click="openSettings"
         >
+          <i class="fas fa-cog"></i>
+        </button>
       </div>
     </div>
   </Widget>
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, PropType } from "vue";
+import { computed, defineComponent, inject, PropType } from "vue";
 
 import Widget from "../overlay/Widget.vue";
-import { WidgetSpec } from "../overlay/interfaces";
+import { WidgetManager, WidgetSpec } from "../overlay/interfaces";
+import { AppConfig } from "../Config";
 import { XpWidget } from "./widget";
 import { useI18n } from "vue-i18n";
 import { useClientLog } from "../client-log/client-log";
@@ -127,9 +150,19 @@ export default defineComponent({
     });
 
     const { t } = useI18n();
+    const wm = inject<WidgetManager>("wm")!;
+
+    function openSettings() {
+      // the setting is on the General page
+      const settings = wm.widgets.value.find((w) => w.wmType === "settings")!;
+      wm.setFlag(settings.wmId, "settings::page=general", true);
+      wm.show(settings.wmId);
+    }
 
     return {
       t,
+      openSettings,
+      readClientLog: computed(() => AppConfig().readClientLog),
       characterLevel,
       areaLevel,
       expPenalty: computed(() => {
@@ -170,7 +203,9 @@ export default defineComponent({
   @apply flex flex-row;
   @apply items-center justify-between;
   @apply px-2;
+}
 
+.xpFrame {
   @apply rounded;
   @apply bg-gray-800;
   @apply border-4 border-gray-900;

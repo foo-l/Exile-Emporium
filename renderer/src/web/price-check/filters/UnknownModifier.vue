@@ -18,7 +18,7 @@
         <span class="text-orange-400">{{ t("Not recognized modifier") }}</span>
       </div>
     </div>
-    <div v-if="showReload" class="m-1 max-w-48 shrink-0 text-xs">
+    <div v-if="showReload && !fromOcr" class="m-1 max-w-48 shrink-0 text-xs">
       <reload-trade-data button-margin :item-text="itemText" />
     </div>
   </div>
@@ -28,7 +28,7 @@
 import { useI18n } from "vue-i18n";
 import { ParsedItem } from "@/parser";
 import ItemModifierText from "../../ui/ItemModifierText.vue";
-import { defineComponent, PropType } from "vue";
+import { defineComponent, inject, PropType, ref, Ref } from "vue";
 import ReloadTradeData from "../fallback/ReloadTradeData.vue";
 
 export default defineComponent({
@@ -49,8 +49,9 @@ export default defineComponent({
   },
   setup() {
     const { t } = useI18n();
+    const fromOcr = inject<Ref<boolean>>("item-from-ocr", ref(false));
 
-    return { t };
+    return { t, fromOcr };
   },
 });
 </script>

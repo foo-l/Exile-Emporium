@@ -78,7 +78,7 @@
               <div class="px-1">{{ t(":fulfill") }}</div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
-              <div class="pl-4 pr-2">
+              <div class="pl-4 pr-2" :title="statusLegend">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
                   t(":listed")
                 }}</span>
@@ -115,7 +115,10 @@
                 >{{ Math.floor(result.stock / result.itemAmount) }}
               </td>
               <td class="whitespace-nowrap pl-4 pr-2">
-                <div class="inline-flex items-center">
+                <div
+                  class="inline-flex items-center"
+                  :title="t(`:status_${result.accountStatus}`)"
+                >
                   <div
                     class="account-status"
                     :class="result.accountStatus"
@@ -260,8 +263,15 @@ export default defineComponent({
 
     const { t } = useI18nNs("trade_result");
 
+    const statusLegend = computed(() =>
+      ["status_online", "status_afk", "status_offline"]
+        .map((key) => t(`:${key}`))
+        .join(", "),
+    );
+
     return {
       t,
+      statusLegend,
       error,
       rateLimitWait,
       result,

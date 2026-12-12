@@ -14,7 +14,7 @@ A price check replaces whatever was on your clipboard. Hotkeys work only while t
 
 ### When the copy fails
 
-The price-check window says that the item text could not be copied. You can then turn on **Experimental screen OCR fallback** in Settings → General. It is off by default.
+The price-check window says that no item text was copied. You can then turn on **Experimental screen OCR fallback** in Settings → General. It is off by default.
 
 With OCR on, a failed copy works like this: press the same price-check hotkey again within 15 seconds. That press reads the item from the screen instead of the clipboard. Check the recognized text, correct it if needed, and continue. Only the two price-check hotkeys do this. See [OCR](/features/ocr) and [Nothing happens when I price check](/troubleshooting/nothing-happens).
 

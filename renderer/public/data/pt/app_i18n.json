@@ -9,8 +9,11 @@
   "league": "Liga",
   "no_price_data": "Sem dados de preço",
   "no_price_data_hint": "Não foi possível carregar preços para esta liga. Isso é comum no primeiro dia de uma liga. As pesquisas no site de comércio não são afetadas.",
+  "change_league": "Mudar de liga",
+  "exchange_rate_title": "Preço de 1 Orbe divino em {0}. Clique para ver quantidades menores.",
   "realm": "Reino",
   "realm_intl": "Internacional",
+  "Close": "Fechar",
   "app": {
     "leagues_loading": "Carregando ligas…",
     "leagues_failed": "Erro ao carregar ligas",
@@ -23,7 +26,22 @@
     "release_notes": "Notas de versão",
     "report_bug": "Reportar um erro no GitHub",
     "quit": "Sair",
-    "deprecated": "Essa funcionalidade foi descontinuada e será removida no update {0}"
+    "deprecated": "Essa funcionalidade foi descontinuada e será removida no update {0}",
+    "ocr_review_hint": "O OCR é experimental. Revise o texto reconhecido antes de continuar.",
+    "ocr_enable_hint_windows": "Nenhum texto do item foi copiado. Aponte para um item e pressione de novo. Se continuar falhando, ative «Experimental screen OCR fallback» em Configurações > Geral e pressione a mesma tecla de atalho novamente.",
+    "ocr_enable_hint_macos": "Nenhum texto do item foi copiado. Aponte para um item e pressione de novo. Se continuar falhando, ative «Experimental screen OCR fallback» em Configurações > Geral e pressione a mesma tecla de atalho novamente. O macOS pode pedir que você permita a Gravação de Tela.",
+    "ocr_enable_hint_linux": "Nenhum texto do item foi copiado. Aponte para um item e pressione de novo. Se continuar falhando, ative «Experimental screen OCR fallback» em Configurações > Geral e pressione a mesma tecla de atalho novamente. A captura no Linux depende da sua sessão de desktop e pode exigir permissão de captura de tela.",
+    "ocr_enable_hint_other": "Nenhum texto do item foi copiado. Aponte para um item e pressione de novo. Se continuar falhando, ative «Experimental screen OCR fallback» em Configurações > Geral e pressione a mesma tecla de atalho novamente.",
+    "ocr_enable_gfn": "O GeForce NOW pode não copiar o texto do item para este computador. Ative «Experimental screen OCR fallback» em Configurações > Geral e pressione a mesma tecla de atalho novamente.",
+    "ocr_press-again": "Nenhum texto do item foi copiado. Pressione a mesma tecla de atalho de novo em até 15 segundos para ler o item na tela com OCR experimental.",
+    "ocr_reading": "Lendo o item na tela…",
+    "ocr_capture-failed": "Não foi possível capturar ou reconhecer a janela do jogo. Verifique a permissão de captura de tela e o título de janela configurado.",
+    "ocr_no-text": "Nenhum texto do item foi reconhecido. Mantenha o tooltip visível e tente de novo.",
+    "ocr_item_not_found": "Nenhum item conhecido foi encontrado no texto reconhecido. Coloque o nome do item na primeira linha e, para itens raros e únicos, o tipo base na segunda.",
+    "ocr_text": "Texto reconhecido",
+    "ocr_searched": "Lido da tela com OCR experimental. Pode estar errado.",
+    "ocr_review": "Revisar texto",
+    "ocr_rarity": "Raridade"
   },
   "map.mods.heist": "assalto",
   "map.mods.uber": "T17",
@@ -74,6 +92,7 @@
     "augment_sockets": "Engastes: {0}",
     "sentinel_charge": "Carga: {0}",
     "find_in_stash": "Encontrar no baú",
+    "find_same_priced": "Encontrar no baú pela nota de preço, ou pela nota de preço e nome",
     "find_same_price": "Filtrar por:",
     "find_same_price_type": "Filtrar por:",
     "price": "Somente Preço",
@@ -121,7 +140,8 @@
     "victorious": "Triunfante",
     "cowardly": "Covarde",
     "deadly": "Mortal",
-    "open_on_craftofexile": "Abrir item base no Craft of Exile"
+    "open_on_craftofexile": "Abrir item base no Craft of Exile",
+    "open_on_filterblade": "Abrir item no FilterBlade"
   },
   "item_category": {
     "prop": "Categoria: {0}",
@@ -269,7 +289,8 @@
   "widget_menu": {
     "add": "adicionar widget…",
     "always_show": "Mostrar botão para widgets ativos",
-    "price_check": "Verificação de preços (Ctrl + V)"
+    "price_check": "Verificação de preços (Ctrl + V)",
+    "paste_item_text": "Cole o texto do item aqui ({0})"
   },
   "stopwatch": {
     "name": "Cronômetro",
@@ -302,6 +323,7 @@
     "has_outdated": "A escrita de algumas estatísticas mudou. Revise e atualize os modificadores perigosos do mapa nas configurações. (Esta mensagem desaparecerá assim que você remover todas as estatísticas desatualizadas)",
     "no_mods": "O item não possui modificadores.",
     "profile": "Perfil",
+    "mark_hint": "Clique para alternar a marca: perigo, aviso, bom, visto",
     "search_selected": "Apenas selecionados",
     "search_stat_col": "Estatística (encontrado: {0})",
     "new_mods_icon": "Mostrar ícone para novos modificadores",
@@ -321,6 +343,9 @@
     "rate_queue": "(fila: {0})",
     "matched": "Correspondência: {0}",
     "trade": "Troca",
+    "open_builtin": "Abrir no navegador integrado. Clicar com o botão direito copia o link.",
+    "open_external": "Abrir no seu navegador. Clicar com o botão direito copia o link.",
+    "copied": "Copiado",
     "price": "Preço",
     "bulk": "em lote",
     "stock": "Estoque",
@@ -353,6 +378,7 @@
   },
   "settings": {
     "title": "Configurações - Exile Emporium",
+    "unsaved_changes": "Alterações não salvas",
     "language": "Idioma",
     "private_league": "ou Liga privada",
     "account_name": "Nome da conta",
@@ -361,6 +387,10 @@
     "chat_cmd_send": "pressionar Enter",
     "no_key": "Não definido",
     "clear_hotkey": "Você pode limpar a tecla de atalho pressionando Backspace",
+    "hotkey_duplicate": "Também usada por outra ação",
+    "hotkey_not_allowed": "{0} não pode ser usado",
+    "price_check_hotkey_help": "Aponte para um item no jogo e pressione a tecla de atalho. No modo de auto-ocultação, a janela fecha quando você afasta o ponteiro. Para usá-la, mantenha {0} pressionada e mova o ponteiro para a janela.",
+    "item_check_hotkey_help": "Aponte para um item e pressione a tecla de atalho: pedras-guia e outros itens semelhantes a mapas abrem a verificação de mapa; os demais itens abrem as informações do item.",
     "overlay": "Sobreposição",
     "stash_scroll": "Rolagem da aba do baú",
     "delve_grid": "Grade para o gráfico de Exploração",
@@ -380,6 +410,7 @@
     "poe_cfg_file": "Arquivo de configuração do PoE",
     "show_overlay_ready": "Mostrar uma notificação quando a Sobreposição detectar uma janela do PoE",
     "debug_hotkeys": "Registrar todas as teclas pressionadas",
+    "debug_log_help": "O registro informa por que uma tecla de atalho não foi registrada. Cole-o em um relatório de erro ({0} > {1}).",
     "preferred_trade_site": "Site de comércio preferido",
     "help": "Ajuda",
     "show_tips_on_startup": "Mostrar dicas na notificação de inicialização",
@@ -460,10 +491,14 @@
   },
   "leveling": {
     "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
+    "xp_log_off": "Ative a leitura do Client.txt em Configurações > Geral para acompanhar a experiência",
     "exp_tracking": "Rastreador de Experiência",
+    "level_input": "Nível do seu personagem",
+    "open_settings": "Abrir Configurações > Geral",
     "show_exp": "Mostrar porcentagem de ganho de experiência",
     "exp_tracking_help_tldr": "TLDR: Tente manter 'Over' em 0 ou 1",
     "exp_tracking_help": "O widget de rastreamento de XP mostra o seu nível atual, o multiplicador de experiência atual e o quão próximo você está de ficar abaixo do nível. A penalidade de EXP é aplicada imediatamente se você estiver acima do nível e quando estiver abaixo do nível por ⌊ nível/16 + 3 ⌋. O ‘Over’ é quantos níveis o seu nível atual está acima da parte inferior da ‘zona de segurança’, geralmente 0 ou 1 significa que você está matando os monstros de nível mais alto que pode sem penalidade de subnível",
+    "exp_numbers_help": "O seu nível, a experiência que você ganha nesta área e quantos níveis você está acima do nível mínimo que evita a penalidade de subnível (0 ou 1 é o melhor)",
     "exp_inspire": "Baseado em ",
     "exp_astrict": "*As porcentagens de ganho de experiência, quando acima do nível 95, ou do nível de monstro acima de 70, ou potencialmente quando não estiver com 100% de ganho de experiência, podem não ser totalmente testadas e precisas."
   }

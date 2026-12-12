@@ -21,6 +21,7 @@
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
+        :title-hint="t('change_league')"
       >
         <ui-popover
           v-if="stableOrbCost && xchgRateCurrency?.id"
@@ -28,7 +29,9 @@
           boundary="#price-window"
         >
           <template #target>
-            <button>
+            <button
+              :title="t('exchange_rate_title', [xchgRateCurrency.abbrev])"
+            >
               <i class="fas fa-exchange-alt" /> {{ stableOrbCost }}
             </button>
           </template>
@@ -66,60 +69,78 @@
           :position="checkPosition"
           style="z-index: -1"
         />
-        <div v-if="ocrSuggestion" class="p-3">
-          {{
-            t(
-              hostEnvironment?.cloudProvider === "geforce-now"
-                ? "app.ocr_enable_gfn"
-                : `app.ocr_enable_hint_${hostEnvironment?.platform ?? "other"}`,
-            )
-          }}
+        <div
+          v-if="ocrSuggestion"
+          class="mx-4 mt-2 rounded bg-gray-900 px-2 py-1"
+        >
+          <p>
+            <i class="fas fa-info-circle text-gray-600"></i>
+            {{
+              t(
+                hostEnvironment?.cloudProvider === "geforce-now"
+                  ? "app.ocr_enable_gfn"
+                  : `app.ocr_enable_hint_${hostEnvironment?.platform ?? "other"}`,
+              )
+            }}
+          </p>
+          <div class="flex justify-end pb-1">
+            <button class="btn" @click="openGeneralSettings">
+              {{ t("Settings") }}
+            </button>
+          </div>
         </div>
-        <div v-else-if="ocrNotice" class="p-3">
+        <div
+          v-else-if="ocrNotice"
+          class="mx-4 mt-2 rounded bg-gray-900 px-2 py-1"
+        >
+          <i
+            class="fas text-gray-600"
+            :class="
+              ocrNotice === 'reading' ? 'fa-dna fa-spin' : 'fa-info-circle'
+            "
+          ></i>
           {{ t(`app.ocr_${ocrNotice}`) }}
         </div>
+        <ui-error-box v-else-if="ocrDraft !== null && ocrError" class="m-4">
+          <template #name>{{ t(`app.ocr_${ocrError}`) }}</template>
+        </ui-error-box>
         <div
           v-else-if="ocrDraft !== null"
           class="flex min-h-0 grow flex-col gap-2 p-3"
         >
           <div>{{ t("app.ocr_review_hint") }}</div>
-          <div v-if="ocrError" class="text-red-300">
-            {{ t(`app.ocr_${ocrError}`) }}
+          <div v-if="!ocrItemFound" class="text-orange-300">
+            {{ t("app.ocr_item_not_found") }}
           </div>
-          <template v-else>
-            <div v-if="!ocrItemFound" class="text-orange-300">
-              {{ t("app.ocr_item_not_found") }}
-            </div>
-            <label
-              >{{ t("app.ocr_rarity") }}
-              <select
-                v-model="ocrItemRarity"
-                class="w-full rounded bg-gray-900 p-1"
-              >
-                <!-- currency and other items without a rarity -->
-                <option :value="undefined">—</option>
-                <option :value="ItemRarity.Normal">
-                  {{ t("app.normal") }}
-                </option>
-                <option :value="ItemRarity.Magic">{{ t("app.magic") }}</option>
-                <option :value="ItemRarity.Rare">{{ t("app.rare") }}</option>
-                <option :value="ItemRarity.Unique">
-                  {{ t("app.unique") }}
-                </option>
-              </select>
-            </label>
-            <label class="flex min-h-0 grow flex-col gap-1"
-              >{{ t("app.ocr_text") }}
-              <textarea
-                v-model="ocrDraft"
-                rows="8"
-                class="min-h-24 w-full grow rounded bg-gray-900 p-2 font-mono"
-              />
-            </label>
-            <button class="btn self-end" @click="handleOcrDraft">
-              {{ t("app.price_check") }}
-            </button>
-          </template>
+          <label
+            >{{ t("app.ocr_rarity") }}
+            <select
+              v-model="ocrItemRarity"
+              class="w-full rounded bg-gray-900 p-1"
+            >
+              <!-- currency and other items without a rarity -->
+              <option :value="undefined">—</option>
+              <option :value="ItemRarity.Normal">
+                {{ t("app.normal") }}
+              </option>
+              <option :value="ItemRarity.Magic">{{ t("app.magic") }}</option>
+              <option :value="ItemRarity.Rare">{{ t("app.rare") }}</option>
+              <option :value="ItemRarity.Unique">
+                {{ t("app.unique") }}
+              </option>
+            </select>
+          </label>
+          <label class="flex min-h-0 grow flex-col gap-1"
+            >{{ t("app.ocr_text") }}
+            <textarea
+              v-model="ocrDraft"
+              rows="8"
+              class="min-h-24 w-full grow rounded bg-gray-900 p-2 font-mono"
+            />
+          </label>
+          <button class="btn self-end" @click="handleOcrDraft">
+            {{ t("app.price_check") }}
+          </button>
         </div>
         <template v-else-if="item?.isErr()">
           <ui-error-box class="m-4">
@@ -128,7 +149,7 @@
               ><button
                 v-if="item.error.name === 'item.wrong_language'"
                 class="btn"
-                @click="openLanguageSettings"
+                @click="openGeneralSettings"
               >
                 {{ t("Settings") }}</button
               ><reload-trade-data
@@ -240,6 +261,7 @@ import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
 import CheckPositionCircle from "./CheckPositionCircle.vue";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import { toParseError } from "@/web/item-check/parse-error";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import {
   PriceCheckWidget,
@@ -433,23 +455,7 @@ export default defineComponent({
             ? err("item.unknown")
             : ok(item),
         )
-        .mapErr((err) => {
-          if (err.startsWith("item.wrong_language")) {
-            const [errName, gameLang, eeLang] = err.split("|");
-            return {
-              name: `${errName}`,
-              message: `${errName}_help`,
-              rawText: e.clipboard,
-              format: [gameLang, eeLang],
-            };
-          }
-
-          return {
-            name: `${err}`,
-            message: `${err}_help`,
-            rawText: e.clipboard,
-          };
-        });
+        .mapErr((err) => toParseError(err, e.clipboard));
       performance.mark("price-check-parse-end");
       return newItem;
     }
@@ -563,7 +569,7 @@ export default defineComponent({
       wm.show(settings.wmId);
     }
 
-    function openLanguageSettings() {
+    function openGeneralSettings() {
       const settings = wm.widgets.value.find((w) => w.wmType === "settings")!;
       wm.setFlag(settings.wmId, "settings::page=general", true);
       wm.show(settings.wmId);
@@ -583,6 +589,11 @@ export default defineComponent({
     }
 
     provide<(url: string) => void>("builtin-browser", showBrowser);
+    // a misread line cannot be repaired by new item data
+    provide(
+      "item-from-ocr",
+      computed(() => ocrReviewText.value !== null),
+    );
 
     const { t } = useI18n();
 
@@ -616,7 +627,7 @@ export default defineComponent({
       overlayKey,
       isLeagueSelected,
       openLeagueSelection,
-      openLanguageSettings,
+      openGeneralSettings,
     };
   },
 });

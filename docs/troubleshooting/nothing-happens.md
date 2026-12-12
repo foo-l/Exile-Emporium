@@ -18,7 +18,7 @@ title: Nothing happens when I try to price check
    warn [ClipboardPoller] No item text found 150 ms after the copy keys (clipboard length: 0).
    ```
 
-   The price-check window then shows "Item text could not be copied". The Item info hotkey and the item action keys show nothing; only the log line appears.
+   The price-check window then shows "No item text was copied". The Item info hotkey and the item action keys show nothing; only the log line appears.
 
 ## Find the cause
 
@@ -52,4 +52,4 @@ Close them one at a time, or change their keys, until the game copies the item. 
 
 ## If the copy cannot work
 
-The [experimental OCR fallback](/features/ocr) reads the item from the screen on the next press. It is off by default and has to be turned on in **General**. You can also paste or type the item text into the **Paste the item text here (Ctrl + V)** box in the overlay's widget menu and press **Price check**.
+The [experimental OCR fallback](/features/ocr) reads the item from the screen on the next press. It is off by default and has to be turned on in **General**. You can also paste or type the item text into the **Paste the item text here** box (it names Ctrl + V, or Cmd + V on macOS) in the overlay's widget menu and press **Price check**.

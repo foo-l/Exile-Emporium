@@ -1,5 +1,6 @@
 import { createI18n, Composer as I18n, useI18n } from "vue-i18n";
 import { nextTick } from "vue";
+import { followAppLanguage } from "./luxon-locale";
 
 let _global: I18n;
 
@@ -43,6 +44,7 @@ async function setLang(lang: string, messages: unknown) {
   }
 
   document.documentElement.lang = lang;
+  followAppLanguage(lang);
 
   await nextTick();
 }

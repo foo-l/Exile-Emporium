@@ -83,6 +83,7 @@ import { apiToSatisfySearch, getTradeEndpoint } from "./trade/common";
 import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
+import { applyRemembered } from "./filters/quick-rolls";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -192,6 +193,13 @@ export default defineComponent({
             item.isVeiled,
           );
         }
+
+        applyRemembered(
+          presets.value.presets,
+          item,
+          widget.value.statRollChoices,
+          doSearch.value,
+        );
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,

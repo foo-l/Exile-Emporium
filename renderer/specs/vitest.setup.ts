@@ -154,6 +154,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
         wmZorder: "exclusive",
         wmFlags: ["hide-on-blur", "menu::skip"],
         savedAugments: {},
+        statRollChoices: {},
       } as any,
       /* eslint-enable */
     ],

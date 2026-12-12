@@ -74,6 +74,7 @@
     "augment_sockets": "Fassungen: {0}",
     "sentinel_charge": "Ladung: {0}",
     "find_in_stash": "Im Versteck finden",
+    "find_same_priced": "Gegenstände mit gleichem Preis im Versteck finden",
     "parse_error": "Dieser Text konnte nicht als Gegenstand gelesen werden",
     "parse_error_help": "Drücke die Gegenstands-Taste noch einmal, während der Mauszeiger über einem Gegenstand ist. Wenn es weiter fehlschlägt, melde es auf GitHub.",
     "unknown": "Unbekannter Gegenstand",
@@ -120,6 +121,7 @@
     "mod_pseudo": "Pseudo",
     "find_same_price_type": "Filtern nach:",
     "open_on_craftofexile": "Basisgegenstand auf Craft of Exile öffnen",
+    "open_on_filterblade": "Gegenstand in FilterBlade öffnen",
     "mod_desecrated": "Entweiht",
     "foil_unique": "Foil Unique",
     "has_elemental_affix": "Beliebig",
@@ -279,7 +281,8 @@
   "widget_menu": {
     "add": "Widget hinzufügen…",
     "always_show": "Schaltfläche für aktive Widgets anzeigen",
-    "price_check": "Preisprüfung (Strg + V)"
+    "price_check": "Preisprüfung (Strg + V)",
+    "paste_item_text": "Füge den Gegenstandstext hier ein ({0})"
   },
   "stopwatch": {
     "name": "Stoppuhr",
@@ -312,6 +315,7 @@
     "has_outdated": "Die Formulierung einiger Werte wurde geändert. Überprüfe und aktualisiere gefährliche Kartenmodifikationen in den Einstellungen. (Diese Nachricht wird ausgeblendet, sobald du alle veralteten Werte entfernt hast)",
     "no_mods": "Das Objekt hat keine Modifikatoren.",
     "profile": "Profil",
+    "mark_hint": "Klicke, um die Markierung zu wechseln: Gefahr, Warnung, Gut, keine",
     "search_selected": "Nur ausgewählte",
     "search_stat_col": "Wert (gefunden: {0})",
     "new_mods_icon": "Symbol für neue Modifikatoren anzeigen",
@@ -487,11 +491,14 @@
     "width": "Breite:"
   },
   "leveling": {
-    "enable_read_client_logs": "Leveling-Widgets erfordern die Erlaubnis, die Client-Log-Datei zu lesen",
+    "enable_read_client_logs": "Aktiviere unter Einstellungen > Allgemein das Lesen der Client.txt, um Erfahrung zu verfolgen",
     "exp_astrict": "Die prozentualen Erfahrungserträge, wenn du über Stufe 95 bist, das Monsterlevel über 70 liegt oder du nicht 100 % Erfahrungszuwachs bekommst, sind möglicherweise nicht vollständig getestet und ungenau.",
     "exp_inspire": "Basierend auf: ",
     "exp_tracking": "Erfahrungstracker",
+    "level_input": "Deine Charakterstufe",
+    "open_settings": "Einstellungen > Allgemein öffnen",
     "exp_tracking_help_tldr": "TL;DR: Versuche, \"Over\" bei 0 oder 1 zu halten",
+    "exp_numbers_help": "Deine Stufe, die Erfahrung, die du in diesem Gebiet erhältst, und wie viele Stufen du über der niedrigsten Stufe liegst, die den Abzug für zu niedrige Stufe vermeidet (0 oder 1 ist am besten)",
     "name": "Leveln"
   },
   "library": {

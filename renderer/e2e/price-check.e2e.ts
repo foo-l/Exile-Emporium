@@ -351,13 +351,13 @@ test("item text typed into the widget menu is price checked", async ({
   page,
 }) => {
   await page
-    .getByPlaceholder("Paste the item text here (Ctrl + V)")
+    .getByPlaceholder(/^Paste the item text here/)
     .fill(RARE_BOW);
   await page.getByRole("button", { name: "Price check", exact: true }).click();
 
   await expect(page.getByText("Category: Bow")).toBeVisible();
   await expect(
-    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+    page.getByPlaceholder(/^Paste the item text here/),
   ).toHaveValue("");
 });
 

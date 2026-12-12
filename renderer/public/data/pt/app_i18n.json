@@ -74,6 +74,7 @@
     "augment_sockets": "Engastes: {0}",
     "sentinel_charge": "Carga: {0}",
     "find_in_stash": "Encontrar no baú",
+    "find_same_priced": "Encontrar itens com o mesmo preço no baú",
     "find_same_price": "Filtrar por:",
     "find_same_price_type": "Filtrar por:",
     "price": "Somente Preço",
@@ -121,7 +122,8 @@
     "victorious": "Triunfante",
     "cowardly": "Covarde",
     "deadly": "Mortal",
-    "open_on_craftofexile": "Abrir item base no Craft of Exile"
+    "open_on_craftofexile": "Abrir item base no Craft of Exile",
+    "open_on_filterblade": "Abrir item no FilterBlade"
   },
   "item_category": {
     "prop": "Categoria: {0}",
@@ -269,7 +271,8 @@
   "widget_menu": {
     "add": "adicionar widget…",
     "always_show": "Mostrar botão para widgets ativos",
-    "price_check": "Verificação de preços (Ctrl + V)"
+    "price_check": "Verificação de preços (Ctrl + V)",
+    "paste_item_text": "Cole o texto do item aqui ({0})"
   },
   "stopwatch": {
     "name": "Cronômetro",
@@ -302,6 +305,7 @@
     "has_outdated": "A escrita de algumas estatísticas mudou. Revise e atualize os modificadores perigosos do mapa nas configurações. (Esta mensagem desaparecerá assim que você remover todas as estatísticas desatualizadas)",
     "no_mods": "O item não possui modificadores.",
     "profile": "Perfil",
+    "mark_hint": "Clique para alternar a marca: perigo, aviso, bom, nenhuma",
     "search_selected": "Apenas selecionados",
     "search_stat_col": "Estatística (encontrado: {0})",
     "new_mods_icon": "Mostrar ícone para novos modificadores",
@@ -451,11 +455,14 @@
     "tip_29": "Você pode adicionar teclas de atalhos com comandos customizados para o chat nas opções"
   },
   "leveling": {
-    "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
+    "enable_read_client_logs": "Ative a leitura do Client.txt em Configurações > Geral para acompanhar a experiência",
     "exp_tracking": "Rastreador de Experiência",
+    "level_input": "Nível do seu personagem",
+    "open_settings": "Abrir Configurações > Geral",
     "show_exp": "Mostrar porcentagem de ganho de experiência",
     "exp_tracking_help_tldr": "TLDR: Tente manter 'Over' em 0 ou 1",
     "exp_tracking_help": "O widget de rastreamento de XP mostra o seu nível atual, o multiplicador de experiência atual e o quão próximo você está de ficar abaixo do nível. A penalidade de EXP é aplicada imediatamente se você estiver acima do nível e quando estiver abaixo do nível por ⌊ nível/16 + 3 ⌋. O ‘Over’ é quantos níveis o seu nível atual está acima da parte inferior da ‘zona de segurança’, geralmente 0 ou 1 significa que você está matando os monstros de nível mais alto que pode sem penalidade de subnível",
+    "exp_numbers_help": "O seu nível, a experiência que você ganha nesta área e quantos níveis você está acima do nível mínimo que evita a penalidade de subnível (0 ou 1 é o melhor)",
     "exp_inspire": "Baseado em ",
     "exp_astrict": "*As porcentagens de ganho de experiência, quando acima do nível 95, ou do nível de monstro acima de 70, ou potencialmente quando não estiver com 100% de ganho de experiência, podem não ser totalmente testadas e precisas."
   }

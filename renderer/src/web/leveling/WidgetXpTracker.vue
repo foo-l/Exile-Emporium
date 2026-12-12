@@ -7,6 +7,7 @@
   >
     <div
       class="min-h-10"
+      :title="t('leveling.exp_numbers_help')"
       :class="[
         $style['xpContainer'],
         {
@@ -22,16 +23,19 @@
         step="1"
         type="number"
         v-model.number="characterLevel"
+        :title="t('leveling.level_input')"
+        :aria-label="t('leveling.level_input')"
         @mousewheel.stop
       />
       <div v-if="config.showExp">
-        {{ t("leveling.exp_label") }}
-        {{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
+        {{ t("leveling.exp_label")
+        }}{{ areaLevel > 70 || characterLevel >= 95 ? "*" : "" }}:
         <span
           class="font-semibold"
           :class="{
-            'text-red-400': expPenalty !== '100.0',
-            'text-green-400': expPenalty === '100.0',
+            'text-gray-500': !readClientLog,
+            'text-red-400': readClientLog && expPenalty !== '100.0',
+            'text-green-400': readClientLog && expPenalty === '100.0',
           }"
           >{{ expPenalty }}%</span
         >
@@ -41,21 +45,38 @@
         <span
           class="font-semibold"
           :class="{
-            'text-red-400': overIdeal < 0,
-            'text-green-400': overIdeal === 0 || overIdeal === 1,
+            'text-gray-500': !readClientLog,
+            'text-red-400': readClientLog && overIdeal < 0,
+            'text-green-400':
+              readClientLog && (overIdeal === 0 || overIdeal === 1),
           }"
           >{{ overIdeal }}</span
         >
       </div>
     </div>
+    <div
+      v-if="!readClientLog"
+      class="flex max-w-xs items-start gap-1 px-1 pt-1 text-gray-500"
+    >
+      <span>{{ t("leveling.enable_read_client_logs") }}</span>
+      <button
+        class="rounded px-1 leading-none text-gray-400"
+        :title="t('leveling.open_settings')"
+        :aria-label="t('leveling.open_settings')"
+        @click="openSettings"
+      >
+        <i class="fas fa-cog"></i>
+      </button>
+    </div>
   </Widget>
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, PropType } from "vue";
+import { computed, defineComponent, inject, PropType } from "vue";
 
 import Widget from "../overlay/Widget.vue";
-import { WidgetSpec } from "../overlay/interfaces";
+import { WidgetManager, WidgetSpec } from "../overlay/interfaces";
+import { AppConfig } from "../Config";
 import { XpWidget } from "./widget";
 import { useI18n } from "vue-i18n";
 import { useClientLog } from "../client-log/client-log";
@@ -127,9 +148,19 @@ export default defineComponent({
     });
 
     const { t } = useI18n();
+    const wm = inject<WidgetManager>("wm")!;
+
+    function openSettings() {
+      // the setting is on the General page
+      const settings = wm.widgets.value.find((w) => w.wmType === "settings")!;
+      wm.setFlag(settings.wmId, "settings::page=general", true);
+      wm.show(settings.wmId);
+    }
 
     return {
       t,
+      openSettings,
+      readClientLog: computed(() => AppConfig().readClientLog),
       characterLevel,
       areaLevel,
       expPenalty: computed(() => {

@@ -139,7 +139,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -267,7 +266,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -392,7 +390,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -517,7 +514,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -592,7 +588,6 @@
     "item.has_elemental_lightning_affix",
     "item.mod_desecrated",
     "item.not_sanctified",
-    "item.open_on_craftofexile",
     "item.price",
     "item.price_and_item",
     "item.wrong_language",
@@ -614,7 +609,6 @@
     "item_search.target_base_item",
     "item_search.target_unique",
     "item_search.too_short",
-    "leveling.enable_read_client_logs",
     "leveling.exp_astrict",
     "leveling.exp_inspire",
     "leveling.exp_label",
@@ -709,7 +703,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -786,7 +779,6 @@
     "item.mod_desecrated",
     "item.mod_pseudo",
     "item.not_sanctified",
-    "item.open_on_craftofexile",
     "item.price",
     "item.price_and_item",
     "item.sentinel_charge",
@@ -809,7 +801,6 @@
     "item_search.target_base_item",
     "item_search.target_unique",
     "item_search.too_short",
-    "leveling.enable_read_client_logs",
     "leveling.exp_astrict",
     "leveling.exp_inspire",
     "leveling.exp_label",
@@ -933,7 +924,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1097,7 +1087,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1152,7 +1141,6 @@
     "item.has_elemental_fire_affix",
     "item.has_elemental_lightning_affix",
     "item.mod_desecrated",
-    "item.open_on_craftofexile",
     "item.price",
     "item.price_and_item",
     "item.wrong_language",
@@ -1175,7 +1163,6 @@
     "item_search.target_base_item",
     "item_search.target_unique",
     "item_search.too_short",
-    "leveling.enable_read_client_logs",
     "leveling.exp_astrict",
     "leveling.exp_inspire",
     "leveling.exp_label",
@@ -1271,7 +1258,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ],
@@ -1343,7 +1329,6 @@
     "item_search.target_base_item",
     "item_search.target_unique",
     "item_search.too_short",
-    "leveling.enable_read_client_logs",
     "leveling.exp_astrict",
     "leveling.exp_inspire",
     "leveling.exp_label",
@@ -1445,7 +1430,6 @@
     "widget_menu.more",
     "widget_menu.no_text",
     "widget_menu.normal",
-    "widget_menu.paste_item_text",
     "widget_menu.rare",
     "widget_menu.unique"
   ]

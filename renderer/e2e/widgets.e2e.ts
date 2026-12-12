@@ -100,7 +100,7 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
   host,
 }) => {
   const menu = await widgetOf(
-    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+    page.getByPlaceholder(/^Paste the item text here/),
   );
   await pointAt(menu);
   await action(menu, "edit").click();
@@ -148,7 +148,7 @@ test("every button of the menu has a name, and the paste box says what to paste"
     page.getByRole("button", { name: "More widgets" }),
   ).toBeVisible();
   await expect(
-    page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+    page.getByPlaceholder(/^Paste the item text here/),
   ).toBeVisible();
 });
 
@@ -486,7 +486,7 @@ test.describe("in the overlay window", () => {
     });
     await expect(cells).toHaveCount(0);
     await expect(
-      page.getByPlaceholder("Paste the item text here (Ctrl + V)"),
+      page.getByPlaceholder(/^Paste the item text here/),
     ).toBeVisible();
   });
 

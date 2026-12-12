@@ -36,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback: the screen read returned all text of the game window, so chat lines, the area name and other panels ended up beside the item's lines. It now keeps only the text of the item tooltip, which it finds by the centred lines the game draws it with (#225).
 - OCR fallback: in a game window less than 1600 px tall the screen read missed item names, and the app did not understand the capitals the game draws its tooltips in, so it found no item or searched without the modifiers. The image is now doubled in size before it is read, and recognized lines are matched whatever their case and without the stray marks around them (#224).
 - OCR fallback: the window with the recognized text closed as soon as the pointer moved towards its button. When that text is shown because no item could be read from it, the overlay now takes the focus; `Esc` or a click on the game goes back (#223).
 - macOS with GeForce NOW: without Screen Recording permission the app waited for a window titled exactly "Path of Exile 2" and never appeared over the GeForce NOW window, which is titled "Path of Exile 2 on GeForce NOW". The app now sees that the GeForce NOW app is running, without any permission, and uses that title; if GeForce NOW starts later, the app restarts itself once (#222).

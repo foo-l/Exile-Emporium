@@ -4,6 +4,7 @@ import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
 import { decodePngToBgra, decodePngToGrayscale, enlargeForOcr } from "./image";
+import { findTooltipLines, parseTsvWords } from "./tooltip";
 
 let _heistGems: HeistGemFinder;
 let currentLanguage = "";
@@ -56,6 +57,11 @@ const WorkerBody = {
       Bindings.ocrSetImage(image.data, image.width, image.height, 1);
       Bindings.tessApi.SetVariable("tessedit_pageseg_mode", "3");
       Bindings.tessApi.Recognize();
+      // the tooltip alone when one stands out, otherwise all text of the window
+      const tooltip = findTooltipLines(
+        parseTsvWords(Bindings.tessApi.GetTSVText(0)),
+      );
+      if (tooltip) return tooltip;
       const text = Bindings.tessApi.GetUTF8Text().trim();
       return text
         .split(/\r?\n/)

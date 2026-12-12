@@ -10,6 +10,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- OCR fallback: a screen read of a 1920x1080 game window takes about half the time. The app finds the tooltip in the image as it is and reads only that area enlarged, instead of the whole window enlarged, and the log has a line with the capture and recognition times of each read (#227).
 - OCR fallback: an item read from the screen is price checked at once, without the review step in between. The result says that it was read from the screen, and a "Review text" button shows the recognized text to correct and search again. The review still comes first when no item can be read from the text (#223).
 - Changes of Exiled Exchange 2 now come from its `master` branch, the one it releases from, and no longer from its unreleased `dev` branch. The fork holds everything of both branches up to 2026-12-11 (#217, #219).
 - When no prices could be loaded for the selected league (usual on the first day of a league, when the price service has none yet), the price check window shows "No price data" with a tooltip, instead of nothing. Searches on the trade site are not affected (#216).

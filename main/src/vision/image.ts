@@ -12,9 +12,44 @@ export interface GrayscaleImage {
 const OCR_ENLARGE_BELOW_HEIGHT = 1600;
 const OCR_ENLARGE_FACTOR = 2;
 
+/** An area of an image, in its pixels. */
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** Whether the text of a window this tall is too small to be read as it is. */
+export function isSmallForOcr(image: GrayscaleImage): boolean {
+  return image.height < OCR_ENLARGE_BELOW_HEIGHT;
+}
+
 /** Enlarges the image of a small window, with the pixels in between blended. */
 export function enlargeForOcr(image: GrayscaleImage): GrayscaleImage {
-  if (image.height >= OCR_ENLARGE_BELOW_HEIGHT) return image;
+  return isSmallForOcr(image) ? enlargeImage(image) : image;
+}
+
+/** The game draws light text on a dark background; Tesseract is trained on the opposite. */
+export function invertImage(image: GrayscaleImage): GrayscaleImage {
+  return { ...image, data: image.data.map((value) => 255 - value) };
+}
+
+/** The part of the image inside the area; an area that sticks out is cut at the edge. */
+export function cropImage(image: GrayscaleImage, area: Box): GrayscaleImage {
+  const left = Math.max(0, Math.floor(area.left));
+  const top = Math.max(0, Math.floor(area.top));
+  const width = Math.min(image.width, Math.ceil(area.right)) - left;
+  const height = Math.min(image.height, Math.ceil(area.bottom)) - top;
+  const data = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const start = (top + y) * image.width + left;
+    data.set(image.data.subarray(start, start + width), y * width);
+  }
+  return { width, height, data };
+}
+
+export function enlargeImage(image: GrayscaleImage): GrayscaleImage {
   const width = image.width * OCR_ENLARGE_FACTOR;
   const height = image.height * OCR_ENLARGE_FACTOR;
   const data = new Uint8Array(width * height);

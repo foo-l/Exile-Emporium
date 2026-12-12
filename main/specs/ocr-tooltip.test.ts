@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  findTooltipArea,
+  findTooltipBox,
   findTooltipLines,
   parseTsvWords,
+  readTooltipLines,
   type OcrWord,
 } from "../src/vision/tooltip";
 
@@ -136,5 +139,86 @@ describe("parseTsvWords", () => {
       { text: "+23", x: 2330, y: 384, width: 50, height: 28, line: "1-2-1-3" },
       { text: "TO", x: 2390, y: 386, width: 38, height: 24, line: "1-2-1-3" },
     ]);
+  });
+});
+
+describe("findTooltipArea", () => {
+  it("is wider than the tooltip found, most of all above it, for the second read", () => {
+    const box = findTooltipBox(GAME_WINDOW_WORDS)!;
+    const area = findTooltipArea(GAME_WINDOW_WORDS)!;
+    const above = box.top - area.top;
+    const below = area.bottom - box.bottom;
+    const beside = box.left - area.left;
+
+    // ten, three and two heights of a word; the words here are 14 px tall
+    expect(above).toBeCloseTo(140);
+    expect(below).toBeCloseTo(42);
+    expect(beside).toBeCloseTo(28);
+    expect(area.right - box.right).toBeCloseTo(beside);
+  });
+
+  it("is undefined when no tooltip stands out", () => {
+    expect(findTooltipArea([])).toBeUndefined();
+  });
+});
+
+describe("readTooltipLines", () => {
+  // wide enough for the words of the capture, which was doubled: 3840 px
+  const window = (height: number, width = 3840) => ({
+    width,
+    height,
+    data: new Uint8Array(width * height),
+  });
+  const reader = (answers: OcrWord[][]) => {
+    const calls: Array<{ width: number; height: number; pageMode: string }> =
+      [];
+    const read = (
+      image: { width: number; height: number },
+      pageMode: string,
+    ) => {
+      calls.push({ width: image.width, height: image.height, pageMode });
+      return answers[calls.length - 1];
+    };
+    return { calls, read };
+  };
+
+  it("reads a small window, then only the area of the tooltip, enlarged", () => {
+    const { calls, read } = reader([GAME_WINDOW_WORDS, GAME_WINDOW_WORDS]);
+    const area = findTooltipArea(GAME_WINDOW_WORDS)!;
+
+    const lines = readTooltipLines(window(1080), read);
+
+    expect(calls).toEqual([
+      { width: 3840, height: 1080, pageMode: "3" },
+      {
+        width: 2 * (Math.ceil(area.right) - Math.floor(area.left)),
+        height:
+          2 * (Math.ceil(area.bottom) - Math.max(0, Math.floor(area.top))),
+        pageMode: "4",
+      },
+    ]);
+    expect(lines).toEqual(findTooltipLines(GAME_WINDOW_WORDS));
+  });
+
+  it("reads a small window enlarged as a whole when no tooltip is found in it", () => {
+    const other = toWords([["Clearfell Encampment", 100, 40, 300, 24, 1]]);
+    const { calls, read } = reader([other, other]);
+
+    const lines = readTooltipLines(window(1080, 400), read);
+
+    expect(calls).toEqual([
+      { width: 400, height: 1080, pageMode: "3" },
+      { width: 800, height: 2160, pageMode: "3" },
+    ]);
+    expect(lines).toEqual(["Clearfell Encampment"]);
+  });
+
+  it("reads a large window once", () => {
+    const { calls, read } = reader([GAME_WINDOW_WORDS]);
+
+    const lines = readTooltipLines(window(2160), read);
+
+    expect(calls).toEqual([{ width: 3840, height: 2160, pageMode: "3" }]);
+    expect(lines).toEqual(findTooltipLines(GAME_WINDOW_WORDS));
   });
 });

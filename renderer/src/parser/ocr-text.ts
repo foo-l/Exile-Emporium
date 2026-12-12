@@ -571,8 +571,7 @@ function statCaseIndex(): Map<string, string> {
   if (!index) {
     index = new Map();
     for (const entry of STATS_ITERATOR('"matchers"')) {
-      const stats =
-        "stats" in entry ? (entry.stats as (typeof entry)[]) : [entry];
+      const stats = "stats" in entry ? entry.stats : [entry];
       for (const stat of stats) {
         for (const matcher of stat.matchers) {
           if (!matcher.string.includes("\n")) {

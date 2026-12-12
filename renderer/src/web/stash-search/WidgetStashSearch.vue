@@ -56,7 +56,7 @@ export default {
           entries: [
             { id: 1, name: "", text: '"Increased Pack Size"', hotkey: null },
             { id: 2, name: "", text: '"Additional Packs"', hotkey: null },
-            { id: 3, name: "", text: '"Burning Ground"', hotkey: null },
+            { id: 3, name: "", text: '"Ignited Ground"', hotkey: null },
             { id: 4, name: "", text: '"Less Recovery Rate"', hotkey: null },
           ],
         },

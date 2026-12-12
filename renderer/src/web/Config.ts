@@ -195,7 +195,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 43,
+  configVersion: 44,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -804,6 +804,19 @@ function upgradeConfig(_config: Config): Config {
     delete priceCheck?.initialDelay;
 
     config.configVersion = 43;
+  }
+
+  if (config.configVersion < 44) {
+    // Game version 1.0 has no "Burning Ground" on maps: the modifier is
+    // "Area has patches of Ignited Ground". Only the shipped search is changed.
+    for (const widget of config.widgets) {
+      if (widget.wmType !== "stash-search") continue;
+      for (const entry of (widget as StashSearchWidget).entries) {
+        if (entry.text === '"Burning Ground"') entry.text = '"Ignited Ground"';
+      }
+    }
+
+    config.configVersion = 44;
   }
   /* eslint-enable */
 

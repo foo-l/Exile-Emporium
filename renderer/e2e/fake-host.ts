@@ -257,7 +257,7 @@ function tradeItems() {
   return { result: [{ id: "all", entries }] };
 }
 
-function listing(id: string, amount: number, currency: string) {
+export function listing(id: string, amount: number, currency: string) {
   return {
     id,
     item: {

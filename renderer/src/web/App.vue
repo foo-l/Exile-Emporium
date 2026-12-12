@@ -9,12 +9,36 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
 </script>
 
 <style lang="postcss">
-@import url("@fortawesome/fontawesome-free/css/all.min.css");
-@import url("animate.css/animate.css");
+/* only the icon styles in use: no brand icons, no v4/v5 font names */
+@import url("@fortawesome/fontawesome-free/css/fontawesome.min.css");
+@import url("@fortawesome/fontawesome-free/css/solid.min.css");
+@import url("@fortawesome/fontawesome-free/css/regular.min.css");
+/* only the animations in use; a new one needs its file here and, for a class, a rule below */
+@import url("animate.css/source/_vars.css");
+@import url("animate.css/source/fading_entrances/fadeIn.css");
+@import url("animate.css/source/fading_entrances/fadeInRight.css");
+@import url("animate.css/source/back_exits/backOutDown.css");
+@import url("animate.css/source/sliding_entrances/slideInDown.css");
+@import url("animate.css/source/attention_seekers/shakeX.css");
 @import url("../assets/font.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* animate.css's source files name their classes without the animate__ prefix */
+.animate__animated {
+  animation-duration: var(--animate-duration);
+  animation-fill-mode: both;
+}
+.animate__fadeIn {
+  animation-name: fadeIn;
+}
+.animate__fadeInRight {
+  animation-name: fadeInRight;
+}
+.animate__backOutDown {
+  animation-name: backOutDown;
+}
 
 .table-stripped tbody tr:nth-child(odd) {
   background: #353f52;

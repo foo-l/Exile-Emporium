@@ -17,6 +17,8 @@ import { LibraryWidget } from "./library/widget";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
+// saves main has not yet sent back as config-changed, oldest first
+const _unechoedSaves: string[] = [];
 // The saved file could not be used. Saves then go to a separate file, so the
 // original is kept.
 let _keepSavedFile = false;
@@ -50,13 +52,15 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
 
   if (!isDeepEqual(rawConfig, _lastSavedConfig)) {
     _lastSavedConfig = JSON.parse(JSON.stringify(rawConfig));
+    const contents = JSON.stringify(AppConfig());
     Host.sendEvent({
       name: "CLIENT->MAIN::save-config",
       payload: {
-        contents: JSON.stringify(AppConfig()),
+        contents,
         isTemporary: opts?.isTemporary ?? _keepSavedFile,
       },
     });
+    _unechoedSaves.push(contents);
   }
 }
 
@@ -69,6 +73,12 @@ export function pushHostConfig() {
 
 export async function initConfig() {
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
+    // the echo of our own save: the config in memory is that one or newer
+    const echoed = _unechoedSaves.indexOf(e.contents);
+    if (echoed !== -1) {
+      _unechoedSaves.splice(0, echoed + 1);
+      return;
+    }
     _lastSavedConfig = JSON.parse(e.contents); // should be a deep copy
     updateConfig(JSON.parse(e.contents));
   });

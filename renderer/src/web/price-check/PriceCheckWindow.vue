@@ -246,7 +246,6 @@ import {
   WidgetManager,
   WidgetSpec,
 } from "../overlay/interfaces";
-import { loadUltraLateItems } from "@/assets/data";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
 
 type ParseError = {
@@ -314,17 +313,6 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const leagueId = computed(() => AppConfig().leagueId);
-
-    watch(
-      () => leagueId.value,
-      () => {
-        // still need this for when leagueId changes
-        loadUltraLateItems();
-      },
-      { immediate: true },
-    );
-
     const wm = inject<WidgetManager>("wm")!;
     const {
       xchgRate,

@@ -165,6 +165,21 @@ describe("downloads", () => {
     expect(prices.xchgRateCurrency.value?.id).toBe(core);
   });
 
+  it("a saved chaos core currency downloads the prices once", async () => {
+    const { prices } = await loaded({}, "chaos");
+    expect(ninjaCalls()).toHaveLength(3);
+    expect(prices.xchgRateCurrency.value?.id).toBe("chaos");
+  });
+
+  it("a core currency change after the load downloads again", async () => {
+    const { prices } = await loaded();
+    const config = await import("@/web/Config");
+    config.AppConfig<PriceCheckWidget>("price-check")!.coreCurrency = "chaos";
+    await settle();
+    expect(overviewCalls()).toHaveLength(2);
+    expect(prices.xchgRate.value).toBe(40);
+  });
+
   it.each([
     ["rejected", () => Promise.reject(new Error("offline"))],
     ["404 page", async () => reply("<html>Not Found</html>", 404)],

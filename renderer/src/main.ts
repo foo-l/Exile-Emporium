@@ -6,12 +6,13 @@ import { initConfig, AppConfig } from "./web/Config";
 import { Host } from "./web/background/IPC";
 (async function () {
   await initConfig();
-  // the language comes from the config; the rest do not depend on each other
+  // the language comes from the config; the two do not depend on each other
   const [i18nPlugin] = await Promise.all([
     I18n.init(AppConfig().language),
     Data.init(AppConfig().language),
-    Host.init(),
   ]);
+  // last, just before the mount: an event that arrives earlier has no listener yet
+  await Host.init();
 
   watch(
     () => AppConfig().language,

@@ -6,15 +6,15 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
-- The XP tracker can have a hotkey that shows and hides it without opening the overlay: **Settings > Hotkeys**, row "Experience Tracker", none by default (#NNN)
+- The XP tracker can have a hotkey that shows and hides it without opening the overlay: **Settings > Hotkeys**, row "Experience Tracker", none by default (#261)
 
 ### Changed
 
-- With **Allow reading of Client.txt file** on, the XP tracker is hidden on the login screen and the character selection: it hides when the log shows the login server and comes back when a character enters an area (#NNN)
+- With **Allow reading of Client.txt file** on, the XP tracker is hidden on the login screen and the character selection: it hides when the log shows the login server and comes back when a character enters an area (#261)
 
 ### Fixed
 
-- The Hide, Edit and Move buttons of a widget no longer show on hover while the overlay is closed, where a click on them went to the game; they show while the overlay is open (#NNN)
+- The Hide, Edit and Move buttons of a widget no longer show on hover while the overlay is closed, where a click on them went to the game; they show while the overlay is open (#261)
 
 ## [0.17.0-beta.5] - 2026-12-12
 

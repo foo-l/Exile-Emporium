@@ -385,7 +385,7 @@
     "seller_listings": "{0} Angebote dieses Verkäufers",
     "median_title": "Median der angezeigten Angebote ({0}). Die günstigsten Angebote können Preismanipulation sein.",
     "asking_price": "Üblicher Angebotspreis: {0}",
-    "asking_title": "Mittlerer Preis der ersten {0} Verkäufer, jeder einmal mit seinem niedrigsten Preis gezählt. Offline-Verkäufer und deine eigenen Angebote zählen nicht.",
+    "asking_title": "Medianpreis der ersten {0} Verkäufer, jeder einmal mit seinem niedrigsten Preis gezählt. Offline-Verkäufer und deine eigenen Angebote zählen nicht.",
     "outlier": "niedrig",
     "outlier_title": "Unter der Hälfte des üblichen Angebotspreises: wahrscheinlich Preismanipulation",
     "item_level": "iLvl",

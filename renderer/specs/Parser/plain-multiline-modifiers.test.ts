@@ -313,12 +313,20 @@ Area contains 7 Reactivation Runes`,
             if (!string.includes("\n")) continue;
             texts += 1;
             const lines = string.replaceAll("#", "7").split("\n");
-            const alone = lines.map(
-              (line) =>
-                readAll(plain("Diamond", "Jewels", line)).refs.flat().length >
-                0,
-            );
-            expect(alone, string).not.toEqual(lines.map(() => true));
+            // whether a line is a stat depends on the item class
+            for (const [base, itemClass] of [
+              ["Diamond", "Jewels"],
+              [BODY, "Body Armours"],
+              ["Waystone (Tier 14)", "Waystones"],
+            ]) {
+              const alone = lines.map(
+                (line) =>
+                  readAll(plain(base, itemClass, line)).refs.flat().length > 0,
+              );
+              expect(alone, `${itemClass}: ${string}`).not.toEqual(
+                lines.map(() => true),
+              );
+            }
           }
         }
       }

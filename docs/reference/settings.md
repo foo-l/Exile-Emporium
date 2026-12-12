@@ -77,7 +77,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **League**: the leagues the trade site lists, with **Refresh**. **or Private League**: type a private league name here; see [Private leagues](/troubleshooting/private-leagues).
 - **Account name**: your trade site account name. Your own listings are marked "You".
 - **Show seller**: "No" (default), "Account name" or "Last character name". Your own listings are marked even when this is "No".
-- **Fill stat values**: ±10 % by default, 0 to 50 %, or **Exact value**. How far the search values may differ from the item's values.
+- **Fill stat values**: ±10 % by default, 0 to 50 %, or **Exact value**. How far the search values may differ from the item's values. Stats that add skill levels always use the exact value.
 - **Primary base currency**: the currency prices are converted to. The choices come from the price data.
 - **Always select "Stock" filter**: off by default.
 - **Show Currency Exchange volume per hour**: "None", "Currency / Hour", "Items / Hour" or "Both" (default).

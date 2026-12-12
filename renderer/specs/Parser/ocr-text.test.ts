@@ -56,6 +56,23 @@ const BOW_STATS = [
   "Adds # to # Lightning Damage",
 ];
 
+// Read by the app's OCR worker from a 1920x1080 GeForce NOW window; the chat
+// lines of other players are left out. The game draws the whole tooltip in
+// small caps, and marks of the background end up around the lines.
+const GAME_WINDOW_TEXT = `Tomb of the Consort
+4 CORRUPTION SHROUD >
+Ne a FUR PLATE
+COFFIN BopDy ARMOUR
+COFFIN Con ARMOUR: 110
+REQUIRES: 10 STRENGTH
++23 TO ARMOUR
+24% INCREASED ARMOUR
+1.5 LIFE REGENERATION PER SECOND
+2 TO 4 PHYSICAL THORNS DAMAGE
+cn 5
+|
+_`;
+
 function parseOcr(ocrText: string) {
   const draft = findItemInOcrText(ocrText);
   expect(draft).toBeDefined();
@@ -86,6 +103,57 @@ describe("OCR item text", () => {
     expect(item.requires).toMatchObject({ level: 51, dex: 103 });
     expect(statRefs(item)).toEqual(BOW_STATS);
     expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("parses a tooltip read in capitals, as the game draws it", () => {
+    const item = parseOcr(RARE_BOW_TOOLTIP.toUpperCase());
+
+    expect(item.rarity).toBe(ItemRarity.Rare);
+    expect(item.info.refName).toBe("Rider Bow");
+    expect(item.weaponPHYSICAL).toBe(48.5);
+    expect(item.weaponAS).toBe(1.2);
+    expect(item.weaponCRIT).toBe(5);
+    expect(item.requires).toMatchObject({ level: 51, dex: 103 });
+    expect(statRefs(item)).toEqual(BOW_STATS);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("parses text read from the game, with stray marks around its lines", () => {
+    const draft = findItemInOcrText(GAME_WINDOW_TEXT)!;
+
+    expect(draft.rarity).toBe(ItemRarity.Rare);
+    expect(draft.text.split("\n")).toEqual([
+      "CORRUPTION SHROUD",
+      "Fur Plate",
+      "COFFIN BopDy ARMOUR",
+      "Armour: 110",
+      "Requires: 10 Strength",
+      "+23 to Armour",
+      "24% increased Armour",
+      "1.5 Life Regeneration per second",
+      "2 to 4 Physical Thorns damage",
+    ]);
+
+    const item = parseOcr(GAME_WINDOW_TEXT);
+    expect(item.info.refName).toBe("Fur Plate");
+    expect(item.armourAR).toBe(110);
+    expect(item.requires).toMatchObject({ str: 10 });
+    expect(statRefs(item)).toEqual([
+      "# Life Regeneration per second",
+      "# to # Physical Thorns damage",
+      "# to Armour",
+      "#% increased Armour",
+    ]);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("keeps a magic item magic when marks surround its name", () => {
+    const draft = findItemInOcrText(
+      ["a | HALE FUR PLATE >", "ARMOUR: 110", "+23 TO MAXIMUM LIFE"].join("\n"),
+    )!;
+
+    expect(draft.rarity).toBe(ItemRarity.Magic);
+    expect(parseOcr(draft.text).info.refName).toBe("Fur Plate");
   });
 
   it("parses text recognized from a captured window", () => {

@@ -70,7 +70,31 @@ export class GameLogWatcher {
     });
   }
 
+  private readsLog = false;
+  private cloudGame = false;
+  private cloudWarned = false;
+
+  /** Whether the game runs on a remote computer (GeForce NOW). */
+  setCloudGame(cloudGame: boolean) {
+    this.cloudGame = cloudGame;
+    this.warnAboutCloudGame();
+  }
+
+  // One line each time both become true, not one per settings save.
+  private warnAboutCloudGame() {
+    const applies = this.readsLog && this.cloudGame;
+    if (applies && !this.cloudWarned) {
+      this.logger.write(
+        "warn [GameLogWatcher] The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.",
+      );
+    }
+    this.cloudWarned = applies;
+  }
+
   async restart(logFile: string, readLog: boolean) {
+    this.readsLog = readLog;
+    this.warnAboutCloudGame();
+
     if (!readLog) {
       this.logger.write("info [GameLogWatcher] disabled");
       // Forget the path, so that turning reading on again with the same path watches again.

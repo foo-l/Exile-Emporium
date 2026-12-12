@@ -100,6 +100,7 @@ let tray: AppTray;
           eventPipe,
         );
         const logGameWindowTarget = (target: GameWindowTarget) => {
+          gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
           if (target.resolution === "detected") {
             const provider = target.cloudProvider ? " through GeForce NOW" : "";
             if (target.gameVersion === "poe1") {

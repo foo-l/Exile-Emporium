@@ -15,6 +15,8 @@ The app reads only the lines the game adds while the app runs. Two lines matter 
 - The zone and its monster level come from the debug line `Generating level N area "ZONE" with seed N`. Towns and hideouts are ignored.
 - Your level comes from the chat line `NAME (CLASS) is now level N`. The app matches this line in its own language, so the app language must be the same as the game language.
 
+**GeForce NOW.** The widget cannot work when you play through GeForce NOW. The game then runs on a remote computer and writes `Client.txt` there, so your computer has no log to read, and the widget has no other source for the area level. With log reading on, the app's log says so: `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.`
+
 What the app keeps from the log:
 
 - By default, nothing. The app reads each new line, updates the widget and discards the line.
@@ -77,6 +79,8 @@ To open, click the "XP" button on the main overlay window.
 This will open the widget at the bottom of the screen, next to the abilities panel in the PoE2 UI. The widget stays on screen when the overlay is closed, until you hide it. The [stopwatch](/features/widgets#stopwatch) follows different rules.
 
 ![XP Widget](/images/XpWidget.png)
+
+The buttons of the widget (hide, edit, move) and its level field take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game.
 
 - Left most number is the current player level
   - This will auto update when leveling up

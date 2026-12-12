@@ -21,6 +21,10 @@ With GeForce NOW, the game runs on a remote computer. When the app presses the c
 
 When the copy fails and OCR is off, the price-check window shows a hint. If the app thinks you play through GeForce NOW, the hint names GeForce NOW.
 
+## What does not work through GeForce NOW
+
+The [XP tracker](/features/xp-tracker) and the [client log](/features/client-log) read the game's log file, `Client.txt`. Through GeForce NOW the game writes that file on the remote computer, so both get no data. With **Allow reading of Client.txt file** on, the app's log says so.
+
 ## How the app finds a GeForce NOW window
 
 The app looks only at window titles. On macOS it reads them only when Screen Recording is already allowed, so finding the window never makes macOS ask for it. A title counts as GeForce NOW when it contains "GeForce NOW", "NVIDIA Games Streaming" or the word "GFN".

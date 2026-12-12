@@ -215,6 +215,8 @@
     "collapse": "Einklappen",
     "empty": "Keine relevanten Werte gefunden",
     "tier": "Stufe {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_base_item": "Basisgegenstand",
     "hide_const_roll": "Wurf ist nicht variabel",
     "hide_ele_dps": "Elementarschaden ist nicht die Haupt-DPS-Quelle",

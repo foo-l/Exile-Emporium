@@ -210,6 +210,8 @@
     "mods_toggle": "Modificadores",
     "empty": "Nenhuma estatística relevante encontrada",
     "tier": "Nível {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "hide_const_roll": "A rolagem não é variável",
     "hide_ele_dps": "O dano elemental não é a principal fonte de DPS",
     "hide_phys_dps": "O dano físico não é a principal fonte de DPS",

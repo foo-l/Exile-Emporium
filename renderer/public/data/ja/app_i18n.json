@@ -199,6 +199,8 @@
     "mods_toggle": "モッズ",
     "empty": "関連するスタットが見つかりませんでした",
     "tier": "ティア {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_pseudo": "疑似",
     "preset_base_item": "ベースアイテム",
     "hide_const_roll": "可変ロールではありません",

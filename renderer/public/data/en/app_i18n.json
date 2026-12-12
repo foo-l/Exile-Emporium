@@ -250,6 +250,8 @@
     "mods_toggle": "Mods",
     "empty": "No relevant stats were found",
     "tier": "Tier {0}",
+    "affix_prefix": "P",
+    "affix_suffix": "S",
     "preset_pseudo": "Pseudo",
     "preset_base_item": "Base item",
     "hide_const_roll": "Roll is not variable",

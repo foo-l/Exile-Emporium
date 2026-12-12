@@ -491,9 +491,11 @@
   },
   "leveling": {
     "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
-    "xp_log_off": "Ative a leitura do Client.txt em Configurações > Geral para acompanhar a experiência",
+    "xp_log_off": "Digite o nível da área ou ative a leitura do Client.txt em Configurações > Geral",
     "exp_tracking": "Rastreador de Experiência",
     "level_input": "Nível do seu personagem",
+    "area_label": "Área",
+    "area_input": "Nível da área. Os níveis 1 a 16 de pedra-guia são níveis de área 65 a 80.",
     "open_settings": "Abrir Configurações > Geral",
     "show_exp": "Mostrar porcentagem de ganho de experiência",
     "exp_tracking_help_tldr": "TLDR: Tente manter 'Over' em 0 ou 1",

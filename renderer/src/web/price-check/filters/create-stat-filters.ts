@@ -28,6 +28,9 @@ import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 
+// Refs are English in every language; all 40 bundled ones are skill levels.
+const SKILL_LEVEL_REF = "# to Level of ";
+
 export interface FiltersCreationContext {
   readonly item: ParsedItem;
   readonly searchInRange: number;
@@ -477,7 +480,8 @@ export function calculatedStatToFilter(
     if (
       (item.rarity === ItemRarity.Magic &&
         (item.isUnmodifiable || !itemIsModifiable(item))) ||
-      stat.ref === "Has # Charm Slot"
+      stat.ref === "Has # Charm Slot" ||
+      stat.ref.includes(SKILL_LEVEL_REF)
     ) {
       percent = 0;
     } else if (

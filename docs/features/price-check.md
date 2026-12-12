@@ -173,6 +173,7 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - Selecting an empty cell will fill it with the default min/max based on your selected stat-fill type, exact or %.
 - You can right click a cell to empty it quickly.
 - When a cell has the number selected (highlighted) the scroll wheel can be used to increment or decrement the value, to allow not having to use the keyboard.
+- Stats that add skill levels, such as "+3 to Level of all Spell Skills", always start at the item's value.
 
 ### Tags
 

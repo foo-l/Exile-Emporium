@@ -229,7 +229,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 46,
+  configVersion: 47,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -871,6 +871,16 @@ export function upgradeConfig(_config: Config): Config {
     config.priceCheckHistory = null;
 
     config.configVersion = 46;
+  }
+  if (config.configVersion < 47) {
+    // the quick value the player picked for each stat, none yet
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).statRollChoices ??= {};
+      }
+    }
+
+    config.configVersion = 47;
   }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);

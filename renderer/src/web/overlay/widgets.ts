@@ -61,6 +61,8 @@ export interface PriceCheckWidget extends Widget {
   savedAugments: {
     [key: string]: Array<string | null>;
   };
+  // the quick value picked per stat ref, oldest first
+  statRollChoices: Record<string, "exact" | "tier">;
 }
 
 export interface StopwatchWidget extends Widget {

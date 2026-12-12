@@ -969,27 +969,25 @@ test("a second image strip added from the menu gets its own uploaded picture, ke
   await expect(uploaded(strips[1])).toHaveJSProperty("naturalWidth", 2);
 });
 
-// bug: both image strips give their file input the id "file", so the label of the second strip opens the first strip's input (WidgetImageStrip.vue 52-62)
-test.fail(
-  "the choose file label of a second image strip being edited adds the picture to that strip",
-  async ({ page }) => {
-    const first = await addTitledStrip(page, "Strip A", { x: 300, y: 700 });
-    const second = await addTitledStrip(page, "Strip B");
+test("the choose file label of a second image strip being edited adds the picture to that strip", async ({
+  page,
+}) => {
+  const first = await addTitledStrip(page, "Strip A", { x: 300, y: 700 });
+  const second = await addTitledStrip(page, "Strip B");
 
-    const chooser = page.waitForEvent("filechooser");
-    await second.locator("label").click();
-    await (
-      await chooser
-    ).setFiles({
-      name: "b.png",
-      mimeType: "image/png",
-      buffer: TWO_PIXEL_PNG,
-    });
+  const chooser = page.waitForEvent("filechooser");
+  await second.locator("label").click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "b.png",
+    mimeType: "image/png",
+    buffer: TWO_PIXEL_PNG,
+  });
 
-    await expect(uploaded(second)).toHaveCount(1);
-    await expect(uploaded(first)).toHaveCount(0);
-  },
-);
+  await expect(uploaded(second)).toHaveCount(1);
+  await expect(uploaded(first)).toHaveCount(0);
+});
 
 test("a widget dragged by its handle stays where it was put after a restart", async ({
   page,

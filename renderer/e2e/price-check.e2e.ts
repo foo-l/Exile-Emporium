@@ -701,37 +701,35 @@ test("Update item data loads the trade data again and offers Retry Item", async 
   expect(loads("stats")).toBe(2);
 });
 
-// bug: Retry Item sits in the stats form and is a submit button, so a click also starts a search
-// (ReloadTradeData.vue line 14 has no type="button"; FiltersBlock.vue line 216 submits to CheckedItem.vue line 14)
-test.fail(
-  "Retry Item checks the item once more without starting a search",
-  async ({ page, host }) => {
-    answerWithBiggerLists(host);
-    host.copyItem(TWO_UNKNOWN_MODIFIERS);
-    await page.getByRole("button", { name: "Update item data" }).click();
-    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+test("Retry Item checks the item once more without starting a search", async ({
+  page,
+  host,
+}) => {
+  answerWithBiggerLists(host);
+  host.copyItem(TWO_UNKNOWN_MODIFIERS);
+  await page.getByRole("button", { name: "Update item data" }).click();
+  await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
 
-    // a stat ticked in the meantime is unticked again, as in a new check
-    const accuracy = page.getByRole("button", {
-      name: "57 to Accuracy Rating",
-    });
-    await accuracy.click();
-    await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
-    await page.getByRole("button", { name: "Retry Item" }).click();
+  // a stat ticked in the meantime is unticked again, as in a new check
+  const accuracy = page.getByRole("button", {
+    name: "57 to Accuracy Rating",
+  });
+  await accuracy.click();
+  await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
+  await page.getByRole("button", { name: "Retry Item" }).click();
 
-    await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
-    await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
-    // the modifiers are still unknown, so the box keeps its answer
-    await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
-    // a copied rare item is not searched before Search is asked for
-    await expect(
-      page.getByRole("button", { name: "Search", exact: true }),
-    ).toBeVisible();
-    expect(host.proxied.filter((request) => request.method === "POST")).toEqual(
-      [],
-    );
-  },
-);
+  await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
+  // the modifiers are still unknown, so the box keeps its answer
+  await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
+  // a copied rare item is not searched before Search is asked for
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeVisible();
+  expect(host.proxied.filter((request) => request.method === "POST")).toEqual(
+    [],
+  );
+});
 
 test("Update item data says when the trade site has no new data", async ({
   page,
@@ -849,4 +847,143 @@ test("the OCR review keeps the text when it still holds no item, and uses the ch
     page.getByRole("button", { name: "57 to Accuracy Rating" }),
   ).toBeVisible();
   await expect(draft).toBeHidden();
+});
+
+// The row of one stat: the innermost block that holds its text button.
+function statRow(page: Page, text: string) {
+  return page
+    .locator('div[class*="filter"]')
+    .filter({ has: page.getByRole("button", { name: text }) })
+    .last();
+}
+const ACCURACY_ROW = "57 to Accuracy Rating";
+
+test("a stat row offers its tier's worst roll and its value", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const row = statRow(page, ACCURACY_ROW);
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("51");
+
+  await row.hover();
+  await expect(
+    row.getByRole("button", { name: "41", exact: true }),
+  ).toBeVisible();
+  await row.getByRole("button", { name: "57", exact: true }).click();
+
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("57");
+  await expect(row.getByRole("button", { name: ACCURACY_ROW })).toContainText(
+    "57",
+  );
+  // the pick checks the row but does not search
+  expect(host.proxied.some((request) => request.method === "POST")).toBe(false);
+
+  // the pointer coming from the filters to Search starts the search
+  await page
+    .getByRole("button", { name: "Search", exact: true })
+    .hover({ force: true });
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  const search = host.proxied.find((request) => request.method === "POST");
+  expect(JSON.stringify(search?.body)).toContain('"min":57');
+});
+
+test("a picked value is remembered and can be forgotten", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  let row = statRow(page, ACCURACY_ROW);
+  await row.hover();
+  const picked = row.getByRole("button", { name: "57", exact: true });
+  await picked.click();
+  // neither the pointer nor the focus stays in the row
+  await picked.blur();
+  await page.mouse.move(0, 0);
+
+  host.copyItem(RARE_BOW);
+  row = statRow(page, ACCURACY_ROW);
+  const lit = row.getByRole("button", { name: "57", exact: true });
+  // the lit value shows without the pointer and says it is remembered
+  await expect(lit).toBeVisible();
+  await expect(lit).toHaveAttribute("aria-pressed", "true");
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("57");
+
+  await lit.click();
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("51");
+  // the value shows while the pointer or the focus is in the row
+  await lit.blur();
+  await page.mouse.move(0, 0);
+
+  host.copyItem(RARE_BOW);
+  row = statRow(page, ACCURACY_ROW);
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("51");
+  await expect(
+    row.getByRole("button", { name: "57", exact: true }),
+  ).toBeHidden();
+});
+
+test("a plain copy offers only the item's value; a level stat offers none", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    RARE_BOW.replace(/^\{.*\}\n/gm, "")
+      .replace(/\(\d+-\d+\)/g, "")
+      .replace(
+        "15% increased Light Radius",
+        "+3 to Level of all Attack Skills",
+      ),
+  );
+  let row = statRow(page, ACCURACY_ROW);
+  await row.hover();
+  await expect(
+    row.getByRole("button", { name: "57", exact: true }),
+  ).toBeVisible();
+  await expect(
+    row.getByRole("button", { name: "41", exact: true }),
+  ).toHaveCount(0);
+
+  row = statRow(page, "3 to Level of all Attack Skills");
+  await row.hover();
+  await expect(row.getByRole("spinbutton").first()).toHaveValue("3");
+  await expect(row.getByRole("button", { name: /^\d+$/ })).toHaveCount(0);
+});
+
+test("settings forget the remembered values", async ({ page, host }) => {
+  host.copyItem(RARE_BOW);
+  const row = statRow(page, ACCURACY_ROW);
+  await row.hover();
+  await row.getByRole("button", { name: "57", exact: true }).click();
+  // closing the price check saves the config, as in the game
+  await page
+    .locator("#price-window")
+    .getByRole("button", { name: "Close" })
+    .click();
+  await expect(page.locator("#price-window")).toBeHidden();
+  await expect
+    .poll(() =>
+      host.received.findLast((e) => e.name === "CLIENT->MAIN::save-config"),
+    )
+    .toBeTruthy();
+  const save = host.received.findLast(
+    (e) => e.name === "CLIENT->MAIN::save-config",
+  );
+  host.config =
+    save?.name === "CLIENT->MAIN::save-config" ? save.payload.contents : null;
+  await host.restart(page);
+
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  const forget = page.getByRole("button", {
+    name: "Forget remembered stat values (1)",
+  });
+  await forget.click();
+  await expect(forget).toBeHidden();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  host.copyItem(RARE_BOW);
+  await expect(
+    statRow(page, ACCURACY_ROW).getByRole("spinbutton").first(),
+  ).toHaveValue("51");
 });

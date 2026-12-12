@@ -87,6 +87,9 @@ class HostTransport {
 
   async getConfig(): Promise<string | null> {
     const response = await fetch("/config");
+    if (!response.ok) {
+      throw new Error(`/config answered with status ${response.status}`);
+    }
     const config = (await response.json()) as HostState;
     // TODO: refactor this
     this.version.value = config.version;

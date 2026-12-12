@@ -4,7 +4,7 @@ import * as I18n from "./web/i18n";
 import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";
 import { Host } from "./web/background/IPC";
-(async function () {
+async function start() {
   await initConfig();
   // the language comes from the config; the two do not depend on each other
   const [i18nPlugin] = await Promise.all([
@@ -29,4 +29,14 @@ import { Host } from "./web/background/IPC";
     app.config.performance = true;
     console.error("DEV MODE");
   }
-})();
+}
+
+start().catch((error: unknown) => {
+  // plain English with inline styles: the language is in the config, and the config or the language files may be what failed
+  const app = document.getElementById("app")!;
+  app.style.cssText =
+    "margin:1rem;padding:1rem;max-width:32rem;height:fit-content;border-radius:0.25rem;background:#111827;color:#f3f4f6;font:14px sans-serif";
+  app.textContent =
+    "Exile Emporium could not start. Restart the app. If this message stays, report it with this detail: " +
+    (error instanceof Error ? error.message : String(error));
+});

@@ -314,6 +314,7 @@ export default defineComponent({
         defaultCurrency: null,
         listingType: "securable",
         savedAugments: {},
+        statRollChoices: {},
       };
     },
   } satisfies WidgetSpec,

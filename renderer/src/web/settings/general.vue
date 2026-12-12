@@ -174,16 +174,57 @@
         t(":alpha_beta_coe")
       }}</ui-checkbox>
     </div>
+    <div class="mb-4 border-b border-gray-700" />
+    <div class="mb-2 text-lg">{{ t(":section_settings_text") }}</div>
+    <div class="mb-2 italic text-gray-500">{{ t(":settings_text_hint") }}</div>
+    <textarea
+      ref="settingsTextEl"
+      v-model="settingsText"
+      rows="8"
+      spellcheck="false"
+      :aria-label="t(':section_settings_text')"
+      class="mb-2 block min-h-24 w-full rounded bg-gray-900 p-2 font-mono"
+    />
+    <div class="mb-2 flex flex-wrap gap-2">
+      <button class="btn" @click="exportSettings">
+        {{ t(":settings_text_export") }}
+      </button>
+      <button class="btn" :disabled="!settingsText" @click="copy(settingsText)">
+        <i :class="copied ? 'fas fa-check' : 'fas fa-copy'" />
+        {{ t(":settings_text_copy") }}
+      </button>
+      <button
+        class="btn"
+        :disabled="!settingsText.trim()"
+        @click="importSettings"
+      >
+        {{ t(":settings_text_import") }}
+      </button>
+    </div>
+    <div
+      v-if="importStatus"
+      :class="
+        importStatus === 'loaded' ? 'italic text-gray-500' : 'text-red-500'
+      "
+    >
+      {{ t(`:settings_text_${importStatus}`) }}
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, ref, watch } from "vue";
+import { defineComponent, computed, nextTick, ref, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configModelValue, configProp } from "./utils";
 import { AppConfig } from "@/web/Config";
+import {
+  ConfigTextError,
+  configFromText,
+  configToText,
+} from "@/web/ConfigText";
+import { useCopyFeedback } from "./copy-feedback";
 import { FONT_SIZE, clampFontSize } from "@ipc/FontSize";
 import {
   CLIPBOARD_READ_DELAY,
@@ -232,8 +273,44 @@ export default defineComponent({
       { immediate: true },
     );
 
+    const settingsText = ref("");
+    const settingsTextEl = ref<HTMLTextAreaElement | null>(null);
+    // "loaded", or the reason of a refusal; the key of its line is settings_text_<status>
+    const importStatus = ref<
+      "loaded" | "invalid" | "newer" | "too_long" | null
+    >(null);
+    const { copied, copy } = useCopyFeedback();
+
     return {
       t,
+      settingsText,
+      settingsTextEl,
+      importStatus,
+      copied,
+      copy,
+      async exportSettings() {
+        settingsText.value = configToText(props.config);
+        importStatus.value = null;
+        await nextTick();
+        settingsTextEl.value?.select();
+      },
+      importSettings() {
+        try {
+          // only this window's copy changes: nothing is saved before Save
+          const imported = configFromText(settingsText.value, props.config);
+          Object.assign(props.config, imported);
+          // these two follow the alphas of the text, not the ones of the saved config
+          libraryAlpha.value =
+            imported.enableAlphas && imported.alphas.includes("library");
+          betaCoeAlpha.value =
+            imported.enableAlphas && imported.alphas.includes("beta-coe");
+          importStatus.value = "loaded";
+        } catch (error) {
+          if (!(error instanceof ConfigTextError)) throw error;
+          importStatus.value =
+            error.reason === "too-long" ? "too_long" : error.reason;
+        }
+      },
       FONT_SIZE,
       fontSize: computed(() => props.config.fontSize),
       setFontSize(e: Event) {

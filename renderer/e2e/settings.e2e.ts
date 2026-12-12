@@ -395,3 +395,219 @@ test("the Help page steps through the tips and leaves out the dropped ones", asy
     await expect(header).toHaveText(`Tip #${number}`);
   }
 });
+
+test.describe("the settings as text", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+  const LOCAL_FIELDS = [
+    "clientLog",
+    "gameConfig",
+    "accountName",
+    "windowTitle",
+    "logKeys",
+    "screenOcrEnabled",
+    "readClientLog",
+  ];
+  const ALWAYS_CLOSE = "Always fully close the overlay instead of hiding it";
+  const saves = (host: FakeHost) =>
+    host.received.filter((e) => e.name === "CLIENT->MAIN::save-config").length;
+
+  // the text box of the General page (the menu has another one)
+  const box = (page: Page) => page.locator("textarea[rows='8']");
+  // a button with an icon has the glyph in its name: exact would not find it
+  const button = (page: Page, name: string) =>
+    page.getByRole("button", { name, exact: name !== "Copy" });
+
+  test("Export fills the box with text that parses, has no local field and is selected", async ({
+    page,
+  }) => {
+    await openGeneralSettings(page);
+    await expect(box(page)).toHaveAttribute("aria-label", "Settings as text");
+    await expect(button(page, "Copy")).toBeDisabled();
+    await expect(button(page, "Import")).toBeDisabled();
+    await button(page, "Export").click();
+
+    const exported = JSON.parse(await box(page).inputValue());
+    expect(exported.configVersion).toEqual(expect.any(Number));
+    for (const field of LOCAL_FIELDS)
+      expect(exported).not.toHaveProperty(field);
+    const selection = await box(page).evaluate((el) => {
+      const area = el as HTMLTextAreaElement;
+      return [area.selectionStart, area.selectionEnd, area.value.length];
+    });
+    expect(selection).toEqual([0, selection[2], selection[2]]);
+  });
+
+  test("Copy puts the box on the clipboard and shows the check mark", async ({
+    page,
+  }) => {
+    await openGeneralSettings(page);
+    await button(page, "Export").click();
+    const copy = button(page, "Copy");
+    await copy.click();
+    await expect(copy.locator("i.fa-check")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await box(page).inputValue(),
+    );
+  });
+
+  test("Import changes the window's copy only: an unsaved change, nothing sent until Save", async ({
+    page,
+    host,
+  }) => {
+    await openGeneralSettings(page);
+    const closeBox = page.getByRole("checkbox", { name: ALWAYS_CLOSE });
+    await expect(closeBox).not.toBeChecked();
+    await button(page, "Export").click();
+    const edited = JSON.parse(await box(page).inputValue());
+    edited.overlayAlwaysClose = true;
+    await box(page).fill(JSON.stringify(edited));
+    const savesBefore = saves(host);
+    const hostConfigsBefore = host.received.filter(
+      (e) => e.name === "CLIENT->MAIN::update-host-config",
+    ).length;
+
+    await button(page, "Import").click();
+    await expect(closeBox).toBeChecked();
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await expect(
+      page.getByText("The settings were loaded into this window."),
+    ).toBeVisible();
+    expect(saves(host)).toBe(savesBefore);
+    expect(
+      host.received.filter(
+        (e) => e.name === "CLIENT->MAIN::update-host-config",
+      ),
+    ).toHaveLength(hostConfigsBefore);
+
+    // Cancel drops it
+    await button(page, "Cancel").click();
+    await openGeneralSettings(page);
+    await expect(closeBox).not.toBeChecked();
+    expect(saves(host)).toBe(savesBefore);
+
+    // Save keeps it
+    await button(page, "Export").click();
+    await box(page).fill(JSON.stringify(edited));
+    await button(page, "Import").click();
+    await button(page, "Save").click();
+    await expect
+      .poll(() => {
+        const saved = lastPayload(host, "CLIENT->MAIN::save-config");
+        return saved && JSON.parse(saved.contents as string).overlayAlwaysClose;
+      })
+      .toBe(true);
+  });
+
+  test("an import leaves the local fields of the computer as they are", async ({
+    page,
+    host,
+  }) => {
+    await openGeneralSettings(page);
+    await button(page, "Export").click();
+    const edited = JSON.parse(await box(page).inputValue());
+    Object.assign(edited, {
+      clientLog: "/theirs/Client.txt",
+      windowTitle: "Theirs",
+      screenOcrEnabled: true,
+      readClientLog: true,
+    });
+    await box(page).fill(JSON.stringify(edited));
+    await button(page, "Import").click();
+    await expect(
+      page.getByText("The settings were loaded into this window."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: OCR_TOGGLE }),
+    ).not.toBeChecked();
+    await expect(page.getByPlaceholder("Client.txt")).toHaveValue("");
+    await button(page, "Save").click();
+    await expect
+      .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
+      .toMatchObject({ screenOcrEnabled: false, readClientLog: false });
+  });
+
+  test.describe("a text that is refused", () => {
+    const REFUSALS = [
+      ["not JSON", "this is not settings", "This is not valid settings text."],
+      [
+        "from a newer version",
+        JSON.stringify({ configVersion: 100000 }),
+        "This text comes from a newer version of the app.",
+      ],
+      ["too long", "x".repeat(1_000_001), "This text is too long."],
+    ];
+    for (const [name, text, line] of REFUSALS) {
+      test(`${name} shows its reason and changes nothing`, async ({
+        page,
+        host,
+      }) => {
+        await openGeneralSettings(page);
+        const savesBefore = saves(host);
+        await box(page).fill(text);
+        await button(page, "Import").click();
+        const reason = page.getByText(line);
+        await expect(reason).toBeVisible();
+        await expect(reason).toHaveClass(/text-red-500/);
+        await expect(page.getByText("Unsaved changes")).toBeHidden();
+        expect(saves(host)).toBe(savesBefore);
+      });
+    }
+  });
+
+  const LANGUAGES = [
+    ["de", "Exportieren", "Kopieren", "Importieren"],
+    ["ru", "Экспорт", "Копировать", "Импорт"],
+    ["th", "ส่งออก", "คัดลอก", "นำเข้า"],
+  ];
+  for (const [language, ...names] of LANGUAGES) {
+    test(`the section fits the window in ${language}: no cut-off button, one row`, async ({
+      page,
+    }) => {
+      await openGeneralSettings(page);
+      await page
+        .locator('select:has(option[value="en"]) >> nth=0')
+        .selectOption(language);
+      const [exportButton, copyButton, importButton] = names.map((name) =>
+        page.getByRole("button", { name }),
+      );
+      await expect(exportButton).toBeVisible();
+      await box(page).scrollIntoViewIfNeeded();
+      await exportButton.click();
+      await importButton.click();
+      // the longest line: the success line of the language
+      await expect(
+        page.locator("div.text-gray-500.italic").last(),
+      ).toBeVisible();
+
+      const rects = await Promise.all(
+        [box(page), exportButton, copyButton, importButton].map((l) =>
+          l.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+            };
+          }),
+        ),
+      );
+      const [area, ...buttons] = rects;
+      for (const r of buttons) {
+        expect(r.right).toBeLessThanOrEqual(area.right + 1);
+        expect(r.left).toBeGreaterThanOrEqual(area.left - 1);
+        // the row does not wrap
+        expect(r.top).toBeCloseTo(buttons[0].top, 0);
+      }
+      // the buttons do not overlap
+      expect(buttons[0].right).toBeLessThanOrEqual(buttons[1].left);
+      expect(buttons[1].right).toBeLessThanOrEqual(buttons[2].left);
+      // the text of every button fits inside it
+      for (const l of [exportButton, copyButton, importButton]) {
+        const fits = await l.evaluate((el) => el.scrollWidth <= el.clientWidth);
+        expect(fits).toBe(true);
+      }
+    });
+  }
+});

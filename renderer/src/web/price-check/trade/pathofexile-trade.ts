@@ -360,6 +360,7 @@ interface TradeRequest {
           alternate_art?: FilterBoolean;
           area_level?: FilterRange;
           corrupted?: FilterBoolean;
+          twice_corrupted?: FilterBoolean;
           gem_level?: FilterRange;
           gem_sockets?: FilterRange;
           identified?: FilterBoolean;

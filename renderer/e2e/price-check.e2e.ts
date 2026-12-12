@@ -1,5 +1,11 @@
 import { test, expect, PRICE_OVERVIEW } from "./fake-host";
-import { ALCHEMY_STACK, GERMAN_ITEM, OCR_WINDOW_TEXT, RARE_BOW } from "./items";
+import {
+  ALCHEMY_STACK,
+  GERMAN_ITEM,
+  OCR_WINDOW_TEXT,
+  RARE_BOW,
+  UNREVEALED_JEWEL,
+} from "./items";
 
 test("price check of a rare item searches the trade site and lists the results", async ({
   page,
@@ -517,5 +523,37 @@ test.describe("in the overlay window", () => {
     await expect(page.getByLabel("Recognized text")).toBeVisible();
     await expect.poll(focusRequests).toBe(1);
     expect(tracked()).toBe(1);
+  });
+});
+
+test("unrevealed modifiers are searched by their count", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(UNREVEALED_JEWEL);
+
+  await expect(
+    page.getByRole("button", { name: "Unrevealed Modifiers", exact: true }),
+  ).toBeVisible();
+
+  // a unique is searched at once, without a click on Search
+  await expect
+    .poll(() => host.proxied.some((request) => request.method === "POST"))
+    .toBe(true);
+  const search = host.proxied.find((request) => request.method === "POST");
+  expect(search?.body).toMatchObject({
+    query: {
+      filters: { misc_filters: { filters: { veiled: { option: "true" } } } },
+      stats: [
+        {
+          filters: expect.arrayContaining([
+            expect.objectContaining({
+              id: "pseudo.pseudo_number_of_unrevealed_mods",
+              value: { min: 4 },
+            }),
+          ]),
+        },
+      ],
+    },
   });
 });

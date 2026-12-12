@@ -71,7 +71,7 @@ export function useBulkApi() {
 
   function setError(err: Error) {
     error.value = err.message;
-    if (err instanceof RateLimitWaitError) rateLimitWait.value = err;
+    rateLimitWait.value = err instanceof RateLimitWaitError ? err : null;
   }
 
   function getResultsByHave(

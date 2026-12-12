@@ -327,7 +327,7 @@
   "trade_result": {
     "error": "Échec de la requête au site de commerce",
     "wait_title": "Limite de recherches atteinte",
-    "wait_reason": "Le site de commerce limite le nombre de recherches possibles. L'application attend pour ne pas dépasser cette limite.",
+    "wait_reason": "Le site de commerce limite le nombre de recherches possibles.",
     "wait_countdown": "Vous pourrez chercher à nouveau dans {0} s",
     "wait_ready": "Vous pouvez chercher à nouveau.",
     "rate_limiting": "Limitation de débit",

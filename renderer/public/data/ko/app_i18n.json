@@ -286,7 +286,7 @@
   "trade_result": {
     "error": "거래소 응답 실패",
     "wait_title": "검색 제한에 도달했습니다",
-    "wait_reason": "거래소는 검색 횟수를 제한합니다. 앱은 이 제한을 넘지 않도록 기다립니다.",
+    "wait_reason": "거래소는 검색 횟수를 제한합니다.",
     "wait_countdown": "{0}초 후 다시 검색할 수 있습니다",
     "wait_ready": "다시 검색할 수 있습니다.",
     "rate_limiting": "검색 제한",

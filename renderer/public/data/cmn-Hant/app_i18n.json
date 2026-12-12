@@ -322,7 +322,7 @@
   "trade_result": {
     "error": "交易網站請求失敗",
     "wait_title": "已達搜尋上限",
-    "wait_reason": "交易網站限制可搜尋的次數。應用程式會等待，以免超過此限制。",
+    "wait_reason": "交易網站限制可搜尋的次數。",
     "wait_countdown": "{0} 秒後可再次搜尋",
     "wait_ready": "現在可再次搜尋。",
     "rate_limiting": "速率限制",

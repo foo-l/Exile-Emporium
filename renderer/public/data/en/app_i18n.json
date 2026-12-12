@@ -403,7 +403,7 @@
   "trade_result": {
     "error": "Trade site request failed",
     "wait_title": "Search limit reached",
-    "wait_reason": "The trade site limits how many searches can be made. The app waits so it does not break that limit.",
+    "wait_reason": "The trade site limits how many searches can be made.",
     "wait_countdown": "You can search again in {0} s",
     "wait_ready": "You can search again now.",
     "rate_limiting": "Rate limiting",

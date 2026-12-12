@@ -312,7 +312,7 @@
   "trade_result": {
     "error": "Erro na solicitação do site de comércio",
     "wait_title": "Limite de buscas atingido",
-    "wait_reason": "O site de comércio limita quantas buscas podem ser feitas. O app espera para não ultrapassar esse limite.",
+    "wait_reason": "O site de comércio limita quantas buscas podem ser feitas.",
     "wait_countdown": "Você poderá buscar de novo em {0} s",
     "wait_ready": "Você já pode buscar de novo.",
     "rate_limiting": "Limitação de taxa",

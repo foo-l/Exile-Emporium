@@ -322,7 +322,7 @@
   "trade_result": {
     "error": "Anfrage an die Handelsseite fehlgeschlagen",
     "wait_title": "Suchlimit erreicht",
-    "wait_reason": "Die Handelsseite begrenzt, wie viele Suchen möglich sind. Die App wartet, damit dieses Limit nicht überschritten wird.",
+    "wait_reason": "Die Handelsseite begrenzt, wie viele Suchen möglich sind.",
     "wait_countdown": "Du kannst in {0} s erneut suchen",
     "wait_ready": "Du kannst jetzt erneut suchen.",
     "rate_limiting": "Ratenlimit",

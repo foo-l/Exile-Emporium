@@ -25,9 +25,9 @@ test("screen OCR stays off until it is enabled and saved in settings", async ({
   await expect(page.getByText("OCR language")).toBeHidden();
   await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
   await expect(page.getByText("OCR language")).toBeVisible();
+  // Save writes the config file itself, without waiting for the overlay to
+  // lose focus to the game
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  // the config file is written when the overlay loses focus to the game
-  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
 
   await expect
     .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))

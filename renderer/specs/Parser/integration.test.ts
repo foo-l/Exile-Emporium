@@ -121,3 +121,45 @@ describe("Parse Stat Groups", () => {
     });
   });
 });
+
+describe("Item text in another game language", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it.each([
+    ["Deutsch", "Gegenstandsklasse: Ringe\nSeltenheit: Selten"],
+    ["ไทย", "ชนิดไอเทม: แหวน\nความหายาก: แรร์"],
+  ])("names %s as the language of the copied text", (lang, header) => {
+    const item = parseClipboard(
+      `${header}\nName\nBase\n--------\nItem Level: 80\n`,
+    );
+
+    expect(item._unsafeUnwrapErr()).toBe(`item.wrong_language|${lang}|English`);
+  });
+});
+
+describe("Quality of items without their own quality parser", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  // The flask parser reads "Quality: " from every section it sees, so items
+  // such as relics get their quality there.
+  it("parses a relic's quality", () => {
+    const item = parseClipboard(`Item Class: Relics
+Rarity: Magic
+Amphora Relic of Fortune
+--------
+Quality: +20% (augmented)
+--------
+Item Level: 80
+--------
+10% increased Honour restored
+`);
+
+    expect(item._unsafeUnwrap().quality).toBe(20);
+  });
+});

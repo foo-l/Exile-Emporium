@@ -81,6 +81,22 @@ describe("useLeagues", () => {
     expect(leagueRequests()).toEqual([url]);
   });
 
+  it("loads the list again from the new trade site when the language changes", async () => {
+    const { leagues, AppConfig } = await start(
+      { language: "en" },
+      reply(LIVE),
+      reply(LIVE),
+    );
+    await leagues.load();
+
+    AppConfig().language = "ru";
+    await vi.waitFor(() => expect(leagueRequests()).toHaveLength(2));
+
+    expect(leagueRequests()[1]).toBe(
+      "ru.pathofexile.com/api/trade2/data/leagues",
+    );
+  });
+
   it("has no selectedId until the list loads", async () => {
     const { leagues } = await start({ leagueId: "Hardcore" }, reply(LIVE));
     expect(leagues.selectedId.value).toBeUndefined();

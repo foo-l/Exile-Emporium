@@ -78,6 +78,46 @@ describe("useBulkApi", () => {
     expect(listed.map((r) => r.exchangeAmount)).toEqual([2]);
   });
 
+  it("keeps the latest search's results when an earlier one fails late", async () => {
+    let answerFirst!: (response: Response) => void;
+    proxy()
+      .mockReturnValueOnce(new Promise((resolve) => (answerFirst = resolve)))
+      .mockResolvedValueOnce(exchangeResponse([["divine", 2]]));
+    const { search, result, error } = useBulkApi();
+
+    const first = search(currency("Orb of Alchemy", "alch"), filters);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await search(currency("Chaos Orb", "chaos"), filters);
+    answerFirst(
+      jsonResponse({ error: { code: 2, message: "Invalid query" } }, 400),
+    );
+    await first;
+
+    expect(error.value).toBeNull();
+    expect(result.value).not.toBeNull();
+  });
+
+  it("ignores a failed deferred tab of an earlier search", async () => {
+    proxy()
+      .mockResolvedValueOnce(exchangeResponse([["divine", 1]], 150))
+      .mockResolvedValueOnce(exchangeResponse([["divine", 2]]))
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 2, message: "Invalid query" } }, 400),
+      );
+    const { search, result, error } = useBulkApi();
+    await search(currency("Orb of Alchemy", "alch"), filters);
+    const oldTabs = result.value!;
+    await vi.advanceTimersByTimeAsync(5_000);
+    await search(currency("Chaos Orb", "chaos"), filters);
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(oldTabs.xchgExalted.listedLazy.value).toEqual([]);
+    await vi.waitFor(() => expect(proxy()).toHaveBeenCalledTimes(3));
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(error.value).toBeNull();
+  });
+
   it("shows the trade site's error and no result", async () => {
     proxy().mockResolvedValueOnce(
       jsonResponse({ error: { code: 2, message: "Invalid query" } }, 400),

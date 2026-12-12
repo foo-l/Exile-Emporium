@@ -42,7 +42,7 @@
         </button>
       </transition-group>
       <UiTimeout
-        v-if="!showSearch"
+        v-if="!showSearch && !config.wmFlags.includes('invisible-on-blur')"
         ref="showTimeout"
         @timeout="makeInvisible"
         class="self-center"
@@ -247,7 +247,7 @@ function fuzzyFindHeistGem(badStr: string) {
     ["Phantasmal", _$.QUALITY_PHANTASMAL.toString().slice(2, -2)],
   ];
 
-  let bestMatch: { name: string; altQuality: string };
+  let bestMatch: { name: string; altQuality: string } | undefined;
   let minDist = Infinity;
   for (const name of GEM_NS_NAMES()) {
     for (const [altQuality, reStr] of qualities) {
@@ -264,7 +264,7 @@ function fuzzyFindHeistGem(badStr: string) {
       }
     }
   }
-  return bestMatch!;
+  return bestMatch;
 }
 </script>
 
@@ -312,9 +312,9 @@ Host.onEvent("MAIN->CLIENT::ocr-text", (e) => {
 
   for (const para of e.paragraphs) {
     const res = fuzzyFindHeistGem(para);
-    selectItem(ITEM_BY_TRANSLATED("GEM", res.name)![0], {
-      withTimeout: true,
-    });
+    const gem = res && ITEM_BY_TRANSLATED("GEM", res.name)?.[0];
+    if (!gem) continue;
+    selectItem(gem, { withTimeout: true });
   }
 });
 

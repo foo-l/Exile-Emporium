@@ -202,7 +202,7 @@ describe("local server", () => {
     const { first } = await connect("/events", { cookie: true });
     expect(first).toEqual({
       name: "MAIN->CLIENT::log-entry",
-      payload: { message: logger.history },
+      payload: { message: logger.history, replace: true },
     });
     expect(logger.history).toContain("info [test] before the client");
   });

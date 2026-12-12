@@ -112,7 +112,8 @@ vi.mock("@/web/background/IPC", () => ({
       return global.fetch(url, init);
     }),
     onEvent: vi.fn(() => new AbortController()),
-    sendEvent: vi.fn(),
+    sendEvent: vi.fn(() => true),
+    onReconnect: vi.fn(),
     getConfig: vi.fn(async () => null),
     importFile: vi.fn(async (file: File) => file.name),
     logs: { value: "" },

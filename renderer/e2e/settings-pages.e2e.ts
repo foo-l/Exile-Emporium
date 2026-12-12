@@ -200,7 +200,8 @@ test("keys set on the Item info page are registered with the host, and the Engli
   await expect(page.getByText("Gegenstand im Wiki öffnen")).toBeVisible();
   await expect(page.getByText("Open base item on Craft of Exile")).toBeHidden();
   await expect(page.getByText("Open item in FilterBlade.xyz")).toBeHidden();
-  await page.locator("select:has(option[value='both'])").selectOption("both");
+  // the default is "both", so choose the other one
+  await page.locator("select:has(option[value='both'])").selectOption("price");
   await page.getByRole("button", SAVE).click();
 
   await expect
@@ -212,7 +213,7 @@ test("keys set on the Item info page are registered with the host, and the Engli
       return widgets.find((widget) => widget.wmType === "item-check")
         ?.samePricedType;
     })
-    .toBe("both");
+    .toBe("price");
 });
 
 test("turning on Client.txt reading sends the path, and turning it off takes the XP tracker out of the menu", async ({
@@ -340,14 +341,12 @@ test("the stat range set in the price check settings is used for the search", as
     .poll(() => savedPriceCheck(host))
     .toMatchObject({ searchStatRange: 20 });
 
-  // a value above 50 is refused: the saved range stays
+  // a value above 50 is refused: the range stays 20
   await openSettings(page, "Price check");
   await range.fill("99");
   await page.getByRole("button", SAVE).click();
-  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-  await expect
-    .poll(() => savedPriceCheck(host))
-    .toMatchObject({ searchStatRange: 20 });
+  await openSettings(page, "Price check");
+  await expect(range).toHaveValue("20");
 });
 
 // a second test: the app allows one search in 5 s, so each search needs its own page
@@ -437,6 +436,7 @@ test("the settings x closes without saving and Quit asks the host to quit", asyn
 
 test("turning on the Library feature puts its widget in the menu", async ({
   page,
+  host,
 }) => {
   const library = page.locator("button:has(i.fa-book)");
   await expect(library).toBeHidden();
@@ -463,4 +463,17 @@ test("turning on the Library feature puts its widget in the menu", async ({
   await page.getByRole("checkbox", { name: "Item Data Collection" }).click();
   await page.getByRole("button", SAVE).click();
   await expect(library).toBeHidden();
+  // the menu lists only closed widgets, so the button alone does not show it was taken out
+  await expect
+    .poll(() => {
+      const saved = lastPayload(host, "CLIENT->MAIN::save-config");
+      const widgets: Array<Record<string, unknown>> = JSON.parse(
+        saved.contents as string,
+      ).widgets;
+      return widgets.find((saved) => saved.wmType === "library");
+    })
+    .toMatchObject({
+      wmWants: "hide",
+      wmFlags: expect.arrayContaining(["menu::skip"]),
+    });
 });

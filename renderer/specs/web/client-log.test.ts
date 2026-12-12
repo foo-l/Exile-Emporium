@@ -1225,3 +1225,20 @@ describe("local performance tests", () => {
     }
   });
 });
+
+describe("whether a character is in the game", () => {
+  const LOGIN =
+    "2025/12/12 12:05:32 1001126500 4f3e4ba7 [INFO Client 1157464] Connected to tor.login.pathofexile2.com in 0ms.";
+  const AREA =
+    '2025/12/12 13:01:30 1004484500 2caa22da [DEBUG Client 1157464] Generating level 1 area "G1_1" with seed 3424458294';
+
+  it("is false at the login server and true again in an area", () => {
+    const log = useClientLog();
+    log.handleLine(AREA);
+    expect(log.inGame.value).toBe(true);
+    log.handleLine(LOGIN);
+    expect(log.inGame.value).toBe(false);
+    log.handleLine(AREA);
+    expect(log.inGame.value).toBe(true);
+  });
+});

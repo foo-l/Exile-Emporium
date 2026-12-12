@@ -17,6 +17,8 @@ export const useClientLog = createGlobalState(() => {
   const playerLevel = shallowRef<number>(1);
   const areaLevelTyped = shallowRef<boolean>(false);
   const lastCharacter = shallowRef<string>("");
+  // true until the log shows the login server: the app may start mid-game
+  const inGame = shallowRef<boolean>(true);
   let gameStartMillis = 0;
   let logParseVersion = 0; // UPDATE ME IF GAME LOG FORMAT CHANGES, so the default is correct for current game version
 
@@ -27,6 +29,10 @@ export const useClientLog = createGlobalState(() => {
     if (!wholeLineMatch) return;
     const { text, datetime, millis } = wholeLineMatch.groups!;
     const millisNum = Number.parseInt(millis, 10);
+    // the game start, the character selection and a disconnect all go through the login server
+    if (/^(Async connecting|Connected) to \S*login\./.test(text)) {
+      inGame.value = false;
+    }
 
     const data = parseClientLogText(text, datetime, millisNum, logParseVersion);
     updateRefsFromData(data);
@@ -52,6 +58,7 @@ export const useClientLog = createGlobalState(() => {
     if (data.type === ClientLogInfoType.GameStart) {
       gameStartMillis = data.ms;
     } else if (data.type === ClientLogInfoType.LoadZone) {
+      inGame.value = true;
       // ignore town/hideout for purpose of level tracking
       if (!(data.zone.includes("town") || data.zone.includes("hideout"))) {
         if (data.zone === "g1_1") {
@@ -99,6 +106,7 @@ export const useClientLog = createGlobalState(() => {
     areaLevel: readonly(areaLevel),
     zoneName: readonly(zoneName),
     areaLevelTyped: readonly(areaLevelTyped),
+    inGame: readonly(inGame),
     setPlayerLevel,
     setAreaLevel,
     testOnlyResetGameMillis,

@@ -5,7 +5,9 @@
       :style="widgetPosition"
     >
       <slot :isEditing="isEditing" :isMoving="isMoving" />
+      <!-- while the game has the focus a click goes to the game -->
       <div
+        v-if="overlayActive"
         class="absolute px-1"
         :style="actionsPosition"
         style="background: rgba(0, 0, 0, 0.01)"
@@ -294,6 +296,7 @@ export default defineComponent({
 
     return {
       t,
+      overlayActive: wm.active,
       moverPosition,
       widgetPosition,
       actionsPosition,

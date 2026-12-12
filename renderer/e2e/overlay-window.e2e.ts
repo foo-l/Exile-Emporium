@@ -302,3 +302,47 @@ test("a config saved by another window is applied whole: an open price check is 
   ).toBeAttached();
   await expect(page.locator("#price-window")).toBeHidden();
 });
+
+test.describe("the XP tracker in the overlay window", () => {
+  test.use({ userAgent: ELECTRON_AGENT });
+
+  test("its hotkey shows and hides it, and its buttons show only while the overlay is open", async ({
+    page,
+    host,
+  }) => {
+    const area = page.getByRole("spinbutton", { name: /^Area level\./ });
+    const move = page.getByRole("button", { name: "move", exact: true });
+    const menu = page.getByPlaceholder(/^Paste the item text here/);
+    const hotkey = () =>
+      host.emit({
+        name: "MAIN->CLIENT::widget-action",
+        payload: { target: "experience-tracker" },
+      });
+    const focus = (overlay: boolean) =>
+      host.emit({
+        name: "MAIN->OVERLAY::focus-change",
+        payload: { overlay, game: !overlay, usingHotkey: false },
+      });
+    focus(true);
+    await expect(menu).toBeVisible();
+    await expect(area).toBeHidden();
+
+    hotkey();
+    await expect(area).toBeVisible();
+    await area.hover();
+    await expect(move).toBeVisible();
+
+    // the game has the focus: a click would go to the game, so no buttons
+    focus(false);
+    await expect(menu).toBeHidden();
+    await expect(area).toBeVisible();
+    await area.hover();
+    await expect(move).toBeHidden();
+
+    // the hotkey works without the overlay
+    hotkey();
+    await expect(area).toBeHidden();
+    hotkey();
+    await expect(area).toBeVisible();
+  });
+});

@@ -25,8 +25,8 @@ On this page:
 - [The game and the app use different languages](#the-game-and-the-app-use-different-languages)
 - [Not recognized modifier](#not-recognized-modifier)
 - [No new data found](#no-new-data-found)
-- [Item text could not be copied](#item-text-could-not-be-copied)
-- [GeForce NOW may not copy item text back to this device](#geforce-now-may-not-copy-item-text-back-to-this-device)
+- [No item text was copied](#no-item-text-was-copied)
+- [GeForce NOW may not copy item text to this computer](#geforce-now-may-not-copy-item-text-to-this-computer)
 - [Messages from the experimental OCR fallback](#messages-from-the-experimental-ocr-fallback)
 - [Error while checking for updates](#error-while-checking-for-updates)
 - [Accessibility permission required (macOS)](#accessibility-permission-required-macos)
@@ -78,19 +78,19 @@ A modifier line in the price check has an orange warning sign and the text "Not 
 
 When the download itself fails, the app shows "Loading fallback data failed, try again later" instead. Check that the trade site opens in your browser, then try again later.
 
-## Item text could not be copied
+## No item text was copied
 
-> Item text could not be copied. You can enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey.
+> No item text was copied. Point at an item and press again. If it keeps failing, turn on "Experimental screen OCR fallback" in Settings > General, then press the same hotkey again.
 
-On macOS the message adds "macOS may ask you to allow Screen Recording." On Linux it adds "Linux capture depends on your desktop session and may require screen-capture permission."
+On macOS the message adds "macOS may ask you to allow Screen Recording." On Linux it adds "Linux capture depends on your desktop session and may need screen-capture permission." The message has a **Settings** button that opens the General page. The button only opens the settings; it does not turn OCR on.
 
 **Cause:** the price-check hotkey sent the copy keys, but the clipboard held no item text when the app read it. The log has a line `No item text found ... after the copy keys`.
 
 **Fix:** follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). Turning on the [OCR fallback](/features/ocr) is optional. It is experimental and off by default.
 
-## GeForce NOW may not copy item text back to this device
+## GeForce NOW may not copy item text to this computer
 
-> GeForce NOW may not copy item text back to this device. Enable the experimental screen OCR fallback in Settings → General, then retry with the same hotkey. Detection checks the configured title and available host window titles; some setups may not be identifiable.
+> GeForce NOW may not copy item text to this computer. Turn on "Experimental screen OCR fallback" in Settings > General, then press the same hotkey again.
 
 **Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW" or the word "GFN". Another window with such a title also triggers this message.
 
@@ -100,7 +100,7 @@ On macOS the message adds "macOS may ask you to allow Screen Recording." On Linu
 
 These appear only when **Experimental screen OCR fallback** is on in **General**. See the [OCR guide](/features/ocr).
 
-> Item text could not be copied. Press the same hotkey again within 15 seconds to read the item from the screen with experimental OCR.
+> No item text was copied. Press the same hotkey again within 15 seconds to read the item from the screen with experimental OCR.
 
 The copy failed. Keep the item tooltip on screen and press the price-check hotkey again within 15 seconds. That press reads the screen instead of the clipboard.
 

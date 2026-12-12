@@ -18,7 +18,7 @@ title: Nothing happens when I try to price check
    warn [ClipboardPoller] No item text found 150 ms after the copy keys (clipboard length: 0).
    ```
 
-   The price-check window then shows "Item text could not be copied". The Item info hotkey and the item action keys show nothing; only the log line appears.
+   The price-check window then shows "No item text was copied". The Item info hotkey and the item action keys show nothing; only the log line appears.
 
 ## Find the cause
 

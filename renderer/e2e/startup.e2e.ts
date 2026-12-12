@@ -1,16 +1,33 @@
 import { test, expect } from "./fake-host";
 
-// bug: a failed /config leaves a blank window, because the start-up in main.ts (initConfig, getConfig in IPC.ts) has no catch
-test.fail(
-  "the app shows something when the config cannot be fetched at start",
-  async ({ page }) => {
-    await page.route("**/config", (route) =>
-      route.fulfill({ status: 500, body: "Internal Server Error" }),
-    );
-    await page.reload();
+const MESSAGE =
+  "Exile Emporium could not start. Restart the app. If this message stays, report it with this detail: ";
 
-    await expect(
-      page.getByPlaceholder(/^Paste the item text here/),
-    ).toBeVisible({ timeout: 3000 });
-  },
-);
+test("a start that cannot fetch the config shows a message instead of a blank window", async ({
+  page,
+}) => {
+  await page.route("**/config", (route) =>
+    route.fulfill({ status: 500, body: "Internal Server Error" }),
+  );
+  await page.reload();
+
+  await expect(page.getByText(MESSAGE)).toBeVisible();
+  await expect(page.getByText("status 500")).toBeVisible();
+  await expect(page.getByPlaceholder(/^Paste the item text here/)).toHaveCount(
+    0,
+  );
+});
+
+test("a config answer that is not JSON shows the same message", async ({
+  page,
+}) => {
+  await page.route("**/config", (route) =>
+    route.fulfill({ status: 200, body: "<html>not json</html>" }),
+  );
+  await page.reload();
+
+  await expect(page.getByText(MESSAGE)).toBeVisible();
+  await expect(page.getByPlaceholder(/^Paste the item text here/)).toHaveCount(
+    0,
+  );
+});

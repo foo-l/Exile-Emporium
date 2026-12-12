@@ -95,6 +95,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Settings > Price check: after a change of the app language, the names of the base currencies (Exalted Orb, Chaos Orb) stayed in the old language for up to half an hour. They now change with the language (#248).
 - Item text copied without advanced descriptions, or read from the screen by OCR: the main modifier of the Timeless Jewels Undying Hate and Heroic Tragedy (for example "Glorifying the defilement of N souls in tribute to Kurgal" with the lines below it) was not read, so it was missing from the search. It is now read as one modifier (#249).
 - Item text copied without advanced descriptions, or read from the screen by OCR: a modifier of two lines whose first line is also a modifier by itself was read as its first line only. For example "Area contains a Summoning Circle / Area contains 7 Reactivation Runes" on a waystone lost its number of runes and left the second line unknown, and the rarity modifier of body armour and gloves ("7% increased Rarity of Items found / Your other Modifiers to Rarity of Items found do not apply") was read as the plain rarity modifier. They are now read as one modifier, in all languages (#254).
+- Retry Item in the price check no longer starts a search; it only checks the item once more, and the "Update item data" button does not start one either (#NNN).
+- Choose file on a second image strip adds the picture to that strip, not to the first one (#NNN).
+- When the app cannot read its settings at start, it shows "Exile Emporium could not start. Restart the app. If this message stays, report it with this detail: ..." instead of an empty window (#NNN).
+- Turning off reading of Client.txt no longer takes the XP tracker out of the overlay menu; the tracker works without the log (#NNN).
 
 ## [0.17.0-beta.3] - 2026-12-11
 

@@ -36,6 +36,7 @@ On this page:
 - [The trade site sent a web page instead of data](#the-trade-site-sent-a-web-page-instead-of-data)
 - [The trade site answered with status N](#the-trade-site-answered-with-status-n)
 - [The trade site refused the search because of too many requests](#the-trade-site-refused-the-search-because-of-too-many-requests)
+- [Exile Emporium could not start](#exile-emporium-could-not-start)
 - [Trade site request failed: Unexpected token ... is not valid JSON](#trade-site-request-failed-unexpected-token-is-not-valid-json)
 
 ## Unknown Item
@@ -242,6 +243,16 @@ Nothing in this fork has been tried on Linux. These reports are from the upstrea
 **Cause:** the trade site answered 429 without saying how long to wait. When it does say, the app shows the box "Search limit reached" with a countdown instead.
 
 **Fix:** wait a while without searching, then press **Retry**. The app never searches again by itself.
+
+## Exile Emporium could not start
+
+The overlay shows a small dark box instead of the menu:
+
+> Exile Emporium could not start. Restart the app. If this message stays, report it with this detail: ...
+
+**Cause:** the app could not read its settings or its data files at start. The text after "this detail:" says which step failed. The app does not start with default settings in this case, so that a later save cannot overwrite your saved settings.
+
+**Fix:** quit the app and start it again. If the message stays, report it with the detail text.
 
 ## Trade site request failed: Unexpected token ... is not valid JSON
 

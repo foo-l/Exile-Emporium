@@ -216,7 +216,7 @@ test("keys set on the Item info page are registered with the host, and the Engli
     .toBe("price");
 });
 
-test("turning on Client.txt reading sends the path, and turning it off takes the XP tracker out of the menu", async ({
+test("turning on Client.txt reading sends the path, and turning it off keeps the XP tracker in the menu", async ({
   page,
   host,
 }) => {
@@ -253,7 +253,40 @@ test("turning on Client.txt reading sends the path, and turning it off takes the
   await expect
     .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
     .toMatchObject({ readClientLog: false });
+  await expect(xp).toBeVisible();
+});
+
+test("turning on Client.txt reading puts back an XP tracker that an older version took out of the menu", async ({
+  page,
+  host,
+}) => {
+  // the overlay window loses the focus to the game, which is when the config is saved
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect
+    .poll(() => lastPayload(host, "CLIENT->MAIN::save-config"))
+    .toBeTruthy();
+  const config = JSON.parse(
+    lastPayload(host, "CLIENT->MAIN::save-config").contents as string,
+  );
+  Object.assign(
+    config.widgets.find(
+      (widget: { wmType: string }) => widget.wmType === "experience-tracker",
+    ),
+    { wmWants: "hide", wmFlags: ["menu::skip"] },
+  );
+  host.config = JSON.stringify(config);
+  await host.restart(page);
+
+  const xp = page.getByRole("button", { name: "XP", exact: true });
   await expect(xp).toBeHidden();
+
+  await openSettings(page, "General");
+  await page
+    .getByRole("checkbox", { name: "Allow reading of Client.txt file" })
+    .click();
+  await page.getByRole("button", SAVE).click();
+
+  await expect(xp).toBeVisible();
 });
 
 test("item copy mode, OCR language, key logging and stash scroll reach the host config, and the overlay key cannot be cleared", async ({

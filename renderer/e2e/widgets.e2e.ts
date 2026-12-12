@@ -4,7 +4,9 @@ import {
   type FakeHost,
   type Locator,
   type Page,
+  PRICE_OVERVIEW,
 } from "./fake-host";
+import { RARE_BOW } from "./items";
 
 /** The widgets in the config the page last sent to the host to be saved. */
 function savedWidgets(host: FakeHost): Array<Record<string, unknown>> {
@@ -537,3 +539,268 @@ test.describe("in the overlay window", () => {
     await expect(warning).toBeHidden();
   });
 });
+
+// The currency rates widget shows what the price data already holds. The fake
+// host's data: 1 divine = 300 exalted = 40 chaos.
+const RATES_TITLE: Record<string, string> = {
+  en: "Currency rates",
+  de: "Währungskurse",
+  ru: "Курсы валют",
+  th: "อัตราแลกเปลี่ยน",
+};
+
+/** The price service's files, which the app asks for to price an item. */
+const priceRequests = (host: FakeHost) =>
+  host.proxied.filter((request) =>
+    request.url.startsWith("api.exiledexchange2.dev/"),
+  ).length;
+
+/** Starts the app again with the currency rates widget shown or hidden, in `language`. */
+async function restartWithRates(
+  page: Page,
+  host: FakeHost,
+  { shown, language = "en" }: { shown: boolean; language?: string },
+) {
+  await loseFocus(page);
+  await expect
+    .poll(() =>
+      host.received.some((event) => event.name === "CLIENT->MAIN::save-config"),
+    )
+    .toBe(true);
+  const saved = host.received.findLast(
+    (event) => event.name === "CLIENT->MAIN::save-config",
+  );
+  if (saved?.name !== "CLIENT->MAIN::save-config") throw new Error("no config");
+  const config = JSON.parse(saved.payload.contents);
+  config.language = language;
+  config.widgets.find(
+    (widget: { wmType: string }) => widget.wmType === "currency-rates",
+  ).wmWants = shown ? "show" : "hide";
+  host.config = JSON.stringify(config);
+  await host.restart(page);
+}
+
+const ratesWidget = (page: Page, language = "en") =>
+  widgetOf(page.getByText(RATES_TITLE[language], { exact: true }));
+
+test("the currency rates widget is in the menu, shows from it, and is saved", async ({
+  page,
+  host,
+}) => {
+  const entry = page.getByRole("button", { name: /^Currency rates/ });
+  await expect(entry).toBeVisible();
+  await expect(page.getByText("Currency rates", { exact: true })).toBeHidden();
+
+  await entry.click();
+  const widget = await ratesWidget(page);
+  await expect(widget.locator(".widget-default-style")).toBeVisible();
+  await expect(entry).toBeHidden();
+  await loseFocus(page);
+  await expect
+    .poll(
+      () =>
+        savedWidgets(host).find((w) => w.wmType === "currency-rates")?.wmWants,
+    )
+    .toBe("show");
+
+  await pointAt(widget);
+  await action(widget, "hide").click();
+  await expect(entry).toBeVisible();
+});
+
+test("the currency rates widget starts at the left edge, between 0.35 and 0.75 of the height, clear of the menu", async ({
+  page,
+  host,
+}) => {
+  await restartWithRates(page, host, { shown: true });
+  const widget = await ratesWidget(page);
+  const box = (await widget.locator(":scope > div").first().boundingBox())!;
+  const menu = (await (
+    await widgetOf(page.locator("button:has(i.fa-ellipsis-h)"))
+  )
+    .locator(":scope > div")
+    .first()
+    .boundingBox())!;
+  const height = page.viewportSize()!.height;
+  expect(box.x).toBeLessThan(40);
+  expect(box.y).toBeGreaterThan(0.35 * height);
+  expect(box.y + box.height).toBeLessThan(0.75 * height);
+  expect(box.y).toBeGreaterThan(menu.y + menu.height);
+});
+
+test("the currency rates widget shows the rates of the loaded prices, the league and when they were loaded", async ({
+  page,
+  host,
+}) => {
+  await restartWithRates(page, host, { shown: true });
+  const widget = await ratesWidget(page);
+  await expect(widget.getByText("1 : 300")).toBeVisible();
+  await expect(widget.getByText("1 : 40", { exact: true })).toBeVisible();
+  await expect(widget.getByText("1 : 8", { exact: true })).toBeVisible();
+  // the first currency of a row, then the ratio, then the second one
+  const rows = widget.locator("div:has(> img)");
+  await expect(rows).toHaveCount(3);
+  const names = await rows.evaluateAll((elements) =>
+    elements.map((row) =>
+      [...row.querySelectorAll("img")].map((img) => img.alt),
+    ),
+  );
+  expect(names).toEqual([
+    ["Divine Orb", "Exalted Orb"],
+    ["Divine Orb", "Chaos Orb"],
+    ["Chaos Orb", "Exalted Orb"],
+  ]);
+  await expect(widget.getByText("Standard", { exact: true })).toBeVisible();
+  await expect(widget.getByText(/^Updated \d{1,2}:\d{2}/)).toBeVisible();
+});
+
+test("the currency rates widget leaves out a row whose rate is missing", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/overviewData/, (route) =>
+    route.fulfill({
+      json: {
+        ...PRICE_OVERVIEW,
+        core: { ...PRICE_OVERVIEW.core, rates: { exalted: 300 } },
+      },
+    }),
+  );
+  await restartWithRates(page, host, { shown: true });
+  const widget = await ratesWidget(page);
+
+  await expect(widget.getByText("1 : 300")).toBeVisible();
+  await expect(widget.locator("div:has(> img)")).toHaveCount(1);
+});
+
+test("the currency rates widget says in words that a league has no price data", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/overviewData/, (route) =>
+    route.fulfill({ status: 404, body: "<html>Not Found</html>" }),
+  );
+  await restartWithRates(page, host, { shown: true });
+  const widget = await ratesWidget(page);
+
+  await expect(widget.getByText("No price data")).toBeVisible();
+  await expect(widget.locator("img")).toHaveCount(0);
+  await expect(widget.getByText(/^Updated/)).toBeHidden();
+});
+
+test("the currency rates widget says in words that the prices are loading", async ({
+  page,
+  host,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  host.onProxy(/overviewData/, async (route) => {
+    await held;
+    await route.fulfill({ json: PRICE_OVERVIEW });
+  });
+  await restartWithRates(page, host, { shown: true });
+  const widget = await ratesWidget(page);
+
+  await expect(widget.getByText("Loading prices…")).toBeVisible();
+
+  release();
+  await expect(widget.getByText("1 : 300")).toBeVisible();
+  await expect(widget.getByText("Loading prices…")).toBeHidden();
+});
+
+test("showing, hiding and reading the currency rates widget adds no request to the price service", async ({
+  page,
+  host,
+}) => {
+  const entry = page.getByRole("button", { name: /^Currency rates/ });
+  const priceCheck = async () => {
+    host.copyItem(RARE_BOW);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText("5 exalted")).toBeVisible();
+  };
+  // The app loads the prices when it starts and sometimes twice (a league change
+  // follows the first load), so the requests of the start are not compared
+  // between runs. The rows show once the data is in; from then on a request
+  // would be new.
+
+  // hidden at the start, then shown, hidden, shown, and a price check beside it
+  const beforeHidden = priceRequests(host);
+  await restartWithRates(page, host, { shown: false });
+  await entry.click();
+  const widget = await ratesWidget(page);
+  await expect(widget.getByText("1 : 300")).toBeVisible();
+  const loadedHidden = priceRequests(host) - beforeHidden;
+  expect(loadedHidden).toBeGreaterThan(0);
+  await pointAt(widget);
+  await action(widget, "hide").click();
+  await entry.click();
+  await priceCheck();
+  expect(priceRequests(host) - beforeHidden).toBe(loadedHidden);
+
+  // shown at the start, and a price check beside it
+  const beforeShown = priceRequests(host);
+  await restartWithRates(page, host, { shown: true });
+  await expect((await ratesWidget(page)).getByText("1 : 300")).toBeVisible();
+  const loadedShown = priceRequests(host) - beforeShown;
+  expect(loadedShown).toBeGreaterThan(0);
+  await priceCheck();
+  expect(priceRequests(host) - beforeShown).toBe(loadedShown);
+});
+
+for (const language of ["de", "ru", "th"]) {
+  test(`${language}: nothing in the currency rates widget is cut off, and every row is one line`, async ({
+    page,
+    host,
+  }) => {
+    await restartWithRates(page, host, { shown: true, language });
+    const widget = await ratesWidget(page, language);
+    const frame = widget.locator(".widget-default-style");
+
+    await expect(widget.locator("img")).toHaveCount(6);
+
+    const frameBox = (await frame.boundingBox())!;
+    const inside = (box: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }) => {
+      expect(box.x).toBeGreaterThanOrEqual(frameBox.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(
+        frameBox.x + frameBox.width,
+      );
+      expect(box.y + box.height).toBeLessThanOrEqual(
+        frameBox.y + frameBox.height,
+      );
+    };
+    const rows = widget.locator("div:has(> img)");
+    for (let i = 0; i < 3; i++) {
+      const row = rows.nth(i);
+      const first = (await row.locator("img").first().boundingBox())!;
+      const last = (await row.locator("img").last().boundingBox())!;
+      const ratio = (await row.locator("span").boundingBox())!;
+      // the icons and the ratio are on one line, in this order
+      expect(Math.abs(first.y - last.y)).toBeLessThan(2);
+      expect(
+        Math.abs(first.y + first.height / 2 - (ratio.y + ratio.height / 2)),
+      ).toBeLessThan(4);
+      expect(first.x + first.width).toBeLessThanOrEqual(ratio.x);
+      expect(ratio.x + ratio.width).toBeLessThanOrEqual(last.x);
+      inside(first);
+      inside(last);
+    }
+    // every text fits: nothing is truncated and each line is one line of text
+    const texts = widget.locator(
+      "div.text-center, div.text-center > div, span",
+    );
+    const cut = await texts.evaluateAll((elements) =>
+      elements.filter((el) => el.scrollWidth > el.clientWidth),
+    );
+    expect(cut).toHaveLength(0);
+    for (const line of await widget.locator("div.text-center > div").all()) {
+      const box = (await line.boundingBox())!;
+      expect(box.height).toBeLessThan(24);
+      inside(box);
+    }
+  });
+}

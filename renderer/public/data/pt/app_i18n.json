@@ -503,6 +503,11 @@
     "tip_28": "Você pode trocar a liga nas opções",
     "tip_29": "Você pode adicionar teclas de atalhos com comandos customizados para o chat nas opções"
   },
+  "currency_rates": {
+    "name": "Taxas de câmbio",
+    "updated": "Atualizado {0}",
+    "loading": "Carregando preços…"
+  },
   "leveling": {
     "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
     "xp_log_off": "Digite o nível da área ou ative a leitura do Client.txt em Configurações > Geral",

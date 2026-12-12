@@ -539,6 +539,11 @@
     "placeholder": "Schreibe hier deine Notizen …",
     "width": "Breite:"
   },
+  "currency_rates": {
+    "name": "Währungskurse",
+    "updated": "Aktualisiert {0}",
+    "loading": "Preise werden geladen…"
+  },
   "leveling": {
     "enable_read_client_logs": "Leveling-Widgets erfordern die Erlaubnis, die Client-Log-Datei zu lesen",
     "xp_log_off": "Gib die Gebietsstufe ein oder aktiviere unter Einstellungen > Allgemein das Lesen der Client.txt",

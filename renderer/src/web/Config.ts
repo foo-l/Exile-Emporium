@@ -23,6 +23,8 @@ let _replacedWhileSaving = false;
 // What could not be sent while the socket was closed; sent when it opens again.
 let _unsentSave: { contents: string; isTemporary: boolean } | null = null;
 let _hostConfigUnsent = false;
+// the config main holds as far as this window knows: the one loaded or the last config-changed
+let _hostContents: string | null = null;
 // The saved file could not be used. Saves then go to a separate file, so the
 // original is kept.
 let _keepSavedFile = false;
@@ -81,11 +83,28 @@ export function pushHostConfig() {
 }
 
 export async function initConfig() {
-  Host.onReconnect(() => {
+  Host.onReconnect(async () => {
+    if (!_unsentSave && !_hostConfigUnsent) return;
+    const known = _hostContents;
+    const contents = await Host.getConfig();
+    // Another window saved while this one was disconnected: its config is newer.
+    if (_hostContents !== known) _unsentSave = null;
+    else if (
+      contents !== null &&
+      contents !== known &&
+      !_unechoedSaves.includes(contents)
+    ) {
+      _unsentSave = null;
+      Host.selfDispatch({
+        name: "MAIN->CLIENT::config-changed",
+        payload: { contents },
+      });
+    }
     if (_unsentSave) sendSave(_unsentSave);
     if (_hostConfigUnsent) pushHostConfig();
   });
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
+    _hostContents = e.contents;
     const echoed = _unechoedSaves.indexOf(e.contents);
     if (echoed !== -1) {
       _unechoedSaves.splice(0, echoed + 1);
@@ -100,6 +119,7 @@ export async function initConfig() {
   });
 
   const contents = await Host.getConfig();
+  _hostContents = contents;
   if (!contents) {
     updateConfig(defaultConfig());
     return;

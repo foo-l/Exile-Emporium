@@ -454,6 +454,8 @@
     "quality": "Quality",
     "base_item": "Base item",
     "graph_7d": "Last 7 days",
+    "cx_source": "Currency Exchange via poe.ninja · updated {0}",
+    "cx_source_title": "Trades on the game's Currency Exchange, in poe.ninja's format. Loaded at {0}; the app loads them again at most every half hour while you check prices.",
     "getting_price": "Getting price {0}",
     "getting_price_from": "from poe.ninja …",
     "you_have": "You have",

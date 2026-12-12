@@ -1,115 +1,128 @@
 <template>
-  <div v-if="priceData" class="flex items-center pb-4" style="min-height: 3rem">
+  <template v-if="priceData">
     <div
-      v-if="priceData.volume && volumeSetting !== 'none'"
-      @click="openNinja"
-      class="flex cursor-pointer flex-col items-center gap-y-1 rounded px-1 hover:bg-gray-700"
-    >
-      <!-- Currency per hour -->
-      <div
-        v-if="volumeSetting === 'value' || volumeSetting === 'both'"
-        class="flex flex-row items-center"
-      >
-        {{ priceData.volume.primaryVolumePerHour }}
-        <div class="flex h-6 w-6 shrink-0 items-center justify-center">
-          <core-currency-img :currency="priceData.volume.currency" />
-        </div>
-        <div class="text-xs text-gray-500">/hr</div>
-      </div>
-      <!-- Items per hour -->
-      <div
-        v-if="volumeSetting === 'item' || volumeSetting === 'both'"
-        class="flex flex-row items-center"
-      >
-        {{ priceData.volume.itemsPerHour }}
-        <div class="flex h-6 w-6 shrink-0 items-center justify-center">
-          <ui-item-img :icon="item.info.icon" overflow-hidden />
-        </div>
-        <div class="text-xs text-gray-500">/hr</div>
-      </div>
-    </div>
-    <item-quick-price
-      class="flex-1 justify-center text-base"
-      :price="priceData.price"
-      :fraction="filters.stackSize != null"
-      :item-img="item.info.icon"
-      :item-base="item.info"
-    >
-      <template #item v-if="isValuableBasetype">
-        <span class="text-gray-400">{{ t(":base_item") }}</span>
-      </template>
-    </item-quick-price>
-    <div
-      v-if="priceData.change || priceData.volume"
-      class="flex flex-col items-center"
+      class="flex items-center"
+      :class="priceData.cxSource ? 'pb-1' : 'pb-4'"
+      style="min-height: 3rem"
     >
       <div
-        v-if="priceData.change"
+        v-if="priceData.volume && volumeSetting !== 'none'"
         @click="openNinja"
-        :class="$style['trend-btn']"
+        class="flex cursor-pointer flex-col items-center gap-y-1 rounded px-1 hover:bg-gray-700"
       >
-        <div class="text-center">
-          <div class="leading-tight">
-            <i
-              v-if="priceData.change.forecast === 'down'"
-              class="fas fa-angle-double-down pr-1 text-red-600"
-            ></i>
-            <i
-              v-if="priceData.change.forecast === 'up'"
-              class="fas fa-angle-double-up pr-1 text-green-500"
-            ></i>
-            <span
-              v-if="priceData.change.forecast === 'const'"
-              class="pr-1 font-sans leading-none text-gray-600"
-              >±</span
-            >
-            <span>{{ priceData.change.text }}</span>
+        <!-- Currency per hour -->
+        <div
+          v-if="volumeSetting === 'value' || volumeSetting === 'both'"
+          class="flex flex-row items-center"
+        >
+          {{ priceData.volume.primaryVolumePerHour }}
+          <div class="flex h-6 w-6 shrink-0 items-center justify-center">
+            <core-currency-img :currency="priceData.volume.currency" />
           </div>
-          <div class="text-xs leading-none text-gray-500">
-            {{ t(":graph_7d") }}
-          </div>
+          <div class="text-xs text-gray-500">/hr</div>
         </div>
-        <div v-if="priceData.change" class="h-8 w-12">
-          <vue-apexcharts
-            type="area"
-            :options="{
-              chart: {
-                sparkline: { enabled: true },
-                animations: { enabled: false },
-              },
-              stroke: {
-                curve: 'smooth',
-                width: 1,
-                colors: ['#a0aec0' /* gray.500 */],
-              },
-              fill: { colors: ['#4a5568' /* gray.700 */], type: 'solid' },
-              tooltip: { enabled: false },
-              plotOptions: { area: { fillTo: 'end' } },
-              yaxis: {
-                show: false,
-                min: priceData.change.graph.drawMin,
-                max: priceData.change.graph.drawMax,
-              },
-            }"
-            :series="[
-              {
-                data: priceData.change.graph.points,
-              },
-            ]"
-          />
+        <!-- Items per hour -->
+        <div
+          v-if="volumeSetting === 'item' || volumeSetting === 'both'"
+          class="flex flex-row items-center"
+        >
+          {{ priceData.volume.itemsPerHour }}
+          <div class="flex h-6 w-6 shrink-0 items-center justify-center">
+            <ui-item-img :icon="item.info.icon" overflow-hidden />
+          </div>
+          <div class="text-xs text-gray-500">/hr</div>
         </div>
       </div>
-      <div v-if="priceData.volume" class="flex flex-row items-center">
-        <div class="text-xs text-gray-500">{{ t(":highest_volume") }}</div>
+      <item-quick-price
+        class="flex-1 justify-center text-base"
+        :price="priceData.price"
+        :fraction="filters.stackSize != null"
+        :item-img="item.info.icon"
+        :item-base="item.info"
+      >
+        <template #item v-if="isValuableBasetype">
+          <span class="text-gray-400">{{ t(":base_item") }}</span>
+        </template>
+      </item-quick-price>
+      <div
+        v-if="priceData.change || priceData.volume"
+        class="flex flex-col items-center"
+      >
+        <div
+          v-if="priceData.change"
+          @click="openNinja"
+          :class="$style['trend-btn']"
+        >
+          <div class="text-center">
+            <div class="leading-tight">
+              <i
+                v-if="priceData.change.forecast === 'down'"
+                class="fas fa-angle-double-down pr-1 text-red-600"
+              ></i>
+              <i
+                v-if="priceData.change.forecast === 'up'"
+                class="fas fa-angle-double-up pr-1 text-green-500"
+              ></i>
+              <span
+                v-if="priceData.change.forecast === 'const'"
+                class="pr-1 font-sans leading-none text-gray-600"
+                >±</span
+              >
+              <span>{{ priceData.change.text }}</span>
+            </div>
+            <div class="text-xs leading-none text-gray-500">
+              {{ t(":graph_7d") }}
+            </div>
+          </div>
+          <div v-if="priceData.change" class="h-8 w-12">
+            <vue-apexcharts
+              type="area"
+              :options="{
+                chart: {
+                  sparkline: { enabled: true },
+                  animations: { enabled: false },
+                },
+                stroke: {
+                  curve: 'smooth',
+                  width: 1,
+                  colors: ['#a0aec0' /* gray.500 */],
+                },
+                fill: { colors: ['#4a5568' /* gray.700 */], type: 'solid' },
+                tooltip: { enabled: false },
+                plotOptions: { area: { fillTo: 'end' } },
+                yaxis: {
+                  show: false,
+                  min: priceData.change.graph.drawMin,
+                  max: priceData.change.graph.drawMax,
+                },
+              }"
+              :series="[
+                {
+                  data: priceData.change.graph.points,
+                },
+              ]"
+            />
+          </div>
+        </div>
+        <div v-if="priceData.volume" class="flex flex-row items-center">
+          <div class="text-xs text-gray-500">{{ t(":highest_volume") }}</div>
 
-        <div class="flex h-6 w-6 shrink-0 items-center justify-center">
-          <core-currency-img
-            :currency="priceData.volume.highestVolumeCurrency"
-          />
+          <div class="flex h-6 w-6 shrink-0 items-center justify-center">
+            <core-currency-img
+              :currency="priceData.volume.highestVolumeCurrency"
+            />
+          </div>
         </div>
       </div>
     </div>
-  </div>
+    <div
+      v-if="priceData.cxSource"
+      class="pb-3 text-center text-xs leading-none text-gray-500"
+      :title="priceData.cxSource.title"
+    >
+      {{ priceData.cxSource.text }}
+    </div>
+  </template>
   <div
     v-else-if="!item.info.craftable"
     class="flex items-center pb-4"
@@ -126,6 +139,7 @@
 
 <script lang="ts">
 import { defineComponent, defineAsyncComponent, PropType, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useI18nNs } from "@/web/i18n";
 import {
   CurrencyValue,
@@ -140,6 +154,7 @@ import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import UiItemImg from "@/web/ui/UiItemImg.vue";
 import CoreCurrencyImg from "@/web/ui/CoreCurrencyImg.vue";
+import { loadedAtText } from "./loaded-at";
 
 // The chart library is a third of the bundle and only draws this graph, so it
 // is loaded on first use. It is a CommonJS package: depending on the bundler
@@ -168,7 +183,8 @@ export default defineComponent({
   },
   setup(props) {
     const { t } = useI18nNs("trade_result");
-    const { findPriceByQuery, autoCurrency } = usePoeninja();
+    const { locale } = useI18n();
+    const { findPriceByQuery, autoCurrency, lastUpdateTime } = usePoeninja();
 
     const volumeSetting = computed(
       () => AppConfig<PriceCheckWidget>("price-check")!.currencyVolume,
@@ -191,6 +207,7 @@ export default defineComponent({
           text: string;
         } | null;
         url: string;
+        cxSource?: { text: string; title: string };
         volume?: {
           currency: string;
           primaryVolumePerHour: string;
@@ -204,6 +221,14 @@ export default defineComponent({
           : undefined,
         url: entry.url,
       };
+
+      if (entry.cx && lastUpdateTime.value > 0) {
+        const at = loadedAtText(lastUpdateTime.value, Date.now(), locale.value);
+        data.cxSource = {
+          text: t(":cx_source", [at]),
+          title: t(":cx_source_title", [at]),
+        };
+      }
 
       if ("volumePrimaryValue" in entry) {
         const perHour = autoCurrency(entry.volumePrimaryValue);

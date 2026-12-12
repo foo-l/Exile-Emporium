@@ -13,6 +13,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The price check's filters have Normal, Magic and Rare buttons for normal, magic and rare items. One click searches only that rarity, a second click on the lit one goes back to all non-unique items; the first search is unchanged. The buttons are translated in all ten languages (#241).
 - Settings > General has a **Settings as text** section: **Export** writes the settings of the window as text, **Copy** puts it on the clipboard, and **Import** loads pasted text into the window. The text goes through the same upgrade and checks as the config file, and a text that is not valid, too long or from a newer version is refused with the reason. The file paths, the account name, the window title, key logging, screen OCR and Client.txt reading are never exported or imported, and nothing is saved until you press Save. In all ten languages (#246).
 - A currency rates widget, hidden until you show it from the overlay menu: 1 Divine Orb in Exalted Orbs and in Chaos Orbs, and 1 Exalted Orb in Chaos Orbs, with the league and the time of the last price load. It reads the price data the app already has and adds no request. The title and texts are in all ten languages (#246).
+- The price trend of an item traded on the Currency Exchange has a line that names its source and when the prices were loaded, for example "Currency Exchange via poe.ninja · updated 14:05"; a load from an earlier day shows its date. In all ten languages (#NNN).
 
 ### Changed
 

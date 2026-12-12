@@ -354,6 +354,8 @@
     "quality": "퀄리티",
     "base_item": "베이스 아이템",
     "graph_7d": "최근 일주일",
+    "cx_source": "화폐 거래소, poe.ninja 경유 · 갱신 {0}",
+    "cx_source_title": "게임 내 화폐 거래소의 거래이며 poe.ninja 형식의 데이터입니다. {0}에 불러옴. 가격을 확인하는 동안 최대 30분마다 다시 불러옵니다.",
     "getting_price": "가격 불러오는 중 {0}",
     "you_have": "가진 갯수",
     "stack": "스택"

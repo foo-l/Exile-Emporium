@@ -278,11 +278,13 @@ One or more PRs each; each gets its own short plan before it starts.
 | 47 | Tier detail next to each stat. | Only from the text of the one copy. |
 | 48 | Better default search: per-stat buttons, no range on +levels, remembered choices. | Local settings only. |
 | 49 | Filters for newer mechanics, and the open waystone and tablet gaps. | Each needs sample item texts in `renderer/specs/Parser/items.ts`. |
-| 50 | GGG's Currency Exchange digest as a second price source. | A new host in `PROXY_HOSTS` and in `what-the-app-reads.md`, an identifiable User-Agent, at most one call an hour, and the hour shown with the figure. |
+| 50 | Built in a smaller form: the price trend of a Currency Exchange item names its source and when the prices were loaded, with no new request. GGG's own Currency Exchange digest as a second price source waits for a client id (see below). | For the direct call: a new host in `PROXY_HOSTS` and in `what-the-app-reads.md`, an identifiable User-Agent, at most one call an hour, and the hour shown with the figure. |
 
 ### Waiting for a system or a live session
 
 No step until someone can run it: the GeForce NOW OCR path on a live session, then tooltip cropping and image preprocessing; real chat-link text; the Linux clipboard path; Wayland; the native Mac client and its copy chord; Linux with several monitors; performance and the installer on Windows. Game data for 1.0 comes through the upstream sync.
+
+The direct call to GGG's Currency Exchange API (the rest of step 50) waits for a GGG client id. The developer docs, read on 2026-12-12, require a User-Agent of the form `OAuth {$clientId}/{$version} (contact: {$contact})` and a public OAuth client for an executable app, and say "We are currently unable to process new applications." The fork has no client id, and nobody has asked GGG whether an app without one may call that API.
 
 ### What makes up v0.18.0-beta.1
 

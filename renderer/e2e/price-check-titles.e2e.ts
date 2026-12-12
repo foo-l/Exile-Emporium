@@ -1,5 +1,5 @@
-import type { Route } from "@playwright/test";
-import { test, expect } from "./fake-host";
+import type { Page, Route } from "@playwright/test";
+import { test, expect, listing, PRICE_OVERVIEW } from "./fake-host";
 import { ALCHEMY_STACK, GERMAN_ITEM, RARE_BOW } from "./items";
 
 test("right-click on Trade copies the link and shows Copied for a moment", async ({
@@ -207,4 +207,77 @@ test("a long item name does not wrap the single-unit line", async ({
     "1 × Древнее концентрированное жидкое отчуждение = 0.3333",
   );
   expect((await table.boundingBox())!.y).toBe(before!.y);
+});
+
+const ASKING = /^The middle price of the first/;
+const row = (page: Page, name: RegExp) => page.getByRole("row", { name });
+
+test("the item listings show the typical asking price and dim the bait", async ({
+  page,
+  host,
+}) => {
+  host.listings = [1, 2, 11, 12, 14, 15].map((amount) =>
+    listing(`a${amount}`, amount, "exalted"),
+  );
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  const line = page.getByTitle(ASKING);
+  await expect(line).toHaveText("Typical asking price: 12 exalted");
+  await expect(line).toHaveAttribute(
+    "title",
+    "The middle price of the first 6 sellers, each counted once at their lowest price. Offline sellers and your own listings are left out.",
+  );
+  await expect(line.locator("img")).toHaveAttribute("src", "/images/exa.png");
+
+  const mark = "Under half the typical asking price: likely price fixing";
+  await expect(row(page, /^1 exalted/).getByTitle(mark)).toHaveText("low");
+  await expect(row(page, /^2 exalted/).getByTitle(mark)).toHaveText("low");
+  await expect(row(page, /^11 exalted/)).toBeVisible();
+  await expect(page.getByTitle(mark)).toHaveCount(2);
+});
+
+test("with fewer than three sellers the line is empty and the table does not move", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  const table = page.locator("table.table-stripped");
+  await expect(table).toBeVisible();
+  const before = await table.boundingBox();
+  await expect(row(page, /^5 exalted/)).toBeVisible();
+  await expect(page.getByTitle(ASKING)).toHaveCount(0);
+  const after = await table.boundingBox();
+  expect(after!.y).toBe(before!.y);
+});
+
+test("a mixed list fills in when the prices arrive", async ({ page, host }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  host.onProxy(/overviewData/, async (route) => {
+    await held;
+    await route.fulfill({ json: PRICE_OVERVIEW });
+  });
+  await host.restart(page);
+  host.listings = [
+    listing("m1", 1, "exalted"),
+    listing("m2", 250, "exalted"),
+    listing("m3", 1, "divine"),
+    listing("m4", 1.5, "divine"),
+  ];
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(row(page, /^250 exalted/)).toBeVisible();
+  await expect(page.getByTitle(ASKING)).toHaveCount(0);
+  await expect(page.getByText("low", { exact: true })).toHaveCount(0);
+
+  release();
+  await expect(page.getByTitle(ASKING)).toHaveText(
+    "Typical asking price: 1 divine",
+  );
+  await expect(row(page, /^1 exalted/).getByText("low")).toBeVisible();
+  await expect(row(page, /^250 exalted/).getByText("low")).toHaveCount(0);
 });

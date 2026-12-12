@@ -2,6 +2,7 @@
   <!-- Render nothing directly, all behavior is applied to the element passed via ref -->
   <tr
     ref="target"
+    :class="{ 'text-gray-500': outlier }"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
@@ -21,6 +22,10 @@
         }}</span
       >
       <span
+        v-if="outlier"
+        class="ml-1 font-sans text-xs"
+        :title="t(':outlier_title')"
+        >{{ t(":outlier") }}</span><span
         v-if="result.listedTimes > 2"
         class="-mr-2 rounded bg-gray-400 px-1 text-gray-800"
         :title="t(':seller_listings', [result.listedTimes])"
@@ -156,6 +161,10 @@ export default defineComponent({
     quality: {
       type: Object as PropType<FilterNumeric>,
       default: undefined,
+    },
+    outlier: {
+      type: Boolean,
+      default: false,
     },
   },
 

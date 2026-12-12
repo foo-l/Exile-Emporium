@@ -233,6 +233,8 @@ The "Trade" button opens the search on the trade site in your default browser. R
 
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
+A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+
 ## Rate Limit
 
 The trade site limits how many searches you can make. Click the "Rate limiting" button to see the current limits and queues. It turns red when searches have to wait. When a search would have to wait more than a moment, the app does not send it. A grey "Search limit reached" box counts down the seconds, and Retry is enabled when the count reaches zero. The countdown never starts a search by itself.

@@ -470,7 +470,6 @@
     "press_key": "Press a key",
     "clear_hotkey": "You can clear hotkey by pressing Backspace",
     "hotkey_duplicate": "Also used by another action",
-    "hotkey_no_modifiers": "Without Ctrl, Shift or Alt",
     "hotkey_not_allowed": "{0} cannot be used",
     "price_check_hotkey_help": "Point at an item in the game and press. In auto-hide mode the window closes when you move the pointer away. To use it, hold {0} and move the pointer onto the window.",
     "item_check_hotkey_help": "Point at an item and press: waystones and other map-like items open Map check, anything else opens Item info.",

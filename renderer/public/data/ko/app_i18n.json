@@ -356,7 +356,6 @@
     "no_key": "지정없음",
     "clear_hotkey": "백스페이스를 누르면 핫키가 초기화됩니다",
     "hotkey_duplicate": "다른 동작에서도 사용 중입니다",
-    "hotkey_no_modifiers": "Ctrl, Shift, Alt 없이",
     "hotkey_not_allowed": "{0}은(는) 사용할 수 없습니다",
     "price_check_hotkey_help": "게임에서 아이템에 포인터를 올리고 핫키를 누르세요. 자동 숨김 모드에서는 포인터를 멀리 옮기면 창이 닫힙니다. 창을 사용하려면 {0}을(를) 누른 채 포인터를 창 위로 옮기세요.",
     "item_check_hotkey_help": "아이템에 포인터를 올리고 핫키를 누르세요. 경로석 등 지도와 비슷한 아이템은 지도 체크, 그 밖의 아이템은 아이템 정보가 열립니다.",

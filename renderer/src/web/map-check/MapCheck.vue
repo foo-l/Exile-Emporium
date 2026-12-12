@@ -26,7 +26,10 @@
       <div class="px-8 pb-1 text-gray-400">
         {{ t("map_check.mod_count", [mapStats.length]) }}
       </div>
-      <div v-if="!hasMark(config)" class="px-8 pb-1 text-gray-500">
+      <div
+        v-if="!hasMark(config)"
+        class="w-0 min-w-full px-8 pb-1 text-gray-500"
+      >
         {{ t("map_check.mark_hint") }}
       </div>
       <MapStatButton

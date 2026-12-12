@@ -91,13 +91,16 @@ export default defineComponent({
         }
 
         if ((KeyToCode as Record<string, number>)[code]) {
-          code = hotkeyToString([code], ctrlKey, shiftKey, altKey);
+          // beside the hold-key buttons the field takes the key alone
+          const mods = !props.noModKeys;
+          code = hotkeyToString(
+            [code],
+            mods && ctrlKey,
+            mods && shiftKey,
+            mods && altKey,
+          );
           if (code.includes("F12")) {
             refusal.value = t("settings.hotkey_not_allowed", ["F12"]);
-            return;
-          }
-          if (props.noModKeys && code.includes("+")) {
-            refusal.value = t("settings.hotkey_no_modifiers");
             return;
           }
           ctx.emit("update:modelValue", code);

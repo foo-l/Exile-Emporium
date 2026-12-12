@@ -8,7 +8,7 @@ Open Path of Exile 2, press the overlay key (`Shift + Space` by default) and cli
 
 Some widgets have their own settings window: **edit** in a widget's menu opens it. Clicking the title of the price-check window opens the **Price check** page.
 
-A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey field to clear it. A key the field refuses (`F12`, or one with `Ctrl`, `Shift` or `Alt` in a field that takes a single key) is explained in the field until your next key press. A key that two actions share is shown in red; it still saves, but the app registers it for none of the actions that share it, except the overlay key, and the log says so.
+A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey field to clear it. The key field beside the `Ctrl` and `Alt` buttons takes the key alone, whatever else you hold. `F12` cannot be a hotkey: the field says so until your next key press. A key that two actions share is shown in red; it still saves, but the app registers it for none of the actions that share it, except the overlay key, and the log says so.
 
 ## Hotkeys
 

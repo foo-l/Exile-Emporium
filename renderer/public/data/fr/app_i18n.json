@@ -407,7 +407,6 @@
     "no_key": "Non défini",
     "clear_hotkey": "Vous pouvez effacer le raccourci en appuyant sur Retour arrière",
     "hotkey_duplicate": "Également utilisé par une autre action",
-    "hotkey_no_modifiers": "Sans Ctrl, Shift ni Alt",
     "hotkey_not_allowed": "{0} ne peut pas être utilisé",
     "price_check_hotkey_help": "Pointez un objet dans le jeu et appuyez sur le raccourci. En mode masquage automatique, la fenêtre se ferme lorsque vous éloignez le pointeur. Pour l'utiliser, maintenez {0} et placez le pointeur sur la fenêtre.",
     "item_check_hotkey_help": "Pointez un objet et appuyez sur le raccourci : les pierres de téléportation et les autres objets semblables à des cartes ouvrent la vérification de carte, les autres objets ouvrent les infos de l'objet.",

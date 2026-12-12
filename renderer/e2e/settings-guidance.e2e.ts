@@ -172,7 +172,7 @@ test.describe("hotkey fields", () => {
     await expect(page.getByTitle("Also used by another action")).toHaveCount(0);
   });
 
-  test("a key the field refuses says why until the next key press", async ({
+  test("the field beside the hold keys takes the key without its modifiers", async ({
     page,
   }) => {
     await openPage(page, "Hotkeys");
@@ -180,13 +180,15 @@ test.describe("hotkey fields", () => {
       .getByText("Auto-hide Mode", { exact: true })
       .locator("xpath=following-sibling::*[1]//input");
     await key.click();
-    await press(page, "Control+KeyQ");
-    await expect(
-      page.getByPlaceholder("Without Ctrl, Shift or Alt"),
-    ).toBeFocused();
-    await press(page, "Shift");
-    await expect(page.getByPlaceholder("Press a key")).toBeFocused();
+    await press(page, "Control+Shift+KeyQ");
+    await key.blur();
+    await expect(key).toHaveAttribute("placeholder", "Q");
+  });
 
+  test("a key the field refuses says why until the next key press", async ({
+    page,
+  }) => {
+    await openPage(page, "Hotkeys");
     const delve = page
       .getByText("Grid for Delve Chart")
       .locator("xpath=following-sibling::*[1]");

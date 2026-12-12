@@ -399,7 +399,6 @@
     "no_key": "No establecido",
     "clear_hotkey": "Puedes borrar la tecla rápida presionando Retroceso",
     "hotkey_duplicate": "También la usa otra acción",
-    "hotkey_no_modifiers": "Sin Ctrl, Shift ni Alt",
     "hotkey_not_allowed": "No se puede usar {0}",
     "price_check_hotkey_help": "Apunta a un objeto en el juego y presiona la tecla. En el modo de auto-ocultación, la ventana se cierra cuando alejas el puntero. Para usarla, mantén presionada {0} y mueve el puntero sobre la ventana.",
     "item_check_hotkey_help": "Apunta a un objeto y presiona la tecla: las piedras guía y otros objetos parecidos a mapas abren la comprobación de mapa; el resto abre la información del objeto.",

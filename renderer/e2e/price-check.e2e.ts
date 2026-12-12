@@ -350,15 +350,13 @@ test("a failed copy with OCR on asks for a second press, which reads the screen"
 test("item text typed into the widget menu is price checked", async ({
   page,
 }) => {
-  await page
-    .getByPlaceholder(/^Paste the item text here/)
-    .fill(RARE_BOW);
+  await page.getByPlaceholder(/^Paste the item text here/).fill(RARE_BOW);
   await page.getByRole("button", { name: "Price check", exact: true }).click();
 
   await expect(page.getByText("Category: Bow")).toBeVisible();
-  await expect(
-    page.getByPlaceholder(/^Paste the item text here/),
-  ).toHaveValue("");
+  await expect(page.getByPlaceholder(/^Paste the item text here/)).toHaveValue(
+    "",
+  );
 });
 
 test("a gone listing is marked Gone with the seller column on", async ({

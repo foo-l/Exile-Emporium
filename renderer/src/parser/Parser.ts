@@ -1336,9 +1336,35 @@ export function isSearchableModifier(mod: ParsedModifier): boolean {
   );
 }
 
+// The longest text of one stat in the data (flasks; the Timeless Jewels have 3).
+const MAX_PLAIN_MOD_LINES = 4;
+
+// The lines are tried as one text only, so a run never swallows a line that
+// is no stat (an empty line, a reminder text) in front of a modifier.
+function parsePlainRun(run: string[], item: ParsedItem) {
+  const { modType, lines } = parseModType(run);
+  const mod = plainModifierTypes(modType, item)
+    .map((type) => {
+      const candidate: ParsedModifier = {
+        info: { type, tags: [] },
+        stats: [],
+      };
+      parseStatsFromMod(
+        [lines.join("\n")],
+        { ...item, newMods: [], unknownModifiers: [] },
+        candidate,
+      );
+      return candidate;
+    })
+    .find(isSearchableModifier);
+  return { modType, mod };
+}
+
 // Item text without "{ Prefix Modifier ... }" headers: copied without the
 // advanced description, or read from the screen by OCR.
-// shortcut: one modifier per line, upgrade if plain multi-line modifiers matter.
+// Nothing marks where a modifier ends, so a line is one modifier. Only a line
+// that is no stat by itself may start a run of lines that, as a whole, is the
+// text of one stat (like linesToStatStrings, shortest first).
 function parsePlainModifiers(section: string[], item: ParsedItem) {
   performance.mark("parsePlainModifiers");
   if (
@@ -1355,26 +1381,23 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
 
   const mods: ParsedModifier[] = [];
   const unknown: ParsedItem["unknownModifiers"] = [];
-  for (const line of section) {
-    const { modType, lines } = parseModType([line]);
-    const mod = plainModifierTypes(modType, item)
-      .map((type) => {
-        const candidate: ParsedModifier = {
-          info: { type, tags: [] },
-          stats: [],
-        };
-        parseStatsFromMod(
-          lines,
-          { ...item, newMods: [], unknownModifiers: [] },
-          candidate,
-        );
-        return candidate;
-      })
-      .find(isSearchableModifier);
+  for (let start = 0; start < section.length; start += 1) {
+    let { modType, mod } = parsePlainRun([section[start]], item);
+    for (
+      let count = 2;
+      !mod && count <= MAX_PLAIN_MOD_LINES && start + count <= section.length;
+      count += 1
+    ) {
+      const run = parsePlainRun(section.slice(start, start + count), item);
+      if (run.mod) {
+        ({ modType, mod } = run);
+        start += count - 1;
+      }
+    }
     if (mod) {
       mods.push(mod);
     } else {
-      unknown.push({ text: line, type: modType });
+      unknown.push({ text: section[start], type: modType });
     }
   }
 

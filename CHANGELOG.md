@@ -4,6 +4,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.5] - 2026-12-12
+
 ### Changed
 
 - The price check no longer ticks pseudo filters (sums such as total Elemental Resistance) by itself; tick the ones you want to search for (#258)
@@ -246,7 +248,8 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.4...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.5...master
+[0.17.0-beta.5]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.5
 [0.17.0-beta.4]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.4
 [0.17.0-beta.3]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.3
 [0.17.0-beta.2]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.2

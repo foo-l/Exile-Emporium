@@ -6,7 +6,8 @@
       @click.stop="emit('close')"
       tabindex="-1"
       :class="[$style.button, $style.close]"
-      title="Close"
+      :title="t('Close')"
+      :aria-label="t('Close')"
     >
       <i class="fas fa-window-close"></i>
     </button>
@@ -14,9 +15,13 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
 defineProps<{
   title?: string;
 }>();
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: "click" | "close"): void;

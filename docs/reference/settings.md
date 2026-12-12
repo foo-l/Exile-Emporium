@@ -4,11 +4,11 @@ title: Settings
 
 # Settings
 
-Open Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the button with the cog icon. The pages are listed below in the order of the settings window. Changes apply when you press **Save**; **Cancel** discards them. **Quit** at the bottom of the page list closes the app.
+Open Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the button with the cog icon. The pages are listed below in the order of the settings window. Changes apply when you press **Save**; **Cancel** and the x in the title bar discard them, and "Unsaved changes" shows at the bottom while the window holds a change that is not saved. **Quit** at the bottom of the page list closes the app.
 
 Some widgets have their own settings window: **edit** in a widget's menu opens it. Clicking the title of the price-check window opens the **Price check** page.
 
-A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey field to clear it.
+A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey field to clear it. A key the field refuses (`F12`, or one with `Ctrl`, `Shift` or `Alt` in a field that takes a single key) is explained in the field until your next key press. A key that two actions share is shown in red; it still saves, but the app registers it for none of the actions that share it, except the overlay key, and the log says so.
 
 ## Hotkeys
 
@@ -111,7 +111,7 @@ All unbound by default. Each hotkey copies the item under the cursor, like the p
 ## Debug
 
 - **Record all key presses**: off by default. Writes the name of every key you press to the log, in any program, while it is on. Turn it off when you are done.
-- **Copy log**: copies the log to the clipboard.
+- **Copy log**: copies the log to the clipboard and shows a check mark on the button. It is off while the log is empty. The log says why a hotkey was not registered: it is used twice, the game reserves it, or another program has it.
 - The log itself. It is kept in memory only and starts empty each time the app starts.
 
 ## About

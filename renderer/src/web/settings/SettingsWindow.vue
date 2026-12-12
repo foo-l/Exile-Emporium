@@ -86,12 +86,15 @@
             />
           </div>
           <div
-            class="flex justify-end gap-x-2 border-t border-gray-600 bg-gray-900 p-2"
+            class="flex items-center justify-end gap-x-2 border-t border-gray-600 bg-gray-900 p-2"
           >
-            <button @click="save" class="rounded bg-gray-800 px-3">
+            <span v-if="unsaved" class="mr-auto px-1 italic text-gray-500">{{
+              t("settings.unsaved_changes")
+            }}</span>
+            <button @click="save" class="btn btn-primary">
               {{ t("Save") }}
             </button>
-            <button @click="cancel" class="px-3">{{ t("Cancel") }}</button>
+            <button @click="cancel" class="btn">{{ t("Cancel") }}</button>
           </div>
         </div>
       </div>
@@ -109,6 +112,7 @@ import {
   nextTick,
   inject,
   reactive,
+  provide,
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
@@ -141,6 +145,7 @@ import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
 import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
+import { DUPLICATE_HOTKEYS, duplicateHotkeys } from "./duplicate-hotkeys";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -204,11 +209,17 @@ export default defineComponent({
       (wmWants) => {
         if (wmWants === "show") {
           configClone.value = reactive(JSON.parse(JSON.stringify(AppConfig())));
+          nextTick(() => {
+            if (configClone.value) {
+              startOfEditing.value = comparable(configClone.value);
+            }
+          });
           patrons.value = [1, 2, 3, 4, 5].map((i) =>
             shuffle(APP_PATRONS.filter((row) => row.style === i)),
           );
         } else {
           configClone.value = null;
+          startOfEditing.value = null;
           if (selectedWmId.value != null) {
             selectedWmId.value = null;
             selectedComponent.value = SettingsHotkeys;
@@ -216,6 +227,34 @@ export default defineComponent({
           podiumVisible.value = false;
         }
       },
+    );
+
+    provide(
+      DUPLICATE_HOTKEYS,
+      computed(() =>
+        configClone.value ? duplicateHotkeys(configClone.value) : new Set(),
+      ),
+    );
+
+    // What the page changes by itself is not an edit: the window's own watches
+    // run when the copy is made, and general.vue drops "library" and
+    // "beta-coe" from the alphas while experimental features are off. So the
+    // copy is compared with itself as it stood after those ran. Language and
+    // trade site are written to the saved config at once, so they are left out.
+    const comparable = (config: Config) => {
+      return JSON.stringify({
+        ...config,
+        language: null,
+        preferredTradeSite: null,
+        alphas: config.enableAlphas ? config.alphas : [],
+      });
+    };
+    const startOfEditing = shallowRef<string | null>(null);
+    const unsaved = computed(
+      () =>
+        startOfEditing.value !== null &&
+        configClone.value !== null &&
+        comparable(configClone.value) !== startOfEditing.value,
     );
 
     const selectedWmId = shallowRef<number | null>(null);
@@ -315,6 +354,7 @@ export default defineComponent({
         wm.hide(props.config.wmId);
       },
       quit,
+      unsaved,
       menuItems,
       selectedComponent,
       configClone,

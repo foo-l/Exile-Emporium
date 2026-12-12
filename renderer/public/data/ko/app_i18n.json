@@ -9,6 +9,7 @@
   "league": "리그",
   "no_price_data": "시세 데이터 없음",
   "no_price_data_hint": "이 리그의 시세를 불러오지 못했습니다. 리그 첫날에는 흔한 일입니다. 거래 사이트 검색에는 영향이 없습니다.",
+  "Close": "닫기",
   "app": {
     "leagues_loading": "리그를 불러오는 중…",
     "leagues_failed": "리그 불러오기를 실패하였습니다",
@@ -327,6 +328,7 @@
   },
   "settings": {
     "title": "세팅 - Exile Emporium",
+    "unsaved_changes": "저장하지 않은 변경 사항",
     "language": "언어",
     "private_league": "개인리그",
     "account_name": "계정명",
@@ -335,6 +337,11 @@
     "chat_cmd_send": "Enter를 치세요",
     "no_key": "지정없음",
     "clear_hotkey": "백스페이스를 누르면 핫키가 초기화됩니다",
+    "hotkey_duplicate": "다른 동작에서도 사용 중입니다",
+    "hotkey_no_modifiers": "Ctrl, Shift, Alt 없이",
+    "hotkey_not_allowed": "{0}은(는) 사용할 수 없습니다",
+    "price_check_hotkey_help": "게임에서 아이템에 포인터를 올리고 핫키를 누르세요. 자동 숨김 모드에서는 포인터를 멀리 옮기면 창이 닫힙니다. 창을 사용하려면 {0}을(를) 누른 채 포인터를 창 위로 옮기세요.",
+    "item_check_hotkey_help": "아이템에 포인터를 올리고 핫키를 누르세요. 경로석 등 지도와 비슷한 아이템은 지도 체크, 그 밖의 아이템은 아이템 정보가 열립니다.",
     "overlay": "오버레이",
     "stash_scroll": "보관함 마우스 스크롤",
     "delve_grid": "탐광용 그리드",
@@ -350,7 +357,8 @@
     "poe_log_file": "PoE 로그 파일",
     "poe_cfg_file": "PoE 설정 파일",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
-    "debug_hotkeys": "모든 키 스트로크 기록"
+    "debug_hotkeys": "모든 키 스트로크 기록",
+    "debug_log_help": "로그에는 핫키가 등록되지 않은 이유가 기록됩니다. 버그 신고에 붙여 넣으세요({0} > {1})."
   },
   "price_check": {
     "name": "가격 체크",

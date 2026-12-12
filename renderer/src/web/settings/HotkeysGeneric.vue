@@ -1,13 +1,16 @@
 <template>
-  <template v-for="itemOrGroup of hotkeys">
-    <div v-if="'items' in itemOrGroup" class="flex flex-col gap-1">
+  <div v-for="itemOrGroup of hotkeys" class="flex flex-col gap-1">
+    <template v-if="'items' in itemOrGroup">
       <div>{{ t(itemOrGroup.translationKey) }}</div>
       <div class="flex flex-col gap-2 pl-4 text-gray-500">
         <SettingsHotkey v-for="item in itemOrGroup.items" :schema="item" />
       </div>
-    </div>
+    </template>
     <SettingsHotkey v-else :schema="itemOrGroup" />
-  </template>
+    <div v-if="itemOrGroup.help" class="italic text-gray-500">
+      {{ itemOrGroup.help }}
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -22,6 +25,8 @@ export type HotkeySchema = SingleHotkey | HotkeyGroup;
 interface HotkeyGroup {
   readonly translationKey: string;
   readonly items: SingleHotkey[];
+  // a line of help under the group
+  readonly help?: string;
 }
 
 defineProps<{

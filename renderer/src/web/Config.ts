@@ -823,11 +823,13 @@ function upgradeConfig(_config: Config): Config {
   return config as unknown as Config;
 }
 
-function getConfigForHost(): HostConfig {
+/** Every hotkey main registers for this config, as getConfigForHost sends them. */
+export function shortcutActions(config: Config): ShortcutAction[] {
   const actions: ShortcutAction[] = [];
+  const widgetOf = (type: string) =>
+    config.widgets.find((w) => w.wmType === type);
 
-  const config = AppConfig();
-  const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
+  const priceCheck = widgetOf("price-check") as widget.PriceCheckWidget;
   if (priceCheck.hotkey) {
     actions.push({
       shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
@@ -845,7 +847,7 @@ function getConfigForHost(): HostConfig {
     shortcut: config.overlayKey,
     action: { type: "toggle-overlay" },
   });
-  const itemCheck = AppConfig("item-check") as ItemCheckWidget;
+  const itemCheck = widgetOf("item-check") as ItemCheckWidget;
   if (itemCheck.wikiKey) {
     actions.push({
       shortcut: itemCheck.wikiKey,
@@ -888,7 +890,7 @@ function getConfigForHost(): HostConfig {
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
     });
   }
-  const library = AppConfig("library") as LibraryWidget;
+  const library = widgetOf("library") as LibraryWidget;
   if (library.logItemKey) {
     actions.push({
       shortcut: library.logItemKey,
@@ -897,7 +899,7 @@ function getConfigForHost(): HostConfig {
     });
   }
 
-  const delveGrid = AppConfig("delve-grid") as widget.DelveGridWidget;
+  const delveGrid = widgetOf("delve-grid") as widget.DelveGridWidget;
   if (delveGrid.toggleKey) {
     actions.push({
       shortcut: delveGrid.toggleKey,
@@ -965,8 +967,15 @@ function getConfigForHost(): HostConfig {
     }
   }
 
+  return actions;
+}
+
+function getConfigForHost(): HostConfig {
+  const config = AppConfig();
+  const library = AppConfig("library") as LibraryWidget;
+
   return {
-    shortcuts: actions,
+    shortcuts: shortcutActions(config),
     itemCopyMode: config.itemCopyMode,
     screenOcrEnabled: config.screenOcrEnabled,
     clientLog: config.clientLog,

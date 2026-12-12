@@ -35,6 +35,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Trade Link](#trade-link)
 - [Search Results](#search-results)
 - [Rate Limit](#rate-limit)
+- [Recent Price Checks](#recent-price-checks)
 
 ## Overview
 
@@ -238,3 +239,7 @@ A grey line above the table gives the typical asking price, for example "Typical
 ## Rate Limit
 
 The trade site limits how many searches you can make. Click the "Rate limiting" button to see the current limits and queues. It turns red when searches have to wait. When a search would have to wait more than a moment, the app does not send it. A grey "Search limit reached" box counts down the seconds, and Retry is enabled when the count reaches zero. The countdown never starts a search by itself.
+
+## Recent Price Checks
+
+With **Keep the item text of the last 5 price checks** on in the price check settings, the overlay's widget menu lists the last five items you price checked, newest first. Click one to check it again, as if you had pasted its text. **Clear** empties the list.

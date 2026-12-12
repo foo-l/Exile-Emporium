@@ -307,7 +307,10 @@
     "add": "Widget hinzufügen…",
     "always_show": "Schaltfläche für aktive Widgets anzeigen",
     "price_check": "Preisprüfung (Strg + V)",
-    "paste_item_text": "Füge den Gegenstandstext hier ein ({0})"
+    "paste_item_text": "Füge den Gegenstandstext hier ein ({0})",
+    "history": "Letzte Preisprüfungen",
+    "history_empty": "Gegenstände, die du prüfst, erscheinen hier.",
+    "history_clear": "Leeren"
   },
   "stopwatch": {
     "name": "Stoppuhr",
@@ -480,6 +483,7 @@
     "fill_rolls": "Werte ausfüllen",
     "fill_roll_exact": "Exakter Wert",
     "cursor_pos": "Position des gemerkten Cursors anzeigen",
+    "history": "Gegenstandstext der letzten {0} Preisprüfungen speichern",
     "extra_delay": "Zusätzliche Zeit, um falsche Ratenlimits zu verhindern",
     "warn_expensive": "Die folgenden Einstellungen sind ein Kompromiss zwischen der Belastung der PoE-Website und praktischer Preisprüfung / genauerer Suche.",
     "accurate_collapsed": "Anzeige für reduzierte Einträge anzeigen",

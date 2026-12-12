@@ -20,7 +20,7 @@ The app does not change or delete the broken file. From then on it saves your se
 4. If there is a `config.json.tmp`, it holds the settings you saved during the last session, starting from the defaults. Rename it to `config.json` to keep them, or delete it to start fresh.
 5. Start the app.
 
-If it happens again, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) and attach `config.json.broken`. The file holds your account name, chat commands and file paths; remove what you do not want to share.
+If it happens again, report it on [GitHub](https://github.com/foo-l/Exile-Emporium/issues) and attach `config.json.broken`. The file holds your account name, chat commands, file paths and, if you keep it, your price-check history; remove what you do not want to share.
 
 ## The app closes when it saves settings
 

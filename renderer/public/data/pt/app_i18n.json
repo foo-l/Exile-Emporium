@@ -297,7 +297,10 @@
     "add": "adicionar widget…",
     "always_show": "Mostrar botão para widgets ativos",
     "price_check": "Verificação de preços (Ctrl + V)",
-    "paste_item_text": "Cole o texto do item aqui ({0})"
+    "paste_item_text": "Cole o texto do item aqui ({0})",
+    "history": "Verificações recentes",
+    "history_empty": "Os itens que você verificar aparecem aqui.",
+    "history_clear": "Limpar"
   },
   "stopwatch": {
     "name": "Cronômetro",
@@ -465,6 +468,7 @@
     "fill_rolls": "Preencher valores de estatísticas",
     "fill_roll_exact": "Valor exato",
     "cursor_pos": "Mostrar posição memorizada do cursor",
+    "history": "Guardar o texto do item das últimas {0} verificações de preços",
     "extra_delay": "Tempo adicional para prevenir limitação de taxa falsa",
     "warn_expensive": "As seguintes configurações representam um equilibrio entre aumentar a carga no site do PoE e uma verificação de preços conveniente / busca mais precisa.",
     "accurate_collapsed": "Mostrar indicação em listagens colapsadas",

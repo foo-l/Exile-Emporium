@@ -274,7 +274,10 @@
     "add": "위젯 추가 …",
     "always_show": "활성화된 위젯 표시하기",
     "price_check": "가격 검색 (Ctrl + V)",
-    "paste_item_text": "여기에 아이템 텍스트 붙여넣기 ({0})"
+    "paste_item_text": "여기에 아이템 텍스트 붙여넣기 ({0})",
+    "history": "최근 가격 체크",
+    "history_empty": "가격 체크한 아이템이 여기에 표시됩니다.",
+    "history_clear": "지우기"
   },
   "stopwatch": {
     "name": "스톱워치",
@@ -412,6 +415,7 @@
     "show_seller": "판매자 표시",
     "fill_rolls": "수치를 입력하기",
     "fill_roll_exact": "동일한 수치",
+    "history": "최근 가격 체크 {0}건의 아이템 텍스트 저장",
     "extra_delay": "검색 제한을 방지하기 위한 딜레이 시간",
     "auto_search": "눌렀을 때 자동으로 검색하기",
     "show_prediction": "가격 예측 표시",

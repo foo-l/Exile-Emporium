@@ -28,6 +28,8 @@ export const MAX_TEXT_LENGTH = 1_000_000;
  * - screenOcrEnabled and readClientLog are opt-in: someone else's text must
  *   never switch screen reading or log reading on.
  * - logKeys records every key press.
+ * - priceCheckHistory holds the item texts the user priced and is the switch
+ *   of the list: someone else's text must neither read it nor turn it on.
  */
 export const LOCAL_FIELDS = [
   "clientLog",
@@ -37,6 +39,7 @@ export const LOCAL_FIELDS = [
   "logKeys",
   "screenOcrEnabled",
   "readClientLog",
+  "priceCheckHistory",
 ] as const satisfies ReadonlyArray<keyof Config>;
 
 export const LANGUAGES = [

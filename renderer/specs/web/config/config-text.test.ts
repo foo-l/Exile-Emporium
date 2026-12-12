@@ -63,11 +63,19 @@ describe("export", () => {
       gameConfig: "/Users/me/poe2.ini",
       accountName: "me#1234",
       windowTitle: "My window",
+      priceCheckHistory: [
+        { text: "Item Class: Bows\nHISTORY-MARKER", name: "Bow", time: 1 },
+      ],
     };
     const library = config.widgets.find((w) => w.wmType === "library")!;
     Object.assign(library, { libraryOutputPath: "/Users/me/library" });
     const out = text.configToText(config);
-    for (const secret of ["/Users/me", "me#1234", "My window"]) {
+    for (const secret of [
+      "/Users/me",
+      "me#1234",
+      "My window",
+      "HISTORY-MARKER",
+    ]) {
       expect(out).not.toContain(secret);
     }
   });
@@ -112,6 +120,7 @@ describe("import", () => {
       logKeys: false,
       screenOcrEnabled: false,
       readClientLog: false,
+      priceCheckHistory: [{ text: "mine", name: "Mine", time: 1 }],
     };
     const input = textOf((saved) => {
       saved.fontSize = 20;
@@ -124,6 +133,7 @@ describe("import", () => {
         logKeys: true,
         screenOcrEnabled: true,
         readClientLog: true,
+        priceCheckHistory: null,
       });
       widgetOf(saved, "library").libraryOutputPath = "/theirs/library";
     });
@@ -134,6 +144,24 @@ describe("import", () => {
     }
     const library = result.widgets.find((w) => w.wmType === "library") as Json;
     expect(library.libraryOutputPath).toBeNull();
+  });
+
+  it("neither brings a price check history nor switches it on or off", () => {
+    const theirs = [{ text: "theirs", name: "Theirs", time: 2 }];
+    const input = textOf((saved) => {
+      saved.priceCheckHistory = theirs;
+    });
+    expect(
+      text.configFromText(input, defaultConfig()).priceCheckHistory,
+    ).toBeNull();
+    const mine = [{ text: "mine", name: "Mine", time: 1 }];
+    const off = textOf((saved) => {
+      saved.priceCheckHistory = null;
+    });
+    expect(
+      text.configFromText(off, { ...defaultConfig(), priceCheckHistory: mine })
+        .priceCheckHistory,
+    ).toEqual(mine);
   });
 
   it("keeps the folder of the library output of this computer", () => {

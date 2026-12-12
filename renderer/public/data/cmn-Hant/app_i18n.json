@@ -307,7 +307,10 @@
     "add": "添加小工具…",
     "always_show": "顯示活躍小工具的按鈕",
     "price_check": "價格檢查 (Ctrl + V)",
-    "paste_item_text": "在此貼上物品文字 ({0})"
+    "paste_item_text": "在此貼上物品文字 ({0})",
+    "history": "最近的價格檢查",
+    "history_empty": "你進行價格檢查的物品會顯示在這裡。",
+    "history_clear": "清除"
   },
   "stopwatch": {
     "name": "秒錶",
@@ -473,6 +476,7 @@
     "fill_rolls": "填充屬性值",
     "fill_roll_exact": "精確值",
     "cursor_pos": "顯示記憶的光標位置",
+    "history": "保留最近 {0} 次價格檢查的物品文字",
     "extra_delay": "額外時間以防止虛假限制",
     "warn_expensive": "以下設置是在增加網站負載和便捷價格檢查/更準確搜索之間的折衷。",
     "accurate_collapsed": "在折疊的列表中顯示指示",

@@ -37,6 +37,6 @@ When you price check an item, a window like this appears:
 
 The app does not decide which stats matter. You tick the stats and filters to search for. Which stats are worth searching for comes from knowing the game's builds.
 
-Some of the item's stats are grouped into "pseudo" stats. For example, the resistances from several modifiers are added up into one "total Elemental Resistance" stat.
+Some of the item's stats are grouped into "pseudo" stats. For example, the resistances from several modifiers are added up into one "total Elemental Resistance" stat. These sums start unticked.
 
 The numbers next to each stat are the minimum and maximum to search for on the trade site. The app fills in the minimum a little below the item's roll, so that the search finds similar items. You can change them.

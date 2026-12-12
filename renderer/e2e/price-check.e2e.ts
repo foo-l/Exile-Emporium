@@ -330,8 +330,14 @@ test("text recognized from the screen is price checked at once, and can be revie
   await expect(
     page.getByRole("button", { name: "57 to Accuracy Rating" }),
   ).toBeVisible();
-  await expect(page.getByText("Not recognized modifier").first()).toBeVisible();
+  // a line that is no stat is not offered as a filter
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(0);
   await expect(page.getByText("Read from the screen")).toBeVisible();
+  // a read rare is searched without a click: the read ends after the hotkey is released
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(host.proxied.find((request) => request.method === "POST")?.url).toBe(
+    "www.pathofexile.com/api/trade2/search/Standard",
+  );
 
   await page.getByRole("button", { name: "Review text" }).click();
 
@@ -507,7 +513,7 @@ test.describe("in the overlay window", () => {
   // by this user agent the page takes itself for the overlay window
   test.use({ userAgent: "Mozilla/5.0 Chrome/130.0.0.0 Electron/33.0.0" });
 
-  test("recognized text is searched like a copied item; text without an item takes the focus for its review", async ({
+  test("recognized text takes the focus, with or without an item in it", async ({
     page,
     host,
   }) => {
@@ -519,13 +525,12 @@ test.describe("in the overlay window", () => {
 
     host.copyItem(OCR_WINDOW_TEXT, { focusOverlay: false, ocrDraft: true });
     await expect(page.getByText("Category: Bow")).toBeVisible();
-    await expect.poll(tracked).toBe(1);
-    expect(focusRequests()).toBe(0);
+    await expect.poll(focusRequests).toBe(1);
 
     host.copyItem("some words", { focusOverlay: false, ocrDraft: true });
     await expect(page.getByLabel("Recognized text")).toBeVisible();
-    await expect.poll(focusRequests).toBe(1);
-    expect(tracked()).toBe(1);
+    await expect.poll(focusRequests).toBe(2);
+    expect(tracked()).toBe(0);
   });
 });
 

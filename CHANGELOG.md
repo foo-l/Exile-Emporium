@@ -4,6 +4,15 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Changed
+
+- The price check no longer ticks pseudo filters (sums such as total Elemental Resistance) by itself; tick the ones you want to search for (#NNN)
+- The price check window keeps a small gap to the game's panel and to the top and bottom of the screen (#NNN)
+
+### Fixed
+
+- An item read from the screen is searched at once, also a rare one, and its window stays open when the pointer moves: the overlay takes the focus for it (#NNN)
+
 ## [0.17.0-beta.4] - 2026-12-12
 
 ### Added

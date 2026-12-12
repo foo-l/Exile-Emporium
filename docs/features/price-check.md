@@ -189,7 +189,7 @@ With advanced descriptions, the row also shows P or S for a prefix or suffix, an
 
 ### Pseudos
 
-A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The filters for the exact stats are still there, under [Hidden Filters](#hidden-filters).
+A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. A pseudo filter starts unticked, because its number is a sum and not a line of the item: tick the ones you want to search for. The filters for the exact stats are still there, under [Hidden Filters](#hidden-filters).
 
 ### Property Filters
 

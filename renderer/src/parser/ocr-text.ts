@@ -169,6 +169,9 @@ export function createClipboardFromOcr(
     [ItemRarity.Unique]: _$.RARITY_UNIQUE,
   };
   const body = classifyBody(lines.slice(headerLength));
+  const lastStat = body
+    .map((line) => line.section === "modifiers" && line.recognized)
+    .lastIndexOf(true);
   const textOf = (section: BodyLine["section"]) =>
     body.filter((line) => line.section === section).map((line) => line.text);
 
@@ -180,7 +183,11 @@ export function createClipboardFromOcr(
     ],
     textOf("properties"),
     ...textOf("own").map((line) => [line]),
-    textOf("modifiers"),
+    // below the last stat come the grey help text of the tooltip and other
+    // text of the screen: as modifiers they would become filter rows
+    body
+      .filter((line, i) => line.section === "modifiers" && i <= lastStat)
+      .map((line) => line.text),
   ]
     .filter((section) => section.length)
     .map((section) => section.join("\n"))

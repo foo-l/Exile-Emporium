@@ -47,14 +47,7 @@
 </template>
 
 <script lang="ts">
-import {
-  computed,
-  defineComponent,
-  PropType,
-  ref,
-  shallowRef,
-  watch,
-} from "vue";
+import { computed, defineComponent, PropType, shallowRef, watch } from "vue";
 
 import Widget from "@/web/overlay/Widget.vue";
 import { WidgetSpec } from "@/web/overlay/interfaces";
@@ -148,8 +141,11 @@ export default defineComponent({
     const inSession = shallowRef<boolean>(false);
 
     const sessionName = shallowRef<string>("mySession");
-    const sessionType = shallowRef<string>(props.config.selectedProfile);
-    const currentOpts = ref<ColumnOpts>(props.config.profiles.chaos);
+    // read from props.config each time: Save in the settings replaces it
+    const sessionType = computed(() => props.config.selectedProfile);
+    const currentOpts = computed<ColumnOpts>(
+      () => props.config.profiles[sessionType.value],
+    );
     const errMessage = shallowRef<string | null>();
 
     watch(libEnabled, (curr) => {
@@ -157,18 +153,6 @@ export default defineComponent({
         endSessionHost();
         inSession.value = false;
       }
-    });
-
-    // update selected options when user changes settings for profiles or switches profiles
-    watch(
-      props.config.profiles,
-      () => {
-        currentOpts.value = props.config.profiles[sessionType.value];
-      },
-      { deep: true },
-    );
-    watch(sessionType, () => {
-      currentOpts.value = props.config.profiles[sessionType.value];
     });
 
     function startSession() {

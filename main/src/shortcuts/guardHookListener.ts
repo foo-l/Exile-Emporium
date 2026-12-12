@@ -3,7 +3,7 @@ import type { Logger } from "../RemoteLogger";
 // uiohook-napi aborts the process (NAPI_FATAL_IF_FAILED) when a listener
 // throws, so the error never reaches the uncaughtException handler. Log it
 // instead. Each distinct error is logged once: a listener that fails on every
-// mousemove would otherwise flood the unbounded log history.
+// mousemove would otherwise flood the log.
 export function guardHookListener<E>(
   logger: Pick<Logger, "write">,
   tag: string,

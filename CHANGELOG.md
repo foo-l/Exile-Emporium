@@ -37,6 +37,17 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- OCR fallback and Heist gem lookup: when the OCR worker crashed, every later press waited without end. The press now fails with a log line and the next press starts a new worker; a language that cannot be loaded is logged (#228).
+- The game's "show advanced item descriptions" key from the game configuration file was not known when the hotkeys were first registered at start, so the copy key used Alt until the settings were next saved (#228).
+- Reading `Client.txt`: a read that was under way when the log path or the setting changed left an error behind, and a failed read stopped the reading until the app was restarted (#228).
+- The log shown in Settings, Debug keeps its newest 200,000 characters instead of growing for as long as the app runs (#228).
+- Settings: Save writes the settings file at once. The file was written only when the overlay next lost focus, so quitting right after Save could lose the change (#229).
+- The hotkeys of a deleted widget (stash search, stopwatch) stayed active until the next settings save or restart (#229).
+- Price check: an error of an earlier search that arrived late replaced the results of the newer search (#229).
+- An item copied from a Thai game client while the app uses another language now gets the "different languages" message instead of a parse error (#229).
+- The league list is loaded again when the language or the preferred trade site changes; before, it stayed that of the old site until a restart (#229).
+- A refused download of the trade site's stat and item lists shows its HTTP status instead of an unreadable error (#229).
+- Smaller fixes: the library widget uses the profile now selected in the settings, turning an experimental feature on no longer stores it twice, and a Heist gem read without a match or a Filled Coffin without a readable modifier no longer stops with an error (#229).
 - OCR fallback: a modifier, property name or base type with one or two misread characters was not recognized. Such a text is now corrected from the item and modifier data when exactly one known text is that close, and marks stuck to a word no longer hide an item name (#226).
 - OCR fallback: the screen read returned all text of the game window, so chat lines, the area name and other panels ended up beside the item's lines. It now keeps only the text of the item tooltip, which it finds by the centred lines the game draws it with (#225).
 - OCR fallback: in a game window less than 1600 px tall the screen read missed item names, and the app did not understand the capitals the game draws its tooltips in, so it found no item or searched without the modifiers. The image is now doubled in size before it is read, and recognized lines are matched whatever their case and without the stray marks around them (#224).

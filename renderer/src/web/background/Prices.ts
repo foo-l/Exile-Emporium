@@ -110,6 +110,11 @@ export const DivCurrency: CoreCurrency = {
   icon: "/images/divine.png",
 };
 
+/** The game's name of a currency in the app's language. Read it when drawing: the item data is replaced at a language change. */
+export function coreCurrencyName(currency: CoreCurrency): string {
+  return ITEM_BY_REF("ITEM", currency.ref)?.[0].name ?? currency.text;
+}
+
 export const usePoeninja = createGlobalState(() => {
   const leagues = useLeagues();
 
@@ -195,12 +200,7 @@ export const usePoeninja = createGlobalState(() => {
 
       ITEM_DROP.value = JSON.parse(await itemDrop);
 
-      availableCoreCurrencies.value = getAvailableCoreCurrencies().map(
-        (currency) => ({
-          ...currency,
-          text: ITEM_BY_REF("ITEM", currency.ref)![0].name,
-        }),
-      );
+      availableCoreCurrencies.value = getAvailableCoreCurrencies();
       const haveCurrency = availableCoreCurrencies.value.some(
         (currency) => currency.id === selectedCoreCurrencyId.value,
       );

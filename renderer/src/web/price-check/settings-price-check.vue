@@ -102,7 +102,7 @@
               overflow-hidden
               class="h-8 w-8"
             />
-            <div>{{ t(currency.text) }}</div>
+            <div>{{ t(coreCurrencyName(currency)) }}</div>
           </div>
         </ui-radio>
       </div>
@@ -256,7 +256,7 @@ import { configModelValue, configProp, findWidget } from "../settings/utils.js";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { useLeagues } from "../background/Leagues";
 import { getAugmentNameByRef } from "./filters/fill-augments.js";
-import { usePoeninja } from "../background/Prices.js";
+import { coreCurrencyName, usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
 import OnlineFilterCore from "./trade/OnlineFilterCore.vue";
 import { ItemFilters } from "./filters/interfaces.js";
@@ -286,6 +286,8 @@ export default defineComponent({
 
     return {
       t,
+      // t() around it in the template draws the name again when the language changes
+      coreCurrencyName,
       leagueId: configModelValue(() => props.config, "leagueId"),
       customLeagueId: computed<string>({
         get: () =>

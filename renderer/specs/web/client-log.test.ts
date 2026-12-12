@@ -1159,9 +1159,10 @@ describe("typed area level", () => {
   const zoneLine =
     '2026/04/26 09:39:04 1785887765 2caa22d2 [DEBUG Client 443804] Generating level 2 area "G1_2" with seed 175573176';
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     setupTests();
+    await init("en");
     useClientLog().testOnlyResetGameMillis();
   });
 

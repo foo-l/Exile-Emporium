@@ -15,7 +15,7 @@ The app reads only the lines the game adds while the app runs. Two lines matter 
 - The zone and its monster level come from the debug line `Generating level N area "ZONE" with seed N`. Towns and hideouts are ignored.
 - Your level comes from the chat line `NAME (CLASS) is now level N`. The app matches this line in its own language, so the app language must be the same as the game language.
 
-**GeForce NOW.** The game then runs on a remote computer and writes `Client.txt` there, so your computer has no log to read. Type the area level in the widget's **Area** field instead (see [Usage](#usage)). It stays until you change it; in maps that is once per waystone tier. With log reading on, the app's log says so: `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.`
+**GeForce NOW.** Through GeForce NOW the game runs on a remote computer and writes `Client.txt` there, so your computer has no log to read. Type the area level in the widget's **Area** field instead (see [Usage](#usage)). It stays until you change it or restart the app; in maps that is once per waystone tier. With log reading on, the app's log says so: `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.`
 
 What the app keeps from the log:
 
@@ -80,7 +80,7 @@ This will open the widget at the bottom of the screen, next to the abilities pan
 
 ![XP Widget](/images/XpWidget.png)
 
-The buttons of the widget (hide, edit, move) and its level field take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game.
+The buttons of the widget (hide, edit, move) and its level and area fields take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game.
 
 - Left most number is the current player level
   - This will auto update when leveling up
@@ -88,7 +88,7 @@ The buttons of the widget (hide, edit, move) and its level field take clicks onl
   - It can be manually set by selecting and typing in the current player level
     - Or by clicking and using scroll wheel, like all other number input fields
 - "Area" is the area level, the monster level of the zone
-  - The log sets it when you enter a zone. Where the log is not read, type it: the number stays until you change it or the log sets it again. In maps that is once per waystone tier ([tiers and area levels](#background)).
+  - The log sets it when you enter a zone. Where the log is not read, type it: the number stays until you change it, the log sets it again or you restart the app. In maps that is once per waystone tier ([tiers and area levels](#background)).
   - Typing a number turns the numbers from grey to colour and hides the hint to turn on log reading. Nothing is read from the game or the screen.
 - "Exp" is the current experience multiplier
 - The right most number, "Over", is the number of levels over the "ideal" player level for this zone

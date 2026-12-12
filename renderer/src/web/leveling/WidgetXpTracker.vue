@@ -7,7 +7,7 @@
   >
     <div :class="$style['xpFrame']">
       <div
-        class="min-h-8"
+        class="min-h-8 gap-2"
         :title="t('leveling.exp_numbers_help')"
         :class="[
           $style['xpContainer'],

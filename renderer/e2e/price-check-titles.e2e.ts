@@ -172,3 +172,33 @@ test("the single-unit line keeps the table where it is while the listings load",
   const after = await table.boundingBox();
   expect(after!.y).toBe(before!.y);
 });
+
+test("a long item name does not wrap the single-unit line", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(GERMAN_ITEM);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator('select:has(option[value="ru"])').selectOption("ru");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  fakeBulkListings(host, { exalted: [1 / 3], chaos: [1], divine: [1] }, held);
+  host.copyItem(`Класс предмета: Stackable Currency
+Редкость: Валюта
+Древнее концентрированное жидкое отчуждение
+--------
+`);
+
+  const table = page.locator("table.table-stripped");
+  await expect(table).toBeVisible();
+  const before = await table.boundingBox();
+
+  release();
+  const line = page.getByTitle(/^Медиана/);
+  await expect(line).toHaveText(
+    "1 × Древнее концентрированное жидкое отчуждение = 0.3333",
+  );
+  expect((await table.boundingBox())!.y).toBe(before!.y);
+});

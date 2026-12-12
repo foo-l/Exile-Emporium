@@ -55,15 +55,15 @@
     >
       <span
         v-if="unitPrice"
-        class="flex items-center"
+        class="flex min-w-0 items-center whitespace-nowrap"
         :title="t(':median_title', [unitPrice.count])"
       >
-        <span>{{
-          "1 \u00d7 " + item.info.name + " = " + unitPrice.price
-        }}</span>
+        <!-- a long name is cut, never wrapped: a second row would push the table down -->
+        <span class="truncate">{{ "1 \u00d7 " + item.info.name }}</span>
+        <span>{{ "\u00a0= " + unitPrice.price }}</span>
         <img
           :src="currencyIcon"
-          class="trade-bulk-currency-icon"
+          class="trade-bulk-currency-icon shrink-0"
           style="margin-left: 0.25rem"
         />
       </span>

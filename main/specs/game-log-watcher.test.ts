@@ -223,4 +223,41 @@ describe("GameLogWatcher", () => {
     expect(read.mock.calls.length).toBe(reads);
     expect(logger.history).not.toContain("error");
   });
+
+  const cloudWarning = "The game runs through GeForce NOW";
+  const count = (text: string, part: string) => text.split(part).length - 1;
+
+  it("warns once when the log is read and the game runs through GeForce NOW", async () => {
+    await fs.writeFile(logFile, "");
+    const { watcher, logger } = createWatcher();
+    await watcher.restart(logFile, true);
+    expect(logger.history).not.toContain(cloudWarning);
+
+    watcher.setCloudGame(true);
+    // what a settings save and a second window detection do
+    await watcher.restart(logFile, true);
+    watcher.setCloudGame(true);
+
+    expect(count(logger.history, cloudWarning)).toBe(1);
+  });
+
+  it("warns again when log reading is turned on a second time", async () => {
+    const { watcher, logger } = createWatcher();
+    watcher.setCloudGame(true);
+    await watcher.restart("", true);
+    await watcher.restart("", false);
+    await watcher.restart("", true);
+
+    expect(count(logger.history, cloudWarning)).toBe(2);
+  });
+
+  it("does not warn with log reading off, or with the game on this computer", async () => {
+    const { watcher, logger } = createWatcher();
+    watcher.setCloudGame(true);
+    await watcher.restart("", false);
+    watcher.setCloudGame(false);
+    await watcher.restart("", true);
+
+    expect(logger.history).not.toContain(cloudWarning);
+  });
 });

@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- With **Allow reading of Client.txt file** on, the log says when the game runs through GeForce NOW: the game writes its log file on the remote computer, so the XP tracker and the client log get no data. The XP tracker page, the GeForce NOW guide and the troubleshooting page say it too, and the XP tracker page now says that the widget's buttons need the overlay open (#233).
 - When the app attaches to a Path of Exile 1 window, the overlay says once per start that items are read and priced as Path of Exile 2 items, and names Awakened PoE Trade for the first game. In all ten languages (#221).
 
 ### Changed

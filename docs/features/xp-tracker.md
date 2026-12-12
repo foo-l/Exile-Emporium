@@ -72,7 +72,9 @@ Leave the log file path empty to let the app look in the default install folders
 
 ## Usage
 
-To open, click the "XP" button on the main overlay window.
+To open, click the "XP" button on the main overlay window, or press its hotkey: set one under **Settings > Hotkeys**, in the row "Experience Tracker" (none by default). The hotkey shows and hides the widget without opening the overlay, for example to hide it on the login screen.
+
+With **Allow reading of Client.txt file** on, the widget hides by itself while the log shows the login server (the start of the game, the character selection, a disconnect) and comes back when a character enters an area. Without the log the app cannot know whether a character is in the game: through GeForce NOW the log stays on the remote computer, so use the hotkey there.
 
 ![The overlay menu bar with an XP button next to the search button](/images/mainWidget.png)
 
@@ -80,7 +82,7 @@ This will open the widget at the bottom of the screen, next to the abilities pan
 
 ![The XP widget showing level 14, Exp 100.0% and Over 3](/images/XpWidget.png)
 
-The buttons of the widget (hide, edit, move) and its level and area fields take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game.
+The buttons of the widget (hide, edit, move) and its level and area fields take clicks only while the overlay is open: press the overlay key first (`Shift + Space` by default). While the overlay is closed, clicks go to the game, so the buttons are not shown then.
 
 - Left most number is the current player level
   - This will auto update when leveling up

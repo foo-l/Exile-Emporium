@@ -314,6 +314,34 @@ test.describe("XP tracker while Client.txt is read", () => {
         : [],
     );
 
+  test("the widget is hidden while the log shows the login server, until an area is entered", async ({
+    page,
+    host,
+  }) => {
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+    config.readClientLog = true;
+    host.config = JSON.stringify(config);
+    await host.restart(page);
+    await page.getByRole("button", { name: "XP", exact: true }).click();
+    const area = page.getByRole("spinbutton", { name: /^Area level\./ });
+    await expect(area).toBeVisible();
+
+    const log = (text: string) =>
+      host.emit({
+        name: "MAIN->CLIENT::game-log",
+        payload: { lines: [line(text)] },
+      });
+    log("Connected to tor.login.pathofexile2.com in 0ms.");
+    await expect(area).toBeHidden();
+
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: { lines: [zone(5, "G1_2")] },
+    });
+    await expect(area).toBeVisible();
+  });
+
   test("game log lines move the numbers and are passed on to the host", async ({
     page,
     host,

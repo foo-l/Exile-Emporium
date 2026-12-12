@@ -40,6 +40,7 @@ import {
 } from "./utils";
 import { PriceCheckWidget, DelveGridWidget } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
+import type { XpWidget } from "../leveling/widget.js";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
@@ -60,6 +61,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
     "delve-grid",
     props.config,
   )!;
+  const xpWidget = findWidget<XpWidget>("experience-tracker", props.config)!;
   return [
     {
       translationKey: "price_check.name",
@@ -93,6 +95,18 @@ const hotkeys = computed<HotkeySchema[]>(() => {
     {
       translationKey: "settings.delve_grid",
       config: _configModelValue(delveGridWidget, "toggleKey"),
+    },
+    {
+      translationKey: "leveling.exp_tracking",
+      // a config saved before this key has no such field
+      config: {
+        get value() {
+          return xpWidget.toggleKey ?? null;
+        },
+        set value(key: string | null) {
+          xpWidget.toggleKey = key;
+        },
+      },
     },
   ];
 });

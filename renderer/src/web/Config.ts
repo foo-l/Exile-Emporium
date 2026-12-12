@@ -12,6 +12,7 @@ import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
+import type { XpWidget } from "./leveling/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
@@ -970,6 +971,14 @@ export function shortcutActions(config: Config): ShortcutAction[] {
     actions.push({
       shortcut: delveGrid.toggleKey,
       action: { type: "trigger-event", target: "delve-grid" },
+      keepModKeys: true,
+    });
+  }
+  const xpTracker = widgetOf("experience-tracker") as XpWidget | undefined;
+  if (xpTracker?.toggleKey) {
+    actions.push({
+      shortcut: xpTracker.toggleKey,
+      action: { type: "trigger-event", target: "experience-tracker" },
       keepModKeys: true,
     });
   }

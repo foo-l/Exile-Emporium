@@ -27,6 +27,41 @@ function widgetOf<T>(config: Config, type: string): T {
   return config.widgets.find((w) => w.wmType === type) as unknown as T;
 }
 
+describe("the XP tracker's show/hide key", () => {
+  it("is registered as a widget action when it is set, and not before", async () => {
+    const { shortcutActions } = await import("@/web/Config");
+    const config = defaults();
+    const targets = () =>
+      shortcutActions(config).filter(
+        (a) =>
+          a.action.type === "trigger-event" &&
+          a.action.target === "experience-tracker",
+      );
+    expect(targets()).toEqual([]);
+
+    widgetOf<{ toggleKey?: string | null }>(
+      config,
+      "experience-tracker",
+    ).toggleKey = "F8";
+    expect(targets()).toEqual([
+      {
+        shortcut: "F8",
+        action: { type: "trigger-event", target: "experience-tracker" },
+        keepModKeys: true,
+      },
+    ]);
+  });
+
+  it("counts as a duplicate of the overlay key", () => {
+    const config = defaults();
+    widgetOf<{ toggleKey?: string | null }>(
+      config,
+      "experience-tracker",
+    ).toggleKey = config.overlayKey;
+    expect([...duplicateHotkeys(config)]).toEqual([config.overlayKey]);
+  });
+});
+
 describe("duplicateHotkeys", () => {
   it("finds none in the default config", () => {
     expect([...duplicateHotkeys(defaults())]).toEqual([]);

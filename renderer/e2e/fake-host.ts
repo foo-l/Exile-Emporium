@@ -85,8 +85,8 @@ export class FakeHost {
   }
 
   /** The host drops the connection; the page opens a new one after a second. (Code 1011: the page does not reconnect after a normal close.) */
-  dropSocket() {
-    this.socket?.close({ code: 1011 });
+  async dropSocket() {
+    await this.socket?.close({ code: 1011 });
   }
 
   /** Stores an uploaded file under the hash of its contents, as the host does, and serves it back. */

@@ -33,10 +33,12 @@ test("an update announced by the host is shown in the price check and can be ins
     page.locator("p:visible", { hasText: "Update available: 9.9.9" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Install now" }).click();
-  expect(host.received.at(-1)).toEqual({
-    name: "CLIENT->MAIN::user-action",
-    payload: { action: "update-and-restart" },
-  });
+  await expect
+    .poll(() => host.received.at(-1))
+    .toEqual({
+      name: "CLIENT->MAIN::user-action",
+      payload: { action: "update-and-restart" },
+    });
 });
 
 test("an update that cannot be downloaded points to GitHub, and one that downloads shows no banner", async ({
@@ -84,10 +86,12 @@ test("About asks for an update check, and says when the app is up to date", asyn
   await openAbout(page);
   await expect(page.getByText("Last checked: never")).toBeVisible();
   await page.getByRole("button", { name: "Check now" }).click();
-  expect(host.received.at(-1)).toEqual({
-    name: "CLIENT->MAIN::user-action",
-    payload: { action: "check-for-update" },
-  });
+  await expect
+    .poll(() => host.received.at(-1))
+    .toEqual({
+      name: "CLIENT->MAIN::user-action",
+      payload: { action: "check-for-update" },
+    });
 
   host.emit({
     name: "MAIN->CLIENT::updater-state",

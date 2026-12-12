@@ -133,13 +133,15 @@ test("the filter, CoE and price buttons of the item check open the pages and sea
 
   host.copyItem(NOTED_BOW, { target: "item-check" });
   await priceButton.click();
-  expect(host.received.at(-1)).toEqual({
-    name: "CLIENT->MAIN::user-action",
-    payload: {
-      action: "stash-search",
-      text: '"~b/o 10 divine""Rider Bow"',
-    },
-  });
+  await expect
+    .poll(() => host.received.at(-1))
+    .toEqual({
+      name: "CLIENT->MAIN::user-action",
+      payload: {
+        action: "stash-search",
+        text: '"~b/o 10 divine""Rider Bow"',
+      },
+    });
 });
 
 test("a left click on Trade opens the trade site's page for this search", async ({

@@ -217,6 +217,29 @@ test.describe("XP tracker while Client.txt is not read", () => {
     );
   });
 
+  test("the hint does not make the widget wider", async ({ page, host }) => {
+    const hint = page.getByText("Turn on reading of Client.txt");
+    const frameWidth = async (readClientLog: boolean) => {
+      host.config = JSON.stringify({ ...config, readClientLog });
+      await host.restart(page);
+      await open(page);
+      await expect(page.getByText("Exp:")).toBeVisible();
+      const frame = page
+        .getByRole("spinbutton", { name: "Your character level" })
+        .locator("xpath=ancestor::div[2]");
+      return (await frame.boundingBox())!.width;
+    };
+    await restartWith(page, host, "experience-tracker", {});
+    const config = JSON.parse(host.config!);
+
+    const without = await frameWidth(true);
+    await expect(hint).toBeHidden();
+    const withHint = await frameWidth(false);
+    await expect(hint).toBeVisible();
+
+    expect(Math.abs(withHint - without)).toBeLessThanOrEqual(1);
+  });
+
   test("shows the numbers in colour and no hint once it is read", async ({
     page,
     host,

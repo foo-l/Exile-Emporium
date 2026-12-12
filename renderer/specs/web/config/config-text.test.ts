@@ -412,6 +412,27 @@ describe("values that would make the app act by itself", () => {
     ]);
   });
 
+  it.each([
+    "url(https://example.com/x.png)",
+    "url(//example.com/x.png)",
+    'image-set("https://example.com/x.png" 1x)',
+    "u\\72l(https\\3a //example.com/x.png)",
+  ])(
+    "refuses an overlay background that loads a picture from elsewhere: %s",
+    (background) => {
+      expect(reasonOf(textOf((s) => (s.overlayBackground = background)))).toBe(
+        "invalid",
+      );
+    },
+  );
+
+  it("takes an overlay background that is a colour", () => {
+    for (const background of ["rgba(1, 2, 3, 0.5)", "#123456", "transparent"])
+      expect(reasonOf(textOf((s) => (s.overlayBackground = background)))).toBe(
+        "accepted",
+      );
+  });
+
   it("takes the built-in browser out of the shown state", () => {
     const input = textOf((saved) => {
       widgetOf(saved, "price-check").wmFlags.push("has-browser");
@@ -445,6 +466,86 @@ describe("values that would make the app act by itself", () => {
       );
       expect(body, file).not.toContain("v-html");
     }
+  });
+});
+
+describe("texts that would break the app at the next start", () => {
+  it.each<[string, (saved: Json) => void]>([
+    [
+      "a price-check widget marked as not initialised, without its fields",
+      (s) => {
+        const priceCheck = widgetOf(s, "price-check");
+        for (const key of Object.keys(priceCheck))
+          if (!key.startsWith("wm")) delete priceCheck[key];
+        priceCheck.wmFlags = ["uninitialized"];
+      },
+    ],
+    [
+      "an empty hold key of the price check",
+      (s) => (widgetOf(s, "price-check").hotkeyHold = ""),
+    ],
+    [
+      "no hold key of the price check",
+      (s) => (widgetOf(s, "price-check").hotkeyHold = null),
+    ],
+    [
+      "a hold key of the price check that is not Ctrl or Alt",
+      (s) => (widgetOf(s, "price-check").hotkeyHold = "Shift"),
+    ],
+    [
+      "a stopwatch key that is a number",
+      (s) =>
+        s.widgets.push({
+          wmId: 99,
+          wmType: "timer",
+          wmTitle: "",
+          wmWants: "hide",
+          wmZorder: null,
+          wmFlags: [],
+          anchor: { pos: "cc", x: 50, y: 50 },
+          toggleKey: 5,
+          resetKey: null,
+        }),
+    ],
+    // an exclusive window that is shown stops every save
+    [
+      "the menu as an exclusive window",
+      (s) => (widgetOf(s, "menu").wmZorder = "exclusive"),
+    ],
+    [
+      "the settings as a window that is not exclusive",
+      (s) => (widgetOf(s, "settings").wmZorder = 3),
+    ],
+    [
+      "a window order that is other text",
+      (s) => (widgetOf(s, "menu").wmZorder = "top"),
+    ],
+  ])("refuses %s", (_name, change) => {
+    expect(reasonOf(textOf(change))).toBe("invalid");
+  });
+
+  it("takes only the base fields of a widget that is not initialised yet: it fills in the rest when it first shows", () => {
+    const input = textOf((s) =>
+      s.widgets.push({
+        wmId: 99,
+        wmType: "stash-search",
+        wmTitle: "",
+        wmWants: "hide",
+        wmZorder: null,
+        wmFlags: ["uninitialized"],
+        enableHotkeys: true,
+        entries: 5,
+      }),
+    );
+    const result = text.configFromText(input, defaultConfig());
+    expect(result.widgets.find((w) => w.wmId === 99)).toEqual({
+      wmId: 99,
+      wmType: "stash-search",
+      wmTitle: "",
+      wmWants: "hide",
+      wmZorder: null,
+      wmFlags: ["uninitialized"],
+    });
   });
 });
 

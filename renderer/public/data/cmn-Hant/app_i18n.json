@@ -400,7 +400,7 @@
   "settings": {
     "title": "設置 - Exile Emporium",
     "unsaved_changes": "有未保存的更改",
-    "section_settings_text": "以文字匯出設定",
+    "section_settings_text": "文字格式的設定",
     "settings_text_hint": "可將此視窗中的設定匯出為文字，或貼上其他安裝的設定文字後匯入。遊戲檔案路徑、帳號名稱、視窗標題、按鍵記錄、螢幕 OCR 與日誌讀取不會匯出，也不會匯入。",
     "settings_text_export": "匯出",
     "settings_text_copy": "複製",

@@ -69,7 +69,7 @@ type Json = Record<string, unknown>;
 // name of the seller; wmZorder is a number, "exclusive" or null.
 const ALSO_ALLOWED: Record<string, Kind[]> = {
   showSeller: ["string"],
-  wmZorder: ["number", "string", "null"],
+  wmZorder: ["number", "string", "null"], // checked again in widgetsAreValid
 };
 
 // Every widget has these, whatever its type.
@@ -84,7 +84,23 @@ const ANCHOR = { anchor: { pos: "", x: 0, y: 0 } };
 // A picture is the name of an app file or of an upload, never an address or a path.
 const FILE_NAME = /^[^:/\\]+$/;
 
+// The overlay background is CSS: without a scheme, "//" or an escape it can name no other computer.
+const LOCAL_CSS = /^(?!.*\/\/)[^:\\]*$/;
+
 const HOTKEY_FIELD = /^hotkey|Key$/;
+
+// The price check's key is this key held plus its own key; the settings offer these two.
+const HOLD_KEYS = ["Ctrl", "Alt"];
+
+// What a widget made from the menu has; it fills in the rest when it first shows.
+const NEW_WIDGET_FIELDS = [
+  "wmId",
+  "wmType",
+  "wmTitle",
+  "wmWants",
+  "wmZorder",
+  "wmFlags",
+];
 
 const kindOf = (value: unknown): Kind =>
   value === null
@@ -129,13 +145,23 @@ function matches(shape: unknown, value: unknown, key: string): boolean {
 function hotkeysAreValid(value: unknown): boolean {
   if (Array.isArray(value)) return value.every(hotkeysAreValid);
   if (value === null || typeof value !== "object") return true;
-  return Object.entries(value).every(([key, inner]) =>
-    typeof inner === "string" && HOTKEY_FIELD.test(key)
-      ? inner === "" ||
-        inner.split(" + ").every((k) => Object.hasOwn(KeyToElectron, k))
-      : hotkeysAreValid(inner),
-  );
+  return Object.entries(value).every(([key, inner]) => {
+    if (key === "hotkeyHold") return HOLD_KEYS.includes(inner as string);
+    if (!HOTKEY_FIELD.test(key)) return hotkeysAreValid(inner);
+    // main splits every hotkey into keys: anything but text or none stops it
+    return (
+      inner === null ||
+      inner === "" ||
+      (typeof inner === "string" &&
+        inner.split(" + ").every((k) => Object.hasOwn(KeyToElectron, k)))
+    );
+  });
 }
+
+/** A widget made from the menu that has not shown yet: it fills in its own fields when it first shows. */
+const isNew = (widget: Json) =>
+  registry.getWidgetComponent(widget.wmType as string)?.widget.instances ===
+    "multi" && (widget.wmFlags as string[])[0] === "uninitialized";
 
 function widgetsAreValid(widgets: unknown): boolean {
   const defaults = defaultConfig().widgets;
@@ -147,11 +173,17 @@ function widgetsAreValid(widgets: unknown): boolean {
     }
     ids.add(widget.wmId);
     const type = widget.wmType as string;
-    if (!registry.getWidgetComponent(type)) return false;
+    const component = registry.getWidgetComponent(type);
+    if (!component) return false;
     if (widget.wmWants !== "show" && widget.wmWants !== "hide") return false;
-    // a widget made from the menu fills in its own fields when it first shows
-    if ((widget.wmFlags as string[])[0] === "uninitialized") continue;
     const template = defaults.find((w) => w.wmType === type);
+    // a shown exclusive window stops every save, so only the windows that are exclusive may be
+    const zorder = widget.wmZorder;
+    if (zorder != null && typeof zorder !== "number" && zorder !== "exclusive")
+      return false;
+    if ((zorder === "exclusive") !== (template?.wmZorder === "exclusive"))
+      return false;
+    if (isNew(widget)) continue;
     if (!matches(template ?? ANCHOR, widget, "")) return false;
   }
   if (ids.size !== widgets.length) return false;
@@ -169,6 +201,11 @@ function safeWidgets(widgets: Json[], current: Config): Json[] {
       (w) => w.wmType === widget.wmType && w.wmId === widget.wmId,
     );
   return widgets.map((widget) => {
+    if (isNew(widget)) {
+      return Object.fromEntries(
+        NEW_WIDGET_FIELDS.map((key) => [key, widget[key] ?? null]),
+      );
+    }
     const safe: Json = {
       ...widget,
       // shown with no address: a window of its own, blank
@@ -259,7 +296,11 @@ export function configFromText(input: string, current: Config): Config {
   }
   if (typeof upgraded.leagueId === "string")
     result.leagueId = upgraded.leagueId;
-  if (!widgetsAreValid(result.widgets) || !hotkeysAreValid(result)) {
+  if (
+    !widgetsAreValid(result.widgets) ||
+    !hotkeysAreValid(result) ||
+    !LOCAL_CSS.test(result.overlayBackground as string)
+  ) {
     throw new ConfigTextError("invalid");
   }
   result.widgets = safeWidgets(result.widgets as Json[], current);

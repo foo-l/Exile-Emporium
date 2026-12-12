@@ -527,6 +527,63 @@ test.describe("the settings as text", () => {
       .toMatchObject({ screenOcrEnabled: false, readClientLog: false });
   });
 
+  test("a saved import starts the app: the overlay, the settings and the price check open", async ({
+    page,
+    host,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openGeneralSettings(page);
+    await button(page, "Export").click();
+    const edited = JSON.parse(await box(page).inputValue());
+    edited.overlayAlwaysClose = true;
+    edited.widgets.push(
+      {
+        wmId: 90,
+        wmType: "timer",
+        wmTitle: "<b>Run</b>",
+        wmWants: "show",
+        wmZorder: 5,
+        wmFlags: ["invisible-on-blur"],
+        anchor: { pos: "cc", x: 50, y: 50 },
+        toggleKey: "F7",
+        resetKey: null,
+      },
+      {
+        wmId: 91,
+        wmType: "stash-search",
+        wmTitle: "",
+        wmWants: "hide",
+        wmZorder: null,
+        wmFlags: ["uninitialized"],
+      },
+    );
+    await box(page).fill(JSON.stringify(edited));
+    await button(page, "Import").click();
+    await button(page, "Save").click();
+    await expect
+      .poll(() => lastPayload(host, "CLIENT->MAIN::save-config"))
+      .toBeTruthy();
+
+    host.config = lastPayload(host, "CLIENT->MAIN::save-config")
+      .contents as string;
+    await host.restart(page);
+    expect(
+      lastPayload(host, "CLIENT->MAIN::update-host-config").shortcuts,
+    ).toContainEqual(expect.objectContaining({ shortcut: "F7" }));
+
+    await openGeneralSettings(page);
+    await expect(
+      page.getByRole("checkbox", { name: ALWAYS_CLOSE }),
+    ).toBeChecked();
+    await button(page, "Cancel").click();
+    host.copyItem(MAGIC_MAUL);
+    await expect(
+      page.getByRole("button", { name: "Category: Two-Handed Mace" }),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test.describe("a text that is refused", () => {
     const REFUSALS = [
       ["not JSON", "this is not settings", "This is not valid settings text."],

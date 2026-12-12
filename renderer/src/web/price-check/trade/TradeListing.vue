@@ -115,6 +115,12 @@
       </div> -->
     </div>
   </div>
+  <rate-limit-wait-box
+    v-else-if="rateLimitWait"
+    :wait="rateLimitWait"
+    @retry="execSearch"
+    @open-browser="openTradeLink"
+  />
   <ui-error-box v-else>
     <template #name>{{ t(":error") }}</template>
     <p>{{ error }}</p>
@@ -150,6 +156,7 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
+import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
@@ -164,6 +171,7 @@ export default defineComponent({
     ItemQuickPrice,
     ItemSumPrice,
     OnlineFilter,
+    RateLimitWaitBox,
     TradeLinks,
     TradeItem,
     UiErrorBox,
@@ -185,7 +193,8 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
-    const { error, searchResult, groupedResults, search } = useTradeApi();
+    const { error, rateLimitWait, searchResult, groupedResults, search } =
+      useTradeApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -238,6 +247,7 @@ export default defineComponent({
         props.filters.trade.currency = "exalted_divine";
       },
       error,
+      rateLimitWait,
       errorFix: computed(() => {
         if (error.value?.startsWith("Query is too complex.")) {
           return t(":fix_complex_query");

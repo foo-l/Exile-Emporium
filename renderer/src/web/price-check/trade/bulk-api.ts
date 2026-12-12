@@ -2,6 +2,7 @@ import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { Ref, ComputedRef, shallowRef, shallowReactive, computed } from "vue";
 import { ItemFilters } from "../filters/interfaces";
+import { RateLimitWaitError } from "./RateLimitWaitError";
 import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
 
 export function useBulkApi() {
@@ -15,6 +16,7 @@ export function useBulkApi() {
 
   let searchId = 0;
   const error = shallowRef<string | null>(null);
+  const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
   const result = shallowRef<BulkSearchExtended | null>(null);
 
   async function search(item: ParsedItem, filters: ItemFilters) {
@@ -22,6 +24,7 @@ export function useBulkApi() {
     const _searchId = searchId;
     try {
       error.value = null;
+      rateLimitWait.value = null;
       result.value = null;
 
       // override, because at league start many players set wrong price, and this breaks optimistic search
@@ -62,8 +65,13 @@ export function useBulkApi() {
         };
       }
     } catch (err) {
-      if (_searchId === searchId) error.value = (err as Error).message;
+      if (_searchId === searchId) setError(err as Error);
     }
+  }
+
+  function setError(err: Error) {
+    error.value = err.message;
+    rateLimitWait.value = err instanceof RateLimitWaitError ? err : null;
   }
 
   function getResultsByHave(
@@ -101,7 +109,7 @@ export function useBulkApi() {
             // fix best guess we did while making optimistic search; the other tab is not loaded when the first search did not include its currency
             if (otherHave) otherHave.total -= _result.value.total;
           } catch (err) {
-            if (_searchId === searchId) error.value = (err as Error).message;
+            if (_searchId === searchId) setError(err as Error);
           }
         })();
       }
@@ -112,5 +120,5 @@ export function useBulkApi() {
     return { listed: _result, listedLazy };
   }
 
-  return { error, result, search };
+  return { error, rateLimitWait, result, search };
 }

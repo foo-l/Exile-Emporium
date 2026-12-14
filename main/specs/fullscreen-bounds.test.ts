@@ -8,6 +8,14 @@ vi.mock("electron", () => ({
 vi.mock("electron-overlay-window", () => ({
   OverlayController: {
     macTitleBarHeight: 32,
+    targetBounds: { x: 0, y: 0, width: 1920, height: 1080 },
+    electronWindow: {
+      setVisibleOnAllWorkspaces: vi.fn(),
+      setBounds: vi.fn(),
+    },
+    updateOverlayBounds: vi.fn(),
+    // the library's own version turns it off again when the game leaves full screen
+    handleFullscreen: vi.fn(),
     adjustBoundsForMacTitleBar(bounds: { y: number; height: number }) {
       return {
         ...bounds,
@@ -39,5 +47,36 @@ describe("the overlay bounds on macOS", () => {
       width: 1280,
       height: 720,
     });
+  });
+});
+
+describe("the overlay on the Spaces of macOS", () => {
+  type Fake = {
+    handleFullscreen(isFullscreen: boolean): Promise<void>;
+    electronWindow: {
+      setVisibleOnAllWorkspaces: ReturnType<typeof vi.fn>;
+      setBounds: ReturnType<typeof vi.fn>;
+    };
+    updateOverlayBounds: ReturnType<typeof vi.fn>;
+  };
+  const controller = OverlayController as unknown as Fake;
+
+  it("shows over full screen Spaces whether or not the game is full screen when it attaches", async () => {
+    keepFullscreenBounds();
+    const { setVisibleOnAllWorkspaces, setBounds } = controller.electronWindow;
+
+    await controller.handleFullscreen(false);
+    await controller.handleFullscreen(true);
+    await controller.handleFullscreen(false);
+
+    // never turned off, and set once: every call hides the window and the Dock icon for a moment
+    expect(setVisibleOnAllWorkspaces).toHaveBeenCalledTimes(1);
+    expect(setVisibleOnAllWorkspaces).toHaveBeenCalledWith(true, {
+      visibleOnFullScreen: true,
+    });
+    // full screen: the display of the game, not the primary one
+    expect(setBounds).toHaveBeenCalledWith(DISPLAY);
+    // windowed again: the bounds of the game window
+    expect(controller.updateOverlayBounds).toHaveBeenCalledTimes(2);
   });
 });

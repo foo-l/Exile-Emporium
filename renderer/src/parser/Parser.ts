@@ -1389,11 +1389,13 @@ function startsMultiLineStat(line: string) {
 // advanced description, or read from the screen by OCR.
 // Nothing marks where a modifier ends, so a line is one modifier. Only a line
 // that is no stat by itself, or that starts the text of a multi-line stat, may
-// start a run of lines that, as a whole, is the text of one stat (like
-// linesToStatStrings, shortest first). The text of the whole run wins over its
-// first line. No text in the data is made only of lines that are stats by
-// themselves (specs/Parser/plain-multiline-modifiers.test.ts checks it), so
-// "one modifier or several" has no ambiguous case.
+// start a run of lines that, as a whole, is the text of one stat. The longest
+// run wins: the German data has a text of a header and two lines and another of
+// the same header and three, and the shorter one would leave the last line
+// unread. The text of the whole run wins over its first line. No text in the
+// data is made only of lines that are stats by themselves
+// (specs/Parser/plain-multiline-modifiers.test.ts checks it), so "one modifier
+// or several" has no ambiguous case.
 function parsePlainModifiers(section: string[], item: ParsedItem) {
   performance.mark("parsePlainModifiers");
   if (
@@ -1416,7 +1418,7 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
       !mod || startsMultiLineStat(section[start]) ? MAX_PLAIN_MOD_LINES : 1,
       section.length - start,
     );
-    for (let count = 2; count <= longest; count += 1) {
+    for (let count = longest; count >= 2; count -= 1) {
       const run = parsePlainRun(section.slice(start, start + count), item);
       if (run.mod) {
         ({ modType, mod } = run);
@@ -2176,6 +2178,7 @@ export function getMaxSockets(item: ParsedItem) {
     case ItemCategory.Warstaff:
     case ItemCategory.Staff:
     case ItemCategory.Talisman:
+    case ItemCategory.Trap:
       return 2;
     case ItemCategory.Helmet:
     case ItemCategory.Shield:
@@ -2192,7 +2195,6 @@ export function getMaxSockets(item: ParsedItem) {
     case ItemCategory.Wand:
     case ItemCategory.Buckler:
     case ItemCategory.Sceptre:
-    case ItemCategory.Trap:
     case ItemCategory.TowerShield:
     case ItemCategory.Targe:
     case ItemCategory.CrestShield:

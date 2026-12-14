@@ -10,11 +10,13 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- Upstream's game data of 2026-12-13 and its trap and Assassin coin changes: the trap base types are in the item data, a trap counts as a martial weapon that grants a skill and has up to two sockets, and an Assassin coin has its own category (#264)
 - With **Allow reading of Client.txt file** on, the XP tracker is hidden on the login screen and the character selection: it hides when the log shows the login server and comes back when a character enters an area (#261)
 
 ### Fixed
 
 - macOS: the overlay shows over a game or video that is put in full screen after the app started, and over a full screen game on another display than the main one. The Dock icon is hidden from the first time the overlay attaches (#266)
+- A German modifier of a header and three lines (a Wind skill that counts as boosted by several grounds) is read whole from a plain item text, where its last line was left unread (#264)
 - The Hide, Edit and Move buttons of a widget no longer show on hover while the overlay is closed, where a click on them went to the game; they show while the overlay is open (#261)
 
 ## [0.17.0-beta.5] - 2026-12-12

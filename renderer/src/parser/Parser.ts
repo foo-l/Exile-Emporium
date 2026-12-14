@@ -1392,9 +1392,10 @@ function startsMultiLineStat(line: string) {
 // start a run of lines that, as a whole, is the text of one stat. The longest
 // run wins: the German data has a text of a header and two lines and another of
 // the same header and three, and the shorter one would leave the last line
-// unread. The text of the whole run wins over its first line. No text in the data is made only of lines that are stats by
-// themselves (specs/Parser/plain-multiline-modifiers.test.ts checks it), so
-// "one modifier or several" has no ambiguous case.
+// unread. The text of the whole run wins over its first line. No text in the
+// data is made only of lines that are stats by themselves
+// (specs/Parser/plain-multiline-modifiers.test.ts checks it), so "one modifier
+// or several" has no ambiguous case.
 function parsePlainModifiers(section: string[], item: ParsedItem) {
   performance.mark("parsePlainModifiers");
   if (

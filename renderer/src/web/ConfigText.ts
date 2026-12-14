@@ -27,6 +27,8 @@ export const MAX_TEXT_LENGTH = 1_000_000;
  * - windowTitle decides which window the app sends its copy keys to.
  * - screenOcrEnabled and readClientLog are opt-in: someone else's text must
  *   never switch screen reading or log reading on.
+ * - screenOcrLog keeps the screenshot of each screen read on this computer:
+ *   someone else's text must never switch it on.
  * - logKeys records every key press.
  * - priceCheckHistory holds the item texts the user priced and is the switch
  *   of the list: someone else's text must neither read it nor turn it on.
@@ -38,6 +40,7 @@ export const LOCAL_FIELDS = [
   "windowTitle",
   "logKeys",
   "screenOcrEnabled",
+  "screenOcrLog",
   "readClientLog",
   "priceCheckHistory",
 ] as const satisfies ReadonlyArray<keyof Config>;

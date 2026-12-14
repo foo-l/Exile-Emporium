@@ -77,6 +77,14 @@
       t(":screen_ocr_enabled")
     }}</ui-checkbox>
     <div class="mb-4 italic text-gray-500">{{ t(":screen_ocr_hint") }}</div>
+    <template v-if="screenOcrEnabled">
+      <ui-checkbox class="mb-1" v-model="screenOcrLog">{{
+        t(":screen_ocr_log")
+      }}</ui-checkbox>
+      <div class="mb-4 italic text-gray-500">
+        {{ t(":screen_ocr_log_hint") }}
+      </div>
+    </template>
     <div class="mb-4" v-if="screenOcrEnabled">
       <div class="mb-1 flex-1">{{ t(":screen_ocr_language") }}</div>
       <select v-model="screenOcrLanguage" class="rounded bg-gray-700 p-1">
@@ -393,6 +401,7 @@ export default defineComponent({
         () => props.config,
         "screenOcrEnabled",
       ),
+      screenOcrLog: configModelValue(() => props.config, "screenOcrLog"),
       screenOcrLanguage: configModelValue(
         () => props.config,
         "screenOcrLanguage",

@@ -1,0 +1,117 @@
+import { appendFile, mkdir, readdir, rm, writeFile } from "fs/promises";
+import path from "path";
+import type { IpcEventPayload } from "@ipc/types";
+import type { Logger } from "../RemoteLogger";
+import type { ServerEvents } from "../server";
+
+const KEEP_SCREENSHOTS = 100;
+const KNOWN_READS = 20;
+const MAX_RESULT_CHARS = 200_000;
+const LOG_FILE = "ocr-log.ndjson";
+
+export interface OcrLogRead {
+  id: string;
+  screenshot: string;
+}
+
+/**
+ * The record of screen reads the user asked for: one folder with the
+ * screenshot of each read and `ocr-log.ndjson`, one JSON line for what the
+ * screen read recognized and one for what the price check made of it. It only
+ * stores the capture the read already made, and writes nothing while off.
+ */
+export class OcrLog {
+  enabled = false;
+  private known: string[] = [];
+  private counter = 0;
+  private writes: Promise<unknown> = Promise.resolve();
+
+  constructor(
+    private dir: string,
+    server: ServerEvents,
+    private logger: Logger,
+  ) {
+    server.onEventAnyClient("CLIENT->MAIN::ocr-log-result", (e) => {
+      this.writes = this.writes.then(async () => {
+        await this.result(e);
+      });
+    });
+  }
+
+  /** Resolves when everything asked so far is written. */
+  async idle() {
+    await this.writes;
+  }
+
+  async record(
+    screenshot: Uint8Array,
+    lines: string[],
+  ): Promise<OcrLogRead | undefined> {
+    if (!this.enabled) return undefined;
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    this.counter += 1;
+    const id = `ocr-${stamp}-${String(this.counter).padStart(6, "0")}`;
+    const file = path.join(this.dir, `${id}.png`);
+    try {
+      await mkdir(this.dir, { recursive: true });
+      await writeFile(file, screenshot);
+      await this.append({
+        type: "read",
+        id,
+        time: new Date().toISOString(),
+        screenshot: file,
+        lines,
+      });
+      this.known = [...this.known, id].slice(-KNOWN_READS);
+      await this.prune();
+      return { id, screenshot: file };
+    } catch (error) {
+      this.logger.write(
+        `warn [OcrLog] Could not keep the screen read: ${String(error)}`,
+      );
+      return undefined;
+    }
+  }
+
+  private async result(e: IpcEventPayload<"CLIENT->MAIN::ocr-log-result">) {
+    // an id this process made, and a size a price check can reach
+    if (!this.known.includes(e.id)) return;
+    const body = JSON.stringify({
+      item: e.item,
+      filters: e.filters,
+      request: e.request,
+    });
+    if (body.length > MAX_RESULT_CHARS) return;
+    try {
+      await this.append({
+        type: "result",
+        id: e.id,
+        time: new Date().toISOString(),
+        item: e.item,
+        filters: e.filters,
+        request: e.request,
+      });
+    } catch (error) {
+      this.logger.write(
+        `warn [OcrLog] Could not keep the search of a screen read: ${String(error)}`,
+      );
+    }
+  }
+
+  private async append(record: object) {
+    await appendFile(
+      path.join(this.dir, LOG_FILE),
+      `${JSON.stringify(record)}\n`,
+    );
+  }
+
+  // Only this class's own screenshots are removed, oldest first by name.
+  private async prune() {
+    const screenshots = (await readdir(this.dir))
+      .filter((name) => /^ocr-.*\.png$/.test(name))
+      .sort();
+    for (const name of screenshots.slice(0, -KEEP_SCREENSHOTS)) {
+      await rm(path.join(this.dir, name), { force: true });
+    }
+  }
+}

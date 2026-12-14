@@ -99,6 +99,8 @@ import { FilterPreset } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 import { randomTip, TIP_FREQUENCY_MAP } from "../help/tips";
+import { MainProcess } from "@/web/background/IPC";
+import { summarizeFilters, summarizeItem } from "./ocr-log";
 
 let _showSupportLinksCounter = 0;
 let _showTipCounter = 15;
@@ -146,6 +148,8 @@ export default defineComponent({
     );
     const doSearch = ref(false);
     const fromOcr = inject<Ref<boolean>>("item-from-ocr", ref(false));
+    const ocrLogId = inject<Ref<string | null>>("ocr-log-id", ref(null));
+    let loggedId: string | null = null;
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     // TradeListing.vue OR TradeBulk.vue
@@ -214,6 +218,23 @@ export default defineComponent({
 
         if (tradeAPI.value === "bulk") {
           itemFilters.value.trade.listingType = "online";
+        }
+        // the record of a screen read gets the search once, not on every edit
+        if (ocrLogId.value !== null && ocrLogId.value !== loggedId) {
+          loggedId = ocrLogId.value;
+          MainProcess.sendEvent({
+            name: "CLIENT->MAIN::ocr-log-result",
+            payload: {
+              id: loggedId,
+              item: summarizeItem(item),
+              filters: summarizeFilters(itemStats.value),
+              request: createTradeRequest(
+                itemFilters.value,
+                itemStats.value,
+                item,
+              ),
+            },
+          });
         }
         performance.mark("checked-item-switch-item-end");
       },

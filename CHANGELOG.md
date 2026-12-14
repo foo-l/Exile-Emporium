@@ -14,6 +14,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- macOS: the overlay shows over a game or video that is put in full screen after the app started, and over a full screen game on another display than the main one. The Dock icon is hidden from the first time the overlay attaches (#266)
 - The Hide, Edit and Move buttons of a widget no longer show on hover while the overlay is closed, where a click on them went to the game; they show while the overlay is open (#261)
 
 ## [0.17.0-beta.5] - 2026-12-12

@@ -5,7 +5,18 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { OcrLog } from "../src/host-files/OcrLog";
 import { createFakeServer } from "./fake-server";
 
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/** The signature and the start of the header of a PNG file of this size. */
+function png(width: number, height: number) {
+  const bytes = Buffer.alloc(24);
+  PNG.copy(bytes);
+  bytes.writeUInt32BE(13, 8);
+  bytes.write("IHDR", 12, "ascii");
+  bytes.writeUInt32BE(width, 16);
+  bytes.writeUInt32BE(height, 20);
+  return bytes;
+}
 
 describe("the record of screen reads", () => {
   let dir: string;
@@ -44,6 +55,24 @@ describe("the record of screen reads", () => {
         time: expect.any(String),
         screenshot: read!.screenshot,
         lines: ["Rare Item", "+5 to Strength"],
+      },
+    ]);
+  });
+
+  it("adds the size and the language of the read", async () => {
+    log.enabled = true;
+    const read = await log.record(png(1920, 1080), ["x"], "ko");
+
+    expect(await records()).toEqual([
+      {
+        type: "read",
+        id: read!.id,
+        time: expect.any(String),
+        screenshot: read!.screenshot,
+        width: 1920,
+        height: 1080,
+        language: "ko",
+        lines: ["x"],
       },
     ]);
   });

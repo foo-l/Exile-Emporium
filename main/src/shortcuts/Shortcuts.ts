@@ -486,7 +486,11 @@ export class Shortcuts {
         screenshot,
         this.screenOcrLanguage,
       );
-      const kept = await this.ocrLog?.record(screenshot, paragraphs);
+      const kept = await this.ocrLog?.record(
+        screenshot,
+        paragraphs,
+        this.screenOcrLanguage,
+      );
       this.logger.write(
         `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines${kept ? `, saved in ${kept.screenshot}` : ""}`,
       );

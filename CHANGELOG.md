@@ -6,7 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
-- **Keep a record of screen reads** (**Settings > General**, under the screen OCR option, off by default): each read saves the game window image in the `ocr-log` folder of the config folder (the newest 100 are kept) and writes the recognized lines, the item found, its filters and the trade search to `ocr-log.ndjson`, to analyze a bad read. (#267)
+- **Keep a record of screen reads** (**Settings > General**, under the screen OCR option, off by default): each read saves the game window image in the `ocr-log` folder of the config folder (the newest 100 are kept) and writes the recognized lines with the size of the window and the OCR language, the item found, its filters and the trade search to `ocr-log.ndjson`, to analyze a bad read. (#267, #268)
 - The XP tracker can have a hotkey that shows and hides it without opening the overlay: **Settings > Hotkeys**, row "Experience Tracker", none by default (#261)
 
 ### Changed
@@ -16,6 +16,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- An item read from the screen keeps the lines below a separator that the game draws without text: the tooltip's modifiers and properties are no longer cut off, and the second, enlarged read of the tooltip no longer drops the lines under such a separator (#268)
 - macOS: the overlay shows over a game or video that is put in full screen after the app started, and over a full screen game on another display than the main one. The Dock icon is hidden from the first time the overlay attaches (#266)
 - A German modifier of a header and three lines (a Wind skill that counts as boosted by several grounds) is read whole from a plain item text, where its last line was left unread (#264)
 - The Hide, Edit and Move buttons of a widget no longer show on hover while the overlay is closed, where a click on them went to the game; they show while the overlay is open (#261)

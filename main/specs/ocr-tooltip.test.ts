@@ -71,6 +71,41 @@ const GAME_WINDOW_WORDS = toWords([
   [",", 1622, 1068, 5, 4, 15],
 ]);
 
+// Words the worker read from the doubled area around the tooltip of a unique
+// ring in a 478x380 capture of the game window. The game draws the separator
+// after "REQUIRES: LEVEL 45" as graphics, so the rows below it are 4.7 word
+// heights away: text, left, top, width, height, line. The marks beside the
+// name are the icon the game puts there.
+const UNIQUE_RING_WORDS = toWords([
+  ["OBLIVION", 271, 23, 243, 45, 0],
+  ["BAND", 540, 23, 138, 43, 0],
+  ["xe", 0, 80, 94, 71, 1],
+  ["AMETHYST", 269, 85, 265, 45, 1],
+  ["RING", 554, 85, 124, 45, 1],
+  [":", 827, 139, 2, 2, 1],
+  ["YY", 854, 80, 99, 71, 1],
+  ["RING", 425, 187, 102, 35, 2],
+  ["REQUIRES:", 276, 246, 205, 41, 3],
+  ["LEVEL", 503, 245, 114, 37, 3],
+  ["45", 631, 249, 47, 35, 3],
+  ["+110", 226, 472, 93, 31, 4],
+  ["TO", 346, 450, 46, 53, 4],
+  ["MAXIMUM", 402, 450, 218, 53, 4],
+  ["LIFE", 644, 468, 77, 34, 4],
+  ["13%", 51, 526, 82, 38, 5],
+  ["INCREASED", 154, 532, 219, 29, 5],
+  ["RARITY", 394, 526, 142, 34, 5],
+  ["OF", 552, 532, 47, 29, 5],
+  ["ITEMS", 620, 526, 119, 35, 5],
+  ["FOUND", 758, 532, 141, 29, 5],
+  ["GAIN", 116, 699, 101, 36, 6],
+  ["24", 238, 704, 45, 34, 6],
+  ["MANA", 302, 700, 127, 35, 6],
+  ["PER", 447, 706, 68, 28, 6],
+  ["ENEMY", 536, 700, 142, 35, 6],
+  ["KILLED", 696, 700, 135, 34, 6],
+]);
+
 /** One row of text, 14 px tall, with its middle at `centre`. */
 function row(line: number, y: number, centre: number, text: string): OcrWord[] {
   const width = text.length * 9;
@@ -109,6 +144,18 @@ describe("findTooltipLines", () => {
       "PHYSICAL DAMAGE: 17-31",
       "ATTACKS PER SECOND: 1.70",
       "GRANTS SKILL: SHRAPNEL TRAP",
+    ]);
+  });
+
+  it("keeps the rows below a separator the game draws as graphics", () => {
+    expect(findTooltipLines(UNIQUE_RING_WORDS)).toEqual([
+      "OBLIVION BAND",
+      "xe AMETHYST RING : YY",
+      "RING",
+      "REQUIRES: LEVEL 45",
+      "+110 TO MAXIMUM LIFE",
+      "13% INCREASED RARITY OF ITEMS FOUND",
+      "GAIN 24 MANA PER ENEMY KILLED",
     ]);
   });
 
@@ -194,7 +241,7 @@ describe("readTooltipLines", () => {
         width: 2 * (Math.ceil(area.right) - Math.floor(area.left)),
         height:
           2 * (Math.ceil(area.bottom) - Math.max(0, Math.floor(area.top))),
-        pageMode: "4",
+        pageMode: "6",
       },
     ]);
     expect(lines).toEqual(findTooltipLines(GAME_WINDOW_WORDS));

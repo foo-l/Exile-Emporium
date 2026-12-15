@@ -43,3 +43,6 @@ coverage/
 .worktrees/
 .impeccable/
 .playwright-mcp/
+
+# Local OCR benchmark screenshots and logs (never committed)
+ocr-test-data/

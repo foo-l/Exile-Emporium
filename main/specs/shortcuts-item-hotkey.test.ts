@@ -326,10 +326,11 @@ describe("Shortcuts item hotkey", () => {
 
     await h.press();
 
-    expect(ocrLog.record).toHaveBeenCalledExactlyOnceWith(PNG, [
-      "line1",
-      "line2",
-    ]);
+    expect(ocrLog.record).toHaveBeenCalledExactlyOnceWith(
+      PNG,
+      ["line1", "line2"],
+      "de",
+    );
     expect(h.itemTexts()[2]).toEqual({ ...draft, ocrLogId: "ocr-1" });
     expect(h.write).toHaveBeenCalledWith(
       expect.stringContaining("saved in /data/ocr-log/ocr-1.png"),

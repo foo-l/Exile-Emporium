@@ -58,8 +58,11 @@ const SEGMENT_GAP = 2.5;
 const CENTRE_TOLERANCE = 0.5;
 // A row with an icon beside it is centred together with the icon.
 const ICON_TOLERANCE = 2.5;
-// Rows farther apart than this are not one tooltip.
-const ROW_GAP = 4;
+// Rows farther apart than this are not one tooltip. The game leaves a gap for
+// each separator it draws as graphics, with no row of text to measure it by:
+// in the captures of the benchmark that gap reaches 4.7 word heights, where 4
+// dropped the modifiers below it.
+const ROW_GAP = 6;
 const MIN_ROWS = 3;
 // Kept around the rows found: marks there are cleaned up by the item finder.
 const MARGIN = { side: 1.5, above: 0.5 };
@@ -67,8 +70,11 @@ const MARGIN = { side: 1.5, above: 0.5 };
 // the small read misses the name above the properties and rows at the ends.
 // shortcut: measured on four 1920x1080 captures, where a wider area read worse.
 const READ_MARGIN = { side: 2, above: 10, below: 3 };
-// Tesseract page segmentation modes.
-const PAGE = { automatic: "3", column: "4" };
+// Tesseract page segmentation modes. Reading a tooltip's area as one block
+// keeps the modifier rows under a separator that the column mode drops: on the
+// benchmark captures it read the whole tooltip of a unique ring where the
+// column mode left four rows out, for about 7 % more time in the second read.
+const PAGE = { automatic: "3", block: "6" };
 
 const LETTER = /\p{L}/gu;
 const hasWord = (text: string) => (text.match(LETTER)?.length ?? 0) >= 3;
@@ -292,7 +298,7 @@ export function readTooltipLines(
   if (isSmallForOcr(image)) {
     const area = findTooltipArea(words);
     words = area
-      ? read(enlargeImage(cropImage(image, area)), PAGE.column)
+      ? read(enlargeImage(cropImage(image, area)), PAGE.block)
       : read(enlargeImage(image), PAGE.automatic);
   }
   return findTooltipLines(words) ?? linesInside(words);

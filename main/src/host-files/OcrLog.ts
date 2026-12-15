@@ -14,6 +14,17 @@ export interface OcrLogRead {
   screenshot: string;
 }
 
+/** The size in the header of a PNG file, or undefined when it has none. */
+export function pngSize(
+  bytes: Uint8Array,
+): { width: number; height: number } | undefined {
+  const header = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 24) return undefined;
+  if (header.some((byte, index) => bytes[index] !== byte)) return undefined;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
 /**
  * The record of screen reads the user asked for: one folder with the
  * screenshot of each read and `ocr-log.ndjson`, one JSON line for what the
@@ -46,6 +57,7 @@ export class OcrLog {
   async record(
     screenshot: Uint8Array,
     lines: string[],
+    language?: string,
   ): Promise<OcrLogRead | undefined> {
     if (!this.enabled) return undefined;
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -60,6 +72,10 @@ export class OcrLog {
         id,
         time: new Date().toISOString(),
         screenshot: file,
+        // the size and the language of the read: a misread of another
+        // resolution or language is analyzed apart from these
+        ...pngSize(screenshot),
+        ...(language ? { language } : {}),
         lines,
       });
       this.known = [...this.known, id].slice(-KNOWN_READS);

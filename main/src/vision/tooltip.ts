@@ -70,6 +70,13 @@ const MARGIN = { side: 1.5, above: 0.5 };
 // the small read misses the name above the properties and rows at the ends.
 // shortcut: measured on four 1920x1080 captures, where a wider area read worse.
 const READ_MARGIN = { side: 2, above: 10, below: 3 };
+// The read misses rows of small text inside a tooltip, the properties above its
+// modifiers, and then the rows above them break off: on a capture of a real game
+// window the name of the item was 18 word heights above the rows found. The
+// second read therefore reaches every row on the tooltip's centre line, up to
+// this distance from the rows found, so that a stray centred line cannot make
+// the read huge.
+const REACH_MAX = { above: 25, below: 8 };
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
 // keeps the modifier rows under a separator that the column mode drops: on the
 // benchmark captures it read the whole tooltip of a unique ring where the
@@ -173,18 +180,30 @@ export function findTooltipBox(words: OcrWord[]): Box | undefined {
 export function findTooltipArea(words: OcrWord[]): Box | undefined {
   const found = locateTooltip(words);
   if (!found) return undefined;
-  const { box, unit } = found;
+  const { box, unit, reach } = found;
   return {
-    left: box.left - READ_MARGIN.side * unit,
-    right: box.right + READ_MARGIN.side * unit,
-    top: box.top - READ_MARGIN.above * unit,
-    bottom: box.bottom + READ_MARGIN.below * unit,
+    left: Math.min(box.left, reach.left) - READ_MARGIN.side * unit,
+    right: Math.max(box.right, reach.right) + READ_MARGIN.side * unit,
+    top: Math.min(
+      box.top - READ_MARGIN.above * unit,
+      Math.max(
+        reach.top - MARGIN.above * unit,
+        box.top - REACH_MAX.above * unit,
+      ),
+    ),
+    bottom: Math.max(
+      box.bottom + READ_MARGIN.below * unit,
+      Math.min(
+        reach.bottom + MARGIN.above * unit,
+        box.bottom + REACH_MAX.below * unit,
+      ),
+    ),
   };
 }
 
 function locateTooltip(
   words: OcrWord[],
-): { box: Box; unit: number } | undefined {
+): { box: Box; unit: number; reach: Box } | undefined {
   const heights = words
     .filter((word) => hasWord(word.text))
     .map((word) => word.height);
@@ -241,7 +260,19 @@ function locateTooltip(
     top: Math.min(...tooltip.map((row) => row.top)) - MARGIN.above * unit,
     bottom: Math.max(...tooltip.map((row) => row.bottom)) + MARGIN.above * unit,
   };
-  return { box, unit };
+  // Every row of the tooltip's centre line, however far from the rows found: the
+  // read of a small window misses rows, and the area read again must hold the
+  // name above the rows it did find.
+  const onAxis = candidates.filter(
+    (row) => Math.abs(row.centre - axis) <= CENTRE_TOLERANCE * unit,
+  );
+  const reach = {
+    left: Math.min(...onAxis.map((row) => row.centre - row.halfWidth)),
+    right: Math.max(...onAxis.map((row) => row.centre + row.halfWidth)),
+    top: Math.min(...onAxis.map((row) => row.top)),
+    bottom: Math.max(...onAxis.map((row) => row.bottom)),
+  };
+  return { box, unit, reach };
 }
 
 const EVERYWHERE: Box = {

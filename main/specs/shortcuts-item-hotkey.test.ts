@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HostEnvironment } from "@ipc/HostEnvironment";
 import type { ShortcutAction } from "@ipc/types";
 import type { GameConfig } from "../src/host-files/GameConfig";
+import type { OcrLog } from "../src/host-files/OcrLog";
 import type { GameWindowPort } from "../src/platform/GameServices";
 import type { ServerEvents } from "../src/server";
 
@@ -90,6 +91,7 @@ async function setup({
   actions = [priceCheck()],
   chatKey = "Enter",
   realClipboard = false,
+  ocrLog = undefined as Pick<OcrLog, "record"> | undefined,
 } = {}) {
   const input = { keyTap: vi.fn(), keyToggle: vi.fn() };
   const readItemText = vi
@@ -136,8 +138,8 @@ async function setup({
     { showModsKey: "Alt" } as GameConfig,
     { onEventAnyClient: () => {}, sendEventTo },
     realClipboard
-      ? { input, ocr }
-      : { input, itemTextSource: { readItemText }, ocr },
+      ? { input, ocr, ocrLog }
+      : { input, itemTextSource: { readItemText }, ocr, ocrLog },
   );
   // main.ts passes a fresh config object each time; updateActions appends to it.
   const configure = (ocrEnabled: boolean) =>
@@ -308,6 +310,29 @@ describe("Shortcuts item hotkey", () => {
       expect.stringMatching(
         /^info \[Shortcuts\] Screen read: capture \d+ ms, recognition \d+ ms, \d+ lines$/,
       ),
+    );
+  });
+
+  it("names the record of a screen read in the draft and in the log", async () => {
+    const ocrLog = {
+      record: vi.fn(async () => ({
+        id: "ocr-1",
+        screenshot: "/data/ocr-log/ocr-1.png",
+      })),
+    };
+    const h = await setup({ ocrOn: true, ocrLog });
+    await h.press();
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    await h.press();
+
+    expect(ocrLog.record).toHaveBeenCalledExactlyOnceWith(PNG, [
+      "line1",
+      "line2",
+    ]);
+    expect(h.itemTexts()[2]).toEqual({ ...draft, ocrLogId: "ocr-1" });
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringContaining("saved in /data/ocr-log/ocr-1.png"),
     );
   });
 

@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- **Keep a record of screen reads** (**Settings > General**, under the screen OCR option, off by default): each read saves the game window image in the `ocr-log` folder of the config folder (the newest 100 are kept) and writes the recognized lines, the item found, its filters and the trade search to `ocr-log.ndjson`, to analyze a bad read. (#267)
 - The XP tracker can have a hotkey that shows and hides it without opening the overlay: **Settings > Hotkeys**, row "Experience Tracker", none by default (#261)
 
 ### Changed

@@ -4,6 +4,8 @@ export interface HostConfig {
   shortcuts: ShortcutAction[];
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
+  /** Keep a record of each screen read: only meaningful with screenOcrEnabled. */
+  screenOcrLog: boolean;
   screenOcrLanguage: string;
   clientLog: string | null;
   gameConfig: string | null;
@@ -103,7 +105,8 @@ export type IpcEvent =
   | IpcConfigChanged
   | IpcUserAction
   | IpcWriteToFile
-  | IpcReparseLog;
+  | IpcReparseLog
+  | IpcOcrLogResult;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -202,6 +205,8 @@ type IpcItemText = Event<
     clipboard: string;
     item?: unknown;
     ocrDraft?: boolean;
+    /** The record of this screen read, when the user keeps one. */
+    ocrLogId?: string;
     ocrError?: "capture-failed" | "no-text";
     ocrSuggestion?: boolean;
     /** press-again: the copy failed and the next press reads the screen; reading: that read has started. */
@@ -231,6 +236,12 @@ type IpcGameLog = Event<
 >;
 
 type IpcReparseLog = Event<"CLIENT->MAIN::re-parse-log">;
+
+/** What the price check made of the text of one screen read. */
+type IpcOcrLogResult = Event<
+  "CLIENT->MAIN::ocr-log-result",
+  { id: string; item: unknown; filters: unknown; request: unknown }
+>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 

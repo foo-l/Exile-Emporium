@@ -27,7 +27,7 @@ One press never reads both the clipboard and the screen, because Grinding Gear G
 
 To read the screen, the app asks the operating system for images of the open windows. It uses only the image of the game window: the window whose title contains the configured or detected game window title. On Linux, when the system returns exactly one window, that window is used. The app recognizes the text in that image. The game centres every line of an item tooltip on one vertical line. When at least three lines above each other are centred like that, the app keeps only the text of that area and drops the rest: chat, the area name, other panels. When no such lines are found, it keeps all text.
 
-The text of a window less than 1600 px tall is too small to be read reliably as it is, but it is enough to find the tooltip. So the app reads such a window twice: once as it is, then only the area around the tooltip, doubled in size. When the first read finds no tooltip, the whole image is read again doubled. On the four images of the session described below, this took 0.4 to 1.0 s for a read, where reading the whole image doubled took 0.7 to 2.1 s. The log has a line with the times of each read: `info [Shortcuts] Screen read: capture 80 ms, recognition 450 ms, 9 lines` (the numbers are an example). It then looks for an item whose name or base type is in its item data. The other images are not used, and no image is stored or sent anywhere.
+The text of a window less than 1600 px tall is too small to be read reliably as it is, but it is enough to find the tooltip. So the app reads such a window twice: once as it is, then only the area around the tooltip, doubled in size. When the first read finds no tooltip, the whole image is read again doubled. On the four images of the session described below, this took 0.4 to 1.0 s for a read, where reading the whole image doubled took 0.7 to 2.1 s. The log has a line with the times of each read: `info [Shortcuts] Screen read: capture 80 ms, recognition 450 ms, 9 lines` (the numbers are an example). It then looks for an item whose name or base type is in its item data. The other images are not used, and no image is sent anywhere. An image is stored only when **Keep a record of screen reads** is on (see below).
 
 The app searches for the item with the lines it attributes to it right away, for every rarity (a copied rare item waits for the Search button), unless automatic search is turned off in Settings > Price check. The overlay takes the focus for the result, so the window stays open when you move the pointer and you can change the filters; press `Esc` or click the game to go back to the game. Lines below the last modifier the app recognises, such as the grey help text of a tooltip, are not listed as filters; a misread modifier in that place is left out with them and shows under **Review text**. While the overlay has the focus for a read item, it draws no background shade. Above the result, the price-check window says that the item was read from the screen, and a **Review text** button shows those lines and the rarity the app inferred. You can correct both and search again.
 
@@ -51,6 +51,16 @@ Limits of the text conversion:
 - Lines that match no known modifier are listed as unknown modifiers and are not searched.
 
 OCR may misread item names, values, or modifiers. Compare the item in the price-check window with the item in the game, and use **Review text** when they differ.
+
+## Record of screen reads
+
+**Keep a record of screen reads** appears under the OCR option and is off by default. It is for testing the screen read, so that a bad read can be looked at afterwards. With it on, each read of the item hotkey saves, in the folder `ocr-log` inside the config folder (tray icon menu, **Open config folder**):
+
+- the image of the game window, as `ocr-<time>-<number>.png`;
+- a line in `ocr-log.ndjson` with the time, the path of that image and the lines the app recognized;
+- a second line in the same file with the item the text was matched to, the filters the price check made and the trade search it built. It is written when the price-check window shows the item, so it is missing when no item was found.
+
+The newest 100 images are kept and older ones are deleted. `ocr-log.ndjson` is not trimmed. An image can show private information such as chat, so turn the option off and delete the folder when you no longer need it. The setting stays on this computer: a **Settings as text** export does not carry it, and importing someone else's text does not switch it on.
 
 ## Heist gem lookup
 

@@ -3,6 +3,7 @@
 import { app, dialog, shell, systemPreferences } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
+import path from "node:path";
 import { waitUntil } from "@ipc/waitUntil";
 import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
@@ -18,6 +19,7 @@ import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { FileWriter } from "./host-files/FileWriter";
+import { OcrLog } from "./host-files/OcrLog";
 import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
 import {
   hasRestartMark,
@@ -109,12 +111,18 @@ let permissionOutcome: string | undefined;
         const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
         // eslint-disable-next-line no-new
         new OverlayVisibility(eventPipe, overlay, gameConfig, logger);
+        const ocrLog = new OcrLog(
+          path.join(app.getPath("userData"), "apt-data", "ocr-log"),
+          eventPipe,
+          logger,
+        );
         const shortcuts = await Shortcuts.create(
           logger,
           overlay,
           poeWindow,
           gameConfig,
           eventPipe,
+          { ocrLog },
         );
         const logGameWindowTarget = (target: GameWindowTarget) => {
           gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
@@ -169,6 +177,7 @@ let permissionOutcome: string | undefined;
             cfg.screenOcrEnabled,
           );
           logGameWindowTarget(target);
+          ocrLog.enabled = cfg.screenOcrEnabled && cfg.screenOcrLog;
           // updateActions reserves the chord with the game's show-mods key
           await gameConfig.readConfig(cfg.gameConfig ?? "");
           shortcuts.updateActions(

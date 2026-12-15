@@ -190,6 +190,8 @@ export interface Config {
   clipboardReadDelay: number;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
+  /** Configs saved before it have no such field: off. */
+  screenOcrLog?: boolean;
   screenOcrLanguage:
     | "auto"
     | "en"
@@ -1053,6 +1055,7 @@ function getConfigForHost(): HostConfig {
     shortcuts: shortcutActions(config),
     itemCopyMode: config.itemCopyMode,
     screenOcrEnabled: config.screenOcrEnabled,
+    screenOcrLog: config.screenOcrEnabled && config.screenOcrLog === true,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,
     stashScroll: config.stashScroll,

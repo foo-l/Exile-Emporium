@@ -13,6 +13,7 @@ import type { ItemCopyMode, ShortcutAction } from "@ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameConfig } from "../host-files/GameConfig";
+import type { OcrLog } from "../host-files/OcrLog";
 import type { ServerEvents } from "../server";
 import type {
   GameInputPort,
@@ -22,6 +23,7 @@ import type {
 } from "../platform/GameServices";
 
 type UiohookKeyT = keyof typeof UiohookKey;
+type OcrLogPort = Pick<OcrLog, "record">;
 type OcrPort = Pick<
   OcrWorker,
   "updateOptions" | "findHeistGems" | "recognizeText"
@@ -36,6 +38,7 @@ export class Shortcuts {
   private logKeys = false;
   private itemCopyMode: ItemCopyMode = "plain";
   private screenOcrEnabled = false;
+  private ocrLog?: OcrLogPort;
   private nextPressScreenRead = new NextPressScreenRead();
   private appOcrLanguage = "en";
   private screenOcrLanguage = "en";
@@ -53,6 +56,7 @@ export class Shortcuts {
     server: ServerEvents,
     ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> & {
       ocr?: OcrPort;
+      ocrLog?: OcrLogPort;
     } = {},
   ) {
     const ocrWorker = ports.ocr ?? new OcrWorker();
@@ -75,8 +79,11 @@ export class Shortcuts {
     private gameConfig: GameConfig,
     private server: ServerEvents,
     private ocrWorker: OcrPort,
-    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">>,
+    ports: Partial<Pick<GamePlatformPorts, "input" | "itemTextSource">> & {
+      ocrLog?: OcrLogPort;
+    },
   ) {
+    this.ocrLog = ports.ocrLog;
     this.areaTracker = new WidgetAreaTracker(server, overlay, logger);
     this.clipboard = new HostClipboard(logger, clipboard);
     this.gameInput = ports.input ?? uIOhook;
@@ -479,8 +486,9 @@ export class Shortcuts {
         screenshot,
         this.screenOcrLanguage,
       );
+      const kept = await this.ocrLog?.record(screenshot, paragraphs);
       this.logger.write(
-        `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines`,
+        `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines${kept ? `, saved in ${kept.screenshot}` : ""}`,
       );
       if (!paragraphs.length) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
@@ -493,6 +501,7 @@ export class Shortcuts {
           target,
           clipboard: paragraphs.join("\n"),
           ocrDraft: true,
+          ...(kept ? { ocrLogId: kept.id } : {}),
           position,
           focusOverlay,
         },

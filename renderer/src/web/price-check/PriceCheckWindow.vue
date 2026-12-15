@@ -356,6 +356,8 @@ export default defineComponent({
     const ocrDraft = ref<string | null>(null);
     // the text of the item on screen, while it came from a screen read
     const ocrReviewText = ref<string | null>(null);
+    // names the record of the screen read the shown item comes from
+    const ocrLogId = ref<string | null>(null);
     const ocrItemFound = ref(false);
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
@@ -415,6 +417,7 @@ export default defineComponent({
       advancedCheck.value = e.focusOverlay;
       ocrNotice.value = e.ocrNotice ?? null;
       ocrReviewText.value = null;
+      ocrLogId.value = e.ocrLogId ?? null;
       if (e.ocrDraft) {
         ocrSuggestion.value = false;
         ocrError.value = e.ocrError ?? null;
@@ -606,6 +609,10 @@ export default defineComponent({
     provide(
       "item-from-ocr",
       computed(() => ocrReviewText.value !== null),
+    );
+    provide(
+      "ocr-log-id",
+      computed(() => (ocrReviewText.value !== null ? ocrLogId.value : null)),
     );
 
     const { t } = useI18n();

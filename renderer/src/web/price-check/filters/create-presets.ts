@@ -71,27 +71,11 @@ export function createPresets(
     return createUniquePresets(item, opts);
   }
 
-  // TODO: pseudo change here
   const pseudoPreset: FilterPreset = {
     id: "filters.preset_pseudo",
     filters: createFilters(item, { ...opts, exact: false }),
     stats: initUiModFilters(item, opts),
   };
-
-  // Apply augments if we should
-  // if (
-  //   (item.rarity === ItemRarity.Magic || item.rarity === ItemRarity.Rare) &&
-  //   pseudoPreset.filters.itemEditorSelection &&
-  //   !pseudoPreset.filters.itemEditorSelection.disabled &&
-  //   opts.autoFillEmptyAugmentSockets
-  // ) {
-  //   handleApplyItemEdits(
-  //     pseudoPreset.stats,
-  //     item,
-  //     pseudoPreset.filters.tempAugmentStorage ?? [],
-  //     opts.autoFillEmptyAugmentSockets ?? "None",
-  //   );
-  // }
 
   const baseItemFirst =
     opts.defaultBaseItemOnMagic === true && item.rarity === ItemRarity.Magic;

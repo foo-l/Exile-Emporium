@@ -15,12 +15,21 @@ describe("host environment detection", () => {
     expect(detectHostEnvironment(platform, []).platform).toBe(expected);
   });
 
-  it.each(["GeForce NOW", "Path of Exile 2 - NVIDIA Games Streaming", "GFN"])(
+  it.each(["GeForce NOW", "Path of Exile 2 - NVIDIA Games Streaming"])(
     "recognizes GFN window title %s",
     (title) => {
       expect(detectHostEnvironment("darwin", [title]).cloudProvider).toBe(
         "geforce-now",
       );
+    },
+  );
+
+  it.each(["GFN Thursday: new games - Google Chrome", "r/GFN - Reddit"])(
+    "does not take an unrelated window that says GFN for GeForce NOW: %s",
+    (title) => {
+      expect(
+        detectHostEnvironment("darwin", [title]).cloudProvider,
+      ).toBeUndefined();
     },
   );
 

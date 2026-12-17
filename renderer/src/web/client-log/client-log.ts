@@ -13,10 +13,8 @@ const LogRegex =
 
 export const useClientLog = createGlobalState(() => {
   const areaLevel = shallowRef<number>(1);
-  const zoneName = shallowRef<string>("G1_1"); // default to riverbank
   const playerLevel = shallowRef<number>(1);
   const areaLevelTyped = shallowRef<boolean>(false);
-  const lastCharacter = shallowRef<string>("");
   // true until the log shows the login server: the app may start mid-game
   const inGame = shallowRef<boolean>(true);
   let gameStartMillis = 0;
@@ -67,11 +65,9 @@ export const useClientLog = createGlobalState(() => {
         }
 
         areaLevel.value = data.areaLevel;
-        zoneName.value = data.zone;
       }
     } else if (data.type === ClientLogInfoType.LevelUp) {
       playerLevel.value = data.level;
-      lastCharacter.value = data.charName;
     } else if (data.type === ClientLogInfoType.GameVersion) {
       logParseVersion = getClientLogParseVersion(data.version);
     }
@@ -104,7 +100,6 @@ export const useClientLog = createGlobalState(() => {
     handleLine,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
-    zoneName: readonly(zoneName),
     areaLevelTyped: readonly(areaLevelTyped),
     inGame: readonly(inGame),
     setPlayerLevel,

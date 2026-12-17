@@ -301,7 +301,6 @@ export default defineComponent({
       widgetPosition,
       actionsPosition,
       handleMouseDown() {
-        // @TODO: why null check?
         if (props.config.wmId != null) {
           wm.bringToTop(props.config.wmId);
         }

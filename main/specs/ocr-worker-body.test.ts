@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 interface WorkerBody {
   init(binDir: string): Promise<void>;
   findHeistGems(
-    png: Uint8Array,
+    image: { width: number; height: number; data: Uint8Array },
     lang: string,
     binDir: string,
   ): Promise<unknown>;
@@ -48,7 +48,11 @@ describe("the OCR worker's init", () => {
 
     await expect(body.init("/bin")).resolves.toBeUndefined();
     await expect(
-      body.findHeistGems(new Uint8Array(), "en", "/bin"),
+      body.findHeistGems(
+        { width: 0, height: 0, data: new Uint8Array() },
+        "en",
+        "/bin",
+      ),
     ).rejects.toThrow("Heist gem OCR is not initialized: Error: no opencv");
   });
 

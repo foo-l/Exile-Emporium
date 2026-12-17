@@ -83,7 +83,8 @@ describe("useTradeData().load", () => {
     await data.load(true);
 
     answer({ items: items("Rusted Cuirass"), stats: stats("# to Strength") });
-    await data.load(true);
+    // nothing was taken, so nothing is reported as found
+    expect(await data.load(true)).toEqual({ foundItems: 0, foundStats: 0 });
     expect(data.tradeItemData.value.has("Fur Plate")).toBe(true);
   });
 

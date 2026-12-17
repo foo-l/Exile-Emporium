@@ -33,13 +33,11 @@ import {
   ModifierInfo,
   ParsedModifier,
   ENCHANT_LINE,
-  SCOURGE_LINE,
   IMPLICIT_LINE,
   AUGMENT_LINE,
   isModInfoLine,
   groupLinesByMod,
   parseModInfoLine,
-  ADDED_AUGMENT_LINE,
 } from "./advanced-mod-desc";
 import { calcPropPercentile, QUALITY_STATS } from "./calc-q20";
 import { AppConfig } from "@/web/Config";
@@ -121,7 +119,6 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
   parseUnidentified,
   { virtual: parseSuperior },
   { virtual: parseExceptional },
-  { virtual: parseRuneforged },
   parseSynthesised,
   parseCategoryByHelpText,
   { virtual: normalizeName },
@@ -749,37 +746,6 @@ function parseTalismanTier(section: string[], item: ParsedItem) {
   return "SECTION_SKIPPED";
 }
 
-// disabling cause of https://github.com/Kvan7/Exiled-Exchange-2/issues/954
-// will come back if vaal gems are added later, will need to be reworked completely
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function parseVaalGemName(section: string[], item: ParserState) {
-  performance.mark("parseVaalGemName");
-  if (item.category !== ItemCategory.Gem) return "PARSER_SKIPPED";
-
-  // TODO blocked by https://www.pathofexile.com/forum/view-thread/3231236
-  if (section.length === 1) {
-    let gemName: string | undefined;
-    if (ITEM_BY_REF("GEM", section[0])) {
-      gemName = section[0];
-    } else if (ITEM_BY_TRANSLATED("GEM", section[0])) {
-      gemName = section[0];
-    }
-    if (gemName) {
-      let gemItem = ITEM_BY_REF("GEM", gemName);
-      if (!gemItem || !gemItem.length) {
-        gemItem = ITEM_BY_TRANSLATED("GEM", gemName);
-      }
-      if (!gemItem || !gemItem.length) {
-        return "SECTION_SKIPPED";
-      }
-
-      item.name = gemItem![0].refName;
-      return "SECTION_PARSED";
-    }
-  }
-  return "SECTION_SKIPPED";
-}
-
 function parseGem(section: string[], item: ParsedItem) {
   performance.mark("parseGem");
   if (
@@ -892,7 +858,6 @@ function parseSockets(section: string[], item: ParsedItem) {
 
     item.gemSockets = {
       number: sockets.split("#").length - 1,
-      white: sockets.split("W").length - 1,
       linked: undefined,
     };
 
@@ -1189,75 +1154,6 @@ function parseLogbookArea(section: string[], item: ParsedItem) {
   return "SECTION_PARSED";
 }
 
-export function parseModifiersPoe2(section: string[], item: ParsedItem) {
-  performance.mark("parseModifiersPoe2");
-  if (
-    item.rarity !== ItemRarity.Normal &&
-    item.rarity !== ItemRarity.Magic &&
-    item.rarity !== ItemRarity.Rare &&
-    item.rarity !== ItemRarity.Unique
-  ) {
-    return "PARSER_SKIPPED";
-  }
-
-  let foundAnyMods = false;
-
-  const hasEndingTag = section.find(
-    (line) =>
-      line.endsWith(ENCHANT_LINE) ||
-      line.endsWith(SCOURGE_LINE) ||
-      line.endsWith(AUGMENT_LINE) ||
-      line.endsWith(ADDED_AUGMENT_LINE) ||
-      line.startsWith(_$.GRANTS_SKILL),
-  );
-
-  if (hasEndingTag) {
-    const { lines } = parseModType(section);
-    let modType;
-
-    if (hasEndingTag.endsWith(ENCHANT_LINE)) {
-      modType = ModifierType.Enchant;
-    } else if (hasEndingTag.endsWith(SCOURGE_LINE)) {
-      modType = ModifierType.Scourge;
-    } else if (hasEndingTag.endsWith(ADDED_AUGMENT_LINE)) {
-      modType = ModifierType.AddedAugment;
-    } else if (hasEndingTag.endsWith(AUGMENT_LINE)) {
-      modType = ModifierType.Augment;
-    } else if (hasEndingTag.startsWith(_$.GRANTS_SKILL)) {
-      modType = ModifierType.Skill;
-    } else {
-      throw new Error("Invalid ending tag");
-    }
-    const modInfo: ModifierInfo = {
-      type: modType,
-      tags: [],
-    };
-    foundAnyMods = parseStatsFromMod(lines, item, { info: modInfo, stats: [] });
-  } else {
-    for (const statLines of section) {
-      let { modType, lines } = parseModType([statLines]);
-      if (
-        modType === ModifierType.Explicit &&
-        item.category === ItemCategory.Relic
-      ) {
-        modType = ModifierType.Sanctum;
-      }
-      // const modInfo = parseModInfoLine(modLine, modType);
-      const found = parseStatsFromMod(lines, item, {
-        info: { type: modType, tags: [] },
-        stats: [],
-      });
-      foundAnyMods = found || foundAnyMods;
-
-      if (modType === ModifierType.Veiled) {
-        item.isVeiled = true;
-      }
-    }
-  }
-
-  return foundAnyMods ? "SECTION_PARSED" : "SECTION_SKIPPED";
-}
-
 function parseModifiers(section: string[], item: ParsedItem) {
   performance.mark("parseModifiers");
   if (
@@ -1326,7 +1222,7 @@ function plainModifierTypes(
 
 // A stat can be found by its text and still have no trade id for this
 // modifier type; a filter built from it would break the trade request.
-export function isSearchableModifier(mod: ParsedModifier): boolean {
+function isSearchableModifier(mod: ParsedModifier): boolean {
   return (
     mod.stats.length > 0 &&
     mod.stats.every(
@@ -1742,21 +1638,6 @@ function parseExceptional(item: ParserState) {
     } else if (_$.ITEM_EXCEPTIONAL.test(item.name)) {
       item.name = _$.ITEM_EXCEPTIONAL.exec(item.name)![1];
     }
-  }
-}
-
-function parseRuneforged(item: ParserState) {
-  performance.mark("parseRuneforged");
-  if (
-    item.rarity === ItemRarity.Normal ||
-    item.rarity === ItemRarity.Magic ||
-    item.rarity === ItemRarity.Rare ||
-    item.rarity === ItemRarity.Unique
-  ) {
-    // NOTE: don't actually use since they different basetype
-    // if (_$REF.ITEM_RUNEFORGED.test(item.name)) {
-    //   item.name = _$REF.ITEM_RUNEFORGED.exec(item.name)![1];
-    // }
   }
 }
 

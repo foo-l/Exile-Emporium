@@ -72,7 +72,7 @@ export enum ItemCategory {
   AssassinCoin = "AssassinCoin",
 }
 
-export const WEAPON_ONE_HANDED_MELEE = new Set([
+const WEAPON_ONE_HANDED_MELEE = new Set([
   ItemCategory.OneHandedAxe,
   ItemCategory.OneHandedMace,
   ItemCategory.OneHandedSword,
@@ -83,13 +83,13 @@ export const WEAPON_ONE_HANDED_MELEE = new Set([
   ItemCategory.Flail,
 ]);
 
-export const WEAPON_ONE_HANDED = new Set([
+const WEAPON_ONE_HANDED = new Set([
   ItemCategory.Sceptre,
   ItemCategory.Wand,
   ...WEAPON_ONE_HANDED_MELEE,
 ]);
 
-export const WEAPON_TWO_HANDED_MELEE = new Set([
+const WEAPON_TWO_HANDED_MELEE = new Set([
   ItemCategory.TwoHandedAxe,
   ItemCategory.TwoHandedMace,
   ItemCategory.TwoHandedSword,
@@ -139,28 +139,11 @@ export const GRANTS_REAL_SKILL = new Set([
   ItemCategory.Sceptre,
 ]);
 
-export const GRANTS_SKILL = new Set([
-  ...GRANTS_REAL_SKILL,
-  ItemCategory.Spear,
-  ItemCategory.Shield,
-  ItemCategory.Buckler,
-  ItemCategory.Trap,
-]);
-
 export const GEM = new Set([
   ItemCategory.Gem,
   ItemCategory.MetaGem,
   ItemCategory.SupportGem,
   // ItemCategory.UncutGem,
-]);
-
-export const SHIELD = new Set([
-  ItemCategory.Shield,
-  ItemCategory.Focus,
-  ItemCategory.Buckler,
-  ItemCategory.TowerShield,
-  ItemCategory.Targe,
-  ItemCategory.CrestShield,
 ]);
 
 export enum ItemEditorType {

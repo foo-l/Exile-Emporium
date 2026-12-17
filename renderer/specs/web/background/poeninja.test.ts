@@ -165,6 +165,17 @@ describe("downloads", () => {
     expect(prices.xchgRateCurrency.value?.id).toBe(core);
   });
 
+  it.each(["exalted", "chaos"])(
+    "core currency %s works when divine and chaos are the overview's own currencies",
+    async (core) => {
+      answerOverview = ok({ exalted: 2132, chaos: 4.56 });
+      const { prices } = await loaded({}, core);
+      expect(prices.xchgRate.value).toBe(2132);
+      expect(prices.xchgRateCurrency.value?.id).toBe("exalted");
+      expect(prices.autoCurrency(0.5)).toEqual(value(1066, 1066, "exalted"));
+    },
+  );
+
   it("a saved chaos core currency downloads the prices once", async () => {
     const { prices } = await loaded({}, "chaos");
     expect(ninjaCalls()).toHaveLength(3);

@@ -384,7 +384,11 @@ function parseMap(section: string[], item: ParsedItem) {
 function parseWaystone(section: string[], item: ParsedItem) {
   performance.mark("parseWaystone");
 
-  if (section[0].startsWith(_$.WAYSTONE_REVIVES) && item.info.map?.tier) {
+  // the game writes the monster level first since 1.0.101; a screen read can miss it
+  const isWaystone =
+    section[0].startsWith(_$.WAYSTONE_MONSTER_LEVEL) ||
+    section[0].startsWith(_$.WAYSTONE_REVIVES);
+  if (isWaystone && item.info.map?.tier) {
     // we are a map now
     item.mapTier = item.info.map.tier;
 
@@ -2062,7 +2066,6 @@ export function getMaxSockets(item: ParsedItem) {
     case ItemCategory.Trap:
       return 2;
     case ItemCategory.Helmet:
-    case ItemCategory.Shield:
     case ItemCategory.Gloves:
     case ItemCategory.Boots:
     case ItemCategory.OneHandedAxe:
@@ -2093,7 +2096,6 @@ export function isArmourOrWeaponOrCaster(
     case ItemCategory.Boots:
     case ItemCategory.Gloves:
     case ItemCategory.Helmet:
-    case ItemCategory.Shield:
     case ItemCategory.Focus:
     case ItemCategory.Buckler:
     case ItemCategory.TowerShield:

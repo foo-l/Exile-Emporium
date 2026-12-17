@@ -63,6 +63,7 @@ export interface PriceCheckWidget extends Widget {
   };
   // the quick value picked per stat ref, oldest first
   statRollChoices: Record<string, "exact" | "tier">;
+  showItemCheck: boolean;
 }
 
 export interface StopwatchWidget extends Widget {

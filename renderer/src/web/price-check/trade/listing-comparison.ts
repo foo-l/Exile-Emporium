@@ -103,6 +103,8 @@ export function snapshotSearchedStats(stats: StatFilter[]): SearchedStat[] {
     .filter(
       (stat) =>
         !stat.disabled &&
+        // asks for listings without the stat: lacking it is right
+        !stat.not &&
         stat.tradeId.length > 0 &&
         stat.tradeId.every((id) => STAT_ID.test(id)),
     )

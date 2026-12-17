@@ -124,6 +124,11 @@ describe("snapshotSearchedStats", () => {
     expect(snapshotSearchedStats(stats).map((s) => s.ids)).toEqual([[FIRE]]);
   });
 
+  it("leaves out a stat the listings must not have", () => {
+    const stat = { ...filter(FIRE_REF, FIRE, 140), not: true as const };
+    expect(snapshotSearchedStats([stat])).toEqual([]);
+  });
+
   it("is a copy: editing the filter later changes nothing", () => {
     const stat = filter(FIRE_REF, FIRE, 140);
     const [frozen] = snapshotSearchedStats([stat]);

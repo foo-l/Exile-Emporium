@@ -234,7 +234,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 48,
+  configVersion: 49,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -899,6 +899,17 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 48;
   }
+
+  if (config.configVersion < 49) {
+    // the buttons of the item check under a price check (upstream's step 37)
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).showItemCheck ??= true;
+      }
+    }
+
+    config.configVersion = 49;
+  }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
@@ -907,6 +918,7 @@ export function upgradeConfig(_config: Config): Config {
       saved.searches = validSavedSearches(saved.searches);
     }
   }
+
   /* eslint-enable */
 
   return config as unknown as Config;

@@ -241,7 +241,10 @@
     "weapon_flail": "Fléau",
     "armour_buckler": "Rondache",
     "map_tablet": "Tablette",
-    "weapon_talisman": "Talisman"
+    "weapon_talisman": "Talisman",
+    "armour_towershield": "Bouclier",
+    "armour_crestshield": "Bouclier",
+    "armour_targe": "Bouclier"
   },
   "filters": {
     "selected_some": "{0} sur {1} statistiques",
@@ -278,6 +281,7 @@
     "hide_for_map": "La plupart des modificateurs de carte n'ont aucune valeur",
     "hide_revives": "Sélectionnez uniquement si ce n'est pas 0 et si vous ne voulez pas l'exalter ?",
     "hide_total_all_res": "Apporte peu par rapport à la résistance totale, sauf avec un jet élevé",
+    "hide_not_cannon": "Ceci n'est pas un Canon trarthien",
     "tag_implicit": "implicite",
     "tag_fractured": "fracturé",
     "tag_crafted": "fabriqué",
@@ -304,6 +308,7 @@
     "tag_desecrated": "Profané",
     "tag_skill": "Compétence",
     "tag_mutated": "Muté",
+    "tag_not": "Non",
     "fill_rune_iron": "Remplir les runes (Fer)",
     "grade": "Grade {0}",
     "hybrid_note": "Le palier peut être incorrect en raison de la possibilité d'un mod hybride"
@@ -618,6 +623,7 @@
     "show_volume": "Afficher le volume d'échange de devises par heure :",
     "warn_advanced": "Paramètres avancés",
     "saved_augments": "Augmentations enregistrées, X pour retirer",
+    "show_item_check_links": "Afficher les liens de la vérification d'objet",
     "travel_to_hideout": "Se rendre au repaire pour les annonces. Nécessite de se connecter via le navigateur intégré, gardez à l'esprit les risques associés.",
     "travel_option_disabled": "Désactivé",
     "travel_option_button": "Bouton",

@@ -160,6 +160,7 @@ export interface StatFilter {
     emptyModifierInfo?: Record<ItemHasEmptyModifier, number>;
   };
   editorAdded?: BaseType;
+  not?: true;
 }
 
 const _INTERNAL_TRADE_IDS = [
@@ -238,4 +239,5 @@ export enum FilterTag {
   Desecrated = "desecrated",
   Skill = "skill",
   Mutated = "mutated",
+  Not = "not",
 }

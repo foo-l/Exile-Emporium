@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ItemRarity } from "@/parser/ParsedItem";
-import type { StatFilter } from "@/web/price-check/filters/interfaces";
+import {
+  FilterTag,
+  type StatFilter,
+} from "@/web/price-check/filters/interfaces";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
 import {
   SAVED_SEARCHES_MAX,
@@ -179,6 +182,19 @@ describe("shortStats", () => {
       "Has 2 Sockets",
       "# Empty Modifier",
     ]);
+  });
+
+  it("leaves out what the search excludes: the item does not have it", () => {
+    expect(
+      shortStats([
+        stat("Not", { tag: FilterTag.Not }),
+        stat("Cannot load or fire Ammunition", {
+          tag: FilterTag.Not,
+          not: true,
+        }),
+        stat("+# to maximum Life", { roll: roll(80, "") }),
+      ]),
+    ).toEqual(["+80 to maximum Life"]);
   });
 });
 

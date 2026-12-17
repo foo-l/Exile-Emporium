@@ -7,7 +7,6 @@ export enum ItemCategory {
   BodyArmour = "Body Armour",
   Gloves = "Gloves",
   Boots = "Boots",
-  Shield = "Shield",
   Amulet = "Amulet",
   Belt = "Belt",
   Ring = "Ring",
@@ -66,9 +65,9 @@ export enum ItemCategory {
   Augment = "Augment",
   Wombgift = "BrequelFruit",
   Trap = "TrapTool",
-  TowerShield = "Tower Shield",
+  TowerShield = "Shield",
   Targe = "Targe",
-  CrestShield = "Crest Shield",
+  CrestShield = "CrestShield",
   AssassinCoin = "AssassinCoin",
 }
 
@@ -117,7 +116,6 @@ export const ARMOUR = new Set([
   ItemCategory.Boots,
   ItemCategory.Gloves,
   ItemCategory.Helmet,
-  ItemCategory.Shield,
   ItemCategory.Focus,
   ItemCategory.Buckler,
   ItemCategory.TowerShield,

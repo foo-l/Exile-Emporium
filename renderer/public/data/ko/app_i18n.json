@@ -240,7 +240,10 @@
     "weapon_flail": "도리깨",
     "armour_buckler": "버클러",
     "map_tablet": "서판",
-    "weapon_talisman": "부적"
+    "weapon_talisman": "부적",
+    "armour_towershield": "방패",
+    "armour_crestshield": "방패",
+    "armour_targe": "방패"
   },
   "filters": {
     "selected_some": "{1} 중 {0}개 선택",
@@ -275,6 +278,7 @@
     "hide_for_map": "대부분의 지도 모드는 가치가 없습니다",
     "hide_revives": "0이 아니고 엑잘티드를 쓰지 않을 때만 선택하세요",
     "hide_total_all_res": "수치가 높지 않으면 총 저항에 비해 가치가 작습니다",
+    "hide_not_cannon": "트라투스 대포가 아닙니다",
     "tag_implicit": "고정 속성",
     "tag_fractured": "분열된",
     "tag_crafted": "제작된",
@@ -301,6 +305,7 @@
     "tag_desecrated": "훼손된",
     "tag_skill": "스킬",
     "tag_mutated": "변이",
+    "tag_not": "제외",
     "grade": "등급 {0}",
     "hybrid_note": "하이브리드 모드일 수 있어 티어가 틀릴 수 있습니다"
   },
@@ -599,7 +604,8 @@
     "core_currency": "기본 화폐:",
     "show_volume": "화폐 거래소 시간당 거래량 표시:",
     "warn_advanced": "고급 세팅",
-    "saved_augments": "저장된 증강물, X로 제거"
+    "saved_augments": "저장된 증강물, X로 제거",
+    "show_item_check_links": "아이템 확인 링크 표시"
   },
   "poe2_new": {
     "beta_warning": "이 버전은 베타버전입니다. 예기치 못한 버그가 있을 수 있습니다.",

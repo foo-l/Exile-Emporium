@@ -12,8 +12,6 @@ export function getItemEditorType(item: ParsedItem): ItemEditorType {
 
   if (item.rarity === ItemRarity.Unique) return ItemEditorType.None;
 
-  // TODO: add special cases here
-
   if (
     item.category === ItemCategory.Ring ||
     item.category === ItemCategory.Amulet ||

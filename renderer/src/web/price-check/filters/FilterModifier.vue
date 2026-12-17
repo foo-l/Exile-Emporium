@@ -391,7 +391,6 @@ export default defineComponent({
       inputMin,
       inputMax,
       tag: computed(() => props.filter.tag),
-      // TODO: change
       changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
       showInputs,
       fontSize: computed(() => AppConfig().fontSize),

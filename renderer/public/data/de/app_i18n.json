@@ -584,6 +584,22 @@
     "updated": "Aktualisiert {0}",
     "loading": "Preise werden geladen…"
   },
+  "saved_searches": {
+    "name": "Gespeicherte Suchen",
+    "empty": "Noch nichts gespeichert. Markiere eine Suche in der Preisprüfung mit dem Stern, um sie hier zu behalten.",
+    "check": "Preis prüfen",
+    "checking": "Wird geprüft…",
+    "remove": "Entfernen",
+    "not_checked": "Noch nicht geprüft",
+    "typical": "Üblicher Preis {0}",
+    "cheapest": "Günstigster {0}",
+    "no_listings": "Keine passenden Angebote",
+    "matched": "{0} Treffer, {1}",
+    "unchanged": "Unverändert",
+    "save": "Suche speichern",
+    "unsave": "Gespeichert: zum Entfernen klicken",
+    "full": "{0} Suchen sind gespeichert. Entferne zuerst eine unter Gespeicherte Suchen."
+  },
   "leveling": {
     "enable_read_client_logs": "Leveling-Widgets erfordern die Erlaubnis, die Client-Log-Datei zu lesen",
     "xp_log_off": "Gib die Gebietsstufe ein oder aktiviere unter Einstellungen > Allgemein das Lesen der Client.txt",

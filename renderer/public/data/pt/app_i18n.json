@@ -548,6 +548,22 @@
     "updated": "Atualizado {0}",
     "loading": "Carregando preços…"
   },
+  "saved_searches": {
+    "name": "Buscas salvas",
+    "empty": "Nada salvo ainda. Marque uma busca com a estrela na verificação de preço para guardá-la aqui.",
+    "check": "Verificar preço",
+    "checking": "Verificando…",
+    "remove": "Remover",
+    "not_checked": "Ainda não verificada",
+    "typical": "Preço típico {0}",
+    "cheapest": "Mais barato {0}",
+    "no_listings": "Nenhum anúncio corresponde",
+    "matched": "{0} encontrados, {1}",
+    "unchanged": "Sem mudança",
+    "save": "Salvar busca",
+    "unsave": "Salva: clique para remover",
+    "full": "{0} buscas estão salvas. Remova uma em Buscas salvas primeiro."
+  },
   "leveling": {
     "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
     "xp_log_off": "Digite o nível da área ou ative a leitura do Client.txt em Configurações > Geral",

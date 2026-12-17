@@ -586,6 +586,22 @@
     "updated": "Mis à jour {0}",
     "loading": "Chargement des prix…"
   },
+  "saved_searches": {
+    "name": "Recherches enregistrées",
+    "empty": "Rien d'enregistré. Cliquez sur l'étoile d'une recherche dans la vérification de prix pour la garder ici.",
+    "check": "Vérifier le prix",
+    "checking": "Vérification…",
+    "remove": "Retirer",
+    "not_checked": "Pas encore vérifiée",
+    "typical": "Prix habituel {0}",
+    "cheapest": "Le moins cher {0}",
+    "no_listings": "Aucune annonce ne correspond",
+    "matched": "{0} résultats, {1}",
+    "unchanged": "Inchangé",
+    "save": "Enregistrer la recherche",
+    "unsave": "Enregistrée : cliquez pour la retirer",
+    "full": "{0} recherches sont enregistrées. Retirez-en d'abord une dans Recherches enregistrées."
+  },
   "leveling": {
     "name": "Montée en niveau",
     "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",

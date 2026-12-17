@@ -7,7 +7,7 @@ Widgets are shown in the overlay, which opens with the overlay key (`Shift + Spa
 | Widget | Hide | Edit | Move | Delete |
 | --- | --- | --- | --- | --- |
 | Stash search, Image strip, Notepad | yes | yes | yes | yes |
-| Item search, XP tracker, Currency rates, Item data | yes | yes | yes | no |
+| Item search, XP tracker, Currency rates, Saved searches, Item data | yes | yes | yes | no |
 | Stopwatch | no | yes | yes | yes |
 | Item info and Map check | yes | yes | no | no |
 
@@ -108,3 +108,20 @@ The numbers come from the price data the app already loads for the selected leag
 If a rate is missing in the data, that row is left out. While the prices load the widget says "Loading prices…", and when the league has no price data it says "No price data". It does not show a spinner alone, and neither text is an error.
 
 To show it, open the overlay and click the currency rates button (two arrows) in the overlay menu. It starts at the left edge of the screen, about halfway down. Use `Move` to place it elsewhere and `Hide` to put it away. It has no `Delete` button.
+
+## Saved searches
+
+Saved searches keep a trade search you want to check again later, for an item you are looking to buy, without finding the item again.
+
+To save one, price check the item, set the filters, and click the star beside **Trade**. The star is filled while that search, with the same filters and league, is saved; a second click removes it. Only the normal trade search can be saved, not a bulk exchange. At most 30 searches are kept. When 30 are saved, the star says so and saves nothing until you remove one.
+
+To show the widget, open the overlay and click the saved searches button (a star) in the overlay menu. Each row has the item name in its rarity colour, the searched stats in short form (hover for the whole line), and the league when it is not the selected one. Under them is the result of the last check: the typical asking price (as in the price check), or the cheapest listing that is not yours when there are too few sellers for a typical price, or "No listings match"; then how many listings matched and when you checked. After a second check the row shows the change, for example `12 → 9 divine`, or "Unchanged".
+
+- **Check price** sends one search and asks for its first 10 listings, and nothing more. Nothing is checked by itself: no timer, no check when the app starts or the widget shows. A check waits for the trade site's limits like any other search, and a row says so when the limit is reached.
+- **Trade** opens the search on the trade site.
+- The cross removes the search.
+
+A saved search can stop working: a league ends, or the trade site changes a stat. The row then shows the trade site's error, and you can still remove it. An error on one row does not affect the others.
+
+Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export leaves them out and an import keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
+

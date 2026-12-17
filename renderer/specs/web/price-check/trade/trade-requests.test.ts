@@ -98,6 +98,18 @@ describe("requestTradeResultList", () => {
     expect(proxy()).toHaveBeenCalledTimes(2);
   });
 
+  it("fresh skips the cached answer and stores the new one", async () => {
+    proxy().mockImplementation(async () => jsonResponse(found));
+
+    await requestTradeResultList(body, "Standard");
+    await vi.advanceTimersByTimeAsync(5_000);
+    await requestTradeResultList(body, "Standard", undefined, true);
+    expect(proxy()).toHaveBeenCalledTimes(2);
+
+    await requestTradeResultList(body, "Standard");
+    expect(proxy()).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     [400, "Invalid query", 2],
     [404, "Resource not found", 1],
@@ -251,6 +263,20 @@ describe("requestResults", () => {
 
     expect(second.priceCurrency).toBe(first.priceCurrency);
     expect(second.priceCurrencyRank).toBe(first.priceCurrencyRank);
+  });
+
+  it("fresh skips the cached listings and stores the new ones", async () => {
+    proxy().mockImplementation(async () =>
+      jsonResponse({ result: [listing("a")] }),
+    );
+
+    await requestResults("q1", ["a"], { accountName: "" });
+    await vi.advanceTimersByTimeAsync(5_000);
+    await requestResults("q1", ["a"], { accountName: "", fresh: true });
+    expect(proxy()).toHaveBeenCalledTimes(2);
+
+    await requestResults("q1", ["a"], { accountName: "" });
+    expect(proxy()).toHaveBeenCalledTimes(2);
   });
 
   it("prices a listing in greater exalted orbs from poe.ninja", async () => {

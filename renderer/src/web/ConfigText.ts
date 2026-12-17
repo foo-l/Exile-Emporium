@@ -226,6 +226,14 @@ function safeWidgets(widgets: Json[], current: Config): Json[] {
       safe.libraryOutputPath =
         (now(widget) as Json | undefined)?.libraryOutputPath ?? null;
     }
+    if (widget.wmType === "saved-searches") {
+      // one widget of this type: found by type, whatever its id in the text
+      safe.searches =
+        (
+          current.widgets.find((w) => w.wmType === "saved-searches") as
+            Json | undefined
+        )?.searches ?? [];
+    }
     if (widget.wmType === "image-strip" && Array.isArray(widget.images)) {
       safe.images = (widget.images as Json[]).filter((image) =>
         FILE_NAME.test(image.url as string),
@@ -246,6 +254,8 @@ export function configToText(config: Config): string {
     // what is shown is not a setting
     if (widget.wmZorder === "exclusive") widget.wmWants = "hide";
     if (widget.wmType === "library") widget.libraryOutputPath = null;
+    // what the player is buying, like priceCheckHistory: stays on this computer
+    if (widget.wmType === "saved-searches") widget.searches = [];
   }
   return JSON.stringify(copy, null, 2);
 }

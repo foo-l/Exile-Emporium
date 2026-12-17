@@ -569,6 +569,22 @@
     "updated": "更新於 {0}",
     "loading": "正在加載價格…"
   },
+  "saved_searches": {
+    "name": "已儲存的搜尋",
+    "empty": "尚未儲存任何搜尋。在查價中點星號即可將搜尋保留在此。",
+    "check": "查詢價格",
+    "checking": "查詢中…",
+    "remove": "移除",
+    "not_checked": "尚未查詢",
+    "typical": "一般價格 {0}",
+    "cheapest": "最低 {0}",
+    "no_listings": "沒有符合的商品",
+    "matched": "符合 {0} 筆，{1}",
+    "unchanged": "沒有變化",
+    "save": "儲存搜尋",
+    "unsave": "已儲存：點擊即可移除",
+    "full": "已儲存 {0} 個搜尋。請先在已儲存的搜尋中移除一個。"
+  },
   "leveling": {
     "name": "升級",
     "enable_read_client_logs": "升級小工具需要允許讀取客戶端日誌",

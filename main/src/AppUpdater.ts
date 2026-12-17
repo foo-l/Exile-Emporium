@@ -1,4 +1,5 @@
 import { autoUpdater } from "electron-updater";
+import type { Logger } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
 import type { UpdateInfo } from "@ipc/types";
 
@@ -23,7 +24,10 @@ export class AppUpdater {
     });
   }
 
-  constructor(private server: ServerEvents) {
+  constructor(
+    private server: ServerEvents,
+    private logger: Logger,
+  ) {
     setInterval(this.check, 16 * 60 * 60 * 1000);
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
@@ -57,7 +61,8 @@ export class AppUpdater {
     autoUpdater.on("update-not-available", () => {
       this.info = { state: "update-not-available", checkedAt: Date.now() };
     });
-    autoUpdater.on("error", () => {
+    autoUpdater.on("error", (error: Error) => {
+      this.logger.write(`warn [AppUpdater] ${error.message}`);
       this.info = { state: "error", checkedAt: Date.now() };
     });
     autoUpdater.on("update-downloaded", (info: { version: string }) => {

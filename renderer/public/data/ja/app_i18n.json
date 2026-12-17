@@ -263,7 +263,7 @@
     "hide_low_ilvl": "アイテムレベルが低すぎて、すべてのモッドが付きません",
     "hide_not_max_level": "最大レベルでない付与スキルはほとんど価値を上げません",
     "hide_for_map": "ほとんどのマップモッドには価値がありません",
-    "hide_revives": "0でなく、エクザルトするつもりがない場合のみ選択",
+    "hide_revives": "0でなく、高貴なオーブを使う予定がない場合のみ選択",
     "hide_total_all_res": "高いロールでない限り、合計耐性に比べて価値は小さいです",
     "tag_implicit": "暗黙",
     "tag_fractured": "フラクチャー",
@@ -448,7 +448,7 @@
     "stack": "スタック",
     "fix_complex_query": "フィルターを減らすか、組み込みブラウザでログインしてください",
     "likely_price_fixed": "大半が標準外の通貨: ",
-    "filter_exalt_divine": "エクザルテッド/ディヴァインで絞り込む",
+    "filter_exalt_divine": "高貴/神のオーブで絞り込む",
     "highest_volume": "最大取引量:"
   },
   "settings": {

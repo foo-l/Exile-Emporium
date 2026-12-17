@@ -11,6 +11,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- The interface is translated whole in the nine languages other than English; about 1,000 texts were shown in English before. No native speaker has checked them: corrections are welcome as an issue (#274)
 - The screen read starts sooner and blocks the app less: the picture of the game window is no longer packed into a PNG first (about 0.35 s of work at 1920x1080 and 1.5 s at 4K, measured on one Mac) (#272)
 - A window with only the word "GFN" in its title, such as a browser tab, no longer counts as GeForce NOW (#272)
 - Upstream's game data of 2026-12-13 and its trap and Assassin coin changes: the trap base types are in the item data, a trap counts as a martial weapon that grants a skill and has up to two sockets, and an Assassin coin has its own category (#264)

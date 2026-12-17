@@ -436,6 +436,204 @@ Adds 27 to 36 Fire Damage
   });
 });
 
+// Lines the app's OCR worker read from captures of the game's own tooltips
+// (maintainers/ocr-benchmark.md).
+describe("tooltips read from the game", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  function read(text: string) {
+    const draft = findItemInOcrText(text)!;
+    const item = parseClipboard(
+      createClipboardFromOcr(draft.text, draft.rarity)!,
+    )._unsafeUnwrap();
+    const stats = item.newMods.flatMap((mod) =>
+      mod.stats.map(({ stat, roll }) => [stat.ref, roll?.value]),
+    );
+    return { draft, item, stats };
+  }
+
+  it.each([
+    ["rare", "OBLIVION BAND\nAMETHYST RING", "Amethyst Ring"],
+    ["magic", "BURNING SAPPHIRE RING OF THE LYNX", "Sapphire Ring"],
+  ])(
+    "does not take the class line of a %s ring for the base type Ring",
+    (_, name, base) => {
+      const { item } = read(`${name}
+RING
+REQUIRES: LEVEL 45
++143 TO EVASION RATING
++110 TO MAXIMUM LIFE`);
+
+      expect(item.info.refName).toBe(base);
+    },
+  );
+
+  it("reads a modifier with its roll range", () => {
+    const { stats } = read(`KRAKEN EDGE
+ORICHALCUM SPEAR
+ADDS 4(1-7) TO 113(86-123) LIGHTNING DAMAGE
+21(20-22)% INCREASED STUN DURATION
++13(13-16) TO DEXTERITY`);
+
+    expect(stats).toEqual([
+      ["Adds # to # Lightning Damage", 58.5],
+      ["#% increased Stun Duration", 21],
+      ["# to Dexterity", 13],
+    ]);
+  });
+
+  it("reads the plus sign in front of a value when it looks like a hash or a minus", () => {
+    const { stats } = read(`HYPNOTIC CIRCLE
+SAPPHIRE RING
+#17(10-19) TO MAXIMUM LIFE
+#146 TO MAXIMUM MANA
+-11(11-14)% INCREASED RARITY OF ITEMS FOUND
+-5% TO CHAOS RESISTANCE`);
+
+    expect(stats).toEqual([
+      ["# to maximum Life", 17],
+      ["# to maximum Mana", 146],
+      ["#% increased Rarity of Items found", 11],
+      ["#% to Chaos Resistance", -5],
+    ]);
+  });
+
+  it("reads a modifier that the game marks as unscalable", () => {
+    const { stats, draft } = read(`FULGENT DEW
+SAPPHIRE
+57(40-60)% INCREASED EFFECT OF SUFFIXES — UNSCALABLE VALUE
+MINIONS HAVE 17(10-20)% INCREASED CRITICAL HIT CHANCE`);
+
+    expect(draft.text).toContain("Suffixes — Unscalable Value");
+    expect(stats).toEqual([
+      ["#% increased Effect of Suffixes", 57],
+      ["Minions have #% increased Critical Hit Chance", 17],
+    ]);
+  });
+
+  it("reads a modifier that has two lines in the game data", () => {
+    const { item } = read(`COSMIC INCITEMENT
+OVERSEER TABLET
+TABLET: ITEM LEVEL 81
+EMPOWERS THE MAP BOSS OF A MAP
+10 USES REMAINING
+26(25-35)% INCREASED GOLD FOUND IN MAP`);
+
+    expect(item.newMods).toHaveLength(2);
+    expect(item.newMods[0].stats[0].roll?.value).toBe(10);
+    expect(item.unknownModifiers).toEqual([]);
+  });
+
+  it("keeps a modifier that the game data has only for some item types", () => {
+    const { stats } = read(`ULTIMATE LIFE FLASK
+RECOVERS 920 LIFE OVER 3 SECONDS
+REQUIRES: LEVEL 60
+25% INCREASED DURATION`);
+
+    expect(stats).toEqual([["#% increased Duration", 25]]);
+  });
+
+  it.each([
+    ["a curly apostrophe", "ARVIL’S WHEEL\nHARDWOOD TARGE"],
+    ["a misread letter", "ARVII'S WHEEL!\nHARDWOOD TARGE"],
+    ["no base type line", "ARVIL'S WHEEL\nSHIELD: ITEM LEVEL 47"],
+  ])("recognizes a unique item by its name with %s", (_, header) => {
+    const { item } = read(`${header}
+BLOCK CHANCE: 37%
+50(40-60)% INCREASED BLOCK CHANCE`);
+
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.info.refName).toBe("Arvil's Wheel");
+  });
+
+  it("needs the base type to take a misread name for a unique", () => {
+    const { item } = read(`ARVII'S WHEEL
+SAPPHIRE RING
++110 TO MAXIMUM LIFE`);
+
+    expect(item.rarity).toBe(ItemRarity.Rare);
+    expect(item.info.refName).toBe("Sapphire Ring");
+  });
+
+  it("keeps a unique with an exact name over another base type", () => {
+    const { item } = read(`ARVIL'S WHEEL
+SAPPHIRE RING
++110 TO MAXIMUM LIFE`);
+
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.info.refName).toBe("Arvil's Wheel");
+  });
+
+  it("keeps the minus of a modifier that the game writes with one", () => {
+    const { stats } = read(`HYPNOTIC CIRCLE
+SAPPHIRE RING
+-5(4-6)% TO ALL ELEMENTAL RESISTANCES PER SOCKET FILLED`);
+
+    expect(stats).toEqual([
+      ["#% to all Elemental Resistances per Socket filled", -5],
+    ]);
+  });
+
+  it("does not take passive skill names on the screen for modifiers", () => {
+    const { draft } = read(`HYPNOTIC CIRCLE
+SAPPHIRE RING
++17 TO MAXIMUM LIFE
+PRESS ALT FOR DETAILS
+OPEN THE PASSIVE TREE
+EMERGENCY AID`);
+
+    expect(draft.text).not.toContain("EMERGENCY AID");
+    expect(draft.text).not.toContain("Emergency Aid");
+  });
+
+  it.each(["EXCEPTIONAL", "SUPERIOR"])(
+    "reads a normal item with the word %s before its base type",
+    (word) => {
+      const { draft, item } = read(`${word} SPIKED SPEAR
+SPEAR: ITEM LEVEL 82
+PHYSICAL DAMAGE: 41-76`);
+
+      expect(draft.rarity).toBe(ItemRarity.Normal);
+      expect(item.info.refName).toBe("Spiked Spear");
+    },
+  );
+});
+
+describe("item names of every app language", () => {
+  beforeEach(setupTests);
+
+  it.each([
+    ["ko", "아그나", "흡혈 장검"],
+    ["cmn-Hant", "神諭", "家徽紋章盾"],
+    ["ja", "慈愛", "指揮官の剣"],
+    ["de", "HEISSKALT", "SAMTKAPPE"],
+  ] as const)(
+    "finds a unique item with a short or folded name: %s",
+    async (language, name, base) => {
+      await init(language);
+
+      const draft = findItemInOcrText(`${name}\n${base}`);
+
+      expect(draft?.rarity).toBe(ItemRarity.Unique);
+    },
+  );
+});
+
+it("does not take the start of a three-line modifier for a shorter one", async () => {
+  setupTests();
+  await init("ja");
+  const modifier = `元素領域効果によってブーストを受けられるウィンドスキルは
+7%の確率で発火領域によってブーストされたと見なされ
+7%の確率で感電領域によってブーストされたと見なされる`;
+
+  const draft = findItemInOcrText(`アグナ\nサファイアの指輪\n${modifier}`)!;
+
+  expect(draft.text).toContain(modifier);
+});
+
 describe("item text copied without the advanced description", () => {
   beforeEach(async () => {
     setupTests();

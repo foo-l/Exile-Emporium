@@ -46,7 +46,12 @@ vi.mock("electron", () => ({
 
 import { OcrWorker } from "../src/vision/link-main";
 
-const PNG = new Uint8Array([1, 2, 3]);
+const CAPTURE = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([1, 2, 3, 255]),
+  toPNG: () => new Uint8Array([0x89]),
+};
 
 describe("OcrWorker", () => {
   beforeEach(() => {
@@ -60,19 +65,28 @@ describe("OcrWorker", () => {
     const ocr = new OcrWorker();
     expect(state.workers).toBe(0);
 
-    expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
-    await ocr.recognizeText(PNG, "en");
+    expect(await ocr.recognizeText(CAPTURE, "en")).toEqual(["a line"]);
+    await ocr.recognizeText(CAPTURE, "en");
 
     expect(state.workers).toBe(1);
     expect(state.api.init).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the worker a copy of the pixels with their size, and no PNG", async () => {
+    const ocr = new OcrWorker();
+    await ocr.recognizeText(CAPTURE, "en");
+
+    const [image] = state.api.recognizeText.mock.lastCall!;
+    expect(image).toEqual({ width: 1, height: 1, data: CAPTURE.data });
+    expect(image.data).not.toBe(CAPTURE.data);
   });
 
   it("starts one worker when two calls arrive together", async () => {
     const ocr = new OcrWorker();
 
     await Promise.all([
-      ocr.recognizeText(PNG, "en"),
-      ocr.findHeistGems(PNG, "en"),
+      ocr.recognizeText(CAPTURE, "en"),
+      ocr.findHeistGems(CAPTURE, "en"),
     ]);
 
     expect(state.workers).toBe(1);
@@ -96,25 +110,25 @@ describe("OcrWorker", () => {
     state.api.init.mockRejectedValueOnce(new Error("no assets"));
     const ocr = new OcrWorker();
 
-    await expect(ocr.recognizeText(PNG, "en")).rejects.toThrow("no assets");
+    await expect(ocr.recognizeText(CAPTURE, "en")).rejects.toThrow("no assets");
     expect(state.terminated).toBe(1);
 
     now.mockReturnValue(1_000_000 + 29_000);
-    await expect(ocr.recognizeText(PNG, "en")).rejects.toThrow("no assets");
+    await expect(ocr.recognizeText(CAPTURE, "en")).rejects.toThrow("no assets");
     expect(state.workers).toBe(1);
 
     now.mockReturnValue(1_000_000 + 31_000);
-    expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
+    expect(await ocr.recognizeText(CAPTURE, "en")).toEqual(["a line"]);
     expect(state.workers).toBe(2);
     now.mockRestore();
   });
 
   it("rejects the call in flight when the worker crashes, and starts a new one on the next call", async () => {
     const ocr = new OcrWorker();
-    await ocr.recognizeText(PNG, "en");
+    await ocr.recognizeText(CAPTURE, "en");
     state.api.recognizeText.mockReturnValueOnce(new Promise(() => {}));
 
-    const pending = ocr.recognizeText(PNG, "en");
+    const pending = ocr.recognizeText(CAPTURE, "en");
     await vi.waitFor(() =>
       expect(state.api.recognizeText).toHaveBeenCalledTimes(2),
     );
@@ -122,7 +136,7 @@ describe("OcrWorker", () => {
     state.last!.emit("exit", 1);
 
     await expect(pending).rejects.toThrow("out of memory");
-    expect(await ocr.recognizeText(PNG, "en")).toEqual(["a line"]);
+    expect(await ocr.recognizeText(CAPTURE, "en")).toEqual(["a line"]);
     expect(state.workers).toBe(2);
   });
 

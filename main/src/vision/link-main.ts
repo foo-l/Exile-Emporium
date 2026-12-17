@@ -3,6 +3,7 @@ import fs from "fs";
 import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import type { WorkerAPI } from "./link-worker";
+import type { ImageData } from "./utils";
 import { app } from "electron";
 import path from "path";
 
@@ -73,29 +74,35 @@ export class OcrWorker {
     await this.call(async (api) => await api.changeLanguage(lang, this.binDir));
   }
 
-  async findHeistGems(png: Uint8Array, lang: string) {
-    const transferable = new Uint8Array(png);
+  async findHeistGems(image: ImageData, lang: string) {
+    const copy = transferableCopy(image);
     return await this.call(
       async (api) =>
         await api.findHeistGems(
-          Comlink.transfer(transferable, [transferable.buffer]),
+          Comlink.transfer(copy, [copy.data.buffer]),
           lang,
           this.binDir,
         ),
     );
   }
 
-  async recognizeText(png: Uint8Array, lang: string) {
-    const transferable = new Uint8Array(png);
+  async recognizeText(image: ImageData, lang: string) {
+    const copy = transferableCopy(image);
     return await this.call(
       async (api) =>
         await api.recognizeText(
-          Comlink.transfer(transferable, [transferable.buffer]),
+          Comlink.transfer(copy, [copy.data.buffer]),
           lang,
           this.binDir,
         ),
     );
   }
+}
+
+// Only the pixels and their size, in a buffer of their own that can be moved
+// to the worker without a second copy.
+function transferableCopy({ width, height, data }: ImageData): ImageData {
+  return { width, height, data: new Uint8Array(data) };
 }
 
 function getOcrAssetsDir() {

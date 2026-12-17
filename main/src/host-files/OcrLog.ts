@@ -1,6 +1,7 @@
 import { appendFile, mkdir, readdir, rm, writeFile } from "fs/promises";
 import path from "path";
 import type { IpcEventPayload } from "@ipc/types";
+import type { Screenshot } from "../platform/GameServices";
 import type { Logger } from "../RemoteLogger";
 import type { ServerEvents } from "../server";
 
@@ -55,7 +56,7 @@ export class OcrLog {
   }
 
   async record(
-    screenshot: Uint8Array,
+    screenshot: Pick<Screenshot, "toPNG">,
     lines: string[],
     language?: string,
   ): Promise<OcrLogRead | undefined> {
@@ -65,8 +66,9 @@ export class OcrLog {
     const id = `ocr-${stamp}-${String(this.counter).padStart(6, "0")}`;
     const file = path.join(this.dir, `${id}.png`);
     try {
+      const png = screenshot.toPNG();
       await mkdir(this.dir, { recursive: true });
-      await writeFile(file, screenshot);
+      await writeFile(file, png);
       await this.append({
         type: "read",
         id,
@@ -74,7 +76,7 @@ export class OcrLog {
         screenshot: file,
         // the size and the language of the read: a misread of another
         // resolution or language is analyzed apart from these
-        ...pngSize(screenshot),
+        ...pngSize(png),
         ...(language ? { language } : {}),
         lines,
       });

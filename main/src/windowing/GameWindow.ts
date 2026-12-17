@@ -2,7 +2,7 @@ import { execFile } from "child_process";
 import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
-import type { GameWindowPort } from "../platform/GameServices";
+import type { GameWindowPort, Screenshot } from "../platform/GameServices";
 import { keepFullscreenBounds } from "./fullscreenBounds";
 import {
   detectHostEnvironmentFromSources,
@@ -240,7 +240,7 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
     });
   }
 
-  async captureScreenshot() {
+  async captureScreenshot(): Promise<Screenshot> {
     const sources = await listOtherWindows({
       width: Math.max(1, this.bounds.width),
       height: Math.max(1, this.bounds.height),
@@ -264,7 +264,17 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
       throw new Error("Could not capture the configured game window");
     }
 
-    return source.thumbnail.toPNG();
+    const { thumbnail } = source;
+    const { width, height } = thumbnail.getSize();
+    // Skia's order, blue first, on Windows, macOS and Linux. desktopCapturer
+    // makes every pixel of a thumbnail opaque, so no colour is premultiplied.
+    const data = thumbnail.toBitmap();
+    if (data.length !== width * height * 4) {
+      throw new Error(
+        `The capture has ${data.length} bytes, not ${width}x${height} pixels`,
+      );
+    }
+    return { width, height, data, toPNG: () => thumbnail.toPNG() };
   }
 
   async detectHostEnvironment(enumerateWindows: boolean) {

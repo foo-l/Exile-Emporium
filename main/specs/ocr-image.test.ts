@@ -1,8 +1,8 @@
+import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import {
   cropImage,
-  decodePngToBgra,
-  decodePngToGrayscale,
+  bgraToGrayscale,
   enlargeImage,
   halveImage,
   invertImage,
@@ -10,25 +10,61 @@ import {
   stretchContrast,
 } from "../src/vision/image";
 
-describe("decodePngToGrayscale", () => {
-  it("decodes PNG color channels before converting to grayscale, red as bright text", () => {
-    const png = Buffer.from(
+// The grey value of each pixel as the worker computed it from the PNG of the
+// capture before it took raw pixels; the values must stay the same.
+function greyFromPng(png: Buffer): number[] {
+  const { data } = PNG.sync.read(png);
+  const grey: number[] = [];
+  for (let offset = 0; offset < data.length; offset += 4) {
+    const red = data[offset];
+    grey.push(
+      Math.round(
+        Math.max(
+          red * 0.299 + data[offset + 1] * 0.587 + data[offset + 2] * 0.114,
+          red * 0.7,
+        ),
+      ),
+    );
+  }
+  return grey;
+}
+
+// What NativeImage#toBitmap returns for that PNG: blue, green, red, alpha.
+function bgraOf(png: Buffer) {
+  const { width, height, data } = PNG.sync.read(png);
+  const bgra = new Uint8Array(data.length);
+  for (let offset = 0; offset < data.length; offset += 4) {
+    bgra.set(
+      [data[offset + 2], data[offset + 1], data[offset], data[offset + 3]],
+      offset,
+    );
+  }
+  return { width, height, data: bgra };
+}
+
+describe("bgraToGrayscale", () => {
+  it("makes red bright text and keeps the size", () => {
+    const redGreenBlue = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAMAAAABCAYAAAAb4BS0AAAAFUlEQVR4AWP4z8Dwn+E/w38Ghv//ASPpBfuJR6oiAAAAAElFTkSuQmCC",
       "base64",
     );
-    const decoded = decodePngToGrayscale(png);
+    const grey = bgraToGrayscale(bgraOf(redGreenBlue));
 
-    expect(decoded.width).toBe(3);
-    expect(decoded.height).toBe(1);
-    expect([...decoded.data]).toEqual([179, 150, 29]);
-
-    expect([...decodePngToBgra(png).data]).toEqual([
-      0, 0, 255, 255, 0, 255, 0, 255, 255, 0, 0, 255,
-    ]);
+    expect(grey.width).toBe(3);
+    expect(grey.height).toBe(1);
+    expect([...grey.data]).toEqual([179, 150, 29]);
   });
 
-  it("rejects invalid PNG data", () => {
-    expect(() => decodePngToGrayscale(new Uint8Array([0, 1, 2]))).toThrow();
+  it("gives the grey values the PNG of the same capture gave", () => {
+    const colours = new PNG({ width: 256, height: 52 * 52 });
+    let offset = 0;
+    for (let red = 0; red < 256; red += 5)
+      for (let green = 0; green < 256; green += 5)
+        for (let blue = 0; blue < 256; blue++, offset += 4)
+          colours.data.set([red, green, blue, 255], offset);
+    const png = PNG.sync.write(colours);
+
+    expect([...bgraToGrayscale(bgraOf(png)).data]).toEqual(greyFromPng(png));
   });
 });
 

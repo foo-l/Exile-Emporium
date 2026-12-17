@@ -150,7 +150,7 @@ describe("useTradeApi", () => {
     });
 
     it("searches again without the cache when asked to", async () => {
-      vi.mocked(requestTradeResultList).mockResolvedValue(found(15));
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(25));
       vi.mocked(requestResults).mockImplementation(bySeller);
       const freshFlags = () => [
         ...vi.mocked(requestTradeResultList).mock.calls.map((call) => call[3]),
@@ -162,6 +162,9 @@ describe("useTradeApi", () => {
       vi.clearAllMocks();
       await composableResult.search(filters, [], item, true);
       expect(freshFlags()).toEqual([true, true, true]);
+      vi.clearAllMocks();
+      await composableResult.showMore();
+      expect(freshFlags()).toEqual([true]);
     });
 
     it("gives the first page as one check of the price", async () => {

@@ -1,4 +1,6 @@
-import { STAT_BY_REF_V2, StatBetter } from "@/assets/data";
+import { STAT_BY_REF_V2, StatBetter, type Stat } from "@/assets/data";
+import { EXPLICIT_MOD_TYPES, type ModifierType } from "@/parser/modifiers";
+import { betterOf } from "../filters/common";
 import type { StatFilter } from "../filters/interfaces";
 import type { DisplayItem, DisplayItemLine } from "./pathofexile-trade";
 
@@ -14,6 +16,10 @@ export interface SearchedStat {
   ids: string[];
   text: string;
   value?: number;
+  /** how many numbers of the text are rolls; the others are fixed, like "fire 2 additional" */
+  rolls: number;
+  /** the texts that print the value with the other sign, "increased" for a "reduced" one */
+  opposite: string[];
   /** undefined: the stat has no direction, so a difference is not judged */
   higherBetter?: boolean;
   option: boolean;
@@ -30,7 +36,6 @@ export interface ListingComparison {
 }
 
 const STAT_ID = /^(?:stat\.)?(\w+\.stat_\d+)$/;
-const STAT_NUMBER = /stat_(\d+)$/;
 const NUMBER = /[+-]?\d+(?:\.\d+)?/g;
 const EPSILON = 1e-6;
 const LINE_BLOCKS = [
@@ -45,8 +50,20 @@ const LINE_BLOCKS = [
   "veiledMods",
 ] as const;
 
-function statNumber(id: string): string | undefined {
-  return STAT_NUMBER.exec(id)?.[1];
+/**
+ * The stat without its explicit kind: the parser adds up explicit, fractured and
+ * the like, but not an implicit, a rune or an enchantment with the same number.
+ */
+function statFamily(id: string): string {
+  const [type, number] = id.replace(/^stat\./, "").split(".");
+  return type === "mutated" || EXPLICIT_MOD_TYPES.has(type as ModifierType)
+    ? `explicit.${number}`
+    : `${type}.${number}`;
+}
+
+/** A text with # in place of every number and its sign. */
+function wording(text: string): string {
+  return text.replace(NUMBER, "#").replace(/[+-]#/g, "#");
 }
 
 /** The number of a line as the parser reads one (one, two or four numbers: the average). */
@@ -64,14 +81,14 @@ export function listingStat(
   return id ? { id, roll: rollOf(text) } : undefined;
 }
 
+function statsOf(filter: StatFilter): Stat[] {
+  const found = STAT_BY_REF_V2(filter.statRef);
+  return found && "stats" in found ? found.stats : found ? [found] : [];
+}
+
 function higherIsBetter(stat: StatFilter): boolean | undefined {
-  const found = STAT_BY_REF_V2(stat.statRef);
   // a group holds one stat per item class: they must agree
-  const betters = new Set(
-    (found && "stats" in found ? found.stats : found ? [found] : []).map(
-      (s) => s.better,
-    ),
-  );
+  const betters = new Set(statsOf(stat).map(betterOf));
   const [better] = betters;
   if (betters.size !== 1 || better === StatBetter.NotComparable) {
     return undefined;
@@ -95,6 +112,11 @@ export function snapshotSearchedStats(stats: StatFilter[]): SearchedStat[] {
         ids: [...stat.tradeId],
         text: stat.text,
         value: Number.isFinite(value) ? value : undefined,
+        rolls: stat.text.split("#").length - 1,
+        opposite: statsOf(stat)
+          .flatMap((s) => s.matchers)
+          .filter((m) => !!m.negate !== !!stat.roll?.isNegated)
+          .map((m) => wording(m.string)),
         higherBetter: higherIsBetter(stat),
         option: stat.option != null,
       };
@@ -105,10 +127,23 @@ function allLines(item: DisplayItem): DisplayItemLine[] {
   return LINE_BLOCKS.flatMap((block) => item[block] ?? []);
 }
 
+/** The roll of a line as the searched text would print it; undefined when that is not certain. */
+function rollAs(searched: SearchedStat, line: DisplayItemLine) {
+  const roll = line.stat!.roll;
+  if (
+    roll === undefined ||
+    line.text.match(NUMBER)?.length !== searched.rolls
+  ) {
+    return undefined;
+  }
+  return searched.opposite.includes(wording(line.text)) ? -roll : roll;
+}
+
 function deltaOf(
   searched: SearchedStat,
-  rolls: Array<number | undefined>,
+  lines: DisplayItemLine[],
 ): number | undefined {
+  const rolls = lines.map((line) => rollAs(searched, line));
   if (searched.value === undefined || rolls.some((r) => r === undefined)) {
     return undefined;
   }
@@ -121,7 +156,7 @@ function deltaOf(
 /**
  * Marks the listing's lines that the search asked for and lists the asked-for
  * stats the listing lacks. A stat is only called missing when every line of the
- * listing is known and none carries any of its numbers.
+ * listing is known and none carries any of its ids.
  */
 export function compareListing(
   searched: SearchedStat[],
@@ -133,19 +168,16 @@ export function compareListing(
   const missing: string[] = [];
 
   for (const stat of searched) {
-    const numbers = new Set(stat.ids.map(statNumber));
+    const wanted = new Set(stat.ids.map(statFamily));
     const found = lines.filter(
       (line) =>
-        line.stat && !marks.has(line) && numbers.has(statNumber(line.stat.id)),
+        line.stat && !marks.has(line) && wanted.has(statFamily(line.stat.id)),
     );
     if (!found.length) {
       if (known) missing.push(stat.text);
       continue;
     }
-    const delta = deltaOf(
-      stat,
-      found.map((line) => line.stat!.roll),
-    );
+    const delta = deltaOf(stat, found);
     found.forEach((line, i) => {
       marks.set(line, i === 0 && delta !== undefined ? { delta } : {});
     });

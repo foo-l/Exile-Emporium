@@ -180,6 +180,8 @@ describe("compareListing on a real listing", () => {
     ids,
     text: ids[0],
     value,
+    rolls: ids[0] === LIGHT || ids[0] === ATTR ? 1 : 2,
+    opposite: [],
     higherBetter: higherBetter === "unknown" ? undefined : higherBetter,
     option: false,
   });
@@ -325,6 +327,8 @@ describe("compareListing sums lines of one stat", () => {
           ids: ["explicit.stat_7"],
           text: "life",
           value: 12,
+          rolls: 1,
+          opposite: [],
           higherBetter: true,
           option: false,
         },
@@ -335,6 +339,102 @@ describe("compareListing sums lines of one stat", () => {
     const [second] = item.explicitMods!;
     expect(marks.get(first)).toEqual({ delta: 3 });
     expect(marks.get(second)).toEqual({});
+  });
+});
+
+describe("compareListing reads only what the search asked for", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  type Item = Parameters<typeof compareListing>[1];
+  const line = (hash: string, text: string) => ({
+    text,
+    color: 0,
+    stat: listingStat(`stat.${hash}`, text),
+  });
+  const listing = (blocks: Partial<Record<keyof Item, unknown>>) =>
+    ({ title: [], rarity: "Rare", sockets: [], ...blocks }) as unknown as Item;
+
+  it("an implicit line is not added to an explicit stat", () => {
+    const ref = "#% to Cold Resistance";
+    const item = listing({
+      implicitMods: [
+        line("implicit.stat_4220027924", "+20% to Cold Resistance"),
+      ],
+      explicitMods: [
+        line("explicit.stat_4220027924", "+30% to Cold Resistance"),
+      ],
+    });
+    const searched = snapshotSearchedStats([
+      filter(ref, "explicit.stat_4220027924", 30),
+    ]);
+    const { marks } = compareListing(searched, item);
+    expect(marks.get(item.implicitMods![0])).toBeUndefined();
+    expect(marks.get(item.explicitMods![0])).toEqual({ delta: 0 });
+  });
+
+  it("an explicit stat that only the implicit has is missing", () => {
+    const item = listing({
+      implicitMods: [
+        line("implicit.stat_4220027924", "+20% to Cold Resistance"),
+      ],
+    });
+    const searched = snapshotSearchedStats([
+      filter("#% to Cold Resistance", "explicit.stat_4220027924", 30),
+    ]);
+    expect(compareListing(searched, item).missing).toHaveLength(1);
+  });
+
+  it("a fixed number in the text is not averaged into the roll", () => {
+    const item = listing({
+      explicitMods: [
+        line(
+          "explicit.stat_1",
+          "15% chance for Spell Skills to fire 2 additional Projectiles",
+        ),
+      ],
+    });
+    const searched = snapshotSearchedStats([
+      filter(
+        "#% chance for Spell Skills to fire 2 additional Projectiles",
+        "explicit.stat_1",
+        15,
+      ),
+    ]);
+    expect(
+      compareListing(searched, item).marks.get(item.explicitMods![0]),
+    ).toEqual({});
+  });
+
+  it("increased against reduced is counted across zero", () => {
+    const item = listing({
+      explicitMods: [line(ATTR, "10% increased Attribute Requirements")],
+    });
+    const reduced = filter(ATTR_REF, ATTR, 35, {
+      text: "#% reduced Attribute Requirements",
+    });
+    reduced.roll!.isNegated = true;
+    expect(
+      compareListing(snapshotSearchedStats([reduced]), item).marks.get(
+        item.explicitMods![0],
+      ),
+    ).toEqual({ delta: -45 });
+  });
+
+  it("a lower attribute requirement is better", () => {
+    const item = listing({
+      explicitMods: [
+        line("explicit.stat_2833226514", "+30 Strength Requirement"),
+      ],
+    });
+    const searched = snapshotSearchedStats([
+      filter("# Strength Requirement", "explicit.stat_2833226514", 40),
+    ]);
+    expect(
+      compareListing(searched, item).marks.get(item.explicitMods![0]),
+    ).toEqual({ delta: 10 });
   });
 });
 

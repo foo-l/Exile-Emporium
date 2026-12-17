@@ -43,6 +43,7 @@ export function useTradeApi() {
   });
   // what the shown listings were searched with: later edits do not change it
   const searchedStats = shallowRef<SearchedStat[]>([]);
+  let searchedFresh = false;
 
   const groupedResults = computed(() => {
     const out: Array<PricingResult & { listedTimes: number }> = [];
@@ -95,6 +96,7 @@ export function useTradeApi() {
       loadingMore.value = false;
       moreError.value = null;
       searchedStats.value = snapshotSearchedStats(stats);
+      searchedFresh = fresh;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -184,7 +186,12 @@ export function useTradeApi() {
       const results = await requestResults(
         id,
         result.slice(start, start + PAGE_SIZE),
-        { accountName: AppConfig().accountName, signal: controller.signal },
+        {
+          accountName: AppConfig().accountName,
+          signal: controller.signal,
+          // after "Search again" the stored listings are not what was asked for
+          fresh: searchedFresh,
+        },
       );
       if (_searchId !== searchId) return;
       fetchResults.value.push(...results);

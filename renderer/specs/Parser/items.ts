@@ -47,7 +47,7 @@ export class TestItem implements ParsedItem {
       }
     | undefined;
 
-  gemSockets?: { number: number; linked?: number; white: number } | undefined;
+  gemSockets?: { number: number; linked?: number } | undefined;
   stackSize?: { value: number; max: number } | undefined;
   isUnidentified: boolean = false;
   isCorrupted?: { twice?: boolean };

@@ -90,7 +90,6 @@
     "area_level": "지역 레벨: {0}",
     "heist_wings_revealed": "드러낸 부속 건물: {0}",
     "linked_sockets": "연결부: {0}",
-    "white_sockets": "흰 홈: {0}",
     "quality": "퀄리티: {0}",
     "gem_level": "젬 레벨: {0}",
     "find_in_stash": "보관함에서 찾기",
@@ -384,7 +383,6 @@
     "graph_7d": "최근 일주일",
     "cx_source": "화폐 교환, poe.ninja 경유 · 갱신 {0}",
     "cx_source_title": "게임 내 화폐 교환의 거래이며 poe.ninja 형식의 데이터입니다. {0}에 불러옴. 가격을 확인하는 동안 최대 30분마다 다시 불러옵니다.",
-    "getting_price": "가격 불러오는 중 {0}",
     "you_have": "가진 갯수",
     "stack": "스택"
   },

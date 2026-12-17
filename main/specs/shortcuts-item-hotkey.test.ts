@@ -3,7 +3,7 @@ import type { HostEnvironment } from "@ipc/HostEnvironment";
 import type { ShortcutAction } from "@ipc/types";
 import type { GameConfig } from "../src/host-files/GameConfig";
 import type { OcrLog } from "../src/host-files/OcrLog";
-import type { GameWindowPort } from "../src/platform/GameServices";
+import type { GameWindowPort, Screenshot } from "../src/platform/GameServices";
 import type { ServerEvents } from "../src/server";
 
 const hotkeys = vi.hoisted(() => ({
@@ -65,7 +65,12 @@ const C = 46;
 const ITEM = "Item Class: Ring\nRarity: Rare";
 const PRICE_CHECK = "Ctrl+D";
 const ITEM_CHECK = "Alt+D";
-const PNG = new Uint8Array([1, 2, 3]);
+const CAPTURE: Screenshot = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([1, 2, 3, 255]),
+  toPNG: () => new Uint8Array([0x89]),
+};
 const HOST: HostEnvironment = { platform: "windows" };
 const BASE = {
   target: "price-check",
@@ -100,10 +105,10 @@ async function setup({
       pressCopyKeys();
       throw new Error("no item");
     });
-  const captureScreenshot = vi.fn(async (): Promise<Uint8Array> => PNG);
+  const captureScreenshot = vi.fn(async (): Promise<Screenshot> => CAPTURE);
   const detectHostEnvironment = vi.fn(async (_windows: boolean) => HOST);
   const ocr = {
-    recognizeText: vi.fn(async (_png: Uint8Array, _lang: string) => [
+    recognizeText: vi.fn(async (_capture: Screenshot, _lang: string) => [
       "line1",
       "line2",
     ]),
@@ -303,7 +308,7 @@ describe("Shortcuts item hotkey", () => {
     expect(h.copyChordSent()).toBe(false);
     expect(h.readItemText).toHaveBeenCalledTimes(1);
     expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
-    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(PNG, "de");
+    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(CAPTURE, "de");
     expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
     expect(h.overlay.assertOverlayActive).toHaveBeenCalledTimes(1);
     expect(h.write).toHaveBeenCalledWith(
@@ -327,7 +332,7 @@ describe("Shortcuts item hotkey", () => {
     await h.press();
 
     expect(ocrLog.record).toHaveBeenCalledExactlyOnceWith(
-      PNG,
+      CAPTURE,
       ["line1", "line2"],
       "de",
     );
@@ -366,7 +371,7 @@ describe("Shortcuts item hotkey", () => {
 
   it("ignores presses while a screen read runs", async () => {
     const h = await setup({ ocrOn: true });
-    let finishCapture!: (png: Uint8Array) => void;
+    let finishCapture!: (capture: Screenshot) => void;
     h.captureScreenshot.mockReturnValueOnce(
       new Promise((resolve) => (finishCapture = resolve)),
     );
@@ -382,7 +387,7 @@ describe("Shortcuts item hotkey", () => {
     expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
     expect(h.itemTexts()).toEqual([pressAgain, reading]);
 
-    finishCapture(PNG);
+    finishCapture(CAPTURE);
     await vi.advanceTimersByTimeAsync(0);
     expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
     await h.press();
@@ -584,7 +589,7 @@ describe("Shortcuts item hotkey", () => {
     await h.press("F7");
 
     expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
-    expect(h.ocr.findHeistGems).toHaveBeenCalledExactlyOnceWith(PNG, "en");
+    expect(h.ocr.findHeistGems).toHaveBeenCalledExactlyOnceWith(CAPTURE, "en");
     expect(h.sendEventTo).toHaveBeenCalledExactlyOnceWith("last-active", {
       name: "MAIN->CLIENT::ocr-text",
       payload: {
@@ -595,6 +600,23 @@ describe("Shortcuts item hotkey", () => {
         error: undefined,
       },
     });
+  });
+
+  it("a heist-gems press whose OCR fails to start logs why and sends capture-failed", async () => {
+    const h = await setup({ ocrOn: true, actions: [heistGems] });
+    h.ocr.findHeistGems.mockRejectedValueOnce(new Error("no tesseract"));
+
+    await h.press("F7");
+
+    expect(h.write).toHaveBeenCalledWith(
+      "warn [Shortcuts] Heist gem screen read failed: Error: no tesseract",
+    );
+    expect(h.sendEventTo).toHaveBeenCalledWith(
+      "last-active",
+      expect.objectContaining({
+        payload: expect.objectContaining({ error: "capture-failed" }),
+      }),
+    );
   });
 
   // The renderer sends this hotkey only with OCR on; main checks again.

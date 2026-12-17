@@ -3,12 +3,12 @@ import type { ParsedStat } from "./stat-translations";
 import { ModifierType } from "./modifiers";
 import { removeLinesEnding } from "./Parser";
 
-export const SCOURGE_LINE = " (scourge)";
+const SCOURGE_LINE = " (scourge)";
 export const AUGMENT_LINE = " (rune)";
-export const ADDED_AUGMENT_LINE = " (added rune)";
+const ADDED_AUGMENT_LINE = " (added rune)";
 export const ENCHANT_LINE = " (enchant)";
 export const IMPLICIT_LINE = " (implicit)";
-export const DESECRATED_LINE = " (desecrated)";
+const DESECRATED_LINE = " (desecrated)";
 const CRAFTED_LINE = " (crafted)";
 const FRACTURED_LINE = " (fractured)";
 
@@ -263,7 +263,7 @@ export function applyIncr(
   };
 }
 
-export function incrRoll(value: number, p: number, dp: number): number {
+function incrRoll(value: number, p: number, dp: number): number {
   const res = value + (value * p) / 100;
   const rounding = Math.pow(10, dp);
   return Math.trunc((res + Number.EPSILON) * rounding) / rounding;

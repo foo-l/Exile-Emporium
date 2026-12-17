@@ -92,7 +92,6 @@
     "area_level": "エリアレベル: {0}",
     "heist_wings_revealed": "解放されたウィング: {0}",
     "linked_sockets": "リンク: {0}",
-    "white_sockets": "ホワイト: {0}",
     "quality": "品質: {0}",
     "gem_level": "レベル: {0}",
     "gem_sockets": "ソケット: {0}",
@@ -392,8 +391,6 @@
     "graph_7d": "過去7日間",
     "cx_source": "カレンシー交換（poe.ninja経由）・更新 {0}",
     "cx_source_title": "ゲーム内カレンシー交換の取引で、poe.ninja形式のデータです。{0}に取得。価格チェック中は最大30分ごとに再取得します。",
-    "getting_price": "価格取得中 {0}",
-    "getting_price_from": "poe.ninjaから…",
     "you_have": "既に所持しています",
     "stack": "スタック",
     "fix_complex_query": "フィルターを減らすか、組み込みブラウザでログインしてください"

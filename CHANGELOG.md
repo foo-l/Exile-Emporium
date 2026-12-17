@@ -11,11 +11,17 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- The screen read starts sooner and blocks the app less: the picture of the game window is no longer packed into a PNG first (about 0.35 s of work at 1920x1080 and 1.5 s at 4K, measured on one Mac) (#272)
+- A window with only the word "GFN" in its title, such as a browser tab, no longer counts as GeForce NOW (#272)
 - Upstream's game data of 2026-12-13 and its trap and Assassin coin changes: the trap base types are in the item data, a trap counts as a martial weapon that grants a skill and has up to two sockets, and an Assassin coin has its own category (#264)
 - With **Allow reading of Client.txt file** on, the XP tracker is hidden on the login screen and the character selection: it hides when the log shows the login server and comes back when a character enters an area (#261)
 
 ### Fixed
 
+- An attribute requirement modifier, such as "+40 Strength Requirement", is searched as a maximum and not as a minimum: a lower requirement is better (#273)
+- Reloading the item data says "No new data found" when the new lists are not taken, and no longer shows negative counts (#273)
+- Settings are no longer replaced with the defaults when `config.json` cannot be read at start: the file is kept, the log says so, and changes of that session go to `config.json.tmp` (#272)
+- The app reads `Client.txt` again after the next settings save when the file could not be opened the first time (#272)
 - The screen read gets most modifiers of an item right: the app now uses how sure the recognizer is of each word, leaves out the background marks and labels beside a row, reads the tooltip at the text size the recognizer reads best, and sees the red "Corrupted" line. On 37 game tooltips from public reports, modifiers with the right value went from 68 to 136 of 175 (#270)
 - An item read from the screen gets the right name and nearly all modifiers: a ring is no longer taken for the base type "Ring", a unique is found by its name when its base type is unreadable, and modifiers with "Unscalable Value", modifiers of several lines (tablets) and modifiers that exist only for some item types are kept, and a normal item with "Superior" or "Exceptional" before its name is no longer taken for a magic one. On the same 37 tooltips, modifiers with the right value went from 136 to 171 of 175 and the right item from 31 to 37 (#271)
 - Korean, Chinese and Japanese items with short names, and German ones with an "ß", are found in a screen read: a third of the Korean uniques never were (#271)

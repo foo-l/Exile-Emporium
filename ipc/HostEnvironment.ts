@@ -25,7 +25,7 @@ const DEFAULT_GAME_WINDOW_TITLE = "Path of Exile 2";
 // The GeForce NOW client's window while it streams the game, read from a macOS
 // session on 2026-12-11.
 const GEFORCE_NOW_GAME_WINDOW_TITLE = "Path of Exile 2 on GeForce NOW";
-const GEFORCE_NOW_TITLE = /geforce\s*now|nvidia\s+games?\s+streaming|\bgfn\b/i;
+const GEFORCE_NOW_TITLE = /geforce\s*now|nvidia\s+games?\s+streaming/i;
 
 export function detectGameVersionFromTitle(title: string): GameVersion {
   if (/path of exile\s*2|\bpoe\s*2\b/i.test(title)) return "poe2";

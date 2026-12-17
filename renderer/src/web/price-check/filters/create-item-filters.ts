@@ -25,7 +25,7 @@ export function chooseRarity(
   rarity.disabled = false;
 }
 
-export const SPECIAL_SUPPORT_GEM = [
+const SPECIAL_SUPPORT_GEM = [
   "Empower Support",
   "Enlighten Support",
   "Enhance Support",
@@ -268,13 +268,6 @@ export function createFilters(
   if (item.gemSockets?.linked) {
     filters.linkedSockets = {
       value: item.gemSockets.linked,
-      disabled: false,
-    };
-  }
-
-  if (item.gemSockets?.white) {
-    filters.whiteSockets = {
-      value: item.gemSockets.white,
       disabled: false,
     };
   }
@@ -590,7 +583,7 @@ function createGemFilters(
   return filters;
 }
 
-export function createUncutGemFilters(
+function createUncutGemFilters(
   item: ParsedItem,
   filters: ItemFilters,
   opts: CreateOptions,
@@ -614,7 +607,7 @@ export function createUncutGemFilters(
   return filters;
 }
 
-export function createTrialsFilters(
+function createTrialsFilters(
   item: ParsedItem,
   filters: ItemFilters,
   opts: CreateOptions,

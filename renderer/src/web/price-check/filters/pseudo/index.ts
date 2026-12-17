@@ -5,8 +5,6 @@ import {
   FiltersCreationContext,
 } from "../create-stat-filters";
 import { type StatFilter } from "../interfaces";
-import { ARMOUR_STATS, WEAPON_STATS } from "./item-property";
-import { tryParseTranslation } from "@/parser/stat-translations";
 import { percentRoll, roundRoll } from "../util";
 
 const RESISTANCES_INFO: Array<{
@@ -596,36 +594,6 @@ function filterPseudoSources(
     }
   }
   return out;
-}
-const PSEUDO_REF_SET = new Set([
-  ...PSEUDO_RULES.flatMap((rule) => rule.stats.map((stat) => stat.ref)),
-  ...PSEUDO_RULES.flatMap((rule) => rule.stats.map((stat) => stat.ref)).map(
-    (i) => i.replaceAll("+#", "#"),
-  ),
-  ...PSEUDO_RULES.flatMap((rule) => rule.stats.map((stat) => stat.ref)).map(
-    (i) => i.replaceAll("-#", "#"),
-  ),
-]);
-export function refEffectsPseudos(ref: string): boolean {
-  // If it is in these pseudos
-  return (
-    PSEUDO_REF_SET.has(ref) ||
-    ARMOUR_STATS.has(ref) ||
-    WEAPON_STATS.has(ref) ||
-    ref === "Adds # to # Chaos Damage"
-  );
-}
-
-export function translatedEffectsPseudos(translated: string): boolean {
-  // get the ref from the translated string
-  const stat = tryParseTranslation(
-    { string: translated, unscalable: false },
-    ModifierType.Augment,
-  );
-  if (!stat) return false;
-  const ref = stat.stat.ref;
-  // If it is in these pseudos
-  return refEffectsPseudos(ref);
 }
 
 // Disable since this is export for tests

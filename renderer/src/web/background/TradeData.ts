@@ -170,6 +170,9 @@ export const useTradeData = createGlobalState(() => {
         itemData.value = outItemData;
         statData.value = outStatTuple[0];
         statDataSet.value = outStatTuple[1];
+      } else {
+        foundItems = 0;
+        foundStats = 0;
       }
 
       lastUpdateTime = Date.now();

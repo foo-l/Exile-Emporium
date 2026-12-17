@@ -215,7 +215,6 @@ export const usePoeninja = createGlobalState(() => {
 
       PRICES_DB.value = splitJsonBlob(jsonBlob, ninjaSchema);
 
-      // TODO: update to search for requested currency instead of divine
       const rates = ninjaXchg.rates;
       const preferred = selectedCoreCurrency.value;
       divineRates.value = { exalted: rates?.exalted, chaos: rates?.chaos };

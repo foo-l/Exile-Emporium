@@ -94,6 +94,7 @@
               :item-level="filters.itemLevel"
               :quality="filters.quality"
               :outlier="summary?.outliers.has(result.id)"
+              :searched="searchedStats"
             />
           </template>
         </tbody>
@@ -233,6 +234,7 @@ export default defineComponent({
       siteError,
       searchResult,
       groupedResults,
+      searchedStats,
       search,
     } = useTradeApi();
 
@@ -289,6 +291,7 @@ export default defineComponent({
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
       ),
       statusLegend,
+      searchedStats,
       list: searchResult,
       groupedResults: computed(() => [
         ...groupedResults.value,

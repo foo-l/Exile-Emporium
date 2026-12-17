@@ -9,6 +9,7 @@ import {
   requestTradeResultList,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { snapshotSearchedStats, SearchedStat } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 
@@ -24,6 +25,8 @@ export function useTradeApi() {
   const siteError = shallowRef<TradeSiteError | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
+  // what the shown listings were searched with: later edits do not change it
+  const searchedStats = shallowRef<SearchedStat[]>([]);
 
   const groupedResults = computed(() => {
     const out: Array<PricingResult & { listedTimes: number }> = [];
@@ -69,6 +72,7 @@ export function useTradeApi() {
       rateLimitWait.value = null;
       siteError.value = null;
       searchResult.value = null;
+      searchedStats.value = snapshotSearchedStats(stats);
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -150,6 +154,7 @@ export function useTradeApi() {
     siteError,
     searchResult,
     groupedResults,
+    searchedStats,
     search,
   };
 }

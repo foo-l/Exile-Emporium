@@ -186,11 +186,17 @@ describe("requestResults", () => {
       "www.pathofexile.com/api/trade2/fetch/a,x,b,c?query=q1",
     );
     expect(
-      results.map((r) => [r.id, r.accountStatus, r.isMine, r.isInstantBuyout]),
+      results.map((r) => [
+        r.id,
+        r.accountStatus,
+        r.isMine,
+        r.isInstantBuyout,
+        r.fee,
+      ]),
     ).toEqual([
-      ["a", "online", true, true],
-      ["b", "afk", false, false],
-      ["c", "offline", false, false],
+      ["a", "online", true, true, 1],
+      ["b", "afk", false, false, undefined],
+      ["c", "offline", false, false, undefined],
     ]);
   });
 

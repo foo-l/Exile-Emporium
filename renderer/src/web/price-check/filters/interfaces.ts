@@ -158,7 +158,7 @@ export interface StatFilter {
   editorAdded?: BaseType;
 }
 
-export const _INTERNAL_TRADE_IDS = [
+const _INTERNAL_TRADE_IDS = [
   // #region DO NOT ADD OR REMOVE
   "item.base_percentile",
   "item.armour",

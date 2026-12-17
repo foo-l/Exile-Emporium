@@ -50,7 +50,7 @@ export function filterBasePercentile(ctx: FiltersCreationContext) {
   }
 }
 
-export const ARMOUR_STATS = new Set<string>([
+const ARMOUR_STATS = new Set<string>([
   ...QUALITY_STATS.ARMOUR.flat,
   ...QUALITY_STATS.EVASION.flat,
   ...QUALITY_STATS.ENERGY_SHIELD.flat,
@@ -173,7 +173,7 @@ function armourProps(ctx: FiltersCreationContext) {
   }
 }
 
-export const WEAPON_STATS = new Set<string>([
+const WEAPON_STATS = new Set<string>([
   ...QUALITY_STATS.PHYSICAL_DAMAGE.flat,
   ...QUALITY_STATS.PHYSICAL_DAMAGE.incr,
   stat("#% increased Attack Speed"),

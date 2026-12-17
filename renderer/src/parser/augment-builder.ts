@@ -5,7 +5,7 @@ import { EditorItem, ParsedItem } from "./ParsedItem";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { AppConfig } from "@/web/Config";
 
-export function selectAugmentEffectByItemCategory(
+function selectAugmentEffectByItemCategory(
   category: ItemCategory,
   rune: BaseType["augment"],
 ): AugmentLineData[] | undefined {

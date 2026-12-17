@@ -401,8 +401,6 @@
     "graph_7d": "Últimos 7 días",
     "cx_source": "Intercambio de objetos vía poe.ninja · actualizado {0}",
     "cx_source_title": "Operaciones del intercambio de objetos del juego, en el formato de poe.ninja. Cargado a las {0}; la aplicación los vuelve a cargar como máximo cada media hora mientras consultas precios.",
-    "getting_price": "Obteniendo precio {0}",
-    "getting_price_from": "de poe.ninja …",
     "you_have": "Tienes",
     "stack": "Pila",
     "results_warn_tooltip": "Habilitar solo Exaltados en el Filtro en línea. Puedes desactivar esta alerta en configuración.",

@@ -16,6 +16,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- The screen read gets most modifiers of an item right: the app now uses how sure the recognizer is of each word, leaves out the background marks and labels beside a row, reads the tooltip at the text size the recognizer reads best, and sees the red "Corrupted" line. On 37 game tooltips from public reports, modifiers with the right value went from 68 to 136 of 175 (#270)
 - An item read from the screen keeps the lines below a separator that the game draws without text: the tooltip's modifiers and properties are no longer cut off, and the second, enlarged read of the tooltip no longer drops the lines under such a separator (#268)
 - An item read from the screen keeps its name and its class: the second, enlarged read no longer stops above them when the first read missed the rows just under the name (#269)
 - macOS: the overlay shows over a game or video that is put in full screen after the app started, and over a full screen game on another display than the main one. The Dock icon is hidden from the first time the overlay attaches (#266)

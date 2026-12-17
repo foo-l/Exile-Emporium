@@ -1,7 +1,9 @@
 import {
   cropImage,
   enlargeImage,
+  halveImage,
   isSmallForOcr,
+  stretchContrast,
   type Box,
   type GrayscaleImage,
 } from "./image";
@@ -15,10 +17,19 @@ export interface OcrWord {
   height: number;
   /** The same for every word Tesseract put on one line. */
   line: string;
+  /** How sure Tesseract is of the word, from 0 to 100. */
+  confidence: number;
 }
 
 // Columns of Tesseract's TSV output; a row of level 5 is a word.
-const TSV = { level: 0, line: [1, 2, 3, 4], left: 6, text: 11, wordLevel: "5" };
+const TSV = {
+  level: 0,
+  line: [1, 2, 3, 4],
+  left: 6,
+  confidence: 10,
+  text: 11,
+  wordLevel: "5",
+};
 
 /** The words in the TSV text Tesseract returns for a recognized image. */
 export function parseTsvWords(tsv: string): OcrWord[] {
@@ -37,67 +48,154 @@ export function parseTsvWords(tsv: string): OcrWord[] {
       width,
       height,
       line: TSV.line.map((cell) => cells[cell]).join("-"),
+      confidence: Number(cells[TSV.confidence]),
     });
   }
   return words;
 }
 
-/** A run of words on one line, as a candidate row of the tooltip. */
+/** A run of words on one line, as a row of the tooltip. */
 interface Row {
-  line: string;
+  words: OcrWord[];
+  score: number;
   centre: number;
   halfWidth: number;
   top: number;
   bottom: number;
 }
 
-// All sizes are in heights of a word, so they hold for every window size.
+/** The rows of the item tooltip, from the top, centred on one vertical line. */
+export interface Tooltip {
+  rows: Row[];
+  axis: number;
+  /** The height of a word: most sizes below are in it, so they hold for every window size. */
+  unit: number;
+  /** How much was read, and how surely: comparable between reads of any size. */
+  score: number;
+}
+
+// The numbers below were measured on 37 captures of the game with a complete
+// tooltip, 181 modifiers in all, each compared with the text in the image:
+// maintainers/ocr-benchmark.md. Measure again before changing one.
+
 // A gap this wide between two words separates the tooltip from other text.
 const SEGMENT_GAP = 2.5;
-// Rows of the tooltip are centred on one vertical line, to this distance.
-const CENTRE_TOLERANCE = 0.5;
-// A row with an icon beside it is centred together with the icon.
-const ICON_TOLERANCE = 2.5;
+// A word counts for a row by its letters, more the surer Tesseract is, and
+// against it below this confidence. Real words are read with about 96, letters
+// made of the background with about 46, but some real words with less.
+const CONFIDENCE_PIVOT = 20;
+// A mark without a letter or digit counts against a row.
+const MARK_SCORE = -1;
+// Rows of the tooltip are centred on one vertical line, to this distance. A
+// row with an icon beside it is centred together with the icon, so up to the
+// second distance a row only counts less, by OFF_CENTRE_COST for each height.
+const CENTRE_TOLERANCE = { free: 0.5, max: 2.5 };
+const OFF_CENTRE_COST = 6;
+// Rows that count less are marks of the background that happen to be centred.
+const MIN_ROW_SCORE = { axis: 3, row: 1 };
 // Rows farther apart than this are not one tooltip. The game leaves a gap for
-// each separator it draws as graphics, with no row of text to measure it by:
-// in the captures of the benchmark that gap reaches 4.7 word heights, where 4
-// dropped the modifiers below it.
+// each separator it draws as graphics: it reaches 4.7 word heights.
 const ROW_GAP = 6;
 const MIN_ROWS = 3;
-// Kept around the rows found: marks there are cleaned up by the item finder.
-const MARGIN = { side: 1.5, above: 0.5 };
-// Added around a tooltip found in a small image for the second, enlarged read:
-// the small read misses the name above the properties and rows at the ends.
-// shortcut: measured on four 1920x1080 captures, where a wider area read worse.
-const READ_MARGIN = { side: 2, above: 10, below: 3 };
-// The read misses rows of small text inside a tooltip, the properties above its
-// modifiers, and then the rows above them break off: on a capture of a real game
-// window the name of the item was 18 word heights above the rows found. The
-// second read therefore reaches every row on the tooltip's centre line, up to
-// this distance from the rows found, so that a stray centred line cannot make
-// the read huge.
-const REACH_MAX = { above: 25, below: 8 };
+// The first read misses rows at both ends of a tooltip, and wide rows: the
+// area read again goes this far beyond the rows it found.
+const READ_AREA = { above: 25, below: 25, side: 4, minHalfWidth: 18 };
+// Tesseract reads text of this height best; it varied from 26 to 64 px when
+// every small window was doubled.
+const READ_WORD_HEIGHT = 36;
+const WHOLE_WINDOW_FACTOR = 2;
+// A large window is halved to find the tooltip: its text is then as tall as in
+// a window of 1080 px, and the read takes a quarter of the time.
+const FIND_LARGE_SCALE = 2;
+// An enlarged area never has more pixels than this: a stray wide row can make
+// it as large as the window, and Tesseract needs time and memory by the pixel.
+const MAX_ENLARGED_PIXELS = 8_000_000;
+const CONTRAST = {
+  find: { dark: 50, light: 160 },
+  read: { dark: 70, light: 150 },
+};
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
-// keeps the modifier rows under a separator that the column mode drops: on the
-// benchmark captures it read the whole tooltip of a unique ring where the
-// column mode left four rows out, for about 7 % more time in the second read.
+// keeps the rows under a separator that the column mode drops.
 const PAGE = { automatic: "3", block: "6" };
 
-const LETTER = /\p{L}/gu;
-const hasWord = (text: string) => (text.match(LETTER)?.length ?? 0) >= 3;
-const isMark = (text: string) => !/[\p{L}\p{N}]/u.test(text);
+const LETTER = /[\p{L}\p{N}]/gu;
+const letterCount = (text: string) => text.match(LETTER)?.length ?? 0;
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];
 }
 
-function toRow(words: OcrWord[]): Row {
+function wordScore(word: OcrWord): number {
+  const letters = letterCount(word.text);
+  if (!letters) return MARK_SCORE;
+  return (
+    (letters * (word.confidence - CONFIDENCE_PIVOT)) / (100 - CONFIDENCE_PIVOT)
+  );
+}
+
+function byLine(words: OcrWord[]): OcrWord[][] {
+  const lines = new Map<string, OcrWord[]>();
+  for (const word of words) {
+    const line = lines.get(word.line);
+    if (line) line.push(word);
+    else lines.set(word.line, [word]);
+  }
+  return [...lines.values()].map((line) => line.sort((a, b) => a.x - b.x));
+}
+
+/** The lines, cut where a wide gap separates text of two parts of the window. */
+function toSegments(words: OcrWord[], unit: number): OcrWord[][] {
+  return byLine(words).flatMap((line) => {
+    const segments: OcrWord[][] = [];
+    for (const word of line) {
+      const segment = segments.at(-1);
+      const previous = segment?.at(-1);
+      if (
+        previous &&
+        word.x - (previous.x + previous.width) <= SEGMENT_GAP * unit
+      ) {
+        segment!.push(word);
+      } else {
+        segments.push([word]);
+      }
+    }
+    return segments;
+  });
+}
+
+/**
+ * The run of words of a segment that makes the best row: surely read, and
+ * centred on the axis when one is given. Marks and letters of the background
+ * at its ends are read with little confidence and move it off the centre.
+ */
+function bestRow(
+  segment: OcrWord[],
+  unit: number,
+  axis?: number,
+): Row | undefined {
+  let best: { from: number; to: number; score: number } | undefined;
+  for (let from = 0; from < segment.length; from++) {
+    let sum = 0;
+    for (let to = from; to < segment.length; to++) {
+      const last = segment[to];
+      sum += wordScore(last);
+      const centre = (segment[from].x + last.x + last.width) / 2;
+      const off = axis === undefined ? 0 : Math.abs(centre - axis) / unit;
+      if (off > CENTRE_TOLERANCE.max) continue;
+      const score =
+        sum - OFF_CENTRE_COST * Math.max(0, off - CENTRE_TOLERANCE.free);
+      if (score > (best?.score ?? 0)) best = { from, to, score };
+    }
+  }
+  if (!best) return undefined;
+  const words = segment.slice(best.from, best.to + 1);
   const left = words[0].x;
   const last = words[words.length - 1];
   const right = last.x + last.width;
   return {
-    line: words[0].line,
+    words,
+    score: best.score,
     centre: (left + right) / 2,
     halfWidth: (right - left) / 2,
     top: Math.min(...words.map((word) => word.y)),
@@ -105,211 +203,128 @@ function toRow(words: OcrWord[]): Row {
   };
 }
 
-/** Every run of words that can be a row of a tooltip, with and without the marks at its ends. */
-function candidateRows(lines: Map<string, OcrWord[]>, unit: number): Row[] {
-  const rows: Row[] = [];
-  for (const words of lines.values()) {
-    const segments: OcrWord[][] = [];
-    for (const word of words) {
-      const segment = segments[segments.length - 1];
-      const previous = segment?.[segment.length - 1];
-      if (
-        previous &&
-        word.x - (previous.x + previous.width) <= SEGMENT_GAP * unit
-      ) {
-        segment.push(word);
-      } else {
-        segments.push([word]);
-      }
+/** The groups of rows, from the top, that are close enough to be one tooltip. */
+function groupRows(rows: Row[], unit: number): Row[][] {
+  const groups: Row[][] = [];
+  let bottom = -Infinity;
+  for (const row of [...rows].sort((a, b) => a.top - b.top)) {
+    if (row.top - bottom > ROW_GAP * unit) {
+      groups.push([]);
+      bottom = row.bottom;
     }
-    for (const segment of segments) {
-      if (!segment.some((word) => hasWord(word.text))) continue;
-      rows.push(toRow(segment));
-      const first = segment.findIndex((word) => !isMark(word.text));
-      let end = segment.length;
-      while (isMark(segment[end - 1].text)) end--;
-      if (first > 0 || end < segment.length) {
-        rows.push(toRow(segment.slice(first, end)));
-      }
-    }
+    groups[groups.length - 1].push(row);
+    bottom = Math.max(bottom, row.bottom);
   }
-  return rows;
-}
-
-/** Of the rows of each line the widest, then the longest run of rows close to each other. */
-function longestRun(rows: Row[], unit: number): Row[] {
-  const byLine = new Map<string, Row>();
-  for (const row of rows) {
-    const known = byLine.get(row.line);
-    if (!known || row.halfWidth > known.halfWidth) byLine.set(row.line, row);
-  }
-  const sorted = [...byLine.values()].sort((a, b) => a.top - b.top);
-  let best: Row[] = [];
-  let run: Row[] = [];
-  for (const row of sorted) {
-    const previous = run[run.length - 1];
-    if (previous && row.top - previous.bottom > ROW_GAP * unit) run = [];
-    run.push(row);
-    if (run.length > best.length) best = run;
-  }
-  return best;
-}
-
-function byLine(words: OcrWord[]): Map<string, OcrWord[]> {
-  const lines = new Map<string, OcrWord[]>();
-  for (const word of words) {
-    const line = lines.get(word.line);
-    if (line) line.push(word);
-    else lines.set(word.line, [word]);
-  }
-  for (const line of lines.values()) line.sort((a, b) => a.x - b.x);
-  return lines;
+  return groups;
 }
 
 /**
- * The area of the item tooltip among all words read from the game window, or
- * undefined when no tooltip stands out. The game centres every row of a
- * tooltip on one vertical line; chat, area names and marks of the background
- * are not centred on it.
+ * The item tooltip among all words read from the game window, or undefined
+ * when none stands out. The game centres every row of a tooltip on one
+ * vertical line; chat, area names and marks of the background are not centred
+ * on it, so the tooltip is the group of rows that counts most on one line.
  */
-export function findTooltipBox(words: OcrWord[]): Box | undefined {
-  return locateTooltip(words)?.box;
-}
-
-/** The area to read again, enlarged, around a tooltip found in a small image. */
-export function findTooltipArea(words: OcrWord[]): Box | undefined {
-  const found = locateTooltip(words);
-  if (!found) return undefined;
-  const { box, unit, reach } = found;
-  return {
-    left: Math.min(box.left, reach.left) - READ_MARGIN.side * unit,
-    right: Math.max(box.right, reach.right) + READ_MARGIN.side * unit,
-    top: Math.min(
-      box.top - READ_MARGIN.above * unit,
-      Math.max(
-        reach.top - MARGIN.above * unit,
-        box.top - REACH_MAX.above * unit,
-      ),
-    ),
-    bottom: Math.max(
-      box.bottom + READ_MARGIN.below * unit,
-      Math.min(
-        reach.bottom + MARGIN.above * unit,
-        box.bottom + REACH_MAX.below * unit,
-      ),
-    ),
-  };
-}
-
-function locateTooltip(
-  words: OcrWord[],
-): { box: Box; unit: number; reach: Box } | undefined {
+export function findTooltip(words: OcrWord[]): Tooltip | undefined {
   const heights = words
-    .filter((word) => hasWord(word.text))
-    .map((word) => word.height);
+    .filter((word) => letterCount(word.text) >= 3 && wordScore(word) > 0)
+    .map((word) => word.height)
+    .filter((height) => height > 0);
   if (!heights.length) return undefined;
   const unit = median(heights);
+  const segments = toSegments(words, unit);
 
-  const candidates = candidateRows(byLine(words), unit);
-  let tooltip: Row[] = [];
-  for (const { centre } of candidates) {
-    const run = longestRun(
-      candidates.filter(
-        (row) => Math.abs(row.centre - centre) <= CENTRE_TOLERANCE * unit,
-      ),
-      unit,
-    );
-    if (run.length > tooltip.length) tooltip = run;
-  }
-  if (tooltip.length < MIN_ROWS) return undefined;
-
-  const axis = median(tooltip.map((row) => row.centre));
-  const found = new Set(tooltip.map((row) => row.line));
-  const nearlyCentred = candidates
-    .filter(
-      (row) =>
-        !found.has(row.line) &&
-        Math.abs(row.centre - axis) <= ICON_TOLERANCE * unit,
-    )
-    .sort((a, b) => b.halfWidth - a.halfWidth);
-  for (let grown = true; grown; ) {
-    grown = false;
-    const top = Math.min(...tooltip.map((row) => row.top));
-    const bottom = Math.max(...tooltip.map((row) => row.bottom));
-    for (const row of nearlyCentred) {
-      if (found.has(row.line)) continue;
-      if (
-        row.top - bottom <= ROW_GAP * unit &&
-        top - row.bottom <= ROW_GAP * unit
-      ) {
-        tooltip.push(row);
-        found.add(row.line);
-        grown = true;
+  let best: { rows: Row[]; axis: number; score: number } | undefined;
+  for (const segment of segments) {
+    const start = bestRow(segment, unit);
+    if (!start || start.score <= MIN_ROW_SCORE.axis) continue;
+    const axis = start.centre;
+    const rows = segments
+      .map((other) => bestRow(other, unit, axis))
+      .filter((row) => row !== undefined)
+      .filter((row) => row.score > MIN_ROW_SCORE.row);
+    for (const group of groupRows(rows, unit)) {
+      const score = group.reduce((sum, row) => sum + row.score, 0);
+      if (group.length >= MIN_ROWS && score > (best?.score ?? 0)) {
+        best = { rows: group, axis, score };
       }
     }
   }
+  return best && { ...best, unit };
+}
 
-  const halfWidth =
-    Math.max(
-      ...tooltip.map((row) => row.halfWidth + Math.abs(row.centre - axis)),
-    ) +
-    MARGIN.side * unit;
-  const box = {
+/** The area to read again around a tooltip found by the first read. */
+export function tooltipArea({ rows, axis, unit }: Tooltip): Box {
+  const halfWidth = Math.max(
+    READ_AREA.minHalfWidth * unit,
+    Math.max(...rows.map((row) => row.halfWidth)) + READ_AREA.side * unit,
+  );
+  return {
     left: axis - halfWidth,
     right: axis + halfWidth,
-    top: Math.min(...tooltip.map((row) => row.top)) - MARGIN.above * unit,
-    bottom: Math.max(...tooltip.map((row) => row.bottom)) + MARGIN.above * unit,
+    top: Math.min(...rows.map((row) => row.top)) - READ_AREA.above * unit,
+    bottom: Math.max(...rows.map((row) => row.bottom)) + READ_AREA.below * unit,
   };
-  // Every row of the tooltip's centre line, however far from the rows found: the
-  // read of a small window misses rows, and the area read again must hold the
-  // name above the rows it did find.
-  const onAxis = candidates.filter(
-    (row) => Math.abs(row.centre - axis) <= CENTRE_TOLERANCE * unit,
+}
+
+const textOf = (words: OcrWord[]) => words.map((word) => word.text).join(" ");
+
+export const tooltipLines = (tooltip: Tooltip): string[] =>
+  tooltip.rows.map((row) => textOf(row.words));
+
+/** Every line of the words, from the top. */
+export function allLines(words: OcrWord[]): string[] {
+  return byLine(words)
+    .map((line) => ({
+      top: Math.min(...line.map((word) => word.y)),
+      text: textOf(line),
+    }))
+    .sort((a, b) => a.top - b.top)
+    .map((line) => line.text);
+}
+
+type ReadWords = (image: GrayscaleImage, pageMode: string) => OcrWord[];
+
+/** The tooltip as the first read finds it, in the pixels of the image. */
+function findInWindow(
+  image: GrayscaleImage,
+  read: ReadWords,
+): Tooltip | undefined {
+  const small = isSmallForOcr(image);
+  const scale = small ? 1 : FIND_LARGE_SCALE;
+  const words = read(
+    stretchContrast(small ? image : halveImage(image), CONTRAST.find),
+    PAGE.automatic,
+  ).map((word) => ({
+    ...word,
+    x: word.x * scale,
+    y: word.y * scale,
+    width: word.width * scale,
+    height: word.height * scale,
+  }));
+  return findTooltip(words);
+}
+
+/** The tooltip read again: only its area, with its text at the best height. */
+function readAgain(
+  image: GrayscaleImage,
+  found: Tooltip,
+  read: ReadWords,
+): Tooltip {
+  const area = cropImage(image, tooltipArea(found));
+  const factor = Math.max(
+    1,
+    Math.min(
+      READ_WORD_HEIGHT / found.unit,
+      Math.sqrt(MAX_ENLARGED_PIXELS / (area.width * area.height)),
+    ),
   );
-  const reach = {
-    left: Math.min(...onAxis.map((row) => row.centre - row.halfWidth)),
-    right: Math.max(...onAxis.map((row) => row.centre + row.halfWidth)),
-    top: Math.min(...onAxis.map((row) => row.top)),
-    bottom: Math.max(...onAxis.map((row) => row.bottom)),
-  };
-  return { box, unit, reach };
-}
-
-const EVERYWHERE: Box = {
-  left: -Infinity,
-  right: Infinity,
-  top: -Infinity,
-  bottom: Infinity,
-};
-
-/** The lines made of the words whose middle is inside the area, from the top. */
-export function linesInside(words: OcrWord[], box = EVERYWHERE): string[] {
-  const kept: Array<{ top: number; text: string }> = [];
-  for (const line of byLine(words).values()) {
-    const inside = line.filter((word) => {
-      const centre = word.x + word.width / 2;
-      const middle = word.y + word.height / 2;
-      return (
-        centre >= box.left &&
-        centre <= box.right &&
-        middle >= box.top &&
-        middle <= box.bottom
-      );
-    });
-    if (inside.length) {
-      kept.push({
-        top: Math.min(...inside.map((word) => word.y)),
-        text: inside.map((word) => word.text).join(" "),
-      });
-    }
-  }
-  return kept.sort((a, b) => a.top - b.top).map((line) => line.text);
-}
-
-/** The lines of the item tooltip, or undefined when no tooltip stands out. */
-export function findTooltipLines(words: OcrWord[]): string[] | undefined {
-  const box = findTooltipBox(words);
-  return box && linesInside(words, box);
+  const again = findTooltip(
+    read(
+      stretchContrast(enlargeImage(area, factor), CONTRAST.read),
+      PAGE.block,
+    ),
+  );
+  return again && again.score > found.score ? again : found;
 }
 
 /**
@@ -317,20 +332,20 @@ export function findTooltipLines(words: OcrWord[]): string[] | undefined {
  * when no tooltip stands out. `read` recognizes the words of an image with a
  * page segmentation mode.
  *
- * A small window is read twice: as it is, which is enough to find the tooltip,
- * then only the area around the tooltip, enlarged. That took less than half
- * the time of reading the whole window enlarged, and gave cleaner text.
+ * The window is read twice: the whole of it, which is enough to find the
+ * tooltip, then only the area around the tooltip, with its text at the height
+ * that Tesseract reads best.
  */
 export function readTooltipLines(
   image: GrayscaleImage,
-  read: (image: GrayscaleImage, pageMode: string) => OcrWord[],
+  read: ReadWords,
 ): string[] {
-  let words = read(image, PAGE.automatic);
-  if (isSmallForOcr(image)) {
-    const area = findTooltipArea(words);
-    words = area
-      ? read(enlargeImage(cropImage(image, area)), PAGE.block)
-      : read(enlargeImage(image), PAGE.automatic);
-  }
-  return findTooltipLines(words) ?? linesInside(words);
+  const found = findInWindow(image, read);
+  if (found) return tooltipLines(readAgain(image, found, read));
+  const words = read(
+    isSmallForOcr(image) ? enlargeImage(image, WHOLE_WINDOW_FACTOR) : image,
+    PAGE.automatic,
+  );
+  const tooltip = findTooltip(words);
+  return tooltip ? tooltipLines(tooltip) : allLines(words);
 }

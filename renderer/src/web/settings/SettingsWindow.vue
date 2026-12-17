@@ -125,6 +125,7 @@ import {
 } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
 import { historyAfterSettingsSave } from "@/web/price-check/history";
+import type { SavedSearchesWidget } from "@/web/saved-searches/widget";
 import { Host } from "@/web/background/IPC";
 import type {
   Widget,
@@ -342,6 +343,15 @@ export default defineComponent({
           AppConfig().priceCheckHistory,
           configClone.value!.priceCheckHistory,
         );
+        // no page edits saved searches: the live list keeps what was saved or checked meanwhile
+        const searches = findWidget<SavedSearchesWidget>(
+          "saved-searches",
+          configClone.value!,
+        );
+        if (searches) {
+          searches.searches =
+            AppConfig<SavedSearchesWidget>("saved-searches")!.searches;
+        }
         updateConfig(configClone.value!);
         // saveConfig does nothing while this exclusive widget is shown
         wm.hide(props.config.wmId);

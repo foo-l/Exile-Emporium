@@ -66,7 +66,9 @@ test("settings saved while the host is disconnected reach it when it comes back"
     .getByRole("checkbox", { name: "Experimental screen OCR fallback" })
     .click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Save" })).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }),
+  ).toBeHidden();
   expect(saves(host)).toHaveLength(before.saves);
   expect(hostConfigs(host)).toHaveLength(before.hosts);
 

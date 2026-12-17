@@ -97,18 +97,37 @@
         <ui-radio v-model="filters.currency" value="exalted_divine">{{
           t(":currency_exalted_div")
         }}</ui-radio>
+        <label
+          v-if="context !== 'settings'"
+          class="mt-3 flex items-center gap-x-2"
+          :title="maxPriceTitle"
+        >
+          <span class="shrink-0">{{ t(":max_price") }}</span>
+          <input
+            v-model="draft"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            class="w-16 min-w-0 rounded bg-gray-900 px-1 text-right font-sans text-gray-300"
+            @keydown.enter.prevent="commit"
+            @keydown.esc="draft = shown"
+            @blur="commit"
+          />
+          <span class="shrink-0 font-sans">{{ t(`:unit_${unit}`) }}</span>
+        </label>
       </template>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from "vue";
+import { computed, defineComponent, PropType, ref, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
+import { maxPriceUnit, parseMaxPrice } from "./max-price";
 
 export default defineComponent({
   components: {
@@ -128,13 +147,35 @@ export default defineComponent({
       default: "price-check",
     },
   },
-  setup() {
+  setup(props) {
     const { list: tradeLeagues } = useLeagues();
     const { t } = useI18nNs("online_filter");
+
+    // typing only fills the draft: each change of the filters searches again
+    const shown = computed(() => String(props.filters.maxPrice ?? ""));
+    const draft = ref(shown.value);
+    watch(shown, (value) => (draft.value = value));
+    const commit = () => {
+      // props.filters is the filter object of this item, changed in place like its other fields
+      props.filters.maxPrice = parseMaxPrice(draft.value);
+      draft.value = shown.value;
+    };
+
+    const unit = computed(() => maxPriceUnit(props.filters.currency));
+    const maxPriceTitle = computed(() =>
+      unit.value === "ex" && props.filters.currency !== "exalted"
+        ? t(":max_price_title_ex")
+        : undefined,
+    );
 
     return {
       tradeLeagues,
       t,
+      draft,
+      shown,
+      commit,
+      unit,
+      maxPriceTitle,
     };
   },
 });

@@ -202,7 +202,7 @@ test("keys set on the Item info page are registered with the host, and the Engli
   await expect(page.getByText("Open item in FilterBlade.xyz")).toBeHidden();
   // the default is "both", so choose the other one
   await page.locator("select:has(option[value='both'])").selectOption("price");
-  await page.getByRole("button", SAVE).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
 
   await expect
     .poll(() => {

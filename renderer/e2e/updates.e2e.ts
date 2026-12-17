@@ -75,7 +75,9 @@ test("an update that cannot be downloaded points to GitHub, and one that downloa
   });
   await expect(page.getByText("Downloading…")).toBeVisible();
   host.copyItem(RARE_BOW);
-  await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Update available: 9.9.9")).toBeHidden();
 });
 

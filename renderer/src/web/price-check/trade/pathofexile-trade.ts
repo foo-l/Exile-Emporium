@@ -28,6 +28,7 @@ import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
 import { parseAffixStrings } from "@/parser/Parser";
+import { listingStat, type ListingStat } from "./listing-comparison";
 import {
   CoreCurrency,
   displayRounding,
@@ -36,6 +37,7 @@ import {
 } from "@/web/background/Prices";
 import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
+import { validMaxPrice } from "./max-price";
 
 export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Map, "map"],
@@ -375,7 +377,7 @@ interface TradeRequest {
         filters: {
           collapse?: FilterBoolean;
           indexed?: { option?: string };
-          price?: FilterRange | { option?: string };
+          price?: FilterRange & { option?: string };
         };
       };
     };
@@ -509,6 +511,7 @@ export interface FetchResultExtended {
 export interface DisplayItemLine {
   // text should include colon if required...
   text: string;
+  stat?: ListingStat;
   tier?: string;
   value?: string | number;
   color: TradeNumberColors;
@@ -535,6 +538,7 @@ export interface DisplayItem {
   implicitMods?: DisplayItemLine[];
   fracturedMods?: DisplayItemLine[];
   explicitMods?: DisplayItemLine[];
+  craftedMods?: DisplayItemLine[];
   mutatedMods?: DisplayItemLine[];
   desecratedMods?: DisplayItemLine[];
   pseudoMods?: DisplayItemLine[];
@@ -566,6 +570,7 @@ export interface PricingResult {
   isMine: boolean;
   hasNote: boolean;
   isInstantBuyout: boolean;
+  fee?: number;
   accountName: string;
   accountStatus: "offline" | "online" | "afk";
   ign: string;
@@ -606,6 +611,11 @@ export function createTradeRequest(
       "trade_filters.filters.price.option",
       filters.trade.currency,
     );
+  }
+
+  const maxPrice = validMaxPrice(filters.trade.maxPrice);
+  if (maxPrice != null) {
+    propSet(query.filters, "trade_filters.filters.price.max", maxPrice);
   }
 
   if (filters.trade.collapseListings === "api") {
@@ -1290,8 +1300,10 @@ export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
   signal?: AbortSignal,
+  // a check the player asked for again: the cached answer is not read, the new one is stored
+  fresh = false,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([body, leagueId]);
+  let data = fresh ? undefined : cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
     preventQueueCreation([
@@ -1330,13 +1342,13 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string; signal?: AbortSignal },
+  opts: { accountName: string; signal?: AbortSignal; fresh?: boolean },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency } = usePoeninja();
   // Solves cached results showing random incorrect values
   cache.purgeIfDifferentCurrency(xchgRateCurrency.value?.id);
 
-  let data = cache.get<FetchResult[]>(resultIds);
+  let data = opts.fresh ? undefined : cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal);
@@ -1425,6 +1437,7 @@ export async function requestResults(
       hasNote: result.item.note != null,
       isMine: result.listing.account.name === opts.accountName,
       isInstantBuyout: result.listing.fee != null,
+      fee: result.listing.fee,
       ign: result.listing.account.lastCharacterName,
       accountName: result.listing.account.name,
       accountStatus: result.listing.account.online
@@ -1679,14 +1692,20 @@ function parseModBlock(
   if (typeof translated[0] === "string") {
     return (translated as string[]).map((s, index) => {
       const tier = getTier(index, mods, hashes);
-      return { text: parseAffixStrings(s), color, tier };
+      const text = parseAffixStrings(s);
+      // the hashes line up with the lines only when both lists are equally long
+      const hash =
+        hashes?.length === translated.length ? hashes[index]?.[0] : undefined;
+      return { text, color, tier, stat: listingStat(hash, text) };
     });
   }
   return (translated as FetchResultMod[]).map((s) => {
+    const text = parseAffixStrings(s.description);
     return {
-      text: parseAffixStrings(s.description),
+      text,
       color,
       tier: getTierV2(s.mods),
+      stat: listingStat(s.hash, text),
     };
   });
 }

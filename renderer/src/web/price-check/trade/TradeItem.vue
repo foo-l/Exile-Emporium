@@ -32,7 +32,7 @@
         ><span class="font-sans">×</span> {{ result.listedTimes }}</span
       ><i
         v-else-if="!result.hasNote"
-        class="fas fa-question"
+        class="fas fa-question ml-1"
         :title="t(':no_price_note')"
       />
     </td>
@@ -57,6 +57,23 @@
       class="whitespace-nowrap px-2 text-right text-blue-400"
     >
       {{ result.quality }}
+    </td>
+    <td v-if="showTally" class="whitespace-nowrap pl-4 font-sans text-xs">
+      <span
+        v-if="tally"
+        class="inline-flex items-baseline gap-x-2"
+        :title="t(':tally_title', [tally.better, tally.equal, tally.worse])"
+      >
+        <span v-if="tally.better" class="text-green-400"
+          ><i class="fas fa-caret-up" /> {{ tally.better }}</span
+        >
+        <span v-if="tally.worse" class="text-red-400"
+          ><i class="fas fa-caret-down" /> {{ tally.worse }}</span
+        >
+        <span v-if="!tally.better && !tally.worse" class="text-gray-500"
+          >=</span
+        >
+      </span>
     </td>
     <td class="whitespace-nowrap pl-4 pr-2">
       <div class="inline-flex items-center" :title="statusTitle">
@@ -109,7 +126,7 @@
   </tr>
   <div ref="content">
     <!-- isHovered is mostly used here to prevent tooltip from rendering on initial load, tooltip is kinda expensive to mount -->
-    <tooltip-item :result="result" v-if="isHovered" />
+    <tooltip-item :result="result" :searched="searched" v-if="isHovered" />
   </div>
 </template>
 
@@ -125,7 +142,14 @@ import {
 import { PricingResult } from "./pathofexile-trade";
 import { ParsedItem } from "@/parser/ParsedItem";
 import { FilterNumeric } from "../filters/interfaces";
+import { useI18n } from "vue-i18n";
 import { useI18nNs } from "@/web/i18n";
+import {
+  formatGold,
+  isComparable,
+  SearchedStat,
+  tallyListing,
+} from "./listing-comparison";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import tippy, { Instance } from "tippy.js";
 import "tippy.js/dist/tippy.css";
@@ -166,6 +190,10 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    searched: {
+      type: Array as PropType<SearchedStat[]>,
+      default: () => [],
+    },
   },
 
   setup(props) {
@@ -175,13 +203,16 @@ export default defineComponent({
     const target = ref<HTMLElement>(null!);
     const content = ref<HTMLElement>(null!);
     const { t } = useI18nNs("trade_result");
-    const statusTitle = computed(() =>
-      t(
-        props.result.isInstantBuyout
-          ? ":instant_buyout"
-          : `:status_${props.result.accountStatus}`,
-      ),
-    );
+    const { locale } = useI18n();
+    const statusTitle = computed(() => {
+      const { fee, isInstantBuyout, accountStatus } = props.result;
+      if (fee != null) {
+        return t(":instant_buyout_fee", [formatGold(fee, locale.value)]);
+      }
+      return t(
+        isInstantBuyout ? ":instant_buyout" : `:status_${accountStatus}`,
+      );
+    });
     let instance: Instance;
 
     // Shift Key Detection
@@ -238,6 +269,12 @@ export default defineComponent({
     });
     return {
       t,
+      showTally: computed(() => props.searched.some(isComparable)),
+      tally: computed(() =>
+        props.result.displayItem
+          ? tallyListing(props.searched, props.result.displayItem)
+          : null,
+      ),
       statusTitle,
       target,
       content,

@@ -236,9 +236,9 @@
     "weapon_talisman": "Talisman"
   },
   "filters": {
-    "selected_some": "{0} of {1}, stats",
+    "selected_some": "{0} of {1} stats",
     "selected_none": "Stats ignored",
-    "selected_open_runes": "{0} of {1}, Empty",
+    "selected_open_runes": "{0} of {1} empty",
     "selected_full_runes": "Runes Full",
     "empty_rune_socket": "Empty Rune Socket",
     "hidden_toggle": "Hidden",
@@ -316,6 +316,11 @@
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
     "currency_only_exalted": "Exalted Orbs",
+    "max_price": "Max. price",
+    "max_price_title_ex": "Compared in Exalted Orbs (the trade site's Exalted Orb Equivalent)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div",
     "ratio_tooltip": "Ratio used for sorting locally\nDefault on trade site is 7.5:1"
   },
   "widget": {
@@ -437,10 +442,21 @@
     "listed": "Listed",
     "seller": "Seller",
     "no_results": "No listings match. Untick a stat or widen min and max.",
+    "search_again": "Search again",
+    "load_more": "Load {0} more",
+    "shift_hint": "Hold Shift: item details",
+    "no_results_price": "No listings up to {0}. Raise the max. price or untick a stat.",
     "status_online": "Online",
     "status_afk": "Away",
     "status_offline": "Offline",
     "instant_buyout": "Instant buyout",
+    "instant_buyout_fee": "Instant buyout, fee: {0} gold",
+    "searched": "In your search",
+    "tally": "Stats",
+    "tally_heading_title": "The stats you searched for, against your item: better and worse. Hold Shift over a listing to see each one.",
+    "tally_title": "Against your item: {0} better, {1} equal, {2} worse",
+    "not_on_listing": "Not on this listing",
+    "fee_line": "Instant buyout fee: {0} gold",
     "no_price_note": "No price note",
     "seller_listings": "{0} listings by this seller",
     "median_title": "Median of the listings shown ({0}). The cheapest listings can be price fixing.",
@@ -465,8 +481,7 @@
     "fix_complex_query": "Use fewer filters or log in with builtin browser",
     "likely_price_fixed": "Mostly non-standard currency: ",
     "filter_exalt_divine": "Filter by Exalt/Divine",
-    "highest_volume": "Highest volume:",
-    "added_augments": "Added Augment Cost:"
+    "highest_volume": "Highest volume:"
   },
   "settings": {
     "title": "Settings - Exile Emporium",
@@ -646,6 +661,23 @@
     "name": "Currency rates",
     "updated": "Updated {0}",
     "loading": "Loading prices…"
+  },
+  "saved_searches": {
+    "name": "Saved searches",
+    "empty": "Nothing saved yet. Star a search in the price check to keep it here.",
+    "check": "Check price",
+    "checking": "Checking…",
+    "remove": "Remove",
+    "not_checked": "Not checked yet",
+    "typical": "Typical price {0}",
+    "cheapest": "Cheapest {0}",
+    "no_listings": "No listings match",
+    "matched": "{0} matched, {1}",
+    "was": "was {0}",
+    "unchanged": "Unchanged",
+    "save": "Save search",
+    "unsave": "Saved: click to remove",
+    "full": "{0} searches are saved. Remove one in Saved searches first."
   },
   "leveling": {
     "name": "Leveling",

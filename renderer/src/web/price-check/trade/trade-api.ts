@@ -9,10 +9,12 @@ import {
   requestTradeResultList,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { snapshotSearchedStats, SearchedStat } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 
 const API_FETCH_LIMIT = 100;
+const PAGE_SIZE = 10;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
 
@@ -24,6 +26,24 @@ export function useTradeApi() {
   const siteError = shallowRef<TradeSiteError | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
+  /** listings asked for so far; 0 until the first pages have arrived */
+  const loaded = shallowRef(0);
+  const loadingMore = shallowRef(false);
+  const moreError = shallowRef<Error | null>(null);
+
+  /** how many listings the next page has; 0 when there are none or a search runs */
+  const moreCount = computed(() => {
+    const total = Math.min(
+      searchResult.value?.result.length ?? 0,
+      API_FETCH_LIMIT,
+    );
+    return loaded.value > 0
+      ? Math.min(Math.max(total - loaded.value, 0), PAGE_SIZE)
+      : 0;
+  });
+  // what the shown listings were searched with: later edits do not change it
+  const searchedStats = shallowRef<SearchedStat[]>([]);
+  let searchedFresh = false;
 
   const groupedResults = computed(() => {
     const out: Array<PricingResult & { listedTimes: number }> = [];
@@ -57,6 +77,8 @@ export function useTradeApi() {
     filters: ItemFilters,
     stats: StatFilter[],
     item: ParsedItem,
+    // the player asked for the listings of now, not the answer of minutes ago
+    fresh = false,
   ) {
     searchId += 1;
     const _searchId = searchId;
@@ -64,11 +86,17 @@ export function useTradeApi() {
     controller.abort();
     controller = new AbortController();
     const { signal } = controller;
+    const pageOpts = { accountName: AppConfig().accountName, signal, fresh };
     try {
       error.value = null;
       rateLimitWait.value = null;
       siteError.value = null;
       searchResult.value = null;
+      loaded.value = 0;
+      loadingMore.value = false;
+      moreError.value = null;
+      searchedStats.value = snapshotSearchedStats(stats);
+      searchedFresh = fresh;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -77,6 +105,7 @@ export function useTradeApi() {
         request,
         filters.trade.league,
         signal,
+        fresh,
       );
       if (_searchId !== searchId) {
         return;
@@ -90,7 +119,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(0, 10),
-                { accountName: AppConfig().accountName, signal },
+                pageOpts,
               ).then((results) => {
                 _fetchResults.push(...results);
               })
@@ -100,7 +129,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(10, 20),
-                { accountName: AppConfig().accountName, signal },
+                pageOpts,
               ).then(async (results) => {
                 await r1.then(() => {
                   _fetchResults.push(...results);
@@ -126,7 +155,7 @@ export function useTradeApi() {
           await requestResults(
             _searchResult.id,
             _searchResult.result.slice(fetched, fetched + 10),
-            { accountName: AppConfig().accountName, signal },
+            pageOpts,
           ).then((results) => {
             _fetchResults.push(...results);
           });
@@ -135,6 +164,7 @@ export function useTradeApi() {
         }
       }
       await fetchMore();
+      if (_searchId === searchId) loaded.value = fetched;
     } catch (err) {
       if (_searchId === searchId) {
         error.value = (err as Error).message;
@@ -144,12 +174,57 @@ export function useTradeApi() {
     }
   }
 
+  /** Loads the next page: one request per call, and the listings shown stay if it fails. */
+  async function showMore() {
+    if (moreCount.value === 0 || loadingMore.value) return;
+    const _searchId = searchId;
+    const start = loaded.value;
+    const { id, result } = searchResult.value!;
+    loadingMore.value = true;
+    moreError.value = null;
+    try {
+      const results = await requestResults(
+        id,
+        result.slice(start, start + PAGE_SIZE),
+        {
+          accountName: AppConfig().accountName,
+          signal: controller.signal,
+          // after "Search again" the stored listings are not what was asked for
+          fresh: searchedFresh,
+        },
+      );
+      if (_searchId !== searchId) return;
+      fetchResults.value.push(...results);
+      loaded.value = start + PAGE_SIZE;
+    } catch (err) {
+      if (_searchId === searchId) moreError.value = err as Error;
+    } finally {
+      if (_searchId === searchId) loadingMore.value = false;
+    }
+  }
+
+  /** The search and its first listings, as one "Check price" of a saved search loads them. */
+  function firstPage() {
+    return loaded.value > 0
+      ? {
+          search: searchResult.value!,
+          results: fetchResults.value.slice(0, PAGE_SIZE),
+        }
+      : null;
+  }
+
   return {
     error,
     rateLimitWait,
     siteError,
     searchResult,
     groupedResults,
+    moreCount,
+    loadingMore,
+    moreError,
+    searchedStats,
+    firstPage,
     search,
+    showMore,
   };
 }

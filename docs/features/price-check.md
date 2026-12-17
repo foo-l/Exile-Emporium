@@ -232,6 +232,8 @@ Below the stat filters:
 
 As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
+Under the currencies is **Max. price**, the buyout price limit of the trade site: "up to 20" with Divine Orb chosen shows only listings priced at 20 divine or less. The unit stands next to the field. With any currency, or Exalted and Divine, the trade site compares in Exalted Orbs (its "Exalted Orb Equivalent"), so the limit is in exalted. The limit is applied when you press Enter or leave the field, not on each key, so typing "150" makes one search. An empty field removes the limit. A new item starts without one, and the button shows it, for example "≤ 20 div". When no listing is that cheap, the list says so. The field is not in the settings.
+
 ## Trade Link
 
 The "Trade" button opens the search on the trade site in your default browser. Right-click it to copy the link. With the built-in browser on, "Trade" opens the search in the built-in browser and the arrow button next to it opens your default browser.
@@ -241,6 +243,14 @@ The "Trade" button opens the search on the trade site in your default browser. R
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
 A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+
+When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
+
+To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
+
+- The round arrow next to the number of matches searches again. The app otherwise reuses an answer for five minutes.
+- **Load 10 more** under the list asks for the next listings, up to the 100 the trade site returns for a search. Each click is one request.
+- The star saves the search, with the price on screen, for later: see [Saved searches](/features/widgets#saved-searches).
 
 ## Rate Limit
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { UpdateInfo } from "@ipc/types";
+import type { Logger } from "../src/RemoteLogger";
 import type { ServerEvents } from "../src/server";
 
 vi.mock("electron-updater", async () => {
@@ -29,10 +30,11 @@ function setPlatform(platform: NodeJS.Platform) {
 function createUpdater() {
   const sendEventTo = vi.fn<ServerEvents["sendEventTo"]>();
   const server: ServerEvents = { onEventAnyClient: vi.fn(), sendEventTo };
-  const updater = new AppUpdater(server);
+  const logger = { write: vi.fn() };
+  const updater = new AppUpdater(server, logger as unknown as Logger);
   const states = () =>
     sendEventTo.mock.calls.map(([, event]) => event.payload as UpdateInfo);
-  return { updater, states };
+  return { updater, states, logger };
 }
 
 describe("AppUpdater", () => {
@@ -66,6 +68,17 @@ describe("AppUpdater", () => {
       ]);
     },
   );
+
+  it("writes why a check or a download failed to the log", () => {
+    const { states, logger } = createUpdater();
+    autoUpdater.emit("error", new Error("net::ERR_TIMED_OUT"));
+    expect(states()).toEqual([
+      { state: "error", checkedAt: expect.any(Number) },
+    ]);
+    expect(logger.write).toHaveBeenCalledWith(
+      "warn [AppUpdater] net::ERR_TIMED_OUT",
+    );
+  });
 
   it("does not download for the Windows portable build", () => {
     setPlatform("win32");

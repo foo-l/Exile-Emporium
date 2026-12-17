@@ -4,6 +4,7 @@ import { app, dialog, shell, systemPreferences } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { waitUntil } from "@ipc/waitUntil";
 import { startServer, eventPipe, server } from "./server";
 import { Logger } from "./RemoteLogger";
@@ -80,7 +81,7 @@ let permissionOutcome: string | undefined;
     if (permissionOutcome) logger.write(permissionOutcome);
     const gameConfig = new GameConfig(eventPipe, logger);
     const poeWindow = new GameWindow();
-    const appUpdater = new AppUpdater(eventPipe);
+    const appUpdater = new AppUpdater(eventPipe, logger);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _httpProxy = new HttpProxy(server, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
@@ -106,123 +107,116 @@ let permissionOutcome: string | undefined;
       logger.write(`error [unhandledRejection] ${(reason as Error).stack}`);
     });
 
-    setTimeout(
-      async () => {
-        const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
-        // eslint-disable-next-line no-new
-        new OverlayVisibility(eventPipe, overlay, gameConfig, logger);
-        const ocrLog = new OcrLog(
-          path.join(app.getPath("userData"), "apt-data", "ocr-log"),
-          eventPipe,
-          logger,
-        );
-        const shortcuts = await Shortcuts.create(
-          logger,
-          overlay,
-          poeWindow,
-          gameConfig,
-          eventPipe,
-          { ocrLog },
-        );
-        const logGameWindowTarget = (target: GameWindowTarget) => {
-          gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
-          if (target.resolution === "detected") {
-            const provider = target.cloudProvider ? " through GeForce NOW" : "";
-            if (target.gameVersion === "poe1") {
-              logger.write(
-                "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
-              );
-            } else {
-              const game =
-                target.gameVersion === "poe2"
-                  ? "Path of Exile 2"
-                  : "GeForce NOW window";
-              logger.write(
-                `info [GameWindow] Auto-detected ${game}${provider}`,
-              );
-            }
-          } else if (target.resolution === "ambiguous") {
-            logger.write(
-              "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
-            );
-          } else if (target.resolution === "fallback") {
-            logger.write(
-              poeWindow.isTracking
-                ? "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default."
-                : "info [GameWindow] No supported game window is open yet; Exile Emporium attaches when one opens.",
-            );
-          } else if (target.resolution === "permission-required") {
-            logger.write(
-              target.cloudProvider
-                ? `info [GameWindow] macOS Screen Recording permission is not granted, so window titles were not read. GeForce NOW is running; using its window title "${target.title}".`
-                : "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart Exile Emporium to detect and attach to the game window.",
-            );
-          } else if (target.resolution === "unavailable") {
-            logger.write(
-              "warn [GameWindow] Window detection is unavailable in this session; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
-            );
-          }
-        };
-        poeWindow.on("target-change", logGameWindowTarget);
-        poeWindow.on("restart-needed", () => {
-          // a later start must not carry the mark of the permission dialog
-          app.relaunch({ args: plainRelaunchArgs(process.argv) });
-          app.quit();
-        });
-        const applyHostConfig = async (cfg: HostConfig) => {
-          const target = await overlay.updateOpts(
-            cfg.overlayKey,
-            cfg.windowTitle,
-            cfg.hideOverlayOnBlur,
-            cfg.screenOcrEnabled,
-          );
-          logGameWindowTarget(target);
-          ocrLog.enabled = cfg.screenOcrEnabled && cfg.screenOcrLog;
-          // updateActions reserves the chord with the game's show-mods key
-          await gameConfig.readConfig(cfg.gameConfig ?? "");
-          shortcuts.updateActions(
-            cfg.shortcuts,
-            cfg.stashScroll,
-            cfg.logKeys,
-            cfg.language,
-            cfg.itemCopyMode,
-            cfg.screenOcrEnabled,
-            cfg.screenOcrLanguage,
-            cfg.chatKey,
-          );
-          shortcuts.updateDelay(cfg.clipboardReadDelay);
-          gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
-          appUpdater.checkAtStartup();
-          tray.overlayKey = cfg.overlayKey;
-          fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
-        };
-        // One config at a time, in the order they arrive: applying one waits
-        // on window detection and on the game's config file.
-        let hostConfigApplied: Promise<unknown> = Promise.resolve();
-        eventPipe.onEventAnyClient(
-          "CLIENT->MAIN::update-host-config",
-          async (cfg) => {
-            const applied = hostConfigApplied.then(async () => {
-              await applyHostConfig(cfg);
-            });
-            // a failure is reported through `applied`; later configs still apply
-            hostConfigApplied = applied.catch(() => {});
-            await applied;
-          },
-        );
-        uIOhook.start();
-        console.log("uIOhook started");
-        const port = await startServer(appUpdater, logger);
-        // TODO: move up (currently crashes)
-        logger.write(
-          `info ${os.type()} ${os.release()} / v${app.getVersion()}`,
-        );
-        overlay.loadAppPage(port);
-        tray.serverPort = port;
-      },
-      // fixes(linux): window is black instead of transparent
-      process.platform === "linux" ? 1000 : 0,
+    // fixes(linux): window is black instead of transparent
+    await delay(process.platform === "linux" ? 1000 : 0);
+
+    const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
+    // eslint-disable-next-line no-new
+    new OverlayVisibility(eventPipe, overlay, gameConfig, logger);
+    const ocrLog = new OcrLog(
+      path.join(app.getPath("userData"), "apt-data", "ocr-log"),
+      eventPipe,
+      logger,
     );
+    const shortcuts = await Shortcuts.create(
+      logger,
+      overlay,
+      poeWindow,
+      gameConfig,
+      eventPipe,
+      { ocrLog },
+    );
+    const logGameWindowTarget = (target: GameWindowTarget) => {
+      gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
+      if (target.resolution === "detected") {
+        const provider = target.cloudProvider ? " through GeForce NOW" : "";
+        if (target.gameVersion === "poe1") {
+          logger.write(
+            "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
+          );
+        } else {
+          const game =
+            target.gameVersion === "poe2"
+              ? "Path of Exile 2"
+              : "GeForce NOW window";
+          logger.write(`info [GameWindow] Auto-detected ${game}${provider}`);
+        }
+      } else if (target.resolution === "ambiguous") {
+        logger.write(
+          "warn [GameWindow] Multiple game windows were found; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+        );
+      } else if (target.resolution === "fallback") {
+        logger.write(
+          poeWindow.isTracking
+            ? "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default."
+            : "info [GameWindow] No supported game window is open yet; Exile Emporium attaches when one opens.",
+        );
+      } else if (target.resolution === "permission-required") {
+        logger.write(
+          target.cloudProvider
+            ? `info [GameWindow] macOS Screen Recording permission is not granted, so window titles were not read. GeForce NOW is running; using its window title "${target.title}".`
+            : "info [GameWindow] macOS Screen Recording permission is not granted; automatic window detection was skipped without prompting. Using the Path of Exile 2 default. After granting permission, restart Exile Emporium to detect and attach to the game window.",
+        );
+      } else if (target.resolution === "unavailable") {
+        logger.write(
+          "warn [GameWindow] Window detection is unavailable in this session; using the Path of Exile 2 default. Set a window title in General settings to choose another window.",
+        );
+      }
+    };
+    poeWindow.on("target-change", logGameWindowTarget);
+    poeWindow.on("restart-needed", () => {
+      // a later start must not carry the mark of the permission dialog
+      app.relaunch({ args: plainRelaunchArgs(process.argv) });
+      app.quit();
+    });
+    const applyHostConfig = async (cfg: HostConfig) => {
+      const target = await overlay.updateOpts(
+        cfg.overlayKey,
+        cfg.windowTitle,
+        cfg.hideOverlayOnBlur,
+        cfg.screenOcrEnabled,
+      );
+      logGameWindowTarget(target);
+      ocrLog.enabled = cfg.screenOcrEnabled && cfg.screenOcrLog;
+      // updateActions reserves the chord with the game's show-mods key
+      await gameConfig.readConfig(cfg.gameConfig ?? "");
+      shortcuts.updateActions(
+        cfg.shortcuts,
+        cfg.stashScroll,
+        cfg.logKeys,
+        cfg.language,
+        cfg.itemCopyMode,
+        cfg.screenOcrEnabled,
+        cfg.screenOcrLanguage,
+        cfg.chatKey,
+      );
+      shortcuts.updateDelay(cfg.clipboardReadDelay);
+      await gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
+      appUpdater.checkAtStartup();
+      tray.overlayKey = cfg.overlayKey;
+      fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
+    };
+    // One config at a time, in the order they arrive: applying one waits
+    // on window detection and on the game's config file.
+    let hostConfigApplied: Promise<unknown> = Promise.resolve();
+    eventPipe.onEventAnyClient(
+      "CLIENT->MAIN::update-host-config",
+      async (cfg) => {
+        const applied = hostConfigApplied.then(async () => {
+          await applyHostConfig(cfg);
+        });
+        // a failure is reported through `applied`; later configs still apply
+        hostConfigApplied = applied.catch(() => {});
+        await applied;
+      },
+    );
+    uIOhook.start();
+    console.log("uIOhook started");
+    const port = await startServer(appUpdater, logger);
+    // TODO: move up (currently crashes)
+    logger.write(`info ${os.type()} ${os.release()} / v${app.getVersion()}`);
+    overlay.loadAppPage(port);
+    tray.serverPort = port;
   });
 })().catch((error: unknown) => {
   // a start that fails must not leave an app with nothing on screen

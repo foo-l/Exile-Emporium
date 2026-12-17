@@ -309,18 +309,13 @@
     "currency_only_chaos": "카오스 오브",
     "currency_only_div": "디바인 오브",
     "currency_chaos_div": "카오스&디바인",
-<<<<<<< HEAD
-    "currency_exalted_div": "카오스&디바인",
+    "currency_exalted_div": "엑잘티드&디바인",
     "currency_only_exalted": "엑잘티드 오브",
     "max_price": "최대 가격",
     "max_price_title_ex": "엑잘티드 오브로 비교합니다 (거래 사이트의 엑잘티드 오브 환산)",
     "unit_ex": "엑잘",
     "unit_chaos": "카오스",
     "unit_div": "디바인"
-=======
-    "currency_exalted_div": "엑잘티드&디바인",
-    "currency_only_exalted": "엑잘티드 오브"
->>>>>>> feat/translations
   },
   "widget": {
     "title": "위젯 이름",

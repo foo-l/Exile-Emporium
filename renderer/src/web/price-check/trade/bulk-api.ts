@@ -6,9 +6,11 @@ import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
 
+export type BulkCurrencyKey = "xchgExalted" | "xchgChaos" | "xchgStable";
+
 export function useBulkApi() {
   type BulkSearchExtended = Record<
-    "xchgExalted" | "xchgChaos" | "xchgStable",
+    BulkCurrencyKey,
     {
       listed: Ref<BulkSearch | null>;
       listedLazy: ComputedRef<PricingResult[]>;

@@ -425,7 +425,7 @@
     "rate_policy": "Política: {0}",
     "rate_usage": "{0} / {1} em {2} s",
     "rate_queue": "(fila: {0})",
-    "matched": "Correspondência: {0}",
+    "matched": "Encontrados: {0}",
     "trade": "Troca",
     "open_builtin": "Abrir no navegador integrado. Clicar com o botão direito copia o link.",
     "open_external": "Abrir no seu navegador. Clicar com o botão direito copia o link.",

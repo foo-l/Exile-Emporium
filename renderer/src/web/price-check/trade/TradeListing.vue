@@ -16,6 +16,7 @@
           </button>
         </template>
       </div>
+      <currency-switch :trade="filters.trade" :loading="!list" />
       <online-filter :filters="filters" api="trade" :loading="!list" />
       <div class="flex-1"></div>
       <save-search-button
@@ -191,8 +192,9 @@ import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ItemCategory, ParsedItem } from "@/parser";
+import CurrencySwitch from "./CurrencySwitch.vue";
 import OnlineFilter from "./OnlineFilter.vue";
-import { maxPriceUnit, validMaxPrice } from "./max-price";
+import { maxPriceUnit, setCurrency, validMaxPrice } from "./max-price";
 import TradeLinks from "./TradeLinks.vue";
 import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
 import { checkFrom } from "@/web/saved-searches/saved-search";
@@ -217,6 +219,7 @@ const SHOW_RESULTS = 20;
 
 export default defineComponent({
   components: {
+    CurrencySwitch,
     ExtractionValue,
     OnlineFilter,
     RateLimitWaitBox,
@@ -335,7 +338,7 @@ export default defineComponent({
         );
       },
       execFilterExaltDivine: () => {
-        props.filters.trade.currency = "exalted_divine";
+        setCurrency(props.filters.trade, "exalted_divine", divineRates.value);
       },
       error,
       rateLimitWait,

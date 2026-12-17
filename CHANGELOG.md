@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- The currency of a search is one click: three icons beside "Matched" search only the listings in Exalted, Chaos or Divine Orbs, and a second click searches any currency. Hover a price, or a currency button of the bulk listings, for its worth in the other currencies (#277)
 - The listings compare with your item: a **Stats** column says how many of the searched modifiers are better or worse, and the item shown with Shift marks each one with its difference, lists the ones it lacks and gives the gold fee of an instant buyout (#275)
 - **Saved searches**: a star over the listings keeps a search, and a new widget lists up to 30 of them. **Check price** asks the trade site once and shows the typical price next to the one of the last check. Nothing is checked by itself (#275)
 - **Max. price** in the online filters of the price check (#275)
@@ -23,6 +24,9 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- **Max. price** keeps its worth when you change the currency; before, "up to 20 divine" turned into "up to 20 exalted" (#277)
+- The bulk listings keep the currency you picked when you search the same item again (#277)
+- The first search after a start is kept for five minutes like the others, so going back to it asks the trade site nothing (#277)
 - An error while the overlay, the hotkeys or the local server start shows a message and closes the app, which kept running with nothing on screen (#276)
 - The log says why a check for updates failed, and when the client log file cannot be written (#276)
 - An attribute requirement modifier, such as "+40 Strength Requirement", is searched as a maximum and not as a minimum: a lower requirement is better (#273)

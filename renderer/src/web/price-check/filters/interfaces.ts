@@ -1,3 +1,4 @@
+import type { PriceUnit } from "../trade/price-units";
 import { BaseType } from "@/assets/data";
 import type { ItemInfluence, ItemCategory } from "@/parser";
 import type { StatCalculated } from "@/parser/modifiers";
@@ -99,6 +100,8 @@ export interface ItemFilters {
     currency: string | null;
     // the limit of the asking price, in the unit of the currency; none when null
     maxPrice?: number | null;
+    // the limit as it was typed: another currency is computed from it
+    typedMaxPrice?: { amount: number; unit: PriceUnit };
     league: string;
     collapseListings: "api" | "app";
   };

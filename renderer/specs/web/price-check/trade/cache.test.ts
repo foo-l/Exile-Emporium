@@ -49,10 +49,10 @@ describe("Cache", () => {
     cache.purgeIfDifferentCurrency(undefined);
     expect(cache.get("key")).toBe("value");
 
+    // the first currency known is not a change: the first search stays cached
     cache.purgeIfDifferentCurrency("exalted");
-    expect(cache.get("key")).toBeUndefined();
+    expect(cache.get("key")).toBe("value");
 
-    cache.set("key", "value", 300);
     cache.purgeIfDifferentCurrency("exalted");
     expect(cache.get("key")).toBe("value");
 

@@ -776,13 +776,13 @@ test("the same item keeps its chosen currency, another item has the default", as
 
   await header.hover();
   await page.getByRole("radio", { name: "Chaos Orb" }).click();
-  await expect(header).toHaveText("Instant, Chaos Orb");
+  await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // the same item again: the choice stays
   host.copyItem(RARE_BOW);
   await expect(searchButton(page)).toBeVisible();
   await searchButton(page).click();
-  await expect(header).toHaveText("Instant, Chaos Orb");
+  await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // another item starts with the default
   host.copyItem(MAGIC_MAUL);

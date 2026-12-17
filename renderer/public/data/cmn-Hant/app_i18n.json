@@ -281,6 +281,11 @@
     "currency_chaos_div": "兩者皆可",
     "currency_exalted_div": "兩者皆可",
     "currency_only_exalted": "崇高石",
+    "max_price": "最高價格",
+    "max_price_title_ex": "以崇高石比較（交易網站的崇高石等值）",
+    "unit_ex": "崇高",
+    "unit_chaos": "混沌",
+    "unit_div": "神聖",
     "ratio_tooltip": "用於本地排序比例\n官方交易網站默認 7.5:1"
   },
   "widget": {
@@ -387,6 +392,7 @@
     "no_results": "沒有符合的商品。請取消勾選一項屬性，或放寬最小值與最大值。",
     "load_more": "再載入 {0} 筆",
     "shift_hint": "按住 Shift：詳細資料",
+    "no_results_price": "沒有 {0} 以內的商品。請調高最高價格，或取消勾選一項屬性。",
     "status_online": "線上",
     "status_afk": "離開",
     "status_offline": "離線",

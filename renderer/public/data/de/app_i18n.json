@@ -281,6 +281,11 @@
     "currency_chaos_div": "Beide Kugeln",
     "currency_exalted_div": "Beide Kugeln",
     "currency_only_exalted": "Erhabene Kugeln",
+    "max_price": "Max. Preis",
+    "max_price_title_ex": "Verglichen in Erhabenen Kugeln (Erhabene-Kugel-Äquivalent der Handelsseite)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div",
     "ratio_tooltip": "Verhältnis zur lokalen Sortierung verwendet\nStandard auf der Handelsseite ist 7.5:1"
   },
   "widget": {
@@ -387,6 +392,7 @@
     "no_results": "Keine Angebote gefunden. Entferne eine Eigenschaft oder erweitere Min und Max.",
     "load_more": "{0} weitere laden",
     "shift_hint": "Shift halten: Details",
+    "no_results_price": "Keine Angebote bis {0}. Erhöhe den Maximalpreis oder entferne eine Eigenschaft.",
     "status_online": "Online",
     "status_afk": "Abwesend",
     "status_offline": "Offline",

@@ -279,6 +279,11 @@
     "currency_chaos_div": "Ambos orbes",
     "currency_exalted_div": "Ambos orbes",
     "currency_only_exalted": "Orbes exaltados",
+    "max_price": "Precio máx.",
+    "max_price_title_ex": "Se compara en orbes exaltados (el equivalente en orbes exaltados del sitio de comercio)",
+    "unit_ex": "ex",
+    "unit_chaos": "caos",
+    "unit_div": "div",
     "ratio_tooltip": "Relación utilizada para ordenar localmente\nPredeterminado en el sitio de comercio es 7.5:1"
   },
   "widget": {
@@ -384,6 +389,7 @@
     "no_results": "Ningún anuncio coincide. Desmarca una estadística o amplía el mínimo y el máximo.",
     "load_more": "Cargar {0} más",
     "shift_hint": "Mantén Shift: detalles",
+    "no_results_price": "Ningún anuncio hasta {0}. Sube el precio máximo o desmarca una estadística.",
     "status_online": "En línea",
     "status_afk": "Ausente",
     "status_offline": "Desconectado",

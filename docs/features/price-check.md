@@ -232,6 +232,8 @@ Below the stat filters:
 
 As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
+Under the currencies is **Max. price**, the buyout price limit of the trade site: "up to 20" with Divine Orb chosen shows only listings priced at 20 divine or less. The unit stands next to the field. With any currency, or Exalted and Divine, the trade site compares in Exalted Orbs (its "Exalted Orb Equivalent"), so the limit is in exalted. The limit is applied when you press Enter or leave the field, not on each key, so typing "150" makes one search. An empty field removes the limit. A new item starts without one, and the button shows it, for example "≤ 20 div". When no listing is that cheap, the list says so. The field is not in the settings.
+
 ## Trade Link
 
 The "Trade" button opens the search on the trade site in your default browser. Right-click it to copy the link. With the built-in browser on, "Trade" opens the search in the built-in browser and the arrow button next to it opens your default browser.

@@ -87,7 +87,7 @@
                 colspan="100"
                 class="text-center text-gray-500"
               >
-                {{ t(":no_results") }}
+                {{ noResults }}
               </td>
               <td v-else colspan="100" class="text-transparent">***</td>
             </tr>
@@ -168,6 +168,7 @@ import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ItemCategory, ParsedItem } from "@/parser";
 import OnlineFilter from "./OnlineFilter.vue";
+import { maxPriceUnit, validMaxPrice } from "./max-price";
 import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
@@ -229,6 +230,14 @@ export default defineComponent({
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
     const { t } = useI18nNs("trade_result");
+    const noResults = computed(() => {
+      const { maxPrice, currency } = props.filters.trade;
+      return validMaxPrice(maxPrice) != null
+        ? t(":no_results_price", [
+            `${maxPrice} ${t(`online_filter.unit_${maxPriceUnit(currency)}`)}`,
+          ])
+        : t(":no_results");
+    });
     const { divineRates } = usePoeninja();
     // reads the rates too, so the line fills in when the price data arrives
     const summary = computed(() =>
@@ -249,6 +258,7 @@ export default defineComponent({
 
     return {
       t,
+      noResults,
       summary,
       priceIcon: computed(
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],

@@ -254,7 +254,12 @@
     "currency_only_div": "神のオーブ",
     "currency_chaos_div": "混沌と神のオーブ",
     "currency_exalted_div": "高貴と神のオーブ",
-    "currency_only_exalted": "高貴のオーブ"
+    "currency_only_exalted": "高貴のオーブ",
+    "max_price": "上限価格",
+    "max_price_title_ex": "高貴のオーブで比較します（取引サイトの高貴のオーブ換算）",
+    "unit_ex": "高貴",
+    "unit_chaos": "混沌",
+    "unit_div": "神"
   },
   "widget": {
     "title": "ウィジェットタイトル",
@@ -359,6 +364,7 @@
     "no_results": "一致する出品がありません。ステータスのチェックを外すか、最小値と最大値の範囲を広げてください。",
     "load_more": "さらに{0}件を読み込む",
     "shift_hint": "Shift長押し：詳細",
+    "no_results_price": "{0} 以下の出品がありません。上限価格を上げるか、ステータスのチェックを外してください。",
     "status_online": "オンライン",
     "status_afk": "離席中",
     "status_offline": "オフライン",

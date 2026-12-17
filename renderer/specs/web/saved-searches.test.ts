@@ -6,7 +6,7 @@ import {
   SAVED_SEARCHES_MAX,
   checkFrom,
   isSaved,
-  priceChange,
+  previousPrice,
   shortStats,
   toggleSaved,
   validSavedSearches,
@@ -141,23 +141,20 @@ describe("checkFrom", () => {
   });
 });
 
-describe("priceChange", () => {
+describe("previousPrice", () => {
   it("needs two priced checks", () => {
-    expect(priceChange([])).toBeNull();
-    expect(priceChange([check(9)])).toBeNull();
-    expect(priceChange([check(9), check(null)])).toBeNull();
+    expect(previousPrice([])).toBeNull();
+    expect(previousPrice([check(9)])).toBeNull();
+    expect(previousPrice([check(9), check(null)])).toBeNull();
   });
 
-  it("the old and the new price, the currency once when it is the same", () => {
-    expect(priceChange([check(9), check(12)])).toEqual({
+  it("the price of the check before, and whether it changed", () => {
+    expect(previousPrice([check(9), check(12)])).toEqual({
+      price: { amount: 12, currency: "divine" },
       changed: true,
-      text: "12 → 9 divine",
     });
-    expect(priceChange([check(1), check(300, "exalted")])).toEqual({
-      changed: true,
-      text: "300 exalted → 1 divine",
-    });
-    expect(priceChange([check(9), check(9)])).toEqual({ changed: false });
+    expect(previousPrice([check(1), check(1, "exalted")])?.changed).toBe(true);
+    expect(previousPrice([check(9), check(9)])?.changed).toBe(false);
   });
 });
 

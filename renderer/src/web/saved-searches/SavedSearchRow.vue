@@ -27,11 +27,29 @@
     >
       {{ details }}
     </div>
-    <div class="font-sans text-sm text-gray-400">
-      <template v-if="checking">{{ t(":checking") }}</template>
+    <div class="flex flex-wrap gap-x-2 font-sans text-sm text-gray-500">
+      <span v-if="checking">{{ t(":checking") }}</span>
+      <span v-else-if="!last">{{ t(":not_checked") }}</span>
       <template v-else>
-        <div>{{ lastText }}</div>
-        <div v-if="change">{{ change }}</div>
+        <span v-if="!last.price">{{ t(":no_listings") }}</span>
+        <i18n-t
+          v-else
+          :keypath="`saved_searches.${last.typical ? 'typical' : 'cheapest'}`"
+          tag="span"
+        >
+          <span class="text-gray-100">{{ priceText(last.price) }}</span>
+        </i18n-t>
+        <span v-if="previous">{{
+          previous.changed
+            ? t(":was", [priceText(previous.price)])
+            : t(":unchanged")
+        }}</span>
+        <span class="ml-auto">{{
+          t(":matched", [
+            `${last.total}${last.inexact ? "+" : ""}`,
+            when(last.time),
+          ])
+        }}</span>
       </template>
     </div>
     <rate-limit-wait-box
@@ -63,9 +81,10 @@ import TradeSiteErrorText from "@/web/price-check/trade/TradeSiteErrorText.vue";
 import { RateLimitWaitError } from "@/web/price-check/trade/RateLimitWaitError";
 import { TradeSiteError } from "@/web/price-check/trade/TradeSiteError";
 import {
-  priceChange,
+  previousPrice,
   type SavedSearch,
   type SearchCheck,
+  type SearchPrice,
 } from "./saved-search";
 import { checkSavedSearch } from "./check";
 
@@ -101,23 +120,10 @@ function when(time: number) {
     );
 }
 
-const lastText = computed(() => {
-  const last = props.entry.checks[0];
-  if (!last) return t(":not_checked");
-  const price = last.price
-    ? t(last.typical ? ":typical" : ":cheapest", [
-        `${last.price.amount} ${last.price.currency}`,
-      ])
-    : t(":no_listings");
-  const total = `${last.total}${last.inexact ? "+" : ""}`;
-  return `${price} · ${t(":matched", [total, when(last.time)])}`;
-});
-
-const change = computed(() => {
-  const result = priceChange(props.entry.checks);
-  if (!result) return null;
-  return result.changed ? result.text : t(":unchanged");
-});
+const last = computed(() => props.entry.checks.at(0));
+const previous = computed(() => previousPrice(props.entry.checks));
+const priceText = ({ amount, currency }: SearchPrice) =>
+  `${amount} ${currency}`;
 
 function link() {
   return `https://${getTradeEndpoint()}/trade2/search/poe2/${props.entry.league}?q=${JSON.stringify(props.entry.request)}`;

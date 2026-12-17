@@ -119,7 +119,7 @@ test("a search is starred in the price check, listed in the widget and unstarred
   await expect(widget(page).getByText(EMPTY)).toBeVisible();
 });
 
-test("the star is also beside the results of a search", async ({
+test("the star beside the results keeps the price on screen as the first check", async ({
   page,
   host,
 }) => {
@@ -130,6 +130,19 @@ test("the star is also beside the results of a search", async ({
   await expect(
     page.getByRole("button", { name: "Saved: click to remove" }),
   ).toBeVisible();
+
+  // the config is not saved while the price check is open
+  await page
+    .locator("#price-window")
+    .getByRole("button", { name: "Close" })
+    .click();
+  await loseFocus(page);
+  // two sellers are too few for a typical price: the cheapest is kept
+  await expect
+    .poll(() => savedSearches(host)?.[0].checks)
+    .toMatchObject([
+      { total: 2, typical: false, price: { amount: 5, currency: "exalted" } },
+    ]);
 });
 
 test("checking a price sends one search and one fetch, shows the change and survives a restart", async ({
@@ -149,9 +162,10 @@ test("checking a price sends one search and one fetch, shows the change and surv
 
   await bow.getByRole("button", { name: "Check price" }).click();
   await expect(
-    bow.getByText(/^Typical price 9 divine · 3 matched/),
+    bow.getByText("Typical price 9 divine", { exact: true }),
   ).toBeVisible();
-  await expect(bow.getByText("12 → 9 divine")).toBeVisible();
+  await expect(bow.getByText(/^3 matched/)).toBeVisible();
+  await expect(bow.getByText("was 12 divine")).toBeVisible();
   expect(searches(host)).toHaveLength(1);
   expect(searches(host)[0].body).toEqual(entry("Adonia's Ego", 1).request);
   expect(fetches(host)).toHaveLength(1);
@@ -160,8 +174,10 @@ test("checking a price sends one search and one fetch, shows the change and surv
   await expect.poll(() => savedSearches(host)?.[0].checks.length).toBe(2);
   host.config = JSON.stringify(saved(host));
   await host.restart(page);
-  await expect(bow.getByText(/^Typical price 9 divine/)).toBeVisible();
-  await expect(bow.getByText("12 → 9 divine")).toBeVisible();
+  await expect(
+    bow.getByText("Typical price 9 divine", { exact: true }),
+  ).toBeVisible();
+  await expect(bow.getByText("was 12 divine")).toBeVisible();
   expect(searches(host)).toHaveLength(1);
 });
 
@@ -200,7 +216,7 @@ test("the site's error shows on its row only, and the row can still be removed",
 
   const good = row(page, "Adonia's Ego");
   await good.getByRole("button", { name: "Check price" }).click();
-  await expect(good.getByText(/^No listings match · 0 matched/)).toBeVisible();
+  await expect(good.getByText("No listings match")).toBeVisible();
   await expect(good.getByText("Unknown stat provided")).toBeHidden();
 
   await broken.getByRole("button", { name: "Remove" }).click();

@@ -149,6 +149,33 @@ describe("useTradeApi", () => {
       expect(requestResults).toHaveBeenCalledTimes(2);
     });
 
+    it("searches again without the cache when asked to", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(15));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      const freshFlags = () => [
+        ...vi.mocked(requestTradeResultList).mock.calls.map((call) => call[3]),
+        ...vi.mocked(requestResults).mock.calls.map(([, , opts]) => opts.fresh),
+      ];
+
+      await composableResult.search(filters, [], item);
+      expect(freshFlags()).toEqual([false, false, false]);
+      vi.clearAllMocks();
+      await composableResult.search(filters, [], item, true);
+      expect(freshFlags()).toEqual([true, true, true]);
+    });
+
+    it("gives the first page as one check of the price", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(15));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      expect(composableResult.firstPage()).toBeNull();
+
+      await composableResult.search(filters, [], item);
+
+      const page = composableResult.firstPage()!;
+      expect(page.search.total).toBe(15);
+      expect(page.results.map((r) => r.accountName)).toEqual(found(10).result);
+    });
+
     it("offers no more listings while some are loading", async () => {
       vi.mocked(requestTradeResultList).mockResolvedValue(found(50));
       vi.mocked(requestResults).mockImplementation(bySeller);

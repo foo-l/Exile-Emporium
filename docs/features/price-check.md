@@ -244,6 +244,14 @@ The results list shows the price and how long ago the item was listed, plus colu
 
 A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
 
+When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
+
+To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
+
+- The round arrow next to the number of matches searches again. The app otherwise reuses an answer for five minutes.
+- **Load 10 more** under the list asks for the next listings, up to the 100 the trade site returns for a search. Each click is one request.
+- The star saves the search, with the price on screen, for later: see [Saved searches](/features/widgets#saved-searches).
+
 ## Rate Limit
 
 The trade site limits how many searches you can make. Click the "Rate limiting" button to see the current limits and queues. It turns red when searches have to wait. When a search would have to wait more than a moment, the app does not send it. A grey "Search limit reached" box counts down the seconds, and Retry is enabled when the count reaches zero. The countdown never starts a search by itself.

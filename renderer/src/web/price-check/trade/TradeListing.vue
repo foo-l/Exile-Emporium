@@ -4,7 +4,17 @@
       <div class="mr-2 flex shrink-0 items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
         <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
-        <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+        <template v-else>
+          <span>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+          <button
+            class="ml-1 px-1 hover:text-gray-300"
+            :title="t(':search_again')"
+            :aria-label="t(':search_again')"
+            @click="searchAgain"
+          >
+            <i class="fas fa-redo text-xs" />
+          </button>
+        </template>
       </div>
       <online-filter :filters="filters" api="trade" :loading="!list" />
       <div class="flex-1"></div>
@@ -14,6 +24,7 @@
         :filters="filters"
         :stats="stats"
         :item="item"
+        :first-check="firstCheck"
       />
       <trade-links v-if="list" class="shrink-0" :get-link="makeTradeLink" />
     </div>
@@ -184,6 +195,7 @@ import OnlineFilter from "./OnlineFilter.vue";
 import { maxPriceUnit, validMaxPrice } from "./max-price";
 import TradeLinks from "./TradeLinks.vue";
 import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
+import { checkFrom } from "@/web/saved-searches/saved-search";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
@@ -240,6 +252,7 @@ export default defineComponent({
       loadingMore,
       moreError,
       searchedStats,
+      firstPage,
       search,
       showMore,
     } = useTradeApi();
@@ -310,6 +323,16 @@ export default defineComponent({
       ),
       execSearch: () => {
         search(props.filters, props.stats, props.item);
+      },
+      searchAgain: () => {
+        search(props.filters, props.stats, props.item, true);
+      },
+      firstCheck: () => {
+        const page = firstPage();
+        return (
+          page &&
+          checkFrom(page.search, page.results, divineRates.value, Date.now())
+        );
       },
       execFilterExaltDivine: () => {
         props.filters.trade.currency = "exalted_divine";

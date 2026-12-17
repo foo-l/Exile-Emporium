@@ -105,20 +105,16 @@ export function checkFrom(
   };
 }
 
-/** The last two prices, when both checks found one. */
-export function priceChange(
+/** The price before the last check, when both checks found one. */
+export function previousPrice(
   checks: readonly SearchCheck[],
-): { changed: false } | { changed: true; text: string } | null {
+): { price: SearchPrice; changed: boolean } | null {
   const [now, before] = checks.map((c) => c.price);
   if (!now || !before) return null;
-  if (now.amount === before.amount && now.currency === before.currency) {
-    return { changed: false };
-  }
-  const from =
-    now.currency === before.currency
-      ? `${before.amount}`
-      : `${before.amount} ${before.currency}`;
-  return { changed: true, text: `${from} → ${now.amount} ${now.currency}` };
+  return {
+    price: before,
+    changed: now.amount !== before.amount || now.currency !== before.currency,
+  };
 }
 
 const isSet = (v: number | "" | undefined): v is number =>

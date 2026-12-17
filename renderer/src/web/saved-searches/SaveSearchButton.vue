@@ -26,18 +26,22 @@ import type {
   StatFilter,
 } from "@/web/price-check/filters/interfaces";
 import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
+import { maxPriceUnit, validMaxPrice } from "@/web/price-check/trade/max-price";
 import type { SavedSearchesWidget } from "./widget";
 import {
   SAVED_SEARCHES_MAX,
   isSaved,
   shortStats,
   toggleSaved,
+  type SearchCheck,
 } from "./saved-search";
 
 const props = defineProps<{
   filters: ItemFilters;
   stats: StatFilter[];
   item: ParsedItem;
+  /** what the listings on screen say, when there are any */
+  firstCheck?: () => SearchCheck | null;
 }>();
 
 const { t } = useI18nNs("saved_searches");
@@ -55,14 +59,22 @@ const full = shallowRef(false);
 watch(request, () => (full.value = false));
 
 function toggle() {
+  const check = props.firstCheck?.();
+  const { maxPrice, currency, league } = props.filters.trade;
+  const limit = validMaxPrice(maxPrice);
   const result = toggleSaved(widget().searches, {
     time: Date.now(),
-    league: props.filters.trade.league,
+    league,
     request: request.value,
     name: props.item.info.name,
     rarity: props.item.rarity,
-    stats: shortStats(props.stats),
-    checks: [],
+    stats: [
+      ...shortStats(props.stats),
+      ...(limit === null
+        ? []
+        : [`≤ ${limit} ${t(`online_filter.unit_${maxPriceUnit(currency)}`)}`]),
+    ],
+    checks: check ? [check] : [],
   });
   full.value = result === "full";
   if (result !== "full") widget().searches = result;

@@ -76,6 +76,8 @@ export function useTradeApi() {
     filters: ItemFilters,
     stats: StatFilter[],
     item: ParsedItem,
+    // the player asked for the listings of now, not the answer of minutes ago
+    fresh = false,
   ) {
     searchId += 1;
     const _searchId = searchId;
@@ -83,6 +85,7 @@ export function useTradeApi() {
     controller.abort();
     controller = new AbortController();
     const { signal } = controller;
+    const pageOpts = { accountName: AppConfig().accountName, signal, fresh };
     try {
       error.value = null;
       rateLimitWait.value = null;
@@ -100,6 +103,7 @@ export function useTradeApi() {
         request,
         filters.trade.league,
         signal,
+        fresh,
       );
       if (_searchId !== searchId) {
         return;
@@ -113,7 +117,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(0, 10),
-                { accountName: AppConfig().accountName, signal },
+                pageOpts,
               ).then((results) => {
                 _fetchResults.push(...results);
               })
@@ -123,7 +127,7 @@ export function useTradeApi() {
             ? requestResults(
                 _searchResult.id,
                 _searchResult.result.slice(10, 20),
-                { accountName: AppConfig().accountName, signal },
+                pageOpts,
               ).then(async (results) => {
                 await r1.then(() => {
                   _fetchResults.push(...results);
@@ -149,7 +153,7 @@ export function useTradeApi() {
           await requestResults(
             _searchResult.id,
             _searchResult.result.slice(fetched, fetched + 10),
-            { accountName: AppConfig().accountName, signal },
+            pageOpts,
           ).then((results) => {
             _fetchResults.push(...results);
           });
@@ -192,6 +196,16 @@ export function useTradeApi() {
     }
   }
 
+  /** The search and its first listings, as one "Check price" of a saved search loads them. */
+  function firstPage() {
+    return loaded.value > 0
+      ? {
+          search: searchResult.value!,
+          results: fetchResults.value.slice(0, PAGE_SIZE),
+        }
+      : null;
+  }
+
   return {
     error,
     rateLimitWait,
@@ -202,6 +216,7 @@ export function useTradeApi() {
     loadingMore,
     moreError,
     searchedStats,
+    firstPage,
     search,
     showMore,
   };

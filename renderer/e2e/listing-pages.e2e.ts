@@ -73,3 +73,35 @@ test("the results say how to see a listing's stats", async ({ page, host }) => {
 
   await expect(page.getByText("Hold Shift: item details")).toBeVisible();
 });
+
+test("Search again asks the trade site for the listings of now", async ({
+  page,
+  host,
+}) => {
+  // these limits allow the second search at once
+  const headers = {
+    "x-rate-limit-rules": "Ip",
+    "x-rate-limit-ip": "100:60:60",
+    "x-rate-limit-ip-state": "1:60:0",
+  };
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      headers,
+      json: { id: "q", result: host.listings.map(({ id }) => id), total: 1 },
+    }),
+  );
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) =>
+    route.fulfill({ headers, json: { result: host.listings } }),
+  );
+  host.listings = [listing("old", 7, "exalted")];
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("7 exalted")).toBeVisible();
+
+  // the same listing, now cheaper
+  host.listings = [listing("old", 3, "exalted")];
+  await page.getByRole("button", { name: "Search again" }).click();
+
+  await expect(page.getByText("3 exalted")).toBeVisible();
+  await expect(page.getByText("7 exalted")).toHaveCount(0);
+});

@@ -539,7 +539,8 @@ ADDS 26(24 31) TO 43(27.52) PHYSICAL DAMAGE
 +33° TO FIRE RESISTANCE
 +8°% TO COLD RESISTANCE
 +149e TO LIGHTNING RESISTANCE
-+340 TO CHAOS RESISTANCE
++3496 TO CHAOS RESISTANCE
+120 INCREASED MANA REGENERATION RATE
 +13(13-16) TO DEXTERITY`);
 
     expect(stats).toEqual([
@@ -549,6 +550,7 @@ ADDS 26(24 31) TO 43(27.52) PHYSICAL DAMAGE
       ["#% to Cold Resistance", 8],
       ["#% to Lightning Resistance", 14],
       ["#% to Chaos Resistance", 34],
+      ["#% increased Mana Regeneration Rate", 120],
       ["# to Dexterity", 13],
     ]);
   });
@@ -634,6 +636,14 @@ SAPPHIRE RING
 
     expect(item.rarity).toBe(ItemRarity.Unique);
     expect(item.info.refName).toBe("Arvil's Wheel");
+  });
+
+  it("takes a misread base type for the longer name, not for the magic item inside it", () => {
+    const { item } = read(`OBLIVION TURN
+RUBY RNG
++23 TO MAXIMUM LIFE`);
+
+    expect(item.info.refName).toBe("Ruby Ring");
   });
 
   it("does not take chat lines below a name for an item", () => {

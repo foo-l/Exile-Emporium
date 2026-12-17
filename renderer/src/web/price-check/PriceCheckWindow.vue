@@ -268,9 +268,9 @@ import {
   formatOcrText,
   ItemCategory,
   ItemRarity,
+  missingModifiers,
   parseClipboard,
   ParsedItem,
-  unreadModifiers,
 } from "@/parser";
 import RelatedItems from "./related-items/RelatedItems.vue";
 import RateLimiterState from "./trade/RateLimiterState.vue";
@@ -523,7 +523,7 @@ export default defineComponent({
       // the rarity is the user's choice once an item was found
       const found = ocrItemFound.value
         ? undefined
-        : findItemInOcrText(ocrDraft.value);
+        : findItemInOcrText(ocrDraft.value, { whole: true });
       if (found) {
         ocrItemFound.value = true;
         ocrItemRarity.value = found.rarity;
@@ -537,12 +537,12 @@ export default defineComponent({
       const { rarity, isUnidentified } = item.value.value;
       // currency and the like have no modifiers
       if (!rarity || !ocrItemRarity.value || isUnidentified) return null;
-      const { read, unread } = unreadModifiers(
+      const missing = missingModifiers(
         ocrReviewText.value,
         ocrItemRarity.value,
       );
-      if (!read) return t("app.ocr_no_modifiers");
-      return unread ? t("app.ocr_unread_lines", [unread]) : null;
+      if (missing === "all") return t("app.ocr_no_modifiers");
+      return missing ? t("app.ocr_unread_lines", [missing]) : null;
     });
 
     function handleOcrDraft() {

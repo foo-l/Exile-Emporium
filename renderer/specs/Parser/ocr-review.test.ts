@@ -4,8 +4,8 @@ import {
   findItemInOcrText,
   formatOcrText,
   ItemRarity,
+  missingModifiers,
   parseClipboard,
-  unreadModifiers,
 } from "@/parser";
 import { setupTests } from "@specs/vitest.setup";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -149,26 +149,66 @@ describe("numbers", () => {
   });
 });
 
-describe("unreadModifiers", () => {
-  it("counts the modifiers that were read and the lines that were not", () => {
-    expect(unreadModifiers(RING, ItemRarity.Rare)).toEqual({
-      read: 2,
-      unread: 1,
-    });
+describe("a text the user typed or pasted", () => {
+  it("keeps the name of a magic item, also when its base type is misspelt", () => {
+    const text = "Shining Ruby Rnig of the Whale\nRing\n+23 to maximum Life";
+
+    expect(format(text, ItemRarity.Magic)).toContain(
+      "[Name]\nShining Ruby Rnig of the Whale\n",
+    );
+  });
+
+  it("keeps the line above a normal item", () => {
+    expect(format("Some other text\nRuby Ring", ItemRarity.Normal)).toBe(
+      "[Name]\nRuby Ring\n\n[Not recognized]\nSome other text",
+    );
+  });
+
+  it("reads an item copied from the game", () => {
+    const copied =
+      "Item Class: Rings\nRarity: Rare\nRune Loop\nPrismatic Ring\n--------\nItem Level: 80\n--------\n+23 to maximum Life";
+
+    expect(format(copied, ItemRarity.Rare)).toBe(
+      "[Name]\nRune Loop\n\n[Base type]\nPrismatic Ring\n\n[Properties]\nItem Level: 80\n\n[Modifiers]\n+23 to maximum Life",
+    );
+  });
+
+  it("keeps every line below the name", () => {
+    const junk = ["FIRST XQ 1", "SECOND XQ 2", "THIRD XQ 3", "Q 4", "FIFTH 5"];
+    const found = findItemInOcrText([RING, ...junk].join("\n"), {
+      whole: true,
+    })!;
+
+    expect(found.text.split("\n")).toEqual(expect.arrayContaining(junk));
+  });
+});
+
+describe("missingModifiers", () => {
+  it("counts the lines between and below the modifiers that were not read", () => {
+    expect(missingModifiers(RING, ItemRarity.Rare)).toBe(1);
+    expect(missingModifiers(`${RING}\nQXZ 7 WKJ`, ItemRarity.Rare)).toBe(2);
   });
 
   it("does not count the text below the modifiers, where the first line has no number", () => {
     const text = `${RING.replace(/MAQIC.*\n/, "")}\nPlace into an allocated socket\nTrade: WTS Orb 5 ex`;
 
-    expect(unreadModifiers(text, ItemRarity.Rare)).toEqual({
-      read: 2,
-      unread: 0,
-    });
+    expect(missingModifiers(text, ItemRarity.Rare)).toBe(0);
   });
 
   it("finds that no modifier was read", () => {
+    const ring = "OBLIVION TURN\nRUBY RING\nRING";
+
+    expect(missingModifiers(ring, ItemRarity.Rare)).toBe("all");
+  });
+
+  it.each([
+    ["a normal item that was read", "ARMOUR: 30\nREQUIRES: LEVEL 5", 0],
+    ["one with help text", "ARMOUR: 30\nYou cannot use this item", 0],
+    ["one with nothing below its name", "", "all"],
+    ["one with lines like modifiers", "REQUIRES: LEVEL 5\nQXZ 7 WKJ", "all"],
+  ])("tells %s from one whose modifiers were lost", (_, body, missing) => {
     expect(
-      unreadModifiers("OBLIVION TURN\nRUBY RING\nRING", ItemRarity.Rare),
-    ).toEqual({ read: 0, unread: 0 });
+      missingModifiers(`SOLDIER CUIRASS\n${body}`, ItemRarity.Normal),
+    ).toBe(missing);
   });
 });

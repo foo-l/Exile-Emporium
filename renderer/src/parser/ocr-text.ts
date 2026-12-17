@@ -64,10 +64,10 @@ const MISREAD_NUMBER =
 const MISREAD_DIGITS = /(?<!\S)(?=\S*\d)[\dOolISB]+(?!\S)/g;
 // The percent sign after a value: "+3196" or "+319e" for "+31%".
 const MISREAD_PERCENT = /(?<=[\d)])9[6eos](?!\d)/g;
-// The same read as a part of the value, when the modifier has a percent sign
-// and the line has none: "+340 to Fire Resistance". Rolls rarely have three
-// digits; a value of two is kept, as the sign can also be missing.
-const PERCENT_AS_DIGIT = /(?<=^[+-]?\d{2,})(?:9\d|[09])$/;
+// The same read as digits only, when the modifier has a percent sign and the
+// line has none: "+3196 to Fire Resistance". One digit more, as in "+340", can
+// also be a value whose sign is missing, so it stays.
+const PERCENT_AS_DIGITS = /(?<=^[+-]?\d{2,})9\d$/;
 // Its first ring read as a degree sign, which the game never writes: "24°o".
 const DEGREE_AS_PERCENT = /(?<=[\d)])\s?°[^\s\d(]?0?(?=\s|$)/g;
 const LETTER_AS_DIGIT: Record<string, string> = {
@@ -142,17 +142,22 @@ export interface BodyLine {
 
 /**
  * Finds the item tooltip in text recognized from a screenshot of the whole
- * game window, where it is surrounded by unrelated interface text.
+ * game window, where it is surrounded by unrelated interface text. With
+ * `whole`, for a text the user typed, every line below the name is kept.
  */
-export function findItemInOcrText(ocrText: string): OcrItemDraft | undefined {
+export function findItemInOcrText(
+  ocrText: string,
+  { whole = false } = {},
+): OcrItemDraft | undefined {
   // "힘 +149", the strength modifier in Korean, has no word of two characters
   const lines = toLines(ocrText).filter(
-    (line) => HAS_WORD.test(line) || statCaseIndex().has(statKey(line)),
+    (line) =>
+      whole || HAS_WORD.test(line) || statCaseIndex().has(statKey(line)),
   );
   // a name with misread letters counts only when no name was read exactly
   const best =
-    bestCandidate(lines, (name, names) => names.get(name)) ??
-    bestCandidate(lines, nearest);
+    bestCandidate(lines, (name, names) => names.get(name), whole) ??
+    bestCandidate(lines, nearest, whole);
   if (!best) return undefined;
 
   return {
@@ -168,7 +173,7 @@ type NameLookup = (
   names: Map<string, string>,
 ) => string | undefined;
 
-function bestCandidate(lines: string[], lookup: NameLookup) {
+function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
   let best:
     { header: Header; body: BodyLine[]; recognized: number } | undefined;
   for (const header of findHeaders(lines, lookup)) {
@@ -206,7 +211,7 @@ function bestCandidate(lines: string[], lookup: NameLookup) {
         header.start > best.header.start)
     ) {
       const kept = recognized ? end + KEPT_TRAILING_LINES : 0;
-      best = { header, body: body.slice(0, kept), recognized };
+      best = { header, body: whole ? body : body.slice(0, kept), recognized };
     }
   }
   return best;
@@ -216,6 +221,8 @@ function bestCandidate(lines: string[], lookup: NameLookup) {
 export interface ItemLines {
   /** Undefined when the text does not start with a known item. */
   header?: string[];
+  /** A line above the name that is not a part of the item. */
+  above: string[];
   body: BodyLine[];
 }
 
@@ -228,6 +235,7 @@ export function readItemLines(
   const header = knownHeader(lines, rarity);
   return {
     header: header?.lines,
+    above: header?.above ?? [],
     body: classifyBody(lines.slice(header?.length ?? 0)),
   };
 }
@@ -236,7 +244,7 @@ export function readItemLines(
 function knownHeader(
   lines: string[],
   rarity: ItemRarity | undefined,
-): { lines: string[]; length: number } | undefined {
+): { lines: string[]; length: number; above?: string[] } | undefined {
   const bases = nameIndex(ITEM_NS_NAMES);
   const known = (line: string | undefined, names: Map<string, string>) =>
     line === undefined
@@ -258,9 +266,11 @@ function knownHeader(
     // the name is missing: the search needs the base type only
     return first ? { lines: [first, first], length: 1 } : undefined;
   }
-  // a line of other text above a normal item was taken for a rare name
-  if (second && !first && !isClassLine(second, lines[0], bases)) {
-    return { lines: [second], length: 2 };
+  // a line of other text above a normal item was taken for a rare name; the
+  // first line of a magic item is its own name, with words the data lacks
+  const isOther = second && !first && !isClassLine(second, lines[0], bases);
+  if (isOther && rarity !== ItemRarity.Magic) {
+    return { lines: [second], length: 2, above: [lines[0]] };
   }
   if (first) return { lines: [first], length: 1 };
   return lines.length ? { lines: [lines[0]], length: 1 } : undefined;
@@ -332,7 +342,15 @@ function toLines(text: string): string[] {
         .replace(DEGREE_AS_PERCENT, "%")
         .replace(SPLIT_RANGE, (_, a, b, c, d) => `(${a ?? c}-${b ?? d})`),
     )
-    .filter((line) => line && !HEADING.test(line));
+    .filter(
+      (line) =>
+        line &&
+        line !== SECTION_SEPARATOR &&
+        !HEADING.test(line) &&
+        // of a copied item, pasted into the review
+        !line.startsWith(_$.ITEM_CLASS.trim()) &&
+        !line.startsWith(_$.RARITY.trim()),
+    );
 }
 
 const nameIndexes = new WeakMap<() => Iterable<string>, Map<string, string>>();
@@ -498,10 +516,12 @@ function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
     }
     const words = line.split(" ");
     const keys = words.map(fold);
+    // "RUBY RNG" is a misread "Ruby Ring", not a magic "Ruby"
+    const whole = nearest(fold(withoutMarks(line)), bases) ?? "";
     for (let length = words.length - 1; length > 0; length -= 1) {
       for (let start = 0; start + length <= words.length; start += 1) {
         const base = lookup(keys.slice(start, start + length).join(""), bases);
-        if (!base || !hasRarity(base)) continue;
+        if (!base || !hasRarity(base) || whole.startsWith(`${base} `)) continue;
         const name = [
           ...words.slice(0, start),
           base,
@@ -771,7 +791,7 @@ function restoreStatCase(
           const isPercent = parts[i + 1].startsWith("%");
           const value =
             isPercent && !read[i + 1].startsWith("%")
-              ? read[i].replace(PERCENT_AS_DIGIT, "")
+              ? read[i].replace(PERCENT_AS_DIGITS, "")
               : read[i];
           return part === LITERAL_MINUS
             ? value

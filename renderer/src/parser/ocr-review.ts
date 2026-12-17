@@ -20,7 +20,7 @@ export function formatOcrText(
   rarity: ItemRarity | undefined,
   headings: OcrHeadings,
 ): string {
-  const { header, body } = readItemLines(text, rarity);
+  const { header, above, body } = readItemLines(text, rarity);
   const hasBase = rarity === ItemRarity.Rare || rarity === ItemRarity.Unique;
   const [name = "", base = ""] = header ?? [];
   const lastProperty = header
@@ -44,7 +44,10 @@ export function formatOcrText(
     ],
     [
       headings.unread,
-      textOf((line, i) => !line.recognized && !isProperty(line, i)),
+      [
+        ...above,
+        ...textOf((line, i) => !line.recognized && !isProperty(line, i)),
+      ],
     ],
   ];
   return sections
@@ -54,20 +57,33 @@ export function formatOcrText(
 }
 
 /**
- * How many modifiers were read, and how many lines look like one that was not:
- * they stand between modifiers, or follow the last one and hold a number. The
- * first line without a number ends them: below it come help and other texts.
+ * What a read item lacks: "all" when no modifier was read, or the number of
+ * lines that look like a modifier and were not recognized. Those stand between
+ * modifiers, or follow the last known line and hold a number; the first line
+ * without a number ends them, as below it come help and other texts.
  */
-export function unreadModifiers(
+export function missingModifiers(
   text: string,
   rarity: ItemRarity | undefined,
-): { read: number; unread: number } {
+): "all" | number {
   const { body } = readItemLines(text, rarity);
-  const below = lastModifier(body) + 1;
+  const lastRead = lastModifier(body);
+  const lastKnown = Math.max(
+    lastRead,
+    // requirements can be misread, and are known all the same
+    body
+      .map((line) => line.recognized || line.section === "ignored")
+      .lastIndexOf(true),
+  );
+  const below = (lastRead === -1 ? lastKnown : lastRead) + 1;
   const end = body.findIndex((line, i) => i >= below && !/\d/.test(line.text));
-  const modifiers = body
-    .slice(0, end === -1 ? body.length : end)
-    .filter((line) => line.section === "modifiers");
-  const read = modifiers.filter((line) => line.recognized).length;
-  return { read, unread: modifiers.length - read };
+  const until = end === -1 ? body.length : end;
+  if (lastRead === -1) {
+    // a normal item has no modifiers: its other lines show that it was read
+    const isWhole = lastKnown !== -1 && until === below;
+    return rarity === ItemRarity.Normal && isWhole ? 0 : "all";
+  }
+  return body
+    .slice(0, until)
+    .filter((line) => line.section === "modifiers" && !line.recognized).length;
 }

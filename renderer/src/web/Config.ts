@@ -16,6 +16,8 @@ import type { XpWidget } from "./leveling/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
+import { validSavedSearches } from "./saved-searches/saved-search";
+import type { SavedSearchesWidget } from "./saved-searches/widget";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -232,7 +234,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 47,
+  configVersion: 48,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -885,8 +887,26 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 47;
   }
+
+  if (config.configVersion < 48) {
+    // the saved searches widget, hidden until it is shown from the menu
+    if (!config.widgets.some((w) => w.wmType === "saved-searches")) {
+      config.widgets.push({
+        ...defaultConfig().widgets.find((w) => w.wmType === "saved-searches")!,
+        wmId: Math.max(0, ...config.widgets.map((_) => _.wmId)) + 1,
+      });
+    }
+
+    config.configVersion = 48;
+  }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
+  for (const widget of config.widgets) {
+    if (widget.wmType === "saved-searches") {
+      const saved = widget as SavedSearchesWidget;
+      saved.searches = validSavedSearches(saved.searches);
+    }
+  }
   /* eslint-enable */
 
   return config as unknown as Config;

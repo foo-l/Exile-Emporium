@@ -181,6 +181,33 @@ describe("import", () => {
     ).toBe("/mine/library");
   });
 
+  it("neither exports nor imports saved searches: the ones of this computer stay", () => {
+    const search = (name: string) => ({
+      time: 1,
+      league: "Standard",
+      request: { query: { name } },
+      name,
+      stats: [],
+      checks: [],
+    });
+    const current = defaultConfig();
+    (
+      current.widgets.find((w) => w.wmType === "saved-searches") as Json
+    ).searches = [search("SEARCH-MARKER")];
+    expect(text.configToText(current)).not.toContain("SEARCH-MARKER");
+
+    const result = text.configFromText(
+      textOf((saved) => {
+        widgetOf(saved, "saved-searches").searches = [search("Theirs")];
+      }),
+      current,
+    );
+    expect(
+      (result.widgets.find((w) => w.wmType === "saved-searches") as Json)
+        .searches,
+    ).toEqual([search("SEARCH-MARKER")]);
+  });
+
   it("upgrades a text from an older version like the config file", () => {
     const input = textOf((saved) => {
       saved.configVersion = 43;

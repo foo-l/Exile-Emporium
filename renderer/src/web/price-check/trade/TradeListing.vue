@@ -8,6 +8,13 @@
       </div>
       <online-filter :filters="filters" api="trade" :loading="!list" />
       <div class="flex-1"></div>
+      <save-search-button
+        v-if="list"
+        class="mr-1 shrink-0"
+        :filters="filters"
+        :stats="stats"
+        :item="item"
+      />
       <trade-links v-if="list" class="shrink-0" :get-link="makeTradeLink" />
     </div>
 
@@ -181,6 +188,7 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
+import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
@@ -206,6 +214,7 @@ export default defineComponent({
     OnlineFilter,
     RateLimitWaitBox,
     TradeLinks,
+    SaveSearchButton,
     TradeItem,
     UiErrorBox,
     TradeSiteErrorText,

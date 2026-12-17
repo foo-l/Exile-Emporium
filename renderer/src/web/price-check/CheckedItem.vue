@@ -37,6 +37,12 @@
         </button>
       </div>
       <div class="flex flex-row gap-1">
+        <save-search-button
+          v-if="tradeAPI === 'trade'"
+          :filters="itemFilters"
+          :stats="itemStats"
+          :item="item"
+        />
         <trade-links v-if="tradeAPI === 'trade'" :get-link="makeTradeLink" />
       </div>
     </div>
@@ -81,6 +87,7 @@ import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
 import TradeBulk from "./trade/TradeBulk.vue";
 import TradeLinks from "./trade/TradeLinks.vue";
+import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
 import { apiToSatisfySearch, getTradeEndpoint } from "./trade/common";
 import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
@@ -113,6 +120,7 @@ export default defineComponent({
     TradeListing,
     TradeBulk,
     TradeLinks,
+    SaveSearchButton,
     PriceTrend,
     FiltersBlock,
     FilterName,

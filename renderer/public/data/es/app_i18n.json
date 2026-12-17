@@ -566,6 +566,22 @@
     "updated": "Actualizado {0}",
     "loading": "Cargando precios…"
   },
+  "saved_searches": {
+    "name": "Búsquedas guardadas",
+    "empty": "Aún no hay nada guardado. Marca una búsqueda con la estrella en la comprobación de precio para guardarla aquí.",
+    "check": "Comprobar precio",
+    "checking": "Comprobando…",
+    "remove": "Quitar",
+    "not_checked": "Sin comprobar",
+    "typical": "Precio habitual {0}",
+    "cheapest": "Más barato {0}",
+    "no_listings": "Ningún anuncio coincide",
+    "matched": "{0} coincidencias, {1}",
+    "unchanged": "Sin cambios",
+    "save": "Guardar búsqueda",
+    "unsave": "Guardada: haz clic para quitarla",
+    "full": "Hay {0} búsquedas guardadas. Quita primero una en Búsquedas guardadas."
+  },
   "leveling": {
     "name": "Nivelación",
     "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",

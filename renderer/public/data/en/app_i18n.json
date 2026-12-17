@@ -661,6 +661,22 @@
     "updated": "Updated {0}",
     "loading": "Loading prices…"
   },
+  "saved_searches": {
+    "name": "Saved searches",
+    "empty": "Nothing saved yet. Star a search in the price check to keep it here.",
+    "check": "Check price",
+    "checking": "Checking…",
+    "remove": "Remove",
+    "not_checked": "Not checked yet",
+    "typical": "Typical price {0}",
+    "cheapest": "Cheapest {0}",
+    "no_listings": "No listings match",
+    "matched": "{0} matched, {1}",
+    "unchanged": "Unchanged",
+    "save": "Save search",
+    "unsave": "Saved: click to remove",
+    "full": "{0} searches are saved. Remove one in Saved searches first."
+  },
   "leveling": {
     "name": "Leveling",
     "enable_read_client_logs": "Leveling widgets require allowing reading of client logs",

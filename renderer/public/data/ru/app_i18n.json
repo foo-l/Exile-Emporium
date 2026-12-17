@@ -237,7 +237,10 @@
     "weapon_flail": "Кистень",
     "armour_buckler": "Баклер",
     "map_tablet": "Плитка",
-    "weapon_talisman": "Талисман"
+    "weapon_talisman": "Талисман",
+    "armour_towershield": "Щит",
+    "armour_crestshield": "Щит",
+    "armour_targe": "Щит"
   },
   "filters": {
     "selected_some": "Св-ва: {0} из {1}",
@@ -272,6 +275,7 @@
     "hide_for_map": "Большинство свойств карты не влияют на цену",
     "hide_revives": "Отмечайте, только если не 0 и вы не собираетесь улучшать предмет",
     "hide_total_all_res": "Мало добавляет к общему сопротивлению, если ролл не высокий",
+    "hide_not_cannon": "Это не Тератновская пушка",
     "tag_crafted": "мастер",
     "tag_fractured": "расколотый",
     "tag_scourge": "преображен",
@@ -298,6 +302,7 @@
     "tag_desecrated": "Очернённый",
     "tag_skill": "умение",
     "tag_mutated": "мутировано",
+    "tag_not": "Не",
     "grade": "Грейд {0}"
   },
   "online_filter": {
@@ -597,7 +602,8 @@
     "core_currency": "Основная базовая валюта:",
     "show_volume": "Показывать объём обмена валют в час:",
     "warn_advanced": "Расширенные настройки",
-    "saved_augments": "Сохранённые усилители, X — удалить"
+    "saved_augments": "Сохранённые усилители, X — удалить",
+    "show_item_check_links": "Показывать ссылки проверки предмета"
   },
   "poe2_new": {
     "beta_warning": "Функционал для PoE2 находится в стадии бета тестирования и не всегда работает так, как задумано.",

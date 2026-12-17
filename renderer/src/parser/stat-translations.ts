@@ -427,7 +427,7 @@ function findAndResolveTranslation(
   return undefined;
 }
 
-function _resolveTranslation(
+export function _resolveTranslation(
   statGroup: StatGroup,
   params: FindResolveParams,
 ): Stat | undefined {

@@ -6,6 +6,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- The buttons of the item check (wiki, poedb, filter, Craft of Exile) stand under a price check too; **Settings > Price check > Show Item Check links** hides them (#282)
+- A waystone with eight modifiers is searched by that number (#282)
 - A price check of a screen read says when no modifier was read, or how many lines were not, with a button to check the text. The search still runs (#281)
 - The text read from the screen opens with a heading above each part, and **Fix text** corrects common misreadings in it (#281)
 - The currency of a search is one click: three icons beside "Matched" search only the listings in Exalted, Chaos or Divine Orbs, and a second click searches any currency. Hover a price, or a currency button of the bulk listings, for its worth in the other currencies (#277)
@@ -18,6 +20,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- Upstream's game data of 2026-12-16 (#282)
+- Tower shields, crest shields and targes are searched each in their own category, and crossbow searches leave out the Trarthan Cannon (#282)
 - The screen read takes less work: about 0.4 s instead of 0.7 s of processor time on real captures, because only the area of the item is read (#281)
 - The interface is translated whole in the nine languages other than English; about 1,000 texts were shown in English before. No native speaker has checked them: corrections are welcome as an issue (#274)
 - The screen read starts sooner and blocks the app less: the picture of the game window is no longer packed into a PNG first (about 0.35 s of work at 1920x1080 and 1.5 s at 4K, measured on one Mac) (#272)
@@ -27,6 +31,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- Waystones are recognized again: game version 1.0.101 starts their text with the monster level (#282)
 - The screen read finds small tooltips and is no longer misled by chat and lists beside them (#281)
 - Items in Japanese, Chinese, Korean and Thai are read from the screen far more often, and modifiers with misread letters, lost accents or extra spaces are recognized in every language (#281)
 - **Max. price** keeps its worth when you change the currency; before, "up to 20 divine" turned into "up to 20 exalted" (#277)

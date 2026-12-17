@@ -122,6 +122,7 @@ describe("parsed items", () => {
     ]);
     expect(baseItem.stats.map((f) => [f.tag, f.disabled])).toEqual([
       [FilterTag.Fractured, false],
+      ...Array(5).fill([FilterTag.Explicit, true]),
     ]);
   });
 

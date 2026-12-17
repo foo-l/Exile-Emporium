@@ -52,7 +52,7 @@ describe("default rarity filter", () => {
       ItemCategory.Bow,
       true,
       "magic",
-      true,
+      false,
     ],
     [
       "normal bow",

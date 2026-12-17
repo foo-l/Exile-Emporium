@@ -95,14 +95,16 @@ function withoutClipboardOptions(config: Saved): Saved {
   };
 }
 
-/** `widgets`, the price check one with the choices step 47 adds, and after them the currency rates widget of step 45 and the saved searches widget of step 48. */
+/** `widgets`, the price check one with the fields steps 47 and 49 add, and after them the currency rates widget of step 45 and the saved searches widget of step 48. */
 async function withRates(widgets: Saved[]): Promise<Saved[]> {
   const added = (type: string) =>
     defaults().then((d) => d.widgets.find((w) => w.wmType === type)!);
   const lastId = Math.max(...widgets.map((w) => w.wmId));
   return [
     ...widgets.map((w) =>
-      w.wmType === "price-check" ? { ...w, statRollChoices: {} } : w,
+      w.wmType === "price-check"
+        ? { ...w, statRollChoices: {}, showItemCheck: true }
+        : w,
     ),
     { ...(await added("currency-rates")), wmId: lastId + 1 },
     { ...(await added("saved-searches")), wmId: lastId + 2 },
@@ -181,7 +183,7 @@ describe("loading config.json", () => {
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {
       ...withoutClipboardOptions(forkV41),
-      configVersion: 48,
+      configVersion: 49,
       chatKey: "Enter",
       priceCheckHistory: null,
       futureFlag: 7,
@@ -255,7 +257,7 @@ describe("upgrading a saved config", () => {
         .entries.map((entry) => entry.text)
         .slice(2),
     ).toEqual(['"Ignited Ground"', '"Burning Ground|Chilled Ground"']);
-    expect(upgraded.configVersion).toBe(48);
+    expect(upgraded.configVersion).toBe(49);
   });
 
   it("v44 gains the currency rates widget once and keeps one the user already has", async () => {
@@ -270,7 +272,7 @@ describe("upgrading a saved config", () => {
     const upgraded = (await upgrade(saved)) as unknown as typeof saved;
     const rates = upgraded.widgets.filter((w) => w.wmType === "currency-rates");
     expect(rates).toEqual([{ ...added, wmId: expect.any(Number) }]);
-    expect(upgraded.configVersion).toBe(48);
+    expect(upgraded.configVersion).toBe(49);
 
     const own = { ...rates[0], anchor: { ...rates[0].anchor!, x: 7 } };
     const kept = {
@@ -290,7 +292,7 @@ describe("upgrading a saved config", () => {
 
     const upgraded = await upgrade(saved);
     expect(upgraded.priceCheckHistory).toBeNull();
-    expect(upgraded.configVersion).toBe(48);
+    expect(upgraded.configVersion).toBe(49);
   });
 
   it("v46 gets an empty statRollChoices", async () => {
@@ -306,7 +308,7 @@ describe("upgrading a saved config", () => {
       upgraded.widgets.find((w: Saved) => w.wmType === "price-check")
         ?.statRollChoices,
     ).toEqual({});
-    expect(upgraded.configVersion).toBe(48);
+    expect(upgraded.configVersion).toBe(49);
   });
 
   it("remembered stat values are kept, at 47 and by the step from 46", async () => {
@@ -358,7 +360,24 @@ describe("upgrading a saved config", () => {
       wmWants: "hide",
       searches: [],
     });
-    expect(upgraded.configVersion).toBe(48);
+    expect(upgraded.configVersion).toBe(49);
+  });
+
+  it("v48 shows the item check buttons in the price check, unless turned off", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 48;
+    const priceCheck = saved.widgets.find(
+      (w: Saved) => w.wmType === "price-check",
+    )!;
+    delete priceCheck.showItemCheck;
+    expect(widget(await upgrade(saved), "price-check")).toMatchObject({
+      showItemCheck: true,
+    });
+
+    priceCheck.showItemCheck = false;
+    expect(widget(await upgrade(saved), "price-check")).toMatchObject({
+      showItemCheck: false,
+    });
   });
 
   it("damaged saved searches are dropped on load", async () => {
@@ -401,7 +420,7 @@ describe("upgrading a saved config", () => {
     const upgraded = withoutClipboardOptions(upstreamV35);
     expect(config).toEqual({
       ...upgraded,
-      configVersion: 48,
+      configVersion: 49,
       priceCheckHistory: null,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
@@ -478,7 +497,7 @@ describe("upgrading a saved config", () => {
   it("fork v41 keeps the user's copy mode, OCR choice and language, window title and FilterBlade key", async () => {
     expect(await upgrade(forkV41)).toEqual({
       ...withoutClipboardOptions(forkV41),
-      configVersion: 48,
+      configVersion: 49,
       priceCheckHistory: null,
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
@@ -487,7 +506,7 @@ describe("upgrading a saved config", () => {
 
   // One clipboard read per press: restoring the clipboard read it a second time.
   it.each([
-    [true, 48, 150],
+    [true, 49, 150],
     [false, 300, 300],
     [true, undefined, 150],
   ])(
@@ -580,7 +599,7 @@ describe("upgrading an old config", () => {
     const config = await upgrade(v22);
     const { TipsFrequency } = await import("@/web/Config");
     expect(config).toMatchObject({
-      configVersion: 48,
+      configVersion: 49,
       priceCheckHistory: null,
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
@@ -632,7 +651,7 @@ describe("upgrading an old config", () => {
     expect(config.hideOverlayOnBlur).toBe(false);
   });
 
-  it("a config saved at any version from 16 to 36 upgrades to 48 with valid widgets and OCR off", async () => {
+  it("a config saved at any version from 16 to 36 upgrades to 49 with valid widgets and OCR off", async () => {
     const saved = fc.oneof(
       // 16 is the version of the first release, v0.0.1
       fc.record({
@@ -666,7 +685,7 @@ describe("upgrading an old config", () => {
             itemCopyMode: mode ?? undefined,
           });
           expectWidgetsValid(config);
-          expect(config.configVersion).toBe(48);
+          expect(config.configVersion).toBe(49);
           expect(config.screenOcrEnabled).toBe(false);
           expect(config.chatKey).toBe("Enter");
           expect(config.windowTitle).toBe(

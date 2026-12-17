@@ -23,6 +23,8 @@ There are up to six buttons:
 5. **Find in Stash** searches the open stash for the item's base type, or for the unique's name.
 6. **$** appears only when the item has a price note (its `Note:` line). It searches the open stash for that note, or for the note and the item name (see **Filter by** below).
 
+The wiki, poedb, filter and CoE buttons also stand under a price check, unless **Show Item Check links** is off in **Settings > Price check**.
+
 The stash searches type into the game's search box through the clipboard, so they replace what you had copied.
 
 ## Settings

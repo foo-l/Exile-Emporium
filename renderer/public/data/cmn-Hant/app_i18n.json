@@ -241,7 +241,10 @@
     "armour_buckler": "輕盾",
     "weapon_talisman": "魔符",
     "map_tablet": "碑牌",
-    "armour_focus": "法器2"
+    "armour_focus": "法器2",
+    "armour_towershield": "盾牌",
+    "armour_crestshield": "盾牌",
+    "armour_targe": "盾牌"
   },
   "filters": {
     "selected_some": "已選擇：{0}/{1}，屬性",
@@ -304,8 +307,10 @@
     "hide_not_max_level": "非滿級技能幾乎沒有價值",
     "hide_revives": "仅在数值不为 0，而且你不打算用崇高石时才选择吗？",
     "hide_total_all_res": "與總抗性相比價值不大，除非數值很高",
+    "hide_not_cannon": "這不是特拉特斯巨砲",
     "tag_skill": "技能",
     "tag_mutated": "污染的",
+    "tag_not": "排除",
     "fill_rune_iron": "镶嵌满鍛鐵符文"
   },
   "online_filter": {
@@ -602,6 +607,7 @@
     "show_volume": "顯示每小時通貨交換成交量：",
     "warn_advanced": "進階設置",
     "saved_augments": "已儲存的增幅物，按 X 移除",
+    "show_item_check_links": "顯示物品檢查連結",
     "default_all_selected": "預設勾選所有篩選",
     "default_base_item_on_magic": "魔法物品預設使用「基礎物品」篩選",
     "open_editor_above": "在上方開啟符文插槽選擇器"

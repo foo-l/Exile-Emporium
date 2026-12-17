@@ -239,7 +239,10 @@
     "weapon_flail": "Mangual",
     "armour_buckler": "Broquel",
     "weapon_talisman": "Talismán",
-    "map_tablet": "Tableta"
+    "map_tablet": "Tableta",
+    "armour_towershield": "Escudo",
+    "armour_crestshield": "Escudo",
+    "armour_targe": "Escudo"
   },
   "filters": {
     "selected_some": "{0} de {1} estadísticas",
@@ -297,11 +300,13 @@
     "hide_for_map": "La mayoría de los modificadores de mapa son inútiles",
     "hide_revives": "¿Seleccionar solo si no es 0 y no desea incrementarlo?",
     "hide_total_all_res": "Aporta poco frente a la resistencia total, salvo con una tirada alta",
+    "hide_not_cannon": "Esto no es un Cañón trarthano",
     "tag_eldritch": "misterioso",
     "tag_pseudo": "falsedad",
     "tag_sanctum": "Santuario",
     "tag_skill": "Habilidad",
     "tag_mutated": "Mutada",
+    "tag_not": "No",
     "fill_rune_iron": "Rellenar runas (hierro)",
     "grade": "Grado {0}",
     "hybrid_note": "El nivel puede ser incorrecto debido a la posibilidad de un mod híbrido"
@@ -609,7 +614,8 @@
     "core_currency": "Moneda base principal:",
     "show_volume": "Mostrar volumen de cambio de divisas por hora:",
     "warn_advanced": "Ajustes avanzados",
-    "saved_augments": "Mejoras guardadas, X para quitar"
+    "saved_augments": "Mejoras guardadas, X para quitar",
+    "show_item_check_links": "Mostrar los enlaces de la comprobación de objeto"
   },
   "poe2_new": {
     "beta_warning": "Esto está en BETA para POE2, las cosas no siempre funcionarán como se espera.",

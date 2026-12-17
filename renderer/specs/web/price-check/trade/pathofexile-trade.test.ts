@@ -4,6 +4,7 @@ import path from "path";
 import { init } from "@/assets/data";
 import { ItemCategory, parseClipboard } from "@/parser";
 import { createFilters } from "@/web/price-check/filters/create-item-filters";
+import { createPresets } from "@/web/price-check/filters/create-presets";
 import type {
   ItemFilters,
   StatFilter,
@@ -19,7 +20,7 @@ import {
   createTestItem,
   createTestStatFilter,
 } from "@specs/helper";
-import { RareItem } from "@specs/Parser/items";
+import { HighDamageRareItem, RareItem } from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
 
 function getFetchResult(idPrefix: string) {
@@ -309,6 +310,31 @@ describe("createTradeRequest", () => {
     expect(() => createTradeRequest(unknown, [], createTestItem())).toThrow(
       "Invalid category: Unknown",
     );
+  });
+});
+
+describe("crossbows", () => {
+  it("asks for crossbows that are not cannons, in every preset", async () => {
+    setupTests();
+    await init("en");
+    const item = parseClipboard(HighDamageRareItem.rawText)._unsafeUnwrap();
+    const { presets } = createPresets(item, createTestCreateOptions());
+
+    for (const { filters, stats } of presets) {
+      const groups = createTradeRequest(filters, stats, item).query.stats;
+      expect(groups.filter((group) => group.type === "not")).toEqual([
+        {
+          type: "not",
+          disabled: false,
+          filters: [
+            expect.objectContaining({
+              id: expect.stringMatching(/^implicit\.stat_\d+$/),
+              disabled: false,
+            }),
+          ],
+        },
+      ]);
+    }
   });
 });
 

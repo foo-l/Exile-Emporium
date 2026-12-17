@@ -241,7 +241,10 @@
     "weapon_flail": "Mangual",
     "armour_buckler": "Broquel",
     "map_tablet": "Tábua",
-    "weapon_talisman": "Talismã"
+    "weapon_talisman": "Talismã",
+    "armour_towershield": "Escudo",
+    "armour_crestshield": "Escudo",
+    "armour_targe": "Escudo"
   },
   "filters": {
     "selected_some": "{0} de {1} estatísticas",
@@ -278,6 +281,7 @@
     "hide_for_map": "A maioria dos modificadores de mapa não tem valor.",
     "hide_revives": "Selecione somente se for diferente de 0 e não quiser exaltá-lo?",
     "hide_total_all_res": "Acrescenta pouco perto da resistência total, a menos que a rolagem seja alta",
+    "hide_not_cannon": "Isto não é um Canhão Trarthano",
     "tag_implicit": "implícito",
     "tag_fractured": "trincado",
     "tag_crafted": "fabricado",
@@ -304,6 +308,7 @@
     "tag_sanctum": "Santuário",
     "tag_desecrated": "Profanado",
     "tag_mutated": "Mutado",
+    "tag_not": "Não",
     "tag_skill": "Habilidade",
     "fill_rune_iron": "Preencher Runas(Ferro)",
     "grade": "Grau {0}",
@@ -610,7 +615,8 @@
     "core_currency": "Moeda base principal:",
     "show_volume": "Mostrar o volume por hora da Troca de Moedas:",
     "warn_advanced": "Configurações avançadas",
-    "saved_augments": "Aprimoramentos salvos, X para remover"
+    "saved_augments": "Aprimoramentos salvos, X para remover",
+    "show_item_check_links": "Mostrar os links da verificação de item"
   },
   "poe2_new": {
     "beta_warning": "Isto está em BETA para o POE2, nem sempre as coisas funcionarão como esperado.",

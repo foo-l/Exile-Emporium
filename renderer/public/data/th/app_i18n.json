@@ -209,7 +209,10 @@
     "weapon_flail": "ตะบอง",
     "armour_buckler": "โล่เล็ก",
     "map_tablet": "แท็บเล็ต",
-    "weapon_talisman": "เครื่องรางศักดิ์สิทธิ์"
+    "weapon_talisman": "เครื่องรางศักดิ์สิทธิ์",
+    "armour_towershield": "โล่",
+    "armour_crestshield": "โล่",
+    "armour_targe": "โล่"
   },
   "filters": {
     "selected_some": "{0} จาก {1} ค่าสถานะ",
@@ -244,6 +247,7 @@
     "hide_for_map": "modifier ของแผนที่ส่วนใหญ่ไม่มีมูลค่า",
     "hide_revives": "เลือกเฉพาะถ้าไม่ใช่ 0 และไม่อยากใช้ exalt กับมัน?",
     "hide_total_all_res": "เพิ่มมูลค่าเพียงเล็กน้อยเมื่อเทียบกับค่าต้านทานรวม ยกเว้นค่าสูง",
+    "hide_not_cannon": "นี่ไม่ใช่ Trarthan Cannon",
     "tag_implicit": "implicit",
     "grade": "เกรด {0}",
     "hybrid_note": "เทียร์อาจไม่ถูกต้องเนื่องจากอาจเป็น hybrid mod",
@@ -258,6 +262,7 @@
     "tag_desecrated": "Desecrated",
     "tag_skill": "Skill",
     "tag_mutated": "Mutated",
+    "tag_not": "ไม่ใช่",
     "fill_rune_iron": "Fill Runes(Iron)",
     "tag_explicit_hunter": "Hunter",
     "tag_explicit_crusader": "Crusader",
@@ -617,7 +622,8 @@
     "core_currency": "สกุลเงินหลัก",
     "show_volume": "แสดงปริมาณการแลกเปลี่ยนสกุลเงินต่อชั่วโมง",
     "warn_advanced": "การตั้งค่าขั้นสูง",
-    "saved_augments": "Augment ที่บันทึกไว้ กด X เพื่อลบ"
+    "saved_augments": "Augment ที่บันทึกไว้ กด X เพื่อลบ",
+    "show_item_check_links": "แสดงลิงก์ตรวจสอบไอเทม"
   },
   "poe2_new": {
     "beta_warning": "ฟีเจอร์นี้อยู่ในช่วง BETA สำหรับ POE2 อาจทำงานไม่ตรงตามที่คาดเสมอไป",

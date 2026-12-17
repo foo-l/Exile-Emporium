@@ -330,6 +330,7 @@ export default defineComponent({
         listingType: "securable",
         savedAugments: {},
         statRollChoices: {},
+        showItemCheck: true,
       };
     },
   } satisfies WidgetSpec,

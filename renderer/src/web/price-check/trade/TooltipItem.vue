@@ -34,6 +34,16 @@
               :key="mod.text"
               class="flex items-center justify-between gap-1"
             >
+              <span
+                v-if="comparison.marks.size"
+                class="w-3 text-xs text-gray-500"
+              >
+                <i
+                  v-if="comparison.marks.has(mod)"
+                  class="fas fa-check"
+                  :title="t('trade_result.searched')"
+                />
+              </span>
               <span class="flex-grow text-center">
                 <span
                   :class="
@@ -47,6 +57,12 @@
                   v-if="mod.value"
                   :class="$style[`number-color-${mod.color}`]"
                   >{{ mod.value }}</span
+                >
+                <span
+                  v-if="diffOf(mod)"
+                  class="ml-1 font-sans text-xs"
+                  :class="diffOf(mod)!.class"
+                  >{{ diffOf(mod)!.text }}</span
                 >
               </span>
               <span
@@ -75,6 +91,19 @@
             />
           </template>
         </template>
+        <div
+          v-if="comparison.missing.length"
+          class="mt-1 border-t border-gray-700 px-1 pt-1 text-xs text-gray-500"
+        >
+          <div>{{ t("trade_result.not_on_listing") }}</div>
+          <div v-for="text in comparison.missing" :key="text">{{ text }}</div>
+        </div>
+      </div>
+      <div
+        v-if="result.fee != null"
+        class="border-t border-gray-700 px-1 py-1 font-sans text-xs text-gray-500"
+      >
+        {{ t("trade_result.fee_line", [formatGold(result.fee, locale)]) }}
       </div>
     </div>
   </div>
@@ -82,9 +111,15 @@
 
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
-import { PricingResult } from "./pathofexile-trade";
+import { DisplayItemLine, PricingResult } from "./pathofexile-trade";
 import { useI18n } from "vue-i18n";
 import UiDetailedItemImg from "@/web/ui/UiDetailedItemImg.vue";
+import {
+  compareListing,
+  formatGold,
+  LineMark,
+  SearchedStat,
+} from "./listing-comparison";
 
 const STRIP_PERCENT_MODS = new Set([
   "item.crit",
@@ -105,10 +140,28 @@ export default defineComponent({
       type: Object as PropType<PricingResult>,
       required: true,
     },
+    searched: {
+      type: Array as PropType<SearchedStat[]>,
+      default: () => [],
+    },
   },
   setup(props) {
     const item = props.result.displayItem;
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
+    // the tooltip mounts on hover only, so this runs for one listing at a time
+    const comparison =
+      item && props.searched.length
+        ? compareListing(props.searched, item)
+        : { marks: new Map<DisplayItemLine, LineMark>(), missing: [] };
+
+    function diffOf(line: DisplayItemLine) {
+      const delta = comparison.marks.get(line)?.delta;
+      if (delta === undefined) return undefined;
+      if (delta === 0) return { text: "=", class: "text-gray-500" };
+      return delta > 0
+        ? { text: `+${delta}`, class: "text-green-400" }
+        : { text: `-${-delta}`, class: "text-red-400" };
+    }
 
     function translateMod(key: string): string {
       const translated = t(key);
@@ -168,6 +221,10 @@ export default defineComponent({
 
     return {
       t,
+      locale,
+      formatGold,
+      comparison,
+      diffOf,
       translateMod,
       item,
       sections,

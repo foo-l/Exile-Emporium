@@ -28,6 +28,7 @@ import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
 import { parseAffixStrings } from "@/parser/Parser";
+import { listingStat, type ListingStat } from "./listing-comparison";
 import {
   CoreCurrency,
   displayRounding,
@@ -510,6 +511,7 @@ export interface FetchResultExtended {
 export interface DisplayItemLine {
   // text should include colon if required...
   text: string;
+  stat?: ListingStat;
   tier?: string;
   value?: string | number;
   color: TradeNumberColors;
@@ -536,6 +538,7 @@ export interface DisplayItem {
   implicitMods?: DisplayItemLine[];
   fracturedMods?: DisplayItemLine[];
   explicitMods?: DisplayItemLine[];
+  craftedMods?: DisplayItemLine[];
   mutatedMods?: DisplayItemLine[];
   desecratedMods?: DisplayItemLine[];
   pseudoMods?: DisplayItemLine[];
@@ -567,6 +570,7 @@ export interface PricingResult {
   isMine: boolean;
   hasNote: boolean;
   isInstantBuyout: boolean;
+  fee?: number;
   accountName: string;
   accountStatus: "offline" | "online" | "afk";
   ign: string;
@@ -1431,6 +1435,7 @@ export async function requestResults(
       hasNote: result.item.note != null,
       isMine: result.listing.account.name === opts.accountName,
       isInstantBuyout: result.listing.fee != null,
+      fee: result.listing.fee,
       ign: result.listing.account.lastCharacterName,
       accountName: result.listing.account.name,
       accountStatus: result.listing.account.online
@@ -1685,14 +1690,20 @@ function parseModBlock(
   if (typeof translated[0] === "string") {
     return (translated as string[]).map((s, index) => {
       const tier = getTier(index, mods, hashes);
-      return { text: parseAffixStrings(s), color, tier };
+      const text = parseAffixStrings(s);
+      // the hashes line up with the lines only when both lists are equally long
+      const hash =
+        hashes?.length === translated.length ? hashes[index]?.[0] : undefined;
+      return { text, color, tier, stat: listingStat(hash, text) };
     });
   }
   return (translated as FetchResultMod[]).map((s) => {
+    const text = parseAffixStrings(s.description);
     return {
-      text: parseAffixStrings(s.description),
+      text,
       color,
       tier: getTierV2(s.mods),
+      stat: listingStat(s.hash, text),
     };
   });
 }

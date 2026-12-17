@@ -109,7 +109,7 @@
   </tr>
   <div ref="content">
     <!-- isHovered is mostly used here to prevent tooltip from rendering on initial load, tooltip is kinda expensive to mount -->
-    <tooltip-item :result="result" v-if="isHovered" />
+    <tooltip-item :result="result" :searched="searched" v-if="isHovered" />
   </div>
 </template>
 
@@ -125,7 +125,9 @@ import {
 import { PricingResult } from "./pathofexile-trade";
 import { ParsedItem } from "@/parser/ParsedItem";
 import { FilterNumeric } from "../filters/interfaces";
+import { useI18n } from "vue-i18n";
 import { useI18nNs } from "@/web/i18n";
+import { formatGold, SearchedStat } from "./listing-comparison";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import tippy, { Instance } from "tippy.js";
 import "tippy.js/dist/tippy.css";
@@ -166,6 +168,10 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    searched: {
+      type: Array as PropType<SearchedStat[]>,
+      default: () => [],
+    },
   },
 
   setup(props) {
@@ -175,13 +181,16 @@ export default defineComponent({
     const target = ref<HTMLElement>(null!);
     const content = ref<HTMLElement>(null!);
     const { t } = useI18nNs("trade_result");
-    const statusTitle = computed(() =>
-      t(
-        props.result.isInstantBuyout
-          ? ":instant_buyout"
-          : `:status_${props.result.accountStatus}`,
-      ),
-    );
+    const { locale } = useI18n();
+    const statusTitle = computed(() => {
+      const { fee, isInstantBuyout, accountStatus } = props.result;
+      if (fee != null) {
+        return t(":instant_buyout_fee", [formatGold(fee, locale.value)]);
+      }
+      return t(
+        isInstantBuyout ? ":instant_buyout" : `:status_${accountStatus}`,
+      );
+    });
     let instance: Instance;
 
     // Shift Key Detection

@@ -597,6 +597,23 @@ describe("Shortcuts item hotkey", () => {
     });
   });
 
+  it("a heist-gems press whose OCR fails to start logs why and sends capture-failed", async () => {
+    const h = await setup({ ocrOn: true, actions: [heistGems] });
+    h.ocr.findHeistGems.mockRejectedValueOnce(new Error("no tesseract"));
+
+    await h.press("F7");
+
+    expect(h.write).toHaveBeenCalledWith(
+      "warn [Shortcuts] Heist gem screen read failed: Error: no tesseract",
+    );
+    expect(h.sendEventTo).toHaveBeenCalledWith(
+      "last-active",
+      expect.objectContaining({
+        payload: expect.objectContaining({ error: "capture-failed" }),
+      }),
+    );
+  });
+
   // The renderer sends this hotkey only with OCR on; main checks again.
   it.each([
     ["OCR off", false],

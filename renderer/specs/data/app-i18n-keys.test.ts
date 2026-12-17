@@ -5,14 +5,14 @@ import gaps from "./app-i18n-gaps.json";
 
 const DATA = path.resolve(__dirname, "../../public/data");
 
-function keys(lang: string): Set<string> {
-  const out = new Set<string>();
+function texts(lang: string): Map<string, unknown> {
+  const out = new Map<string, unknown>();
   const walk = (obj: Record<string, unknown>, prefix: string) => {
     for (const [k, v] of Object.entries(obj)) {
       if (typeof v === "object" && v !== null) {
         walk(v as Record<string, unknown>, `${prefix}${k}.`);
       } else {
-        out.add(`${prefix}${k}`);
+        out.set(`${prefix}${k}`, v);
       }
     }
   };
@@ -23,15 +23,15 @@ function keys(lang: string): Set<string> {
   return out;
 }
 
-const english = keys("en");
+const english = texts("en");
 
 // Fails when a language gains a gap, and when a listed gap is gone: after
 // translating or after an upstream sync, update app-i18n-gaps.json.
 it.each(Object.entries(gaps as Record<string, string[]>))(
   "%s: interface keys missing against English match the recorded list",
   (lang, recorded) => {
-    const have = keys(lang);
-    const missing = [...english].filter((k) => !have.has(k)).sort();
+    const have = texts(lang);
+    const missing = [...english.keys()].filter((k) => !have.has(k)).sort();
     expect(missing).toEqual([...recorded].sort());
   },
 );
@@ -48,3 +48,18 @@ it("records a gap list for every language", () => {
     .sort();
   expect(Object.keys(gaps).sort()).toEqual(langs);
 });
+
+const placeholders = (text: unknown) =>
+  [...new Set(String(text).match(/\{\w+\}/g) ?? [])].sort();
+
+it.each(Object.keys(gaps))(
+  "%s: each text has the placeholders of the English one",
+  (lang) => {
+    const wrong = [...texts(lang)].filter(
+      ([key, text]) =>
+        english.has(key) &&
+        placeholders(text).join() !== placeholders(english.get(key)).join(),
+    );
+    expect(wrong).toEqual([]);
+  },
+);

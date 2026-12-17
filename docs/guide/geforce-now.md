@@ -27,7 +27,7 @@ The [XP tracker](/features/xp-tracker) and the [client log](/features/client-log
 
 ## How the app finds a GeForce NOW window
 
-The app looks only at window titles. On macOS it reads them only when Screen Recording is already allowed, so finding the window never makes macOS ask for it. A title counts as GeForce NOW when it contains "GeForce NOW", "NVIDIA Games Streaming" or the word "GFN".
+The app looks only at window titles. On macOS it reads them only when Screen Recording is already allowed, so finding the window never makes macOS ask for it. A title counts as GeForce NOW when it contains "GeForce NOW" or "NVIDIA Games Streaming".
 
 - One GeForce NOW window with the game's name in its title, for example "Path of Exile 2": the app uses it.
 - No game window, but one GeForce NOW window: the app uses it.

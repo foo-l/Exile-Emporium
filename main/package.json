@@ -25,7 +25,6 @@
   "main": "dist/main.js",
   "dependencies": {
     "electron-overlay-window": "5.0.1",
-    "pngjs": "^7.0.0",
     "uiohook-napi": "1.5.x"
   },
   "devDependencies": {
@@ -51,6 +50,7 @@
     "eslint-plugin-promise": "^6.0.0",
     "ini": "^6.0.0",
     "patch-package": "^8.0.1",
+    "pngjs": "^7.0.0",
     "prettier": "3.4.2",
     "typescript": "5.9.x",
     "vitest": "4.1.12",

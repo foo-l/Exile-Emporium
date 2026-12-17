@@ -266,8 +266,9 @@ export class GameWindow extends EventEmitter implements GameWindowPort {
 
     const { thumbnail } = source;
     const { width, height } = thumbnail.getSize();
-    // Skia's order, blue first, on Windows, macOS and Linux. desktopCapturer
-    // makes every pixel of a thumbnail opaque, so no colour is premultiplied.
+    // Skia's order, blue first, on Windows, macOS and Linux. Colours are
+    // premultiplied, which changes only pixels that are not opaque, such as
+    // the rounded corners of a macOS window.
     const data = thumbnail.toBitmap();
     if (data.length !== width * height * 4) {
       throw new Error(

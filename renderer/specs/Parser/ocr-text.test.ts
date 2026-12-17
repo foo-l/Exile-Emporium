@@ -264,6 +264,52 @@ describe("OCR item text", () => {
     expect(item.unknownModifiers).toEqual([]);
   });
 
+  // read from captures of the game: marks inside a line, not only at its ends
+  it.each([
+    [
+      "23(23-25)% INCREASED RARITY. OF ITEMS FOUNDT!",
+      "23(23-25)% increased Rarity of Items found",
+    ],
+    [
+      "ADDS 1(1-8) TO 133(108- 155) LIGHTNING DAMAGE",
+      "Adds 1(1-8) to 133(108-155) Lightning Damage",
+    ],
+    [
+      "11(11-14)% | INCREASED. RARITY OF ITEMS FOUND",
+      "11(11-14)% increased Rarity of Items found",
+    ],
+  ])("reads the modifier in %s", (line, expected) => {
+    const draft = findItemInOcrText(
+      `OBLIVION TURN\nRUBY RING\n+104 TO MAXIMUM MANA\n${line}`,
+    )!;
+    expect(draft.text.split("\n").at(-1)).toBe(expected);
+  });
+
+  it("allows more misread letters in a long modifier than in a short one", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "15% LNCREESED LIQHT RADLUS",
+      ) + "\n20% LNCREESED ELEMEMTAL DAMAGE WITH ATTACKS",
+    );
+    expect(statRefs(item)).not.toContain("#% increased Light Radius");
+    expect(statRefs(item)).toContain(
+      "#% increased Elemental Damage with Attacks",
+    );
+  });
+
+  it("finds a unique's name among marks and letters of the background", () => {
+    const draft = findItemInOcrText(
+      `S| i i & “MORIOR: INVICTUS: 4 rj i URS
+BODY ARMOUR
+ARMOUR: 518
+284% INCREASED ARMOUR, EVASION AND ENERGY SHIELD
++10 TO SPIRIT PER SOCKETED RUNE OR SOUL CORE`,
+    )!;
+    expect(draft.rarity).toBe(ItemRarity.Unique);
+    expect(draft.text.split("\n")[0]).toBe("Morior Invictus");
+  });
+
   it("does not correct a modifier whose value was not read", () => {
     const item = parseOcr(
       RARE_BOW_TOOLTIP.replace(
@@ -485,6 +531,30 @@ ADDS 4(1-7) TO 113(86-123) LIGHTNING DAMAGE
     ]);
   });
 
+  it("reads a percent sign and the dash of a range that were not read", () => {
+    const { stats } = read(`KRAKEN EDGE
+ORICHALCUM SPEAR
+ADDS 26(24 31) TO 43(27.52) PHYSICAL DAMAGE
+21(20-22)°o INCREASED STUN DURATION
++33° TO FIRE RESISTANCE
++8°% TO COLD RESISTANCE
++149e TO LIGHTNING RESISTANCE
++3496 TO CHAOS RESISTANCE
+120 INCREASED MANA REGENERATION RATE
++13(13-16) TO DEXTERITY`);
+
+    expect(stats).toEqual([
+      ["Adds # to # Physical Damage", 34.5],
+      ["#% increased Stun Duration", 21],
+      ["#% to Fire Resistance", 33],
+      ["#% to Cold Resistance", 8],
+      ["#% to Lightning Resistance", 14],
+      ["#% to Chaos Resistance", 34],
+      ["#% increased Mana Regeneration Rate", 120],
+      ["# to Dexterity", 13],
+    ]);
+  });
+
   it("reads the plus sign in front of a value when it looks like a hash or a minus", () => {
     const { stats } = read(`HYPNOTIC CIRCLE
 SAPPHIRE RING
@@ -540,6 +610,7 @@ REQUIRES: LEVEL 60
     ["a curly apostrophe", "ARVIL’S WHEEL\nHARDWOOD TARGE"],
     ["a misread letter", "ARVII'S WHEEL!\nHARDWOOD TARGE"],
     ["no base type line", "ARVIL'S WHEEL\nSHIELD: ITEM LEVEL 47"],
+    ["marks around it", "S| i “ARVIL'S: WHEEL: 4 rj URS\nHARDWOOD TARGE"],
   ])("recognizes a unique item by its name with %s", (_, header) => {
     const { item } = read(`${header}
 BLOCK CHANCE: 37%
@@ -565,6 +636,24 @@ SAPPHIRE RING
 
     expect(item.rarity).toBe(ItemRarity.Unique);
     expect(item.info.refName).toBe("Arvil's Wheel");
+  });
+
+  it("takes a misread base type for the longer name, not for the magic item inside it", () => {
+    const { item } = read(`OBLIVION TURN
+RUBY RNG
++23 TO MAXIMUM LIFE`);
+
+    expect(item.info.refName).toBe("Ruby Ring");
+  });
+
+  it("does not take chat lines below a name for an item", () => {
+    const { item } = read(`SILVER CHARM
+REQUIRES: LEVEL 10
+$TRADER5: WTB ARVIL'S WHEEL 16 EX
+$TRADER6: WTB SAPPHIRE RING 2 EX
+$TRADER7: WTB AMETHYST RING 2 EX`);
+
+    expect(item.info.refName).toBe("Silver Charm");
   });
 
   it("keeps the minus of a modifier that the game writes with one", () => {

@@ -7,6 +7,7 @@ import {
   type Box,
   type GrayscaleImage,
 } from "./image";
+import { findTextLines } from "./text-lines";
 
 /** A word as Tesseract reports it: its text and its box in the image. */
 export interface OcrWord {
@@ -72,6 +73,8 @@ export interface Tooltip {
   unit: number;
   /** How much was read, and how surely: comparable between reads of any size. */
   score: number;
+  /** The score, less for a place that does not look like a tooltip. */
+  weight: number;
 }
 
 // The numbers below were measured on 37 captures of the game with a complete
@@ -93,13 +96,34 @@ const CENTRE_TOLERANCE = { free: 0.5, max: 2.5 };
 const OFF_CENTRE_COST = 6;
 // Rows that count less are marks of the background that happen to be centred.
 const MIN_ROW_SCORE = { axis: 3, row: 1 };
+// A row read alone counts when its words are at least this sure.
+const MIN_ALONE_CONFIDENCE = 60;
 // Rows farther apart than this are not one tooltip. The game leaves a gap for
 // each separator it draws as graphics: it reaches 4.7 word heights.
 const ROW_GAP = 6;
 const MIN_ROWS = 3;
-// The first read misses rows at both ends of a tooltip, and wide rows: the
-// area read again goes this far beyond the rows it found.
+// Chat and lists are aligned on one side: their rows count for this part.
+const ALIGNED_SHARE = 0.3;
+// The game draws a tooltip on a nearly black box: at least about 0.7 of its
+// pixels are below this level, and about 0.55 of other places with text.
+const DARK_GROUND = 50;
+const GROUND_STEP = 2;
+// A washed-out image has no dark ground: its places count alike, not for nothing.
+const MIN_DARK_SHARE = 0.1;
+// Raises the share, so that a small tooltip counts more than much other text.
+const GROUND_POWER = 6;
+// Two rows of one tooltip are about half a word height apart.
+const HALF_LINE_SPACE = 0.25;
+// What finds the tooltip misses rows at both ends of it, and wide rows: the
+// area that is read never goes farther than this beyond the rows found.
 const READ_AREA = { above: 25, below: 25, side: 4, minHalfWidth: 18 };
+// It starts this far above and below them, and grows by as much: every row of
+// the window that is read and not needed takes time.
+const READ_STEP = 8;
+// A place found by its shape is a tooltip when this part of its score is read.
+const MIN_READ_SHARE = 0.4;
+// With less than this part of its score as weight, it does not look like one.
+const MIN_WEIGHT_SHARE = 0.1;
 // Tesseract reads text of this height best; it varied from 26 to 64 px when
 // every small window was doubled.
 const READ_WORD_HEIGHT = 36;
@@ -116,7 +140,7 @@ const CONTRAST = {
 };
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
 // keeps the rows under a separator that the column mode drops.
-const PAGE = { automatic: "3", block: "6" };
+const PAGE = { automatic: "3", block: "6", line: "7" };
 
 const LETTER = /[\p{L}\p{N}]/gu;
 const letterCount = (text: string) => text.match(LETTER)?.length ?? 0;
@@ -218,13 +242,53 @@ function groupRows(rows: Row[], unit: number): Row[][] {
   return groups;
 }
 
+/** Whether most rows start, or end, at the same place. */
+function isAligned(rows: Row[], unit: number): boolean {
+  const together = (sides: number[]) => {
+    const side = median(sides);
+    const near = sides.filter(
+      (at) => Math.abs(at - side) < CENTRE_TOLERANCE.free * unit,
+    );
+    return near.length > rows.length / 2;
+  };
+  return (
+    together(rows.map((row) => row.centre - row.halfWidth)) ||
+    together(rows.map((row) => row.centre + row.halfWidth))
+  );
+}
+
+/** The part of the pixels behind the rows that is as dark as a tooltip's box. */
+function darkShare(
+  image: GrayscaleImage,
+  { rows, axis, unit }: Omit<Tooltip, "weight">,
+) {
+  const halfWidth = Math.max(...rows.map((row) => row.halfWidth)) + unit;
+  const left = Math.max(0, Math.round(axis - halfWidth));
+  const right = Math.min(image.width, axis + halfWidth);
+  const top = Math.max(0, Math.round(rows[0].top - unit / 2));
+  const bottom = Math.min(image.height, rows.at(-1)!.bottom + unit / 2);
+  let dark = 0;
+  let all = 0;
+  for (let y = top; y < bottom; y += GROUND_STEP) {
+    for (let x = left; x < right; x += GROUND_STEP) {
+      all++;
+      if (image.data[y * image.width + x] < DARK_GROUND) dark++;
+    }
+  }
+  return Math.max(MIN_DARK_SHARE, dark / Math.max(1, all));
+}
+
 /**
  * The item tooltip among all words read from the game window, or undefined
  * when none stands out. The game centres every row of a tooltip on one
  * vertical line; chat, area names and marks of the background are not centred
  * on it, so the tooltip is the group of rows that counts most on one line.
+ * With `image`, which the words are in, a group on a dark box counts more.
  */
-export function findTooltip(words: OcrWord[]): Tooltip | undefined {
+export function findTooltip(
+  words: OcrWord[],
+  image?: GrayscaleImage,
+): Tooltip | undefined {
   const heights = words
     .filter((word) => letterCount(word.text) >= 3 && wordScore(word) > 0)
     .map((word) => word.height)
@@ -233,7 +297,7 @@ export function findTooltip(words: OcrWord[]): Tooltip | undefined {
   const unit = median(heights);
   const segments = toSegments(words, unit);
 
-  let best: { rows: Row[]; axis: number; score: number } | undefined;
+  let best: Tooltip | undefined;
   for (const segment of segments) {
     const start = bestRow(segment, unit);
     if (!start || start.score <= MIN_ROW_SCORE.axis) continue;
@@ -244,12 +308,16 @@ export function findTooltip(words: OcrWord[]): Tooltip | undefined {
       .filter((row) => row.score > MIN_ROW_SCORE.row);
     for (const group of groupRows(rows, unit)) {
       const score = group.reduce((sum, row) => sum + row.score, 0);
-      if (group.length >= MIN_ROWS && score > (best?.score ?? 0)) {
-        best = { rows: group, axis, score };
-      }
+      const tooltip = { rows: group, axis, unit, score };
+      if (group.length < MIN_ROWS || score <= (best?.weight ?? 0)) continue;
+      const weight =
+        score *
+        (isAligned(group, unit) ? ALIGNED_SHARE : 1) *
+        (image ? darkShare(image, tooltip) ** GROUND_POWER : 1);
+      if (weight > (best?.weight ?? 0)) best = { ...tooltip, weight };
     }
   }
-  return best && { ...best, unit };
+  return best;
 }
 
 /** The area to read again around a tooltip found by the first read. */
@@ -284,6 +352,27 @@ export function allLines(words: OcrWord[]): string[] {
 
 type ReadWords = (image: GrayscaleImage, pageMode: string) => OcrWord[];
 
+const scaleWords = (words: OcrWord[], scale: number): OcrWord[] =>
+  words.map((word) => ({
+    ...word,
+    x: word.x * scale,
+    y: word.y * scale,
+    width: word.width * scale,
+    height: word.height * scale,
+  }));
+
+/** The tooltip by the shape of its lines alone, in the pixels of the image. */
+function locateTooltip(image: GrayscaleImage): Tooltip | undefined {
+  const scale = isSmallForOcr(image) ? 1 : FIND_LARGE_SCALE;
+  const full = scale === 1 ? image : halveImage(image);
+  // text that is tall for its window has strokes too wide to be seen as such
+  const [found, foundTall] = [
+    scaleWords(findTextLines(full), scale),
+    scaleWords(findTextLines(halveImage(full)), scale * 2),
+  ].map((words) => findTooltip(words, image));
+  return (foundTall?.weight ?? 0) > (found?.weight ?? 0) ? foundTall : found;
+}
+
 /** The tooltip as the first read finds it, in the pixels of the image. */
 function findInWindow(
   image: GrayscaleImage,
@@ -294,37 +383,127 @@ function findInWindow(
   const words = read(
     stretchContrast(small ? image : halveImage(image), CONTRAST.find),
     PAGE.automatic,
-  ).map((word) => ({
-    ...word,
-    x: word.x * scale,
-    y: word.y * scale,
-    width: word.width * scale,
-    height: word.height * scale,
-  }));
-  return findTooltip(words);
+  );
+  return findTooltip(scaleWords(words, scale), image);
 }
 
-/** The tooltip read again: only its area, with its text at the best height. */
-function readAgain(
+/** The words of an area of the image, read with its text at the best height. */
+function readArea(
   image: GrayscaleImage,
-  found: Tooltip,
+  box: Box,
+  unit: number,
   read: ReadWords,
-): Tooltip {
-  const area = cropImage(image, tooltipArea(found));
+  pageMode = PAGE.block,
+): OcrWord[] {
+  // too low for a line of text
+  if (box.bottom - box.top < unit) return [];
+  const area = cropImage(image, box);
   const factor = Math.max(
     1,
     Math.min(
-      READ_WORD_HEIGHT / found.unit,
+      READ_WORD_HEIGHT / unit,
       Math.sqrt(MAX_ENLARGED_PIXELS / (area.width * area.height)),
     ),
   );
-  const again = findTooltip(
-    read(
-      stretchContrast(enlargeImage(area, factor), CONTRAST.read),
-      PAGE.block,
-    ),
+  const left = Math.max(0, Math.floor(box.left));
+  const top = Math.max(0, Math.floor(box.top));
+  const words = read(
+    stretchContrast(enlargeImage(area, factor), CONTRAST.read),
+    pageMode,
   );
-  return again && again.score > found.score ? again : found;
+  return scaleWords(words, 1 / factor).map((word) => ({
+    ...word,
+    x: left + word.x,
+    y: top + word.y,
+    // the lines of every area are numbered from the same start
+    line: `${top}-${word.line}`,
+  }));
+}
+
+/**
+ * The tooltip with the rows that were found and not read. Tesseract takes the
+ * ornaments beside the name and base type for a part of their line, and then
+ * reads neither: each of these rows is read again without what is beside it.
+ */
+function withMissedRows(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  found: Tooltip,
+  read: ReadWords,
+): Tooltip {
+  const { unit } = found;
+  const space = HALF_LINE_SPACE * unit;
+  const missed = found.rows.filter((row) => {
+    const middle = (row.top + row.bottom) / 2;
+    return !tooltip.rows.some((r) => r.top < middle && middle < r.bottom);
+  });
+  const rows = missed.flatMap((row) => {
+    const box = {
+      left: row.centre - row.halfWidth - unit,
+      right: row.centre + row.halfWidth + unit,
+      top: row.top - space,
+      bottom: row.bottom + space,
+    };
+    const words = readArea(image, box, unit, read, PAGE.line).filter(
+      (word) => word.confidence >= MIN_ALONE_CONFIDENCE,
+    );
+    const again = bestRow(words, unit, tooltip.axis);
+    return again && again.score > MIN_ROW_SCORE.axis ? [again] : [];
+  });
+  return {
+    ...tooltip,
+    rows: [...tooltip.rows, ...rows].sort((a, b) => a.top - b.top),
+  };
+}
+
+/**
+ * The tooltip at a place where one was found. The area that is read is close
+ * around the rows found, and grows while a row is so near to its edge that
+ * another one could follow.
+ */
+function readTooltip(
+  image: GrayscaleImage,
+  found: Tooltip,
+  read: ReadWords,
+): Tooltip | undefined {
+  const { unit } = found;
+  const limit = tooltipArea(found);
+  const highest = Math.max(0, limit.top);
+  const lowest = Math.min(image.height, limit.bottom);
+  const step = READ_STEP * unit;
+  const edge = ROW_GAP * unit;
+  const space = HALF_LINE_SPACE * unit;
+  const readRows = (top: number, bottom: number) =>
+    readArea(image, { ...limit, top, bottom }, unit, read);
+
+  let top = Math.max(highest, found.rows[0].top - step);
+  let bottom = Math.min(lowest, found.rows.at(-1)!.bottom + step);
+  let words = readRows(top, bottom);
+  let tooltip = findTooltip(words);
+  while (tooltip) {
+    // an area grows from the space beside its outermost row that is not cut
+    const isWhole = (row: Row) =>
+      row.top - top > space && bottom - row.bottom > space;
+    const first = tooltip.rows.find(isWhole)?.top ?? top;
+    const last = [...tooltip.rows].reverse().find(isWhole)?.bottom ?? bottom;
+    if (tooltip.rows[0].top - top < edge && top > highest) {
+      top = Math.max(highest, top - step);
+      words = [
+        ...readRows(top, first - space),
+        ...words.filter((word) => word.y >= first - space),
+      ];
+    } else if (bottom - tooltip.rows.at(-1)!.bottom < edge && bottom < lowest) {
+      bottom = Math.min(lowest, bottom + step);
+      words = [
+        ...words.filter((word) => word.y < last + space),
+        ...readRows(last + space, bottom),
+      ];
+    } else {
+      return withMissedRows(image, tooltip, found, read);
+    }
+    tooltip = findTooltip(words);
+  }
+  return undefined;
 }
 
 /**
@@ -332,16 +511,31 @@ function readAgain(
  * when no tooltip stands out. `read` recognizes the words of an image with a
  * page segmentation mode.
  *
- * The window is read twice: the whole of it, which is enough to find the
- * tooltip, then only the area around the tooltip, with its text at the height
- * that Tesseract reads best.
+ * The tooltip is found by the shape of its lines, and only its area is read,
+ * with its text at the height that Tesseract reads best. Where that fails, the
+ * whole window is read to find the tooltip by its words.
  */
 export function readTooltipLines(
   image: GrayscaleImage,
   read: ReadWords,
 ): string[] {
+  const located = locateTooltip(image);
+  const direct =
+    located &&
+    located.weight > MIN_WEIGHT_SHARE * located.score &&
+    readTooltip(image, located, read);
+  if (direct && direct.score > MIN_READ_SHARE * located.score) {
+    return tooltipLines(direct);
+  }
   const found = findInWindow(image, read);
-  if (found) return tooltipLines(readAgain(image, found, read));
+  if (found) {
+    const again = readTooltip(image, found, read);
+    const best = [direct, again].reduce<Tooltip>(
+      (a, b) => (b && b.score > a.score ? b : a),
+      found,
+    );
+    return tooltipLines(best);
+  }
   const words = read(
     isSmallForOcr(image) ? enlargeImage(image, WHOLE_WINDOW_FACTOR) : image,
     PAGE.automatic,

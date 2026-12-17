@@ -27,17 +27,45 @@ One press never reads both the clipboard and the screen, because Grinding Gear G
 
 To read the screen, the app asks the operating system for images of the open windows. It uses only the image of the game window: the window whose title contains the configured or detected game window title. On Linux, when the system returns exactly one window, that window is used. The app recognizes the text in that image. The game centres every line of an item tooltip on one vertical line. When at least three lines above each other are centred like that, the app keeps only the text of that area and drops the rest: chat, the area name, other panels. When no such lines are found, it keeps all text.
 
-The text of a window less than 1600 px tall is too small to be read reliably as it is, but it is enough to find the tooltip. So the app reads such a window twice: once as it is, then only the area around the tooltip, doubled in size. When the first read finds no tooltip, the whole image is read again doubled. On the four images of the session described below, this took 0.4 to 1.0 s for a read, where reading the whole image doubled took 0.7 to 2.1 s. The log has a line with the times of each read: `info [Shortcuts] Screen read: capture 80 ms, recognition 450 ms, 9 lines` (the numbers are an example). It then looks for an item whose name or base type is in its item data. The other images are not used, and no image is sent anywhere. An image is stored only when **Keep a record of screen reads** is on (see below).
+The app first looks for the tooltip without reading anything: light strokes in lines, centred above each other on a nearly black box. Lists and chat, whose lines start or end at one side, count less. This takes a few hundredths of a second. Then it reads only the area around those lines, enlarged to the height the text recognition reads best. A line that was seen and not read, such as a base type between the ornaments of the title, is read once more on its own. When too little text is found there, it reads the whole image to find the tooltip by its words, which takes two to three times as long. The log has a line with the times of each read: `info [Shortcuts] Screen read: capture 80 ms, recognition 450 ms, 9 lines` (the numbers are an example). It then looks for an item whose name or base type is in its item data. The other images are not used, and no image is sent anywhere. An image is stored only when **Keep a record of screen reads** is on (see below).
 
 The app searches for the item with the lines it attributes to it right away, for every rarity (a copied rare item waits for the Search button), unless automatic search is turned off in Settings > Price check. The overlay takes the focus for the result, so the window stays open when you move the pointer and you can change the filters; press `Esc` or click the game to go back to the game. Lines below the last modifier the app recognises, such as the grey help text of a tooltip, are not listed as filters; a misread modifier in that place is left out with them and shows under **Review text**. While the overlay has the focus for a read item, it draws no background shade. Above the result, the price-check window says that the item was read from the screen, and a **Review text** button shows those lines and the rarity the app inferred. You can correct both and search again.
 
-If no known item is found, or the text cannot be parsed, the window shows the text for review at once and says so: put the item name on the first line and, for rare and unique items, the base type on the second line. The overlay has the focus here too.
+When no modifier was read, or some lines were not recognised, the same row says so in orange: the search below it is then one for the item without them. It runs all the same; open **Review text** to add what is missing.
+
+If no known item is found, or the text cannot be parsed, the window shows the text for review at once and says so. The overlay has the focus here too.
+
+### The review text
+
+The text is laid out as a template, with a heading in square brackets above each part:
+
+```
+[Name]
+Hypnotic Circle
+[Base type]
+Sapphire Ring
+[Modifiers]
++17 to maximum Life
+[Not recognized]
+1O% incresed Mna
+```
+
+Items without a name of their own have only `[Base type]`. Lines under `[Not recognized]` match no text of the game and are not searched: correct them, or delete them. The headings are for you; the app ignores them, and you may delete them.
+
+**Fix text** corrects what the app can: the same corrections as after a screen read (see below), each line put under its heading. Use it after typing, or after pasting a text from another tool. **Continue to price check** makes them too, so the button only shows you the result first.
 
 Up to 0.17.0-beta.3 every screen read stopped at the review first, and that window closed as soon as the pointer moved, unless you held the hold key of the price check (Ctrl by default). In 0.17.0-beta.4 the window of a read item still closed that way, and a rare item waited for a Search button that could not be reached.
 
 The game draws tooltips in small capitals, so the text comes back in capitals, often with marks of the background beside a line. The app compares names, properties and modifiers without regard to case, leaves such marks out, and shows the lines as the game would copy them.
 
-Misread characters are corrected from the game data. A modifier, a property name or a base type that differs from exactly one text of the data in one character (two for a text of 16 characters or more) is replaced by that text; a property name may differ in one character more. A digit inside a word is read as the letter it looks like (`T0` as `TO`, `1S` as `IS`). Texts under 8 characters are not corrected, numbers are never changed, and a misread base type is looked for only when no item name was read exactly. Check the lines under **Review text** when a result looks wrong.
+Misread characters are corrected from the game data:
+
+- Names, property names and modifiers are compared by their letters and digits alone, so lost accents, marks and spaces do not matter. This includes the spaces that the text recognition puts between the characters of Japanese, Chinese, Korean and Thai.
+- A text that still differs is replaced by the one text of the data nearest to it, within one wrong character for a text of 7 characters, and up to four for one of 40. For Japanese, Chinese and Korean, whose characters each hold more, one is allowed from 4 characters and four from 30. When two texts are as near, the line stays as it was read.
+- A digit inside a word is read as the letter it looks like (`T0` as `TO`), and a letter inside a number as the digit (`1S%` as `15%`).
+- A percent sign read as something else (`24°o`, `+3196`) is a percent sign again when the modifier has one there.
+
+Other numbers are never changed, so compare them with the item. Check the lines under **Review text** when a result looks wrong.
 
 Limits of the text conversion:
 
@@ -46,7 +74,7 @@ Limits of the text conversion:
 - The screen does not show which modifiers are implicit, enchanted, or from augments. Lines are searched as explicit modifiers first and as implicit modifiers second.
 - A normal item is reported as rare when other text sits directly above its name; change the rarity under **Review text**. Currency and other items without a rarity use the `—` entry.
 - Up to two lines below the last recognized line are kept, because a misread last modifier cannot be told apart from the text under the tooltip. Delete them if they do not belong to the item.
-- Magic items are found by spaces between words, so not in Japanese or Chinese.
+- A magic item in Japanese, Chinese, Korean or Thai is found by its base type, and shown without the rest of its name.
 - Elemental damage per element is not read from the weapon properties, because the screen distinguishes elements by colour only.
 - Lines that match no known modifier are listed as unknown modifiers and are not searched.
 
@@ -90,4 +118,4 @@ To find the game window and to detect GeForce NOW, the app lists the titles of t
 - Windows, and Linux in an X11 session: whether or not OCR is on.
 - Linux in a Wayland session: only when OCR is on, and never every 5 seconds. The code expects each listing there to open the desktop's screen-sharing dialog. This has not been tried.
 
-The item-text fallback has been tried against the game in one GeForce NOW session on macOS (1920x1080, English), with test builds newer than 0.17.0-beta.3. There the screen read missed the names of two items and returned everything in capitals, and no item was found. The enlarging and the matching described above were made for that; with them, the app's reader and item finder get the name, the armour value and the four modifiers of a rare body armour out of the image saved in that session. On the four images of that session, the app's reader now returns the lines of the tooltip and one stray line, and no chat or area name. Neither has been tried in the game yet. Accuracy has not been measured for another language, screen size or platform. The Heist gem lookup has not been tried against the game.
+The item-text fallback has been tried against the game in one GeForce NOW session on macOS (1920x1080, English), with test builds newer than 0.17.0-beta.3. There the screen read missed the names of two items and returned everything in capitals, and no item was found. The enlarging and the matching described above were made for that; with them, the app's reader and item finder get the name, the armour value and the four modifiers of a rare body armour out of the image saved in that session. On the four images of that session, the app's reader now returns the lines of the tooltip and one stray line, and no chat or area name. Neither has been tried in the game yet. For the other languages, accuracy has been measured mostly on rendered images and on a few screenshots, not in the game. The Heist gem lookup has not been tried against the game.

@@ -138,9 +138,18 @@
               class="min-h-24 w-full grow rounded bg-gray-900 p-2 font-mono"
             />
           </label>
-          <button class="btn self-end" @click="handleOcrDraft">
-            {{ t("app.price_check") }}
-          </button>
+          <div class="flex justify-end gap-2">
+            <button
+              class="btn"
+              :title="t('app.ocr_fix_hint')"
+              @click="fixOcrDraft"
+            >
+              {{ t("app.ocr_fix") }}
+            </button>
+            <button class="btn" @click="handleOcrDraft">
+              {{ t("app.price_check") }}
+            </button>
+          </div>
         </div>
         <template v-else-if="item?.isErr()">
           <ui-error-box class="m-4">
@@ -174,7 +183,11 @@
             v-if="ocrReviewText !== null"
             class="flex items-center justify-between gap-2 px-4 pt-2 text-gray-400"
           >
-            <span>{{ t("app.ocr_searched") }}</span>
+            <span v-if="ocrProblem" class="text-orange-300">
+              <i class="fas fa-exclamation-triangle"></i>
+              {{ ocrProblem }}
+            </span>
+            <span v-else>{{ t("app.ocr_searched") }}</span>
             <button class="btn shrink-0" @click="reviewOcrText">
               {{ t("app.ocr_review") }}
             </button>
@@ -252,8 +265,10 @@ import type { HostEnvironment } from "@ipc/HostEnvironment";
 import {
   createClipboardFromOcr,
   findItemInOcrText,
+  formatOcrText,
   ItemCategory,
   ItemRarity,
+  missingModifiers,
   parseClipboard,
   ParsedItem,
 } from "@/parser";
@@ -338,6 +353,7 @@ export default defineComponent({
     },
   },
   setup(props) {
+    const { t } = useI18n();
     const wm = inject<WidgetManager>("wm")!;
     const {
       xchgRate,
@@ -429,7 +445,7 @@ export default defineComponent({
           item.value = ocr.parsed;
           queuePricesFetch();
         } else {
-          ocrDraft.value = ocr?.text ?? e.clipboard;
+          ocrDraft.value = ocr ? formatOcr(ocr.text) : e.clipboard;
         }
         return;
       }
@@ -492,6 +508,43 @@ export default defineComponent({
       };
     }
 
+    /** The text as a form to check and fill in, with what can be corrected corrected. */
+    const formatOcr = (text: string) =>
+      formatOcrText(text, ocrItemRarity.value, {
+        name: t("app.ocr_heading_name"),
+        base: t("app.ocr_heading_base"),
+        properties: t("app.ocr_heading_properties"),
+        modifiers: t("app.ocr_heading_modifiers"),
+        unread: t("app.ocr_heading_unread"),
+      });
+
+    function fixOcrDraft() {
+      if (ocrDraft.value === null) return;
+      // the rarity is the user's choice once an item was found
+      const found = ocrItemFound.value
+        ? undefined
+        : findItemInOcrText(ocrDraft.value, { whole: true });
+      if (found) {
+        ocrItemFound.value = true;
+        ocrItemRarity.value = found.rarity;
+      }
+      ocrDraft.value = formatOcr(found?.text ?? ocrDraft.value);
+    }
+
+    /** What the search on screen lacks because it was not read, if anything. */
+    const ocrProblem = computed(() => {
+      if (ocrReviewText.value === null || !item.value?.isOk()) return null;
+      const { rarity, isUnidentified } = item.value.value;
+      // currency and the like have no modifiers
+      if (!rarity || !ocrItemRarity.value || isUnidentified) return null;
+      const missing = missingModifiers(
+        ocrReviewText.value,
+        ocrItemRarity.value,
+      );
+      if (missing === "all") return t("app.ocr_no_modifiers");
+      return missing ? t("app.ocr_unread_lines", [missing]) : null;
+    });
+
     function handleOcrDraft() {
       if (ocrDraft.value === null) return;
       const parsed = parseOcrText(ocrDraft.value, ocrItemRarity.value);
@@ -507,7 +560,8 @@ export default defineComponent({
     }
 
     function reviewOcrText() {
-      ocrDraft.value = ocrReviewText.value;
+      if (ocrReviewText.value === null) return;
+      ocrDraft.value = formatOcr(ocrReviewText.value);
       ocrItemFound.value = true;
     }
 
@@ -615,8 +669,6 @@ export default defineComponent({
       computed(() => (ocrReviewText.value !== null ? ocrLogId.value : null)),
     );
 
-    const { t } = useI18n();
-
     return {
       t,
       clickPosition,
@@ -634,6 +686,8 @@ export default defineComponent({
       advancedCheck,
       handleIdentification,
       handleOcrDraft,
+      fixOcrDraft,
+      ocrProblem,
       reviewOcrText,
       ocrDraft,
       ocrReviewText,

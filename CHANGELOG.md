@@ -6,6 +6,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- A price check of a screen read says when no modifier was read, or how many lines were not, with a button to check the text. The search still runs (#281)
+- The text read from the screen opens with a heading above each part, and **Fix text** corrects common misreadings in it (#281)
 - The currency of a search is one click: three icons beside "Matched" search only the listings in Exalted, Chaos or Divine Orbs, and a second click searches any currency. Hover a price, or a currency button of the bulk listings, for its worth in the other currencies (#277)
 - The listings compare with your item: a **Stats** column says how many of the searched modifiers are better or worse, and the item shown with Shift marks each one with its difference, lists the ones it lacks and gives the gold fee of an instant buyout (#275)
 - **Saved searches**: a star over the listings keeps a search, and a new widget lists up to 30 of them. **Check price** asks the trade site once and shows the typical price next to the one of the last check. Nothing is checked by itself (#275)
@@ -16,6 +18,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- The screen read takes less work: about 0.4 s instead of 0.7 s of processor time on real captures, because only the area of the item is read (#281)
 - The interface is translated whole in the nine languages other than English; about 1,000 texts were shown in English before. No native speaker has checked them: corrections are welcome as an issue (#274)
 - The screen read starts sooner and blocks the app less: the picture of the game window is no longer packed into a PNG first (about 0.35 s of work at 1920x1080 and 1.5 s at 4K, measured on one Mac) (#272)
 - A window with only the word "GFN" in its title, such as a browser tab, no longer counts as GeForce NOW (#272)
@@ -24,6 +27,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- The screen read finds small tooltips and is no longer misled by chat and lists beside them (#281)
+- Items in Japanese, Chinese, Korean and Thai are read from the screen far more often, and modifiers with misread letters, lost accents or extra spaces are recognized in every language (#281)
 - **Max. price** keeps its worth when you change the currency; before, "up to 20 divine" turned into "up to 20 exalted" (#277)
 - The bulk listings keep the currency you picked when you search the same item again (#277)
 - The first search after a start is kept for five minutes like the others, so going back to it asks the trade site nothing (#277)

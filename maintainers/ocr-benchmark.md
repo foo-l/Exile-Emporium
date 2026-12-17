@@ -8,13 +8,24 @@ How the screen read is measured, what the measurements say, and what was tried a
 - The benchmark of 2026-12-15 (#268, #269) counted lines over all 335 images. That number says little: all 335 were looked at on 2026-12-17, and most show the app's own price window, its settings, the trade site or an error dialog, with no game tooltip in them. Of the 63 read as "an item", some were the app's own price window.
 - The set used since then is 37 images with a complete, unmarked English tooltip of the game. The app's own window is cut out of them, because the app captures the game window only. The name, the base type and the 181 modifiers of each were typed from the image (`gold.json`).
 - Two things a score of this set cannot show: how the read does in the running app, and text under 13 px or over 32 px tall. The images are of many sizes and few are whole game windows.
+- Since #281 there are two more sets, each in two halves. The `dev` half was used to find what is lost; the `test` half was only scored, so its numbers say more about the next item.
+  - `real2/`: 36 more screenshots from public reports (18 and 18) in English, Japanese, Traditional Chinese, Russian and French, with typed answers.
+  - `synth/`: 400 drawn game windows (200 and 200, 20 per language in each half) in the ten app languages, 720p to 4K, with backgrounds, chat and lists around the tooltip. Their answers come from the game data. The font is not the game's, so they show what breaks by size, place and language, not how well the game's own text is read.
 
 ## The scores
 
 - **Read:** of the 181 modifiers, how many have a line that is at least 85 % the same, and how many of those have the right values. It leaves the parser out. `python3 ocr-test-data/vis.py`
 - **Item:** the lines go through `findItemInOcrText`, `createClipboardFromOcr` and `parseClipboard`, and the item is compared with what the same code makes of the typed text: the base type, the modifiers with their values, and modifiers that are not on the item ("wrong"). Only modifiers the parser reads from the typed text count. `ocr-test-data/score.sh`
 
-`ocr-test-data/gold.sh <label>` reads the images with the code of the checkout and writes the lines that both scores use. Run it once before a change and once after it, with two labels.
+Both scores of any set, and the CPU time of each read, come from one script, run from the root of the checkout to measure:
+
+```sh
+sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test
+```
+
+It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
+
+The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` reads the images with the code of the checkout and writes the lines that both scores use. Run it once before a change and once after it, with two labels.
 
 ## Results
 
@@ -23,6 +34,36 @@ How the screen read is measured, what the measurements say, and what was tried a
 | 2026-12-17 | after #269 | 137 of 181 | 123 | 1 of 6 | 25 of 37 | 68 of 175 (39 %) | 1 | 11 | 618 ms |
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
+
+### More sets, and every language (#281)
+
+Before is `master` at `5c95b054` (#277), after is #281. Not the same numbers of items and modifiers count in each half of `real2-dev` (13 and 48 before, 12 and 42 after): only what the same code reads from the typed text counts, and that changed for one item.
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after |
+| `gold`, 37 real | 37 | 37 of 37 | 171 | 175 of 175 | 0 | 0 | 36 | 37 | 746 ms | 421 ms |
+| `real2-dev`, 18 real | 9 of 13 | 11 of 12 | 26 of 48 | 33 of 42 | 1 | 0 | 7 | 8 | 704 ms | 450 ms |
+| `real2-test`, 18 real | 8 | 9 of 9 | 36 | 36 of 41 | 2 | 0 | 6 | 7 | 730 ms | 432 ms |
+| `synth` dev, 200 drawn | 97 | 159 of 189 | 186 | 395 of 494 | 0 | 13 | 61 | 130 | 1434 ms | 482 ms |
+| `synth` test, 200 drawn | 101 | 148 of 189 | 188 | 364 of 472 | 0 | 5 | 70 | 129 | 1396 ms | 554 ms |
+
+In `real2-test` the lines with the right values fell from 89 to 82 of 94. Most of it is one screenshot cut off at its left edge, which a whole game window cannot be; the rest is single characters in small Chinese and Japanese text.
+
+The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as 419), mostly in Japanese and Chinese. The real captures have none.
+
+`synth` test by language, after #281 (19 items at most in most languages):
+
+| | en | fr | ru | pt | de | es | th | ko | ja | cmn-Hant |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Items | 19 | 18 | 17 | 16 | 15 | 15 | 15 | 13 | 11 | 9 |
+| Modifiers | 43 of 44 | 48 of 48 | 49 of 49 | 41 of 46 | 41 of 54 | 37 of 52 | 37 of 48 | 27 of 46 | 21 of 39 | 20 of 46 |
+
+Before #281 the Japanese and Chinese sets had no item right, the Korean one had one, and Thai had 3 of 48 modifiers.
+
+The parser alone, on every fourth modifier with random misreadings (`parser-compare/noise.local.test.ts`): with two wrong letters and a mark, English goes from 232 to 1,133 of 1,145 right, Korean from 159 to 893, Japanese from 131 to 1,078 of 1,125. With spaces between the characters Japanese goes from 26 to 1,125, Korean from 125 to 1,068, Thai from 44 to 1,136. Without its accents French goes from 793 to 1,159. 0 to 3 of each about 1,100 become another modifier, most of them another spelling of the same one.
+
+### Until #271
 
 The third row was made by looking at what this same set still lost, so it says more about these 37 items than about the next one. It was checked on other text too:
 
@@ -53,4 +94,14 @@ The second row was also compared by eye on ten captures in Russian, Korean and T
 - **A part that looks like a whole.** "Ring" is a base type and the class line under every ring, and the first lines of a long modifier can be a shorter modifier. The longer match has to be tried first.
 - **Large windows.** No capture is of a 4K game window. Two captures of 1080 and 1440 px, scaled up to 3840x2160, took 3.3 and 5.4 s with the first read at full size, and 1.6 and 1.3 s with it at half size (1.7 and 1.6 s before #270).
 
-Tried and rejected, all on this set: the brightest channel as the grey value (it lifts the blue background too); page modes 4 and 11 for the second read, and 4, 6, 11 and 12 for the first (worse, or within the noise: see the noise below); a second area of 15 word heights above and below instead of 25 (worse); contrast without the fixed text height (no steady gain).
+- **The dark box.** The shape of the text alone (light strokes in centred lines) also fits chat, quest lists and panels. The tooltip is the one with a dark box behind it. With that weight the tooltip is found in 186 of the 200 drawn windows instead of 166, in about 20 ms. An image that is washed out everywhere has no dark box, so the weight never goes to zero.
+- **One read.** When the tooltip is found from the pixels, Tesseract reads its area once. Reading the whole window first took most of the time.
+- **Ornaments.** The marks at the sides of the title made Tesseract drop the base type line. A row that is seen in the pixels but not read is read alone.
+- **Compare letters only.** Accents, marks and spaces are what a small read loses first. No two texts of the game data differ in those alone, so the parser compares without them.
+- **Letters weigh differently.** One Korean syllable or Chinese character says as much as two or three Latin letters. Splitting a syllable into its parts counted one misreading as three, and the same limit for all scripts could turn "more" into "less".
+
+Tried and rejected in #281: more unread lines in a row before the modifiers end (text below the tooltip became modifiers); a required distance to the second best text (the noise test shows nothing for it to catch); cutting a `9` off any value whose `%` is missing (it breaks real values such as 120, and the misreading was seen only in drawn images).
+
+Left: Japanese, Chinese and Korean title lines and small text. Real captures of them decide whether the game's font has the same problem.
+
+Tried and rejected before, all on the 37 images: the brightest channel as the grey value (it lifts the blue background too); page modes 4 and 11 for the second read, and 4, 6, 11 and 12 for the first (worse, or within the noise: see the noise below); a second area of 15 word heights above and below instead of 25 (worse); contrast without the fixed text height (no steady gain).

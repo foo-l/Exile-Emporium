@@ -345,7 +345,9 @@ test("text recognized from the screen is price checked at once, and can be revie
   const draft = page.getByLabel("Recognized text");
   await expect(draft).toHaveCSS("font-family", /mono/i);
   // only the tooltip is kept, not the interface text around it
-  await expect(draft).toHaveValue(/^OBLIVION STRIKE\nRider Bow\n/);
+  await expect(draft).toHaveValue(
+    /^\[Name\]\nOBLIVION STRIKE\n\n\[Base type\]\nRider Bow\n\n\[Properties\]\n/,
+  );
   await expect(draft).not.toHaveValue(/Clearfell|@From/);
 
   // a corrected value is what the second search uses
@@ -357,6 +359,61 @@ test("text recognized from the screen is price checked at once, and can be revie
   ).toBeVisible();
 });
 
+test("a screen read without modifiers says so and is still searched", async ({
+  page,
+  host,
+}) => {
+  host.copyItem("OBLIVION STRIKE\nRIDER BOW\nBow\nPhysical Damage: 36-61", {
+    ocrDraft: true,
+  });
+
+  await expect(page.getByText("No modifiers were read")).toBeVisible();
+  await expect(page.getByText("Category: Bow")).toBeVisible();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+
+  // a full read and a copied item say nothing of the kind
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+  await expect(page.getByText("Read from the screen")).toBeVisible();
+  await expect(page.getByText("No modifiers were read")).toHaveCount(0);
+});
+
+test("Fix text corrects the reviewed text, and the search counts the lines it could not read", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    OCR_WINDOW_TEXT.replace(
+      "Adds 9 to 13 Cold Damage",
+      "Adds 9 to 13 Cqld Domoge Qxz",
+    ),
+    { ocrDraft: true },
+  );
+  const unread = page.getByText("Lines that could not be read: 1");
+  await expect(unread).toBeVisible();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+
+  await page.getByRole("button", { name: "Review text" }).click();
+  const draft = page.getByLabel("Recognized text");
+  await expect(draft).toHaveValue(
+    /\[Not recognized\]\nAdds 9 to 13 Cqld Domoge Qxz/,
+  );
+
+  // the correction needs no care for case, marks or letters read for digits
+  await draft.fill(
+    (await draft.inputValue()).replace(
+      "Adds 9 to 13 Cqld Domoge Qxz",
+      "ADDS 9 TO 1S C0LD. DAMAGE",
+    ),
+  );
+  await page.getByRole("button", { name: "Fix text" }).click();
+  await expect(draft).toHaveValue(/\[Modifiers\][^[]*Adds 9 to 15 Cold Damage/);
+
+  await page.getByRole("button", { name: "Continue to price check" }).click();
+  await expect(page.getByText("Read from the screen")).toBeVisible();
+  await expect(unread).toHaveCount(0);
+  await expect(page.getByText("Not recognized modifier")).toHaveCount(0);
+});
+
 test("recognized text with no known item is shown for review", async ({
   page,
   host,
@@ -364,8 +421,9 @@ test("recognized text with no known item is shown for review", async ({
   host.copyItem("Clearfell Encampment\nsome words", { ocrDraft: true });
 
   await expect(page.getByText("No known item was found")).toBeVisible();
+  // a form that says where the name and the base type go
   await expect(page.getByLabel("Recognized text")).toHaveValue(
-    "Clearfell Encampment\nsome words",
+    "[Name]\n\n\n[Base type]\n\n\n[Not recognized]\nClearfell Encampment\nsome words",
   );
 });
 
@@ -828,10 +886,10 @@ test("the OCR review keeps the text when it still holds no item, and uses the ch
   await rarity.selectOption({ label: "Normal" });
   await proceed.click();
   await expect(notFound).toBeVisible();
-  await expect(draft).toHaveValue(words);
+  await expect(draft).toHaveValue(/Clearfell Encampment\nsome words$/);
   await expect(rarity).toHaveValue("Normal");
 
-  // a rare takes its first line for the name and its second for the base type, a magic item only the first
+  // a rare item takes its base type from the first line when its name is missing
   const item = [
     "Rider Bow",
     "Physical Damage: 36-61",
@@ -839,12 +897,6 @@ test("the OCR review keeps the text when it still holds no item, and uses the ch
     "+57 to Accuracy Rating",
   ].join("\n");
   await draft.fill(item);
-  await rarity.selectOption({ label: "Rare" });
-  await proceed.click();
-  await expect(notFound).toBeVisible();
-  await expect(draft).toHaveValue(item);
-  await expect(page.getByText("Category: Bow")).toBeHidden();
-
   await rarity.selectOption({ label: "Magic" });
   await proceed.click();
   await expect(page.getByText("Category: Bow")).toBeVisible();

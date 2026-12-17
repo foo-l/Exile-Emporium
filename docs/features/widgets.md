@@ -124,4 +124,3 @@ To show the widget, open the overlay and click the saved searches button (a star
 A saved search can stop working: a league ends, the trade site changes a stat, or you change the app's language (a search by name keeps the name of the language it was saved in). The row then shows the trade site's error, and you can still remove it. An error on one row does not affect the others.
 
 Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export leaves them out and an import keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
-

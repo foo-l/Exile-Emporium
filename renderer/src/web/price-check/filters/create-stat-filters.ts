@@ -572,8 +572,9 @@ export function calculatedStatToFilter(
 
     let usedBetter = calc.stat.better;
     if (
-      stat.trade.ids.pseudo?.length === 1 &&
-      stat.trade.ids.pseudo[0] === "item.reload_time"
+      LOWER_IS_BETTER_REFS.has(stat.ref) ||
+      (stat.trade.ids.pseudo?.length === 1 &&
+        stat.trade.ids.pseudo[0] === "item.reload_time")
     ) {
       usedBetter = StatBetter.NegativeRoll;
     }
@@ -626,6 +627,13 @@ function hideNotVariableStat(filter: StatFilter, item: ParsedItem) {
     filter.hidden = "filters.hide_const_roll";
   }
 }
+
+// The stat data marks these as higher-is-better, but they are pure downsides.
+const LOWER_IS_BETTER_REFS = new Set([
+  "# Strength Requirement",
+  "# Dexterity Requirement",
+  "# Intelligence Requirement",
+]);
 
 function filterFillMinMax(
   roll: NonNullable<StatFilter["roll"]>,

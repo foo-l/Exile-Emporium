@@ -3,12 +3,8 @@ import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
-import {
-  decodePngToBgra,
-  decodePngToGrayscale,
-  invertImage,
-  type GrayscaleImage,
-} from "./image";
+import { bgraToGrayscale, invertImage, type GrayscaleImage } from "./image";
+import type { ImageData } from "./utils";
 import { parseTsvWords, readTooltipLines, type OcrWord } from "./tooltip";
 
 let _heistGems: HeistGemFinder | undefined;
@@ -71,20 +67,20 @@ const WorkerBody = {
       return await ensureLanguage(lang, binDir);
     });
   },
-  async findHeistGems(png: Uint8Array, lang: string, binDir: string) {
+  async findHeistGems(image: ImageData, lang: string, binDir: string) {
     return await enqueue(async () => {
       await ensureLanguage(lang, binDir);
       if (!_heistGems) {
         throw new Error(`Heist gem OCR is not initialized: ${heistGemsError}`);
       }
-      return _heistGems.ocrScreenshot(decodePngToBgra(png));
+      return _heistGems.ocrScreenshot(image);
     });
   },
-  async recognizeText(png: Uint8Array, lang: string, binDir: string) {
+  async recognizeText(image: ImageData, lang: string, binDir: string) {
     return await enqueue(async () => {
       await ensureLanguage(lang, binDir);
       // the tooltip alone when one stands out, otherwise all text of the window
-      return readTooltipLines(decodePngToGrayscale(png), readWords);
+      return readTooltipLines(bgraToGrayscale(image), readWords);
     });
   },
 };

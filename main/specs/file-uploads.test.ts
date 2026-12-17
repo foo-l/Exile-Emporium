@@ -65,6 +65,18 @@ describe("file upload routes", () => {
     expect(served.body.toString()).toBe("abc");
   });
 
+  it("answers 500 when the upload cannot be stored", async () => {
+    vi.spyOn(fs, "writeFileSync").mockImplementationOnce(() => {
+      throw Object.assign(new Error("ENOSPC"), { code: "ENOSPC" });
+    });
+    const res = await rawRequest(server, "/uploads/x.png", {
+      method: "POST",
+      headers: cookie,
+      body: "full disk",
+    });
+    expect(res.status).toBe(500);
+  });
+
   it("drops an upload well over 16,000,000 bytes and writes nothing", async () => {
     const body = Buffer.alloc(17_000_000, 1);
     await expect(

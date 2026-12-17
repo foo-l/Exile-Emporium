@@ -39,6 +39,7 @@ import { execFile } from "child_process";
 import { BrowserWindow, desktopCapturer, systemPreferences } from "electron";
 import { OverlayController } from "electron-overlay-window";
 import { GameWindow } from "../src/windowing/GameWindow";
+import type { Screenshot } from "../src/platform/GameServices";
 
 const WIN = { id: 1 } as unknown as BrowserWindow;
 const DEFAULT_TITLE = "Path of Exile 2";
@@ -58,13 +59,23 @@ function setPlatform(platform: NodeJS.Platform) {
 }
 
 let nextHandle = 100;
-function source(name: string, png = name, isEmpty = false) {
+// A thumbnail one pixel tall, a pixel per character of `content`.
+function source(name: string, content = name, isEmpty = false) {
   return {
     id: `window:${nextHandle++}:0`,
     name,
-    thumbnail: { isEmpty: () => isEmpty, toPNG: () => Buffer.from(png) },
+    thumbnail: {
+      isEmpty: () => isEmpty,
+      getSize: () => ({ width: content.length, height: 1 }),
+      toBitmap: () => Buffer.from(content.repeat(4)),
+      toPNG: () => Buffer.from(`png of ${content}`),
+    },
   } as unknown as DesktopCapturerSource;
 }
+
+// The content of the source the capture came from.
+const captured = (shot: Screenshot) =>
+  Buffer.from(shot.data).subarray(0, shot.width).toString();
 
 async function attached(title: string) {
   const game = new GameWindow();
@@ -317,7 +328,7 @@ describe("GameWindow never picks the app's own windows", () => {
       own("Exile Emporium"),
       source("Path of Exile 2", "game"),
     ]);
-    expect((await game.captureScreenshot()).toString()).toBe("game");
+    expect(captured(await game.captureScreenshot())).toBe("game");
   });
 
   it("detection does not count an own window titled like the game", async () => {
@@ -345,11 +356,31 @@ describe("GameWindow.captureScreenshot", () => {
       source("Google Chrome"),
       source("Path of Exile 2", "game"),
     ]);
-    expect((await game.captureScreenshot()).toString()).toBe("game");
+    expect(captured(await game.captureScreenshot())).toBe("game");
     expect(getSources).toHaveBeenCalledWith({
       types: ["window"],
       thumbnailSize: { width: 800, height: 600 },
     });
+  });
+
+  it("returns the pixels with their size, and a PNG only when asked", async () => {
+    const game = await attached("Path of Exile 2");
+    getSources.mockResolvedValue([source("Path of Exile 2", "game")]);
+    const shot = await game.captureScreenshot();
+
+    expect(shot).toMatchObject({ width: 4, height: 1 });
+    expect(shot.data).toHaveLength(16);
+    expect(Buffer.from(shot.toPNG()).toString()).toBe("png of game");
+  });
+
+  it("throws when the pixels do not fill the size of the capture", async () => {
+    const game = await attached("Path of Exile 2");
+    const window = source("Path of Exile 2", "game");
+    window.thumbnail.getSize = () => ({ width: 8, height: 2 });
+    getSources.mockResolvedValue([window]);
+    await expect(game.captureScreenshot()).rejects.toThrow(
+      "The capture has 16 bytes, not 8x2 pixels",
+    );
   });
 
   it("throws on Windows when no window matches", async () => {
@@ -364,7 +395,7 @@ describe("GameWindow.captureScreenshot", () => {
     setPlatform("linux");
     const game = await attached("Path of Exile 2");
     getSources.mockResolvedValue([source("Portal selection", "picked")]);
-    expect((await game.captureScreenshot()).toString()).toBe("picked");
+    expect(captured(await game.captureScreenshot())).toBe("picked");
   });
 
   it("throws when the matching window has an empty thumbnail", async () => {
@@ -381,7 +412,7 @@ describe("GameWindow.captureScreenshot", () => {
       source("Path of Exile 2 - Trade - Google Chrome", "chrome"),
       source("Path of Exile 2", "game"),
     ]);
-    expect((await game.captureScreenshot()).toString()).toBe("game");
+    expect(captured(await game.captureScreenshot())).toBe("game");
   });
 });
 

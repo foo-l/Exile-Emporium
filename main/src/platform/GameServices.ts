@@ -10,6 +10,15 @@ export interface GameInputPort {
   keyToggle: (key: number, toggle: "down" | "up") => void;
 }
 
+/** A capture of the game window, its pixels in the order blue, green, red, alpha. */
+export interface Screenshot {
+  width: number;
+  height: number;
+  data: Uint8Array;
+  // encoding takes about 250 ms for 1920x1080, so only the OCR log asks for it
+  toPNG: () => Uint8Array;
+}
+
 export interface GameWindowPort {
   readonly bounds: Rectangle;
   isActive: boolean;
@@ -26,7 +35,7 @@ export interface GameWindowPort {
   onAttach: (
     cb: (hasAccess: boolean | undefined, gameVersion: GameVersion) => void,
   ) => void;
-  captureScreenshot: () => Promise<Uint8Array>;
+  captureScreenshot: () => Promise<Screenshot>;
   detectHostEnvironment: (
     enumerateWindows: boolean,
   ) => Promise<HostEnvironment>;

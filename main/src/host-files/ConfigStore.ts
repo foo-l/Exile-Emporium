@@ -65,11 +65,21 @@ export class ConfigStore {
 
   async load(): Promise<string | null> {
     await (this.importing ??= this.importLegacy());
-    let contents: string | null = null;
     try {
-      contents = await fs.readFile(this.cfgPath, "utf8");
-    } catch {}
-    return contents;
+      return await fs.readFile(this.cfgPath, "utf8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+      // The renderer starts with the defaults and saves them: they must not
+      // replace a config that exists but could not be read.
+      if (!this.isTmpFile) {
+        this.logger.write(
+          `error [Config] Could not read ${this.cfgPath}; it is kept, and settings are saved to config.json.tmp until the next start: ${String(err)}`,
+        );
+        this.cfgPath += ".tmp";
+        this.isTmpFile = true;
+      }
+      return null;
+    }
   }
 
   // A one-time copy of upstream's settings folder, which is only read. It runs

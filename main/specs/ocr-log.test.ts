@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from "fs/promises";
 import os from "os";
 import path from "path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OcrLog } from "../src/host-files/OcrLog";
 import { createFakeServer } from "./fake-server";
 
@@ -17,6 +17,9 @@ function png(width: number, height: number) {
   bytes.writeUInt32BE(height, 20);
   return bytes;
 }
+
+/** A capture whose PNG is these bytes. */
+const capture = (bytes: Buffer) => ({ toPNG: () => bytes });
 
 describe("the record of screen reads", () => {
   let dir: string;
@@ -36,14 +39,19 @@ describe("the record of screen reads", () => {
       .split("\n")
       .map((line) => JSON.parse(line));
 
-  it("writes nothing while it is off", async () => {
-    expect(await log.record(PNG, ["a line"])).toBeUndefined();
+  it("writes nothing while it is off, and does not encode the capture", async () => {
+    const toPNG = vi.fn(() => PNG);
+    expect(await log.record({ toPNG }, ["a line"])).toBeUndefined();
+    expect(toPNG).not.toHaveBeenCalled();
     await expect(readdir(path.join(dir, "ocr-log"))).rejects.toThrow();
   });
 
   it("keeps the screenshot, and the lines read with its path", async () => {
     log.enabled = true;
-    const read = await log.record(PNG, ["Rare Item", "+5 to Strength"]);
+    const read = await log.record(capture(PNG), [
+      "Rare Item",
+      "+5 to Strength",
+    ]);
 
     expect(read).toBeDefined();
     expect(await readFile(read!.screenshot)).toEqual(PNG);
@@ -61,7 +69,7 @@ describe("the record of screen reads", () => {
 
   it("adds the size and the language of the read", async () => {
     log.enabled = true;
-    const read = await log.record(png(1920, 1080), ["x"], "ko");
+    const read = await log.record(capture(png(1920, 1080)), ["x"], "ko");
 
     expect(await records()).toEqual([
       {
@@ -79,7 +87,7 @@ describe("the record of screen reads", () => {
 
   it("adds what the price check made of a read it knows", async () => {
     log.enabled = true;
-    const read = await log.record(PNG, ["x"]);
+    const read = await log.record(capture(PNG), ["x"]);
     fake.emit("CLIENT->MAIN::ocr-log-result", {
       id: read!.id,
       item: { name: "Item" },
@@ -100,7 +108,7 @@ describe("the record of screen reads", () => {
 
   it("ignores a result for a read it did not make, or one that is too large", async () => {
     log.enabled = true;
-    const read = await log.record(PNG, ["x"]);
+    const read = await log.record(capture(PNG), ["x"]);
     fake.emit("CLIENT->MAIN::ocr-log-result", {
       id: "../../etc/passwd",
       item: 1,
@@ -122,7 +130,7 @@ describe("the record of screen reads", () => {
     log.enabled = true;
     const ids: string[] = [];
     for (let i = 0; i < 102; i += 1) {
-      ids.push((await log.record(PNG, [String(i)]))!.id);
+      ids.push((await log.record(capture(PNG), [String(i)]))!.id);
     }
 
     const files = (await readdir(path.join(dir, "ocr-log"))).sort();
@@ -143,7 +151,7 @@ describe("the record of screen reads", () => {
     );
     bad.enabled = true;
 
-    expect(await bad.record(PNG, ["x"])).toBeUndefined();
+    expect(await bad.record(capture(PNG), ["x"])).toBeUndefined();
     expect(fake.logger.history).toContain("warn [OcrLog]");
   });
 });

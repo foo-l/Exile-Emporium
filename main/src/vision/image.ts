@@ -1,4 +1,4 @@
-import { PNG } from "pngjs";
+import type { ImageData } from "./utils";
 
 export interface GrayscaleImage {
   width: number;
@@ -115,37 +115,21 @@ export function enlargeImage(
   return { width, height, data };
 }
 
-export function decodePngToGrayscale(png: Uint8Array): GrayscaleImage {
-  const image = PNG.sync.read(Buffer.from(png));
+/** The grey of each pixel of an image whose pixels are blue, green, red, alpha. */
+export function bgraToGrayscale(image: ImageData): GrayscaleImage {
+  const { data } = image;
   const grayscale = new Uint8Array(image.width * image.height);
   for (let pixel = 0; pixel < grayscale.length; pixel++) {
     const offset = pixel * 4;
-    const red = image.data[offset];
+    const red = data[offset + 2];
     grayscale[pixel] = Math.round(
       Math.max(
         red * LUMA.red +
-          image.data[offset + 1] * LUMA.green +
-          image.data[offset + 2] * LUMA.blue,
+          data[offset + 1] * LUMA.green +
+          data[offset] * LUMA.blue,
         red * RED_AT_LEAST,
       ),
     );
   }
   return { width: image.width, height: image.height, data: grayscale };
-}
-
-export function decodePngToBgra(png: Uint8Array): {
-  width: number;
-  height: number;
-  data: Uint8Array;
-} {
-  const image = PNG.sync.read(Buffer.from(png));
-  const bgra = new Uint8Array(image.width * image.height * 4);
-  for (let pixel = 0; pixel < image.width * image.height; pixel++) {
-    const offset = pixel * 4;
-    bgra[offset] = image.data[offset + 2];
-    bgra[offset + 1] = image.data[offset + 1];
-    bgra[offset + 2] = image.data[offset];
-    bgra[offset + 3] = image.data[offset + 3];
-  }
-  return { width: image.width, height: image.height, data: bgra };
 }

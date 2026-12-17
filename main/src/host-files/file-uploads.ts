@@ -37,8 +37,15 @@ export function addFileUploadRoutes(server: Server) {
       // the query and fragment are not part of the name, as in resolveInside
       const filename = `${hash}${path.extname(req.url!.split(/[?#]/)[0])}`;
 
-      fs.mkdirSync(uploadsPath, { recursive: true });
-      fs.writeFileSync(path.join(uploadsPath, filename), contents);
+      try {
+        fs.mkdirSync(uploadsPath, { recursive: true });
+        fs.writeFileSync(path.join(uploadsPath, filename), contents);
+      } catch {
+        // a full disk or a locked folder: the request fails instead of never ending
+        res.writeHead(500);
+        res.end();
+        return;
+      }
 
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ name: filename }));

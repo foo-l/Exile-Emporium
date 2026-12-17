@@ -153,6 +153,33 @@ export function compareListing(
   return { marks, missing };
 }
 
+/** Whether a listing can be better or worse in this stat. */
+export function isComparable(searched: SearchedStat): boolean {
+  return searched.value !== undefined && searched.higherBetter !== undefined;
+}
+
+export interface ListingTally {
+  better: number;
+  equal: number;
+  worse: number;
+}
+
+/** How the listing does against the checked item, in stats; null when none can be judged. */
+export function tallyListing(
+  searched: SearchedStat[],
+  item: DisplayItem,
+): ListingTally | null {
+  const deltas = [...compareListing(searched, item).marks.values()].flatMap(
+    ({ delta }) => (delta === undefined ? [] : [delta]),
+  );
+  if (!deltas.length) return null;
+  return {
+    better: deltas.filter((delta) => delta > 0).length,
+    equal: deltas.filter((delta) => delta === 0).length,
+    worse: deltas.filter((delta) => delta < 0).length,
+  };
+}
+
 export function formatGold(amount: number, locale: string): string {
   return new Intl.NumberFormat(locale).format(amount);
 }

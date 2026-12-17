@@ -29,6 +29,11 @@ test("a listing shows what the search asked for and the buyout fee", async ({
     .hover({ force: true });
   await expect(page.getByText("5 exalted")).toBeVisible();
 
+  // the row sums it up without the tooltip
+  await expect(
+    page.getByTitle("Against your item: 1 better, 0 equal, 0 worse"),
+  ).toHaveText("1");
+
   // the tooltip shows while Shift is held
   await page.getByText("5 exalted").hover();
   await page.keyboard.down("Shift");

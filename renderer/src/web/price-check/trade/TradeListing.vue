@@ -67,6 +67,11 @@
             >
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
+            <th v-if="showTally" class="trade-table-heading">
+              <div class="pl-4" :title="t(':tally_heading_title')">
+                {{ t(":tally") }}
+              </div>
+            </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
               <div class="pl-4 pr-2" :title="statusLegend">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
@@ -174,6 +179,7 @@ import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
+import { isComparable } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
@@ -267,6 +273,7 @@ export default defineComponent({
       ),
       statusLegend,
       searchedStats,
+      showTally: computed(() => searchedStats.value.some(isComparable)),
       list: searchResult,
       groupedResults: computed(() => [
         ...groupedResults.value,

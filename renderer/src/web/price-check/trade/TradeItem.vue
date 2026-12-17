@@ -58,6 +58,23 @@
     >
       {{ result.quality }}
     </td>
+    <td v-if="showTally" class="whitespace-nowrap pl-4 font-sans text-xs">
+      <span
+        v-if="tally"
+        class="inline-flex items-baseline gap-x-2"
+        :title="t(':tally_title', [tally.better, tally.equal, tally.worse])"
+      >
+        <span v-if="tally.better" class="text-green-400"
+          ><i class="fas fa-caret-up" /> {{ tally.better }}</span
+        >
+        <span v-if="tally.worse" class="text-red-400"
+          ><i class="fas fa-caret-down" /> {{ tally.worse }}</span
+        >
+        <span v-if="!tally.better && !tally.worse" class="text-gray-500"
+          >=</span
+        >
+      </span>
+    </td>
     <td class="whitespace-nowrap pl-4 pr-2">
       <div class="inline-flex items-center" :title="statusTitle">
         <div
@@ -127,7 +144,12 @@ import { ParsedItem } from "@/parser/ParsedItem";
 import { FilterNumeric } from "../filters/interfaces";
 import { useI18n } from "vue-i18n";
 import { useI18nNs } from "@/web/i18n";
-import { formatGold, SearchedStat } from "./listing-comparison";
+import {
+  formatGold,
+  isComparable,
+  SearchedStat,
+  tallyListing,
+} from "./listing-comparison";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import tippy, { Instance } from "tippy.js";
 import "tippy.js/dist/tippy.css";
@@ -247,6 +269,12 @@ export default defineComponent({
     });
     return {
       t,
+      showTally: computed(() => props.searched.some(isComparable)),
+      tally: computed(() =>
+        props.result.displayItem
+          ? tallyListing(props.searched, props.result.displayItem)
+          : null,
+      ),
       statusTitle,
       target,
       content,

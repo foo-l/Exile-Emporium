@@ -5,7 +5,9 @@ import { init } from "@/assets/data";
 import {
   compareListing,
   formatGold,
+  isComparable,
   listingStat,
+  tallyListing,
   snapshotSearchedStats,
   type SearchedStat,
 } from "@/web/price-check/trade/listing-comparison";
@@ -189,6 +191,31 @@ describe("compareListing on a real listing", () => {
   ) {
     return marks.get(lines!.find((l) => l.text.includes(text))!);
   }
+
+  it("counts how many searched stats are better, equal and worse", () => {
+    const item = displayOf(fixture(0));
+    expect(
+      tallyListing(
+        [
+          searched([FIRE], 100), // listing 140
+          searched([COLD], 72), // listing 72
+          searched([LIGHT], 20), // listing 15
+        ],
+        item,
+      ),
+    ).toEqual({ better: 1, equal: 1, worse: 1 });
+  });
+
+  it("counts nothing that cannot be judged", () => {
+    const item = displayOf(fixture(0));
+    const unjudged = [
+      searched([FIRE], 100, "unknown"),
+      searched([COLD], undefined),
+      searched(["explicit.stat_1"], 5),
+    ];
+    expect(tallyListing(unjudged, item)).toBeNull();
+    expect(unjudged.map(isComparable)).toEqual([false, false, true]);
+  });
 
   it("marks the line and shows a better, equal and worse difference", () => {
     const item = displayOf(fixture(0));

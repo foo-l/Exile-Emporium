@@ -18,6 +18,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- An attribute requirement modifier, such as "+40 Strength Requirement", is searched as a maximum and not as a minimum: a lower requirement is better (#273)
+- Reloading the item data says "No new data found" when the new lists are not taken, and no longer shows negative counts (#273)
 - Settings are no longer replaced with the defaults when `config.json` cannot be read at start: the file is kept, the log says so, and changes of that session go to `config.json.tmp` (#272)
 - The app reads `Client.txt` again after the next settings save when the file could not be opened the first time (#272)
 - The screen read gets most modifiers of an item right: the app now uses how sure the recognizer is of each word, leaves out the background marks and labels beside a row, reads the tooltip at the text size the recognizer reads best, and sees the red "Corrupted" line. On 37 game tooltips from public reports, modifiers with the right value went from 68 to 136 of 175 (#270)

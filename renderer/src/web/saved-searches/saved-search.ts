@@ -1,6 +1,9 @@
 import type { ItemRarity } from "@/parser/ParsedItem";
 import type { DivineRates } from "@/web/currency-rates/rows";
-import type { StatFilter } from "@/web/price-check/filters/interfaces";
+import {
+  FilterTag,
+  type StatFilter,
+} from "@/web/price-check/filters/interfaces";
 import type {
   PricingResult,
   SearchResult,
@@ -123,7 +126,7 @@ const isSet = (v: number | "" | undefined): v is number =>
 /** The searched stats, each with its minimum (else maximum, else option) in place of #. */
 export function shortStats(stats: readonly StatFilter[]): string[] {
   return stats
-    .filter((s) => !s.disabled)
+    .filter((s) => !s.disabled && s.tag !== FilterTag.Not)
     .map((s) => {
       const value = isSet(s.roll?.min)
         ? s.roll.min

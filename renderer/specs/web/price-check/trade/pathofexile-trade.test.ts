@@ -20,7 +20,11 @@ import {
   createTestItem,
   createTestStatFilter,
 } from "@specs/helper";
-import { HighDamageRareItem, RareItem } from "@specs/Parser/items";
+import {
+  HeartOfTheWell,
+  HighDamageRareItem,
+  RareItem,
+} from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
 
 function getFetchResult(idPrefix: string) {
@@ -149,6 +153,16 @@ Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to r
     expect(unrevealedFilter(body)?.value).toEqual({ min: 4 });
     expect(unrevealedFilter(body, "prefix_")?.value).toEqual({ min: 2 });
     expect(unrevealedFilter(body, "suffix_")?.value).toEqual({ min: 2 });
+  });
+
+  it("counts two prefixes and three suffixes as five", () => {
+    const item = parseClipboard(HeartOfTheWell.rawText)._unsafeUnwrap();
+    const filters = createFilters(item, createTestCreateOptions());
+
+    const body = createTradeRequest(filters, [], item);
+    expect(unrevealedFilter(body)?.value).toEqual({ min: 5 });
+    expect(unrevealedFilter(body, "prefix_")?.value).toEqual({ min: 2 });
+    expect(unrevealedFilter(body, "suffix_")?.value).toEqual({ min: 3 });
   });
 
   it("leaves out a side that has none", () => {

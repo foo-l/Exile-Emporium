@@ -98,6 +98,8 @@ export interface ItemFilters {
     listingType: "any" | "online" | "securable" | "available" | "onlineleague";
     listed: string | null;
     currency: string | null;
+    // the limit of the asking price, in the unit of the currency; none when null
+    maxPrice?: number | null;
     league: string;
     collapseListings: "api" | "app";
   };

@@ -281,6 +281,11 @@
     "currency_chaos_div": "Les deux orbes",
     "currency_exalted_div": "Orbes Exaltées/Divines",
     "currency_only_exalted": "Orbes exaltées",
+    "max_price": "Prix max.",
+    "max_price_title_ex": "Comparé en orbes exaltées (l'équivalent en orbes exaltées du site d'échange)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div",
     "ratio_tooltip": "Ratio utilisé pour le tri local\nLe ratio par défaut sur le site de commerce est de 7,5:1"
   },
   "widget": {
@@ -390,6 +395,7 @@
     "listed": "Listé",
     "seller": "Vendeur",
     "no_results": "Aucune annonce ne correspond. Décochez une stat ou élargissez le min et le max.",
+    "no_results_price": "Aucune annonce jusqu'à {0}. Augmentez le prix max. ou décochez une stat.",
     "status_online": "En ligne",
     "status_afk": "Absent",
     "status_offline": "Hors ligne",

@@ -317,6 +317,11 @@
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
     "currency_only_exalted": "Exalted Orbs",
+    "max_price": "Max. price",
+    "max_price_title_ex": "Compared in Exalted Orbs (the trade site's Exalted Orb Equivalent)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div",
     "ratio_tooltip": "Ratio used for sorting locally\nDefault on trade site is 7.5:1"
   },
   "widget": {
@@ -449,6 +454,7 @@
     "listed": "Listed",
     "seller": "Seller",
     "no_results": "No listings match. Untick a stat or widen min and max.",
+    "no_results_price": "No listings up to {0}. Raise the max. price or untick a stat.",
     "status_online": "Online",
     "status_afk": "Away",
     "status_offline": "Offline",

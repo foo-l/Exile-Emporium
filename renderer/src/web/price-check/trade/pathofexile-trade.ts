@@ -36,6 +36,7 @@ import {
 } from "@/web/background/Prices";
 import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
+import { validMaxPrice } from "./max-price";
 
 export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Map, "map"],
@@ -375,7 +376,7 @@ interface TradeRequest {
         filters: {
           collapse?: FilterBoolean;
           indexed?: { option?: string };
-          price?: FilterRange | { option?: string };
+          price?: FilterRange & { option?: string };
         };
       };
     };
@@ -606,6 +607,11 @@ export function createTradeRequest(
       "trade_filters.filters.price.option",
       filters.trade.currency,
     );
+  }
+
+  const maxPrice = validMaxPrice(filters.trade.maxPrice);
+  if (maxPrice != null) {
+    propSet(query.filters, "trade_filters.filters.price.max", maxPrice);
   }
 
   if (filters.trade.collapseListings === "api") {

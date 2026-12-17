@@ -63,6 +63,7 @@ export function createFilters(
       listingType: opts.listingType ?? "securable",
       listed: null,
       currency: opts.currency,
+      maxPrice: null,
       league: opts.league,
       collapseListings: opts.collapseListings,
     },

@@ -258,7 +258,12 @@
     "currency_only_div": "Divine Orb",
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
-    "currency_only_exalted": "Exalted Orbs"
+    "currency_only_exalted": "Exalted Orbs",
+    "max_price": "ราคาสูงสุด",
+    "max_price_title_ex": "เทียบเป็น Exalted Orb (ค่าเทียบเท่า Exalted Orb ของเว็บเทรด)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div"
   },
   "updates": {
     "maybe_outdated": "เวอร์ชันของคุณอาจล้าสมัยแล้ว",
@@ -389,6 +394,7 @@
     "listed": "ลงขายเมื่อ",
     "seller": "ผู้ขาย",
     "no_results": "ไม่พบรายการที่ตรงกัน ลองยกเลิกเลือกสถานะหนึ่งรายการ หรือขยายค่าต่ำสุดและสูงสุด",
+    "no_results_price": "ไม่พบรายการไม่เกิน {0} ลองเพิ่มราคาสูงสุด หรือยกเลิกเลือกสถานะหนึ่งรายการ",
     "status_online": "ออนไลน์",
     "status_afk": "ไม่อยู่",
     "status_offline": "ออฟไลน์",

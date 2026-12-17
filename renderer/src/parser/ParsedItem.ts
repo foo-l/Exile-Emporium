@@ -87,7 +87,6 @@ export interface ParsedItem {
   gemSockets?: {
     number: number;
     linked?: number; // only 5 or 6
-    white: number;
   };
   stackSize?: { value: number; max: number };
   isUnidentified: boolean;

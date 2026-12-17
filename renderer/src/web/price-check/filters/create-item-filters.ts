@@ -271,13 +271,6 @@ export function createFilters(
     };
   }
 
-  if (item.gemSockets?.white) {
-    filters.whiteSockets = {
-      value: item.gemSockets.white,
-      disabled: false,
-    };
-  }
-
   if (item.augmentSockets) {
     if (item.augmentSockets.available) {
       filters.augmentSockets = {

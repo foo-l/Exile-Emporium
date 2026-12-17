@@ -78,11 +78,6 @@
           :name="t('item.stock')"
         />
         <filter-btn-numeric
-          v-if="filters.whiteSockets"
-          :filter="filters.whiteSockets"
-          :name="t('item.white_sockets')"
-        />
-        <filter-btn-numeric
           v-if="filters.augmentSockets"
           :filter="filters.augmentSockets"
           :name="t('item.augment_sockets')"

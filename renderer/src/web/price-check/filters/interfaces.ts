@@ -37,7 +37,6 @@ export interface ItemFilters {
   };
   socketNumber?: FilterNumeric;
   linkedSockets?: FilterNumeric;
-  whiteSockets?: FilterNumeric;
   augmentSockets?: FilterNumeric;
   itemEditorSelection?: { disabled: boolean; editing: boolean; value: string };
   corrupted?: {

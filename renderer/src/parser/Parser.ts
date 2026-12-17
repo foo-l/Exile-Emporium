@@ -858,7 +858,6 @@ function parseSockets(section: string[], item: ParsedItem) {
 
     item.gemSockets = {
       number: sockets.split("#").length - 1,
-      white: sockets.split("W").length - 1,
       linked: undefined,
     };
 

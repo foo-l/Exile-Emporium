@@ -20,6 +20,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
+- A price check starts with the modifiers of the item ticked. **Settings > Price check > Default all filters to enabled** is now on by default and is turned on once for saved settings; turn it off to start with none ticked (#284)
+- Every modifier of an item has its own filter, also for uniques. The summed filters (total Elemental Resistance and the like) come after them, unticked, as one more choice, and a sum that would only repeat one modifier is left out (#284)
 - Upstream's game data of 2026-12-16 (#282)
 - Tower shields, crest shields and targes are searched each in their own category, and crossbow searches leave out the Trarthan Cannon (#282)
 - The screen read takes less work: about 0.4 s instead of 0.7 s of processor time on real captures, because only the area of the item is read (#281)
@@ -31,6 +33,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- The screen read no longer leaves a modifier unknown when the game's percent sign is read as a degree sign ("66°60 increased Evasion Rating"), or the skill a shield or buckler grants ("Grants Skill: Parry") (#284)
 - Waystones are recognized again: game version 1.0.101 starts their text with the monster level (#282)
 - The screen read finds small tooltips and is no longer misled by chat and lists beside them (#281)
 - Items in Japanese, Chinese, Korean and Thai are read from the screen far more often, and modifiers with misread letters, lost accents or extra spaces are recognized in every language (#281)

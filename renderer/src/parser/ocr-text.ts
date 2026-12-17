@@ -45,6 +45,11 @@ const STAT_VALUE = new RegExp(
 );
 // A plus sign read as a hash: "#17 to maximum Life".
 const HASH_AS_PLUS = /(^|\s)#(?=\d)/g;
+// A roll range read as two words: "133(108- 155)".
+const SPLIT_RANGE = new RegExp(
+  String.raw`\((${NUMBER})\s*-\s*(${NUMBER})\)`,
+  "g",
+);
 // A value below zero with a range above it: the plus sign was read as a minus,
 // unless the game writes the modifier itself with a minus.
 const MINUS_AS_PLUS = /^-(?=\d+(?:\.\d+)?\(\d)/;
@@ -59,8 +64,12 @@ const HAS_WORD =
 const MAX_STRIPPED_WORDS = 3;
 // The most lines one modifier takes in a tooltip.
 const MAX_STAT_LINES = 4;
+// A single word of a line can be the name of a unique by chance.
+const MIN_NAME_WORDS = 2;
 // Misread characters allowed when a text is compared with the game data.
-const maxMisread = (length: number) => (length < 8 ? 0 : length < 16 ? 1 : 2);
+// A long text stays far from every other one.
+const maxMisread = (length: number) =>
+  [8, 16, 32, 48].filter((from) => length >= from).length;
 // Answers kept for texts already compared with the game data.
 const REMEMBERED_TEXTS = 16384;
 // Letters that OCR reads as digits inside a word.
@@ -227,7 +236,9 @@ export function createClipboardFromOcr(
 function toLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.trim().replace(HASH_AS_PLUS, "$1+"))
+    .map((line) =>
+      line.trim().replace(HASH_AS_PLUS, "$1+").replace(SPLIT_RANGE, "($1-$2)"),
+    )
     .filter(Boolean);
 }
 
@@ -379,6 +390,21 @@ const digitsAsLetters = (line: string) =>
     )
     .join(" ");
 
+/** The name of a unique item that stands among other words of a line. */
+function uniqueAmongWords(
+  line: string,
+  uniques: Map<string, string>,
+): string | undefined {
+  const words = nameKey(line).split(" ");
+  for (let length = words.length - 1; length >= MIN_NAME_WORDS; length -= 1) {
+    for (let start = 0; start + length <= words.length; start += 1) {
+      const name = uniques.get(words.slice(start, start + length).join(" "));
+      if (name) return name;
+    }
+  }
+  return undefined;
+}
+
 /** The base types of a unique item, as the names of the loaded language. */
 function basesOfUnique(name: string): string[] {
   return (ITEM_BY_TRANSLATED("UNIQUE", name) ?? []).flatMap((item) => {
@@ -462,7 +488,9 @@ function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
 
   // a unique whose base type was not read, or not well enough
   for (const [i, line] of lines.entries()) {
-    const unique = lookup(nameKey(withoutMarks(line)), uniques);
+    const unique =
+      lookup(nameKey(withoutMarks(line)), uniques) ??
+      uniqueAmongWords(line, uniques);
     if (!unique) continue;
     for (const base of basesOfUnique(unique)) {
       yield {
@@ -664,12 +692,16 @@ function restoreLineCase(line: string, marks: boolean): string {
 
   // as read first; then with the misreadings the modifier data can correct
   const index = statCaseIndex();
+  const plain = plainStatIndex();
   const asLetters = digitsAsLetters(line);
+  const exact = (key: string) => index.get(key) ?? plain.get(plainKey(key));
+  const misread = (key: string) =>
+    nearest(plainKey(key), plain, maxMisread(key.length));
   return (
-    restoreStatCase(line, marks, (key) => index.get(key)) ??
-    restoreStatCase(asLetters, marks, (key) => index.get(key)) ??
-    restoreStatCase(line, marks, (key) => nearest(key, index)) ??
-    restoreStatCase(asLetters, marks, (key) => nearest(key, index)) ??
+    restoreStatCase(line, marks, exact) ??
+    restoreStatCase(asLetters, marks, exact) ??
+    restoreStatCase(line, marks, misread) ??
+    restoreStatCase(asLetters, marks, misread) ??
     line
   );
 }
@@ -708,6 +740,29 @@ function statCaseIndex(): Map<string, string> {
     statCaseIndexes.set(STATS_ITERATOR, index);
   }
   return index;
+}
+
+/** A modifier key without the marks in it: OCR adds and drops them. */
+const plainKey = (key: string) =>
+  key
+    .replace(/[^\p{L}\p{M}\p{N}\s#%]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const plainStatIndexes = new WeakMap<object, Map<string, string>>();
+
+function plainStatIndex(): Map<string, string> {
+  const index = statCaseIndex();
+  let plain = plainStatIndexes.get(index);
+  if (!plain) {
+    plain = new Map();
+    for (const [key, text] of index) {
+      const short = plainKey(key);
+      if (!plain.has(short)) plain.set(short, text);
+    }
+    plainStatIndexes.set(index, plain);
+  }
+  return plain;
 }
 
 /**

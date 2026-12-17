@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { GrayscaleImage } from "../src/vision/image";
 import {
   allLines,
   findTooltip,
@@ -278,24 +279,113 @@ describe("readTooltipLines", () => {
       pageMode: string,
     ) => {
       calls.push({ width: image.width, height: image.height, pageMode });
-      return answers[calls.length - 1];
+      return answers[calls.length - 1] ?? [];
     };
     return { calls, read };
   };
 
+  // rows of strokes as tall as text, centred in a window 900 px tall
+  const drawn = (
+    rows: Array<{ y: number; light: number }>,
+    scale = 1,
+    columns = 600,
+  ) => {
+    const [width, height] = [columns * scale, 900 * scale];
+    const data = new Uint8Array(width * height).fill(20);
+    for (const { y, light } of rows)
+      for (let dy = 0; dy < 14 * scale; dy++)
+        for (let x = 150 * scale; x < 450 * scale; x += 6 * scale)
+          data
+            .fill(light, (y * scale + dy) * width + x)
+            .fill(20, (y * scale + dy) * width + x + 2 * scale);
+    return { width, height, data };
+  };
+  // reads a word in every row of pixels that is not dark
+  const readDrawn = () => {
+    const calls: Array<{ height: number; pageMode: string }> = [];
+    const read = (image: GrayscaleImage, pageMode: string): OcrWord[] => {
+      calls.push({ height: image.height, pageMode });
+      const words: OcrWord[] = [];
+      for (let y = 0; y < image.height; y++) {
+        const row = image.data.subarray(y * image.width, (y + 1) * image.width);
+        const x = row.findIndex((value) => value > 40);
+        if (x < 0) continue;
+        const last = words.at(-1);
+        if (last && last.y + last.height === y) last.height++;
+        else {
+          let end = image.width;
+          while (row[end - 1] <= 40) end--;
+          const width = end - x;
+          const line = String(words.length);
+          const text = "INCREASED RARITY OF ITEMS FOUND";
+          words.push({ text, x, y, width, height: 1, line, confidence: SURE });
+        }
+      }
+      return words;
+    };
+    return { calls, read };
+  };
+  const ROWS = [400, 420, 440, 460, 480].map((y) => ({ y, light: 190 }));
+
+  it.each([1, 2])(
+    "finds the tooltip by its shape and reads only its area, window size x%i",
+    (scale) => {
+      const { calls, read } = readDrawn();
+
+      expect(readTooltipLines(drawn(ROWS, scale), read)).toHaveLength(5);
+      expect(calls).toHaveLength(1);
+      expect(calls[0].pageMode).toBe("6");
+      // 94 px of text with 8 heights of 14 px above and below, enlarged to 36
+      expect(calls[0].height / (36 / 14)).toBeCloseTo(94 + 2 * 8 * 14, -1);
+    },
+  );
+
+  it("reads on while rows follow that were not seen by their shape", () => {
+    const { calls, read } = readDrawn();
+    const dim = Array.from({ length: 16 }, (_, i) => 500 + 20 * i);
+    const rows = [...ROWS, ...dim.map((y) => ({ y, light: 95 }))];
+
+    expect(readTooltipLines(drawn(rows), read)).toHaveLength(21);
+    expect(calls.length).toBeGreaterThan(1);
+    expect(calls.every((call) => call.pageMode === "6")).toBe(true);
+  });
+
+  it("looks for the tooltip by its words when little is read at the place found", () => {
+    const { calls, read } = reader([[], GAME_WINDOW_WORDS, []]);
+
+    expect(readTooltipLines(drawn(ROWS, 1, 1600), read)).toEqual(
+      linesOf(GAME_WINDOW_WORDS),
+    );
+    expect(calls.map((call) => call.pageMode)).toEqual(["6", "3", "6"]);
+  });
+
   it("reads a small window, then the area of the tooltip with its words 36 px tall", () => {
-    const { calls, read } = reader([GAME_WINDOW_WORDS, RING_SECOND_READ]);
     const first = findTooltip(GAME_WINDOW_WORDS)!;
     const area = tooltipArea(first);
+    const top = Math.floor(first.rows[0].top - 8 * first.unit);
+    // the same words where the enlarged area has them, read better
+    const again = GAME_WINDOW_WORDS.map((word) => ({
+      ...word,
+      text: word.text.toLowerCase(),
+      x: ((word.x - Math.floor(area.left)) * 36) / first.unit,
+      y: ((word.y - Math.max(0, top)) * 36) / first.unit,
+      width: (word.width * 36) / first.unit,
+      height: (word.height * 36) / first.unit,
+    }));
+    const unsure = GAME_WINDOW_WORDS.map((w) => ({ ...w, confidence: 80 }));
+    const { calls, read } = reader([unsure, again]);
 
     const lines = readTooltipLines(window(1080), read);
 
-    expect(calls).toHaveLength(2);
     expect(calls[0]).toEqual({ width: 2000, height: 1080, pageMode: "3" });
     expect(calls[1].pageMode).toBe("6");
     const width = Math.ceil(area.right) - Math.floor(area.left);
     expect(calls[1].width / width).toBeCloseTo(36 / first.unit, 1);
-    expect(lines).toEqual(linesOf(RING_SECOND_READ));
+    expect(lines.slice(1)).toEqual(
+      linesOf(GAME_WINDOW_WORDS)!
+        .slice(1)
+        .map((line) => line.toLowerCase()),
+    );
   });
 
   it("finds the tooltip of a large window at half its size", () => {

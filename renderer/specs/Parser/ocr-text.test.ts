@@ -264,6 +264,52 @@ describe("OCR item text", () => {
     expect(item.unknownModifiers).toEqual([]);
   });
 
+  // read from captures of the game: marks inside a line, not only at its ends
+  it.each([
+    [
+      "23(23-25)% INCREASED RARITY. OF ITEMS FOUNDT!",
+      "23(23-25)% increased Rarity of Items found",
+    ],
+    [
+      "ADDS 1(1-8) TO 133(108- 155) LIGHTNING DAMAGE",
+      "Adds 1(1-8) to 133(108-155) Lightning Damage",
+    ],
+    [
+      "11(11-14)% | INCREASED. RARITY OF ITEMS FOUND",
+      "11(11-14)% increased Rarity of Items found",
+    ],
+  ])("reads the modifier in %s", (line, expected) => {
+    const draft = findItemInOcrText(
+      `OBLIVION TURN\nRUBY RING\n+104 TO MAXIMUM MANA\n${line}`,
+    )!;
+    expect(draft.text.split("\n").at(-1)).toBe(expected);
+  });
+
+  it("allows more misread letters in a long modifier than in a short one", () => {
+    const item = parseOcr(
+      RARE_BOW_TOOLTIP.replace(
+        "15% increased Light Radius",
+        "15% LNCREESED LIQHT RADLUS",
+      ) + "\n20% LNCREESED ELEMEMTAL DAMAGE WITH ATTACKS",
+    );
+    expect(statRefs(item)).not.toContain("#% increased Light Radius");
+    expect(statRefs(item)).toContain(
+      "#% increased Elemental Damage with Attacks",
+    );
+  });
+
+  it("finds a unique's name among marks and letters of the background", () => {
+    const draft = findItemInOcrText(
+      `S| i i & “MORIOR: INVICTUS: 4 rj i URS
+BODY ARMOUR
+ARMOUR: 518
+284% INCREASED ARMOUR, EVASION AND ENERGY SHIELD
++10 TO SPIRIT PER SOCKETED RUNE OR SOUL CORE`,
+    )!;
+    expect(draft.rarity).toBe(ItemRarity.Unique);
+    expect(draft.text.split("\n")[0]).toBe("Morior Invictus");
+  });
+
   it("does not correct a modifier whose value was not read", () => {
     const item = parseOcr(
       RARE_BOW_TOOLTIP.replace(

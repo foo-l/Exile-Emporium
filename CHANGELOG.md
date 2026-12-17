@@ -23,6 +23,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- An error while the overlay, the hotkeys or the local server start shows a message and closes the app, which kept running with nothing on screen (#276)
+- The log says why a check for updates failed, and when the client log file cannot be written (#276)
 - An attribute requirement modifier, such as "+40 Strength Requirement", is searched as a maximum and not as a minimum: a lower requirement is better (#273)
 - Reloading the item data says "No new data found" when the new lists are not taken, and no longer shows negative counts (#273)
 - Settings are no longer replaced with the defaults when `config.json` cannot be read at start: the file is kept, the log says so, and changes of that session go to `config.json.tmp` (#272)

@@ -199,9 +199,9 @@
     "weapon_talisman": "Talismã"
   },
   "filters": {
-    "selected_some": "{0} de {1}, estatísticas",
+    "selected_some": "{0} de {1} estatísticas",
     "selected_none": "Estatísticas ignoradas",
-    "selected_open_runes": "{0} de {1}, Vazio",
+    "selected_open_runes": "{0} de {1} vazios",
     "selected_full_runes": "Runas completas",
     "empty_rune_socket": "Vazio no Engaste de Runas",
     "hidden_toggle": "Oculto",
@@ -374,6 +374,8 @@
     "listed": "Listado",
     "seller": "Vendedor",
     "no_results": "Nenhum anúncio corresponde. Desmarque um atributo ou amplie o mínimo e o máximo.",
+    "load_more": "Carregar mais {0}",
+    "shift_hint": "Segure Shift: detalhes",
     "status_online": "Online",
     "status_afk": "Ausente",
     "status_offline": "Offline",

@@ -203,9 +203,9 @@
     "map_tablet": "Tableta"
   },
   "filters": {
-    "selected_some": "{0} de {1}, estadísticas",
+    "selected_some": "{0} de {1} estadísticas",
     "selected_none": "Estadísticas ignoradas",
-    "selected_open_runes": "{0} de {1}, Vacío",
+    "selected_open_runes": "{0} de {1} vacíos",
     "selected_full_runes": "Runas llenas",
     "empty_rune_socket": "Vacio en el Casillero de Runas",
     "hidden_toggle": "Oculto",
@@ -382,6 +382,8 @@
     "listed": "Listado",
     "seller": "Vendedor",
     "no_results": "Ningún anuncio coincide. Desmarca una estadística o amplía el mínimo y el máximo.",
+    "load_more": "Cargar {0} más",
+    "shift_hint": "Mantén Shift: detalles",
     "status_online": "En línea",
     "status_afk": "Ausente",
     "status_offline": "Desconectado",

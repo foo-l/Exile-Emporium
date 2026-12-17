@@ -205,9 +205,9 @@
     "weapon_talisman": "Talisman"
   },
   "filters": {
-    "selected_some": "{0} sur {1}, statistiques",
+    "selected_some": "{0} sur {1} statistiques",
     "selected_none": "Statistiques ignorées",
-    "selected_open_runes": "{0} sur {1}, vide",
+    "selected_open_runes": "{0} sur {1} vides",
     "selected_full_runes": "Runes complètes",
     "empty_rune_socket": "Emplacement de rune vide",
     "hidden_toggle": "Caché",
@@ -390,6 +390,8 @@
     "listed": "Listé",
     "seller": "Vendeur",
     "no_results": "Aucune annonce ne correspond. Décochez une stat ou élargissez le min et le max.",
+    "load_more": "Charger {0} de plus",
+    "shift_hint": "Maintenir Maj : détails",
     "status_online": "En ligne",
     "status_afk": "Absent",
     "status_offline": "Hors ligne",

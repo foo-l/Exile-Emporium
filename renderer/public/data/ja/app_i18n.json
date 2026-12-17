@@ -357,6 +357,8 @@
     "listed": "掲載日時",
     "seller": "販売者",
     "no_results": "一致する出品がありません。ステータスのチェックを外すか、最小値と最大値の範囲を広げてください。",
+    "load_more": "さらに{0}件を読み込む",
+    "shift_hint": "Shift長押し：詳細",
     "status_online": "オンライン",
     "status_afk": "離席中",
     "status_offline": "オフライン",

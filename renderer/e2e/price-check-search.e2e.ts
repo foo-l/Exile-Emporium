@@ -362,6 +362,6 @@ test("the Hidden toggle lists the hidden stats and the Mods toggle shows their s
   // the list folds away and the chip with the number of ticked stats brings it back
   await page.getByRole("button", { name: "Collapse" }).click();
   await expect(totalDps).toBeHidden();
-  await page.getByRole("button", { name: "2 of 8, stats" }).click();
+  await page.getByRole("button", { name: "2 of 8 stats" }).click();
   await expect(totalDps).toBeVisible();
 });

@@ -13,6 +13,7 @@ import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 
 const API_FETCH_LIMIT = 100;
+const PAGE_SIZE = 10;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
 
@@ -24,6 +25,21 @@ export function useTradeApi() {
   const siteError = shallowRef<TradeSiteError | null>(null);
   const searchResult = shallowRef<SearchResult | null>(null);
   const fetchResults = shallowRef<PricingResult[]>([]);
+  /** listings asked for so far; 0 until the first pages have arrived */
+  const loaded = shallowRef(0);
+  const loadingMore = shallowRef(false);
+  const moreError = shallowRef<Error | null>(null);
+
+  /** how many listings the next page has; 0 when there are none or a search runs */
+  const moreCount = computed(() => {
+    const total = Math.min(
+      searchResult.value?.result.length ?? 0,
+      API_FETCH_LIMIT,
+    );
+    return loaded.value > 0
+      ? Math.min(Math.max(total - loaded.value, 0), PAGE_SIZE)
+      : 0;
+  });
 
   const groupedResults = computed(() => {
     const out: Array<PricingResult & { listedTimes: number }> = [];
@@ -69,6 +85,9 @@ export function useTradeApi() {
       rateLimitWait.value = null;
       siteError.value = null;
       searchResult.value = null;
+      loaded.value = 0;
+      loadingMore.value = false;
+      moreError.value = null;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -135,6 +154,7 @@ export function useTradeApi() {
         }
       }
       await fetchMore();
+      if (_searchId === searchId) loaded.value = fetched;
     } catch (err) {
       if (_searchId === searchId) {
         error.value = (err as Error).message;
@@ -144,12 +164,40 @@ export function useTradeApi() {
     }
   }
 
+  /** Loads the next page: one request per call, and the listings shown stay if it fails. */
+  async function showMore() {
+    if (moreCount.value === 0 || loadingMore.value) return;
+    const _searchId = searchId;
+    const start = loaded.value;
+    const { id, result } = searchResult.value!;
+    loadingMore.value = true;
+    moreError.value = null;
+    try {
+      const results = await requestResults(
+        id,
+        result.slice(start, start + PAGE_SIZE),
+        { accountName: AppConfig().accountName, signal: controller.signal },
+      );
+      if (_searchId !== searchId) return;
+      fetchResults.value.push(...results);
+      loaded.value = start + PAGE_SIZE;
+    } catch (err) {
+      if (_searchId === searchId) moreError.value = err as Error;
+    } finally {
+      if (_searchId === searchId) loadingMore.value = false;
+    }
+  }
+
   return {
     error,
     rateLimitWait,
     siteError,
     searchResult,
     groupedResults,
+    moreCount,
+    loadingMore,
+    moreError,
     search,
+    showMore,
   };
 }

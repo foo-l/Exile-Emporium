@@ -385,6 +385,8 @@
     "listed": "上架",
     "seller": "賣家",
     "no_results": "沒有符合的商品。請取消勾選一項屬性，或放寬最小值與最大值。",
+    "load_more": "再載入 {0} 筆",
+    "shift_hint": "按住 Shift：詳細資料",
     "status_online": "線上",
     "status_afk": "離開",
     "status_offline": "離線",

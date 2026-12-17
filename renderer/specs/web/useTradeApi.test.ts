@@ -124,6 +124,82 @@ describe("useTradeApi", () => {
       expect(fetched.flat()).toEqual(found(100).result);
     });
 
+    const bySeller = async (_: string, ids: string[]) =>
+      ids.map((id) => priced(id, { accountName: id }));
+
+    it("shows ten more listings per call, with one request, until all are loaded", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(35));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      await composableResult.search(filters, [], item);
+      expect(composableResult.moreCount.value).toBe(10);
+      vi.mocked(requestResults).mockClear();
+
+      await composableResult.showMore();
+      expect(
+        vi.mocked(requestResults).mock.calls.map(([, ids]) => ids),
+      ).toEqual([found(35).result.slice(20, 30)]);
+      expect(composableResult.groupedResults.value).toHaveLength(30);
+      expect(composableResult.moreCount.value).toBe(5);
+
+      await composableResult.showMore();
+      expect(composableResult.groupedResults.value).toHaveLength(35);
+      expect(composableResult.moreCount.value).toBe(0);
+
+      await composableResult.showMore();
+      expect(requestResults).toHaveBeenCalledTimes(2);
+    });
+
+    it("offers no more listings while some are loading", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(50));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      const searching = composableResult.search(filters, [], item);
+      expect(composableResult.moreCount.value).toBe(0);
+      await searching;
+
+      const loading = composableResult.showMore();
+      expect(composableResult.loadingMore.value).toBe(true);
+      await composableResult.showMore();
+      await loading;
+      expect(composableResult.loadingMore.value).toBe(false);
+      expect(requestResults).toHaveBeenCalledTimes(3);
+    });
+
+    it("keeps the listings when loading more fails, and can try again", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(30));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      await composableResult.search(filters, [], item);
+      vi.mocked(requestResults).mockRejectedValueOnce(new Error("down"));
+
+      await composableResult.showMore();
+      expect(composableResult.error.value).toBeNull();
+      expect(composableResult.moreError.value?.message).toBe("down");
+      expect(composableResult.groupedResults.value).toHaveLength(20);
+
+      await composableResult.showMore();
+      expect(composableResult.moreError.value).toBeNull();
+      expect(composableResult.groupedResults.value).toHaveLength(30);
+    });
+
+    it("drops more listings that arrive after a new search", async () => {
+      vi.mocked(requestTradeResultList).mockResolvedValue(found(30));
+      vi.mocked(requestResults).mockImplementation(bySeller);
+      await composableResult.search(filters, [], item);
+      let answer!: (results: PricingResult[]) => void;
+      vi.mocked(requestResults).mockReturnValueOnce(
+        new Promise((resolve) => (answer = resolve)),
+      );
+      const late = composableResult.showMore();
+      await composableResult.search(filters, [], item);
+      answer([priced("late", { accountName: "late" })]);
+      await late;
+
+      expect(composableResult.loadingMore.value).toBe(false);
+      expect(composableResult.moreCount.value).toBe(10);
+      expect(
+        composableResult.groupedResults.value.map((r) => r.accountName),
+      ).not.toContain("late");
+    });
+
     it("keeps only the latest search when an earlier one answers late", async () => {
       let answerFirst!: (result: SearchResult) => void;
       vi.mocked(requestTradeResultList)

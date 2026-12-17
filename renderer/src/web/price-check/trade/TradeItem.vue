@@ -32,7 +32,7 @@
         ><span class="font-sans">×</span> {{ result.listedTimes }}</span
       ><i
         v-else-if="!result.hasNote"
-        class="fas fa-question"
+        class="fas fa-question ml-1"
         :title="t(':no_price_note')"
       />
     </td>

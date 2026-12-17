@@ -284,20 +284,25 @@ describe("readTooltipLines", () => {
     return { calls, read };
   };
 
-  // rows of strokes as tall as text, centred in a window 900 px tall
+  // rows of strokes as tall as text, centred in a window 900 px tall, or, as
+  // chat lines are, from one left side
   const drawn = (
-    rows: Array<{ y: number; light: number }>,
+    rows: Array<{ y: number; light: number; chat?: boolean }>,
     scale = 1,
     columns = 600,
   ) => {
     const [width, height] = [columns * scale, 900 * scale];
     const data = new Uint8Array(width * height).fill(20);
-    for (const { y, light } of rows)
+    for (const [row, { y, light, chat }] of rows.entries()) {
+      const inset = 12 * (row % 4);
+      const from = chat ? 100 : 150 + inset;
+      const to = 450 - inset;
       for (let dy = 0; dy < 14 * scale; dy++)
-        for (let x = 150 * scale; x < 450 * scale; x += 6 * scale)
+        for (let x = from * scale; x < to * scale; x += 6 * scale)
           data
             .fill(light, (y * scale + dy) * width + x)
             .fill(20, (y * scale + dy) * width + x + 2 * scale);
+    }
     return { width, height, data };
   };
   // reads a word in every row of pixels that is not dark
@@ -340,6 +345,44 @@ describe("readTooltipLines", () => {
     },
   );
 
+  it("prefers the rows on a dark box to more rows on a lighter ground", () => {
+    const image = drawn([
+      ...ROWS,
+      ...[700, 720, 740, 760, 780, 800].map((y) => ({ y, light: 190 })),
+    ]);
+    // the part of the window below the tooltip is as light as a game scene
+    const scene = image.data.map((value, i) =>
+      i >= 650 * image.width && value === 20 ? 55 : value,
+    );
+
+    const { calls, read } = readDrawn();
+    readTooltipLines({ ...image, data: scene }, read);
+
+    expect(calls[0].height / (36 / 14)).toBeCloseTo(94 + 2 * 8 * 14, -1);
+  });
+
+  it("finds the tooltip of a washed-out image, where nothing is dark", () => {
+    const image = {
+      ...window(1080),
+      data: new Uint8Array(2000 * 1080).fill(80),
+    };
+
+    expect(findTooltip(GAME_WINDOW_WORDS, image)?.rows).toEqual(
+      findTooltip(GAME_WINDOW_WORDS)!.rows,
+    );
+  });
+
+  it("prefers centred rows to more rows with one left side", () => {
+    const chat = [700, 720, 740, 760, 780, 800].map((y) => ({
+      y,
+      light: 190,
+      chat: true,
+    }));
+    const { read } = readDrawn();
+
+    expect(readTooltipLines(drawn([...ROWS, ...chat]), read)).toHaveLength(5);
+  });
+
   it("reads on while rows follow that were not seen by their shape", () => {
     const { calls, read } = readDrawn();
     const dim = Array.from({ length: 16 }, (_, i) => 500 + 20 * i);
@@ -348,6 +391,18 @@ describe("readTooltipLines", () => {
     expect(readTooltipLines(drawn(rows), read)).toHaveLength(21);
     expect(calls.length).toBeGreaterThan(1);
     expect(calls.every((call) => call.pageMode === "6")).toBe(true);
+  });
+
+  it("reads a row alone that was seen by its shape and not read with the others", () => {
+    const { calls, read } = readDrawn();
+    // as beside ornaments: the second row is read with no confidence
+    const unsure = (image: GrayscaleImage, pageMode: string) =>
+      read(image, pageMode).map((word, i) =>
+        pageMode === "6" && i === 1 ? { ...word, confidence: 0 } : word,
+      );
+
+    expect(readTooltipLines(drawn(ROWS), unsure)).toHaveLength(5);
+    expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
   });
 
   it("looks for the tooltip by its words when little is read at the place found", () => {

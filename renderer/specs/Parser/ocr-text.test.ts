@@ -531,6 +531,28 @@ ADDS 4(1-7) TO 113(86-123) LIGHTNING DAMAGE
     ]);
   });
 
+  it("reads a percent sign and the dash of a range that were not read", () => {
+    const { stats } = read(`KRAKEN EDGE
+ORICHALCUM SPEAR
+ADDS 26(24 31) TO 43(27.52) PHYSICAL DAMAGE
+21(20-22)°o INCREASED STUN DURATION
++33° TO FIRE RESISTANCE
++8°% TO COLD RESISTANCE
++149e TO LIGHTNING RESISTANCE
++340 TO CHAOS RESISTANCE
++13(13-16) TO DEXTERITY`);
+
+    expect(stats).toEqual([
+      ["Adds # to # Physical Damage", 34.5],
+      ["#% increased Stun Duration", 21],
+      ["#% to Fire Resistance", 33],
+      ["#% to Cold Resistance", 8],
+      ["#% to Lightning Resistance", 14],
+      ["#% to Chaos Resistance", 34],
+      ["# to Dexterity", 13],
+    ]);
+  });
+
   it("reads the plus sign in front of a value when it looks like a hash or a minus", () => {
     const { stats } = read(`HYPNOTIC CIRCLE
 SAPPHIRE RING
@@ -586,6 +608,7 @@ REQUIRES: LEVEL 60
     ["a curly apostrophe", "ARVIL’S WHEEL\nHARDWOOD TARGE"],
     ["a misread letter", "ARVII'S WHEEL!\nHARDWOOD TARGE"],
     ["no base type line", "ARVIL'S WHEEL\nSHIELD: ITEM LEVEL 47"],
+    ["marks around it", "S| i “ARVIL'S: WHEEL: 4 rj URS\nHARDWOOD TARGE"],
   ])("recognizes a unique item by its name with %s", (_, header) => {
     const { item } = read(`${header}
 BLOCK CHANCE: 37%
@@ -611,6 +634,16 @@ SAPPHIRE RING
 
     expect(item.rarity).toBe(ItemRarity.Unique);
     expect(item.info.refName).toBe("Arvil's Wheel");
+  });
+
+  it("does not take chat lines below a name for an item", () => {
+    const { item } = read(`SILVER CHARM
+REQUIRES: LEVEL 10
+$TRADER5: WTB ARVIL'S WHEEL 16 EX
+$TRADER6: WTB SAPPHIRE RING 2 EX
+$TRADER7: WTB AMETHYST RING 2 EX`);
+
+    expect(item.info.refName).toBe("Silver Charm");
   });
 
   it("keeps the minus of a modifier that the game writes with one", () => {

@@ -203,7 +203,7 @@
     "weapon_talisman": "เครื่องรางศักดิ์สิทธิ์"
   },
   "filters": {
-    "selected_some": "{0} จาก {1}, คลัง",
+    "selected_some": "{0} จาก {1} ค่าสถานะ",
     "selected_none": "ไม่ใช้คลัง",
     "selected_open_runes": "{0} จาก {1}, ว่าง",
     "selected_full_runes": "รูนเต็มแล้ว",
@@ -283,7 +283,12 @@
     "currency_only_div": "Divine Orb",
     "currency_chaos_div": "Both Orbs",
     "currency_exalted_div": "Ex/Div Orbs",
-    "currency_only_exalted": "Exalted Orbs"
+    "currency_only_exalted": "Exalted Orbs",
+    "max_price": "ราคาสูงสุด",
+    "max_price_title_ex": "เทียบเป็น Exalted Orb (ค่าเทียบเท่า Exalted Orb ของเว็บเทรด)",
+    "unit_ex": "ex",
+    "unit_chaos": "chaos",
+    "unit_div": "div"
   },
   "updates": {
     "maybe_outdated": "เวอร์ชันของคุณอาจล้าสมัยแล้ว",
@@ -433,10 +438,21 @@
     "listed": "ลงขายเมื่อ",
     "seller": "ผู้ขาย",
     "no_results": "ไม่พบรายการที่ตรงกัน ลองยกเลิกเลือกสถานะหนึ่งรายการ หรือขยายค่าต่ำสุดและสูงสุด",
+    "search_again": "ค้นหาอีกครั้ง",
+    "load_more": "โหลดเพิ่มอีก {0}",
+    "shift_hint": "กด Shift ค้าง: รายละเอียด",
+    "no_results_price": "ไม่พบรายการไม่เกิน {0} ลองเพิ่มราคาสูงสุด หรือยกเลิกเลือกสถานะหนึ่งรายการ",
     "status_online": "ออนไลน์",
     "status_afk": "ไม่อยู่",
     "status_offline": "ออฟไลน์",
     "instant_buyout": "ซื้อทันที",
+    "instant_buyout_fee": "ซื้อทันที ค่าธรรมเนียม: {0} ทอง",
+    "searched": "อยู่ในการค้นหาของคุณ",
+    "tally": "เทียบ",
+    "tally_heading_title": "ค่าสถานะที่ค้นหาเทียบกับไอเทมของคุณ: ดีกว่าและแย่กว่า กด Shift ค้างบนรายการเพื่อดูแต่ละค่า",
+    "tally_title": "เทียบกับไอเทมของคุณ: ดีกว่า {0} เท่ากัน {1} แย่กว่า {2}",
+    "not_on_listing": "ไม่มีในรายการนี้",
+    "fee_line": "ค่าธรรมเนียมซื้อทันที: {0} ทอง",
     "no_price_note": "ไม่มีหมายเหตุราคา",
     "seller_listings": "{0} รายการจากผู้ขายรายนี้",
     "median_title": "ค่ามัธยฐานของ {0} รายการที่แสดง รายการที่ถูกที่สุดอาจเป็นการปั่นราคา",
@@ -632,6 +648,23 @@
     "name": "อัตราแลกเปลี่ยน",
     "updated": "อัปเดต {0}",
     "loading": "กำลังโหลดราคา…"
+  },
+  "saved_searches": {
+    "name": "การค้นหาที่บันทึกไว้",
+    "empty": "ยังไม่มีการบันทึก กดดาวที่การค้นหาในการเช็คราคาเพื่อเก็บไว้ที่นี่",
+    "check": "เช็คราคา",
+    "checking": "กำลังเช็ค…",
+    "remove": "ลบ",
+    "not_checked": "ยังไม่ได้เช็ค",
+    "typical": "ราคาทั่วไป {0}",
+    "cheapest": "ถูกสุด {0}",
+    "no_listings": "ไม่มีรายการที่ตรงกัน",
+    "matched": "ตรงกัน {0} รายการ, {1}",
+    "was": "เดิม {0}",
+    "unchanged": "ไม่เปลี่ยนแปลง",
+    "save": "บันทึกการค้นหา",
+    "unsave": "บันทึกแล้ว: คลิกเพื่อลบ",
+    "full": "บันทึกการค้นหาไว้ {0} รายการแล้ว ลบหนึ่งรายการในการค้นหาที่บันทึกไว้ก่อน"
   },
   "leveling": {
     "name": "การเก็บเลเวล",

@@ -6,6 +6,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- The listings compare with your item: a **Stats** column says how many of the searched modifiers are better or worse, and the item shown with Shift marks each one with its difference, lists the ones it lacks and gives the gold fee of an instant buyout (#275)
+- **Saved searches**: a star over the listings keeps a search, and a new widget lists up to 30 of them. **Check price** asks the trade site once and shows the typical price next to the one of the last check. Nothing is checked by itself (#275)
+- **Max. price** in the online filters of the price check (#275)
+- **Load 10 more** under the listings, up to the 100 the trade site returns, and an arrow that searches again without the answer stored for five minutes (#275)
 - **Keep a record of screen reads** (**Settings > General**, under the screen OCR option, off by default): each read saves the game window image in the `ocr-log` folder of the config folder (the newest 100 are kept) and writes the recognized lines with the size of the window and the OCR language, the item found, its filters and the trade search to `ocr-log.ndjson`, to analyze a bad read. (#267, #268)
 - The XP tracker can have a hotkey that shows and hides it without opening the overlay: **Settings > Hotkeys**, row "Experience Tracker", none by default (#261)
 

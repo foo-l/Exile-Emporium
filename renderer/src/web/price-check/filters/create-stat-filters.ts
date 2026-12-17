@@ -26,7 +26,7 @@ import { applyRules as applyMissingFracturedRules } from "./pseudo/missing-fract
 import { filterItemProp, filterBasePercentile } from "./pseudo/item-property";
 import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
-import { explicitModifierCount, maxUsefulItemLevel } from "./common";
+import { betterOf, explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 
 // Refs are English in every language file. Matches only stats that add skill
@@ -470,14 +470,7 @@ export function calculatedStatToFilter(
   }
 
   if (roll && (!filter.option || roll.option !== roll.value)) {
-    let usedBetter = calc.stat.better;
-    if (
-      LOWER_IS_BETTER_REFS.has(stat.ref) ||
-      (stat.trade.ids.pseudo?.length === 1 &&
-        stat.trade.ids.pseudo[0] === "item.reload_time")
-    ) {
-      usedBetter = StatBetter.NegativeRoll;
-    }
+    const usedBetter = betterOf(stat);
 
     let goodness: number | undefined;
     if (usedBetter !== StatBetter.NotComparable) {
@@ -624,13 +617,6 @@ function hideNotVariableStat(filter: StatFilter, item: ParsedItem) {
     filter.hidden = "filters.hide_const_roll";
   }
 }
-
-// The stat data marks these as higher-is-better, but they are pure downsides.
-const LOWER_IS_BETTER_REFS = new Set([
-  "# Strength Requirement",
-  "# Dexterity Requirement",
-  "# Intelligence Requirement",
-]);
 
 function filterFillMinMax(
   roll: NonNullable<StatFilter["roll"]>,

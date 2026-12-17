@@ -4,15 +4,33 @@
       <div class="mr-2 flex shrink-0 items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
         <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
-        <span v-else>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+        <template v-else>
+          <span>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+          <button
+            class="ml-1 px-1 hover:text-gray-300"
+            :title="t(':search_again')"
+            :aria-label="t(':search_again')"
+            @click="searchAgain"
+          >
+            <i class="fas fa-redo text-xs" />
+          </button>
+        </template>
       </div>
       <online-filter :filters="filters" api="trade" :loading="!list" />
       <div class="flex-1"></div>
+      <save-search-button
+        v-if="list"
+        class="mr-1 shrink-0"
+        :filters="filters"
+        :stats="stats"
+        :item="item"
+        :first-check="firstCheck"
+      />
       <trade-links v-if="list" class="shrink-0" :get-link="makeTradeLink" />
     </div>
 
     <div
-      class="mb-1 flex items-center pl-2 text-gray-500"
+      class="mb-1 flex items-center justify-between gap-x-2 pl-2 text-gray-500"
       style="min-height: 1.375rem"
     >
       <span
@@ -32,6 +50,12 @@
           style="margin-left: 0.25rem"
         />
       </span>
+      <span
+        v-if="showShiftHint"
+        class="ml-auto truncate font-sans text-xs"
+        :title="t(':shift_hint')"
+        >{{ t(":shift_hint") }}</span
+      >
     </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
@@ -61,6 +85,11 @@
             >
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
+            <th v-if="showTally" class="trade-table-heading">
+              <div class="pl-4" :title="t(':tally_heading_title')">
+                {{ t(":tally") }}
+              </div>
+            </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
               <div class="pl-4 pr-2" :title="statusLegend">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
@@ -81,7 +110,7 @@
                 colspan="100"
                 class="text-center text-gray-500"
               >
-                {{ t(":no_results") }}
+                {{ noResults }}
               </td>
               <td v-else colspan="100" class="text-transparent">***</td>
             </tr>
@@ -94,10 +123,20 @@
               :item-level="filters.itemLevel"
               :quality="filters.quality"
               :outlier="summary?.outliers.has(result.id)"
+              :searched="searchedStats"
             />
           </template>
         </tbody>
       </table>
+      <div v-if="moreCount" class="mt-2 flex items-baseline gap-x-2">
+        <button class="btn shrink-0" :disabled="loadingMore" @click="showMore">
+          {{ t(":load_more", [moreCount]) }}
+          <i v-if="loadingMore" class="fas fa-dna fa-spin" />
+        </button>
+        <span v-if="moreError" class="text-red-400" role="alert">{{
+          moreErrorText
+        }}</span>
+      </div>
       <!-- LIKELY PRICE FIXED -->
       <div
         v-if="isLikelyPriceFixed"
@@ -119,23 +158,6 @@
 
       <!-- Extraction Value -->
       <extraction-value :item="item" :first-result="groupedResults.at(0)" />
-
-      <!-- ADDED AUGMENTS COST -->
-      <!-- <div
-        v-if="addedAugments && addedAugments.length"
-        class="p-2 border-2 border-gray-600 rounded mt-2 flex items-center"
-      >
-        <div class="w-fit">{{ t(":added_augments") }}</div>
-        <div class="flex px-2 items-center">
-          <item-sum-price
-            :items="
-              addedAugments.map((augment) =>
-                augment ? augment.baseItem : null,
-              )
-            "
-          />
-        </div>
-      </div> -->
     </div>
   </div>
   <rate-limit-wait-box
@@ -159,17 +181,8 @@
 </template>
 
 <script lang="ts">
-import {
-  defineComponent,
-  computed,
-  PropType,
-  inject,
-  ref,
-  onMounted,
-  onUnmounted,
-} from "vue";
+import { defineComponent, computed, PropType, inject } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import UiPopover from "@/web/ui/Popover.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-trade";
@@ -178,14 +191,18 @@ import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ItemCategory, ParsedItem } from "@/parser";
-import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import OnlineFilter from "./OnlineFilter.vue";
+import { maxPriceUnit, validMaxPrice } from "./max-price";
 import TradeLinks from "./TradeLinks.vue";
+import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
+import { checkFrom } from "@/web/saved-searches/saved-search";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
+import { isComparable } from "./listing-comparison";
+import { RateLimitWaitError } from "./RateLimitWaitError";
+import { TradeSiteError } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
-import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
 import { usePoeninja } from "@/web/background/Prices";
 import { summarizeListings } from "./listing-summary";
@@ -201,15 +218,13 @@ const SHOW_RESULTS = 20;
 export default defineComponent({
   components: {
     ExtractionValue,
-    ItemQuickPrice,
-    ItemSumPrice,
     OnlineFilter,
     RateLimitWaitBox,
     TradeLinks,
+    SaveSearchButton,
     TradeItem,
     UiErrorBox,
     TradeSiteErrorText,
-    UiPopover,
   },
   props: {
     filters: {
@@ -233,12 +248,26 @@ export default defineComponent({
       siteError,
       searchResult,
       groupedResults,
+      moreCount,
+      loadingMore,
+      moreError,
+      searchedStats,
+      firstPage,
       search,
+      showMore,
     } = useTradeApi();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
     const { t } = useI18nNs("trade_result");
+    const noResults = computed(() => {
+      const { maxPrice, currency } = props.filters.trade;
+      return validMaxPrice(maxPrice) != null
+        ? t(":no_results_price", [
+            `${maxPrice} ${t(`online_filter.unit_${maxPriceUnit(currency)}`)}`,
+          ])
+        : t(":no_results");
+    });
     const { divineRates } = usePoeninja();
     // reads the rates too, so the line fills in when the price data arrives
     const summary = computed(() =>
@@ -251,31 +280,6 @@ export default defineComponent({
         : `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}?q=${JSON.stringify(createTradeRequest(props.filters, props.stats, props.item))}`;
     }
 
-    // Shift Key Detection
-    const isShiftPressed = ref(false);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Shift") {
-        isShiftPressed.value = true;
-      }
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.key === "Shift") {
-        isShiftPressed.value = false;
-      }
-    };
-
-    onMounted(() => {
-      window.addEventListener("keydown", handleKeyDown);
-      window.addEventListener("keyup", handleKeyUp);
-    });
-
-    onUnmounted(() => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
-    });
-
     const statusLegend = computed(() =>
       ["status_online", "status_afk", "status_offline", "instant_buyout"]
         .map((key) => t(`:${key}`))
@@ -284,11 +288,14 @@ export default defineComponent({
 
     return {
       t,
+      noResults,
       summary,
       priceIcon: computed(
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
       ),
       statusLegend,
+      searchedStats,
+      showTally: computed(() => searchedStats.value.some(isComparable)),
       list: searchResult,
       groupedResults: computed(() => [
         ...groupedResults.value,
@@ -296,8 +303,36 @@ export default defineComponent({
           ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
           : []),
       ]),
+      moreCount,
+      loadingMore,
+      moreError,
+      showMore,
+      moreErrorText: computed(() => {
+        const err = moreError.value;
+        if (err instanceof RateLimitWaitError) {
+          return t(":wait_countdown", [err.seconds]);
+        }
+        return err instanceof TradeSiteError
+          ? t(`:site_${err.kind}`, [err.status])
+          : err?.message;
+      }),
+      showShiftHint: computed(
+        () =>
+          widget.value.itemHoverTooltip === "keybind" &&
+          groupedResults.value.length > 0,
+      ),
       execSearch: () => {
         search(props.filters, props.stats, props.item);
+      },
+      searchAgain: () => {
+        search(props.filters, props.stats, props.item, true);
+      },
+      firstCheck: () => {
+        const page = firstPage();
+        return (
+          page &&
+          checkFrom(page.search, page.results, divineRates.value, Date.now())
+        );
       },
       execFilterExaltDivine: () => {
         props.filters.trade.currency = "exalted_divine";
@@ -317,8 +352,6 @@ export default defineComponent({
       openTradeLink() {
         showBrowser(makeTradeLink());
       },
-      // Shift key state and methods
-      isShiftPressed,
       ItemCategory,
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),
@@ -348,11 +381,6 @@ export default defineComponent({
         }
 
         return false;
-      }),
-      addedAugments: computed(() => {
-        return props.item.augmentSockets?.augments.filter(
-          (i) => i && !i.existing,
-        );
       }),
     };
   },

@@ -5,6 +5,22 @@ import {
   ParsedItem,
 } from "@/parser";
 import { EXPLICIT_MOD_TYPES, ModifierType } from "@/parser/modifiers";
+import { StatBetter, type Stat } from "@/assets/data";
+
+// The stat data marks these as higher-is-better, but they are pure downsides.
+const LOWER_IS_BETTER_REFS = new Set([
+  "# Strength Requirement",
+  "# Dexterity Requirement",
+  "# Intelligence Requirement",
+]);
+
+export function betterOf(stat: Stat): StatBetter {
+  const { pseudo } = stat.trade.ids;
+  return LOWER_IS_BETTER_REFS.has(stat.ref) ||
+    (pseudo?.length === 1 && pseudo[0] === "item.reload_time")
+    ? StatBetter.NegativeRoll
+    : stat.better;
+}
 
 export function maxUsefulItemLevel(category: ItemCategory | undefined) {
   const itemLevelCaps: Partial<Record<ItemCategory, number>> = {

@@ -219,6 +219,31 @@ describe("createTradeRequest", () => {
     };
   }
 
+  describe("max price", () => {
+    const price = (trade: Partial<ItemFilters["trade"]>) =>
+      createTradeRequest(filters(trade), [], createTestItem()).query.filters
+        ?.trade_filters?.filters.price;
+
+    it("sends the limit with the currency", () => {
+      expect(price({ maxPrice: 20, currency: "divine" })).toEqual({
+        max: 20,
+        option: "divine",
+      });
+    });
+    it("sends the limit alone without a currency", () => {
+      expect(price({ maxPrice: 1.5 })).toEqual({ max: 1.5 });
+    });
+    it.each([[0], [-3], [null], [undefined], [NaN], [Infinity]])(
+      "sends no limit for %s",
+      (maxPrice) => {
+        expect(price({ maxPrice })).toBeUndefined();
+        expect(price({ maxPrice, currency: "chaos" })).toEqual({
+          option: "chaos",
+        });
+      },
+    );
+  });
+
   it("sends an inverted roll negated, with min and max swapped", () => {
     const roll = { min: 10, max: 20, tradeInvert: true };
     const body = createTradeRequest(

@@ -36,6 +36,7 @@ import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 import OnlineFilterCore from "./OnlineFilterCore.vue";
+import { maxPriceUnit, validMaxPrice } from "./max-price";
 
 const LISTING_TYPE_KEYS: Record<string, string> = {
   available: "Instant or Online",
@@ -80,12 +81,17 @@ export default defineComponent({
 
     // the words of the popover for what is chosen; the bulk search has no currency or listed time
     const parts = computed(() => {
-      const { listingType, currency, listed, league } = props.filters.trade;
+      const { listingType, currency, listed, league, maxPrice } =
+        props.filters.trade;
       const isTrade = props.api === "trade";
       const currencyKey = isTrade && currency && CURRENCY_KEYS[currency];
       return {
         type: t(listingTypeKey(listingType, props.api)),
         currency: currencyKey ? t(currencyKey) : null,
+        maxPrice:
+          isTrade && validMaxPrice(maxPrice) != null
+            ? `≤ ${maxPrice} ${t(`:unit_${maxPriceUnit(currency)}`)}`
+            : null,
         listed: isTrade && listed ? t(`:listed_${listed}`) : null,
         league: leagues.selectedId.value !== league ? league : null,
       };
@@ -98,12 +104,18 @@ export default defineComponent({
       tradeLeagues: leagues.list,
       // the button says this; the title adds the listed time
       shown: computed(() =>
-        compact([parts.value.type, parts.value.currency, parts.value.league]),
+        compact([
+          parts.value.type,
+          parts.value.currency,
+          parts.value.maxPrice,
+          parts.value.league,
+        ]),
       ),
       all: computed(() =>
         compact([
           parts.value.type,
           parts.value.currency,
+          parts.value.maxPrice,
           parts.value.listed,
           parts.value.league,
         ]),

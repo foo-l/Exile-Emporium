@@ -125,7 +125,7 @@ Tools:
 
 - One ESLint flat config for `main` and the renderer (phase 16, step 7a). Add `max-lines` (800), `max-lines-per-function` and `complexity` as warnings, and make them errors once the files above are done.
 - Coverage thresholds in `vitest.config.ts` at today's values, so coverage cannot drop; raised as files are split. Goal: 80 % of lines in `parser`, `trade`, `filters`, `config` and `prices`.
-- One pass with `knip` (run with `npx`, not installed) for unused files, exports and dependencies. Remove the unused strings `widget_menu.capture_*` and `trade_result.getting_price*`.
+- A second pass with `knip` (run with `npx`, not installed) when the files above are split; the first one was #273.
 - Each `TODO`/`FIXME` is fixed, turned into an issue on the fork, or deleted. Each lint suppression gets a reason or is removed.
 
 Not in this phase: changes of behaviour, another framework, another state library.
@@ -162,19 +162,10 @@ Written on 2026-12-11 at the owner's request and not started. Each names what wa
 
 Open leads from the archived reviews, each checked against `history.md` and the current code on 2026-12-10. Not ordered. The other Part B items of the assessment (appendix 1, section 8, and the appendix 2 bug table) are unconfirmed source-reading leads; they are not tracked here.
 
-From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md):
+From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md) (B5, B6, B7, B9, B-2, B-3, B-5, B-7, B-10, B-16 and B-21 are fixed, checked against the code on 2026-12-17, #272 and #273):
 
-- **B6** (appendix 2): a superseded search that fails still writes `error.value`, so its error shows over the current item's results. The catch block in `trade-api.ts` still lacks the search-id check.
-- **B5** (appendix 2), the part #77 left: a failed first load no longer leaves the lookups as stubs, but `load(true)` always returns counts, so the failure branch of `ReloadTradeData.vue` is unreachable and a failed reload reads as "no new data".
-- **B-3 and B-5** (appendix 1), `main/src/host-files/GameLogWatcher.ts`: turning log reading off and on again with the same path does not watch the log again, and a failed open is not retried; a rejected read leaves `isReading` set, and a truncated log is not handled.
-- **B7** (appendix 2), `renderer/src/web/background/TradeData.ts`: refreshed trade data is accepted only when both the item count and the stat count grow.
-- **B9** (appendix 2), `renderer/src/parser/Parser.ts`: every socket character is replaced with `#` before `W` is counted, so the white-socket count is always 0.
 - **B10** (appendix 2), `renderer/src/web/price-check/trade/pathofexile-trade.ts`: the comment says "sort in descending order", the comparator sorts ascending, so the smallest socket count is picked.
-- **B-16** (appendix 1), `main/src/host-files/FileWriter.ts`: `openChannel` for the client log is not awaited, so the first event is dropped.
-- **B-21** (appendix 1), `main/src/host-files/ConfigStore.ts`: any read error is reported as "no config".
-- **B-15** (appendix 1), `main/src/vision/link-main.ts`: OCR start-up errors are swallowed, so the user is told `capture-failed`.
-- **B-7** (appendix 1), `main/src/server.ts`: `--listen` without `=` throws and the overlay never loads.
-- **B-2** (appendix 1), `main/src/main.ts`: `os.release` is logged without being called. **B-10** (appendix 1), `ipc/HostEnvironment.ts`: `\bgfn\b` matches unrelated window titles.
+- **B-15** (appendix 1), `main/src/vision/link-main.ts`: when the OCR worker fails to start, the log has the error but the user is told `capture-failed`.
 
 From [`archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md), "Not done, with the reason":
 
@@ -187,7 +178,7 @@ From the feature review (`history.md`):
 
 - Two sample items in `renderer/specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown.
 
-Already planned elsewhere, so not listed: tests for the config migrations (phase 17, `Config.ts`), the unused translation strings (phase 17, `knip` pass). Unit tests of `createTradeRequest` (`pathofexile-trade.ts`) came from upstream and were extended in #49 and #67; `Parser/ocr-text.test.ts` (#54) calls it too.
+Already planned elsewhere, so not listed: tests for the config migrations (phase 17, `Config.ts`), the unused translation strings (phase 17). Unit tests of `createTradeRequest` (`pathofexile-trade.ts`) came from upstream and were extended in #49 and #67; `Parser/ocr-text.test.ts` (#54) calls it too.
 
 ## Security and dependency update policy
 

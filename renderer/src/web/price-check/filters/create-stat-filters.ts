@@ -470,14 +470,22 @@ export function calculatedStatToFilter(
   }
 
   if (roll && (!filter.option || roll.option !== roll.value)) {
-    // Determine goodness first
+    let usedBetter = calc.stat.better;
+    if (
+      LOWER_IS_BETTER_REFS.has(stat.ref) ||
+      (stat.trade.ids.pseudo?.length === 1 &&
+        stat.trade.ids.pseudo[0] === "item.reload_time")
+    ) {
+      usedBetter = StatBetter.NegativeRoll;
+    }
+
     let goodness: number | undefined;
-    if (calc.stat.better !== StatBetter.NotComparable) {
+    if (usedBetter !== StatBetter.NotComparable) {
       if (roll.min === roll.max) {
         goodness = 1;
       } else {
         goodness = (roll.value - roll.min) / (roll.max - roll.min);
-        if (calc.stat.better === StatBetter.NegativeRoll) {
+        if (usedBetter === StatBetter.NegativeRoll) {
           goodness = 1 - goodness;
         }
       }
@@ -502,10 +510,8 @@ export function calculatedStatToFilter(
       )
     ) {
       const perfectRoll =
-        (calc.stat.better === StatBetter.PositiveRoll &&
-          roll.value >= roll.max) ||
-        (calc.stat.better === StatBetter.NegativeRoll &&
-          roll.value <= roll.min);
+        (usedBetter === StatBetter.PositiveRoll && roll.value >= roll.max) ||
+        (usedBetter === StatBetter.NegativeRoll && roll.value <= roll.min);
       if (perfectRoll) {
         percent = 0;
       }
@@ -569,15 +575,6 @@ export function calculatedStatToFilter(
       tradeInvert: calc.stat.trade.inverted,
       goodness,
     };
-
-    let usedBetter = calc.stat.better;
-    if (
-      LOWER_IS_BETTER_REFS.has(stat.ref) ||
-      (stat.trade.ids.pseudo?.length === 1 &&
-        stat.trade.ids.pseudo[0] === "item.reload_time")
-    ) {
-      usedBetter = StatBetter.NegativeRoll;
-    }
 
     filterFillMinMax(filter.roll, usedBetter);
 

@@ -1290,8 +1290,10 @@ export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
   signal?: AbortSignal,
+  // a check the player asked for again: the cached answer is not read, the new one is stored
+  fresh = false,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([body, leagueId]);
+  let data = fresh ? undefined : cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
     preventQueueCreation([
@@ -1330,13 +1332,13 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string; signal?: AbortSignal },
+  opts: { accountName: string; signal?: AbortSignal; fresh?: boolean },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency } = usePoeninja();
   // Solves cached results showing random incorrect values
   cache.purgeIfDifferentCurrency(xchgRateCurrency.value?.id);
 
-  let data = cache.get<FetchResult[]>(resultIds);
+  let data = opts.fresh ? undefined : cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH, opts.signal);

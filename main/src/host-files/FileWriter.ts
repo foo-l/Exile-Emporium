@@ -56,7 +56,14 @@ export class FileWriter {
           ).finally(() => {
             this._clientLogOpening = null;
           });
-          await this._clientLogOpening;
+          try {
+            await this._clientLogOpening;
+          } catch (error) {
+            this.logger.write(
+              `error [FileWriter] Failed to open the client log file: ${String(error)}`,
+            );
+            return;
+          }
         }
         if (e.data.ts < this._currentDateTime) {
           this.logger.write(

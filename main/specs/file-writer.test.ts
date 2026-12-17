@@ -161,6 +161,20 @@ describe("FileWriter", () => {
   });
 
   // The server does not wait for one event's handler before the next event.
+  it("logs a client log that cannot be opened and tries again", async () => {
+    const blocked = path.join(dir, "blocked");
+    await fs.writeFile(blocked, "a file where the folder should be");
+    const { write, writer, logger } = await createWriter(true, blocked);
+    await write(logEvent(1));
+    expect(logger.history).toContain("Failed to open the client log file");
+    await writer.restart(true, dir);
+    await write(logEvent(2));
+    await expectFile(
+      path.join(dir, "client-log.ndjson"),
+      `${JSON.stringify({ type: "log", ts: 2, ms: 0 })}\n`,
+    );
+  });
+
   it("writes client-log events that arrive together in order, opening the file once", async () => {
     const { write } = await createWriter(true, dir);
     await Promise.all([write(logEvent(1)), write(logEvent(2))]);

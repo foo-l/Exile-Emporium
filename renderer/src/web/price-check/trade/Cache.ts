@@ -23,8 +23,9 @@ export class Cache {
 
   purgeIfDifferentCurrency(currency: string | undefined) {
     if (!currency || this.currency === currency) return;
+    // the first currency known replaces none
+    if (this.currency) this.cached.clear();
     this.currency = currency;
-    this.cached.clear();
   }
 
   static deriveTtl(...limits: RateLimiter[]): number {

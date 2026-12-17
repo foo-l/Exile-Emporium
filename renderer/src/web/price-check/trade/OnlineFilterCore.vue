@@ -82,19 +82,19 @@
         >{{ league.id }}</ui-radio
       >
       <template v-if="api === 'trade'">
-        <ui-radio class="mt-3" v-model="filters.currency" :value="null">{{
+        <ui-radio class="mt-3" v-model="currency" :value="null">{{
           t(":currency_any")
         }}</ui-radio>
-        <ui-radio v-model="filters.currency" value="exalted">{{
+        <ui-radio v-model="currency" value="exalted">{{
           t(":currency_only_exalted")
         }}</ui-radio>
-        <ui-radio v-model="filters.currency" value="chaos">{{
+        <ui-radio v-model="currency" value="chaos">{{
           t(":currency_only_chaos")
         }}</ui-radio>
-        <ui-radio v-model="filters.currency" value="divine">{{
+        <ui-radio v-model="currency" value="divine">{{
           t(":currency_only_div")
         }}</ui-radio>
-        <ui-radio v-model="filters.currency" value="exalted_divine">{{
+        <ui-radio v-model="currency" value="exalted_divine">{{
           t(":currency_exalted_div")
         }}</ui-radio>
         <label
@@ -127,7 +127,8 @@ import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
-import { maxPriceUnit, parseMaxPrice } from "./max-price";
+import { usePoeninja } from "@/web/background/Prices";
+import { maxPriceUnit, setCurrency, setMaxPrice } from "./max-price";
 
 export default defineComponent({
   components: {
@@ -157,9 +158,15 @@ export default defineComponent({
     watch(shown, (value) => (draft.value = value));
     const commit = () => {
       // props.filters is the filter object of this item, changed in place like its other fields
-      props.filters.maxPrice = parseMaxPrice(draft.value);
+      if (draft.value !== shown.value) setMaxPrice(props.filters, draft.value);
       draft.value = shown.value;
     };
+
+    const { divineRates } = usePoeninja();
+    const currency = computed({
+      get: () => props.filters.currency,
+      set: (value) => setCurrency(props.filters, value, divineRates.value),
+    });
 
     const unit = computed(() => maxPriceUnit(props.filters.currency));
     const maxPriceTitle = computed(() =>
@@ -171,6 +178,7 @@ export default defineComponent({
     return {
       tradeLeagues,
       t,
+      currency,
       draft,
       shown,
       commit,

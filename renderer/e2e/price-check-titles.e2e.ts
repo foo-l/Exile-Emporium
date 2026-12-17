@@ -132,7 +132,9 @@ test("the bulk view gives the median price of one unit, follows the currency but
   host.copyItem(ALCHEMY_STACK);
 
   const line = page.getByTitle(/^Median of the/);
-  await expect(line).toHaveText("1 × Orb of Alchemy = 20");
+  await expect(line).toHaveText(
+    "1 × Orb of Alchemy = 20≈ 0.0667 div, 2.67 chaos",
+  );
   await expect(line).toHaveAttribute(
     "title",
     "Median of the listings shown (3). The cheapest listings can be price fixing.",
@@ -140,7 +142,7 @@ test("the bulk view gives the median price of one unit, follows the currency but
   await expect(line.locator("img")).toHaveAttribute("src", "/images/exa.png");
 
   await page.locator('button:has(img[src="/images/chaos.png"])').click();
-  await expect(line).toHaveText("1 × Orb of Alchemy = 3");
+  await expect(line).toHaveText("1 × Orb of Alchemy = 3≈ 0.075 div, 22.5 ex");
   await expect(line).toHaveAttribute(
     "title",
     /^Median of the listings shown \(4\)/,
@@ -148,7 +150,7 @@ test("the bulk view gives the median price of one unit, follows the currency but
   await expect(line.locator("img")).toHaveAttribute("src", "/images/chaos.png");
 
   await page.locator('button:has(img[src="/images/divine.png"])').click();
-  await expect(line).toHaveText("1 × Orb of Alchemy = 0.5");
+  await expect(line).toHaveText("1 × Orb of Alchemy = 0.5≈ 150 ex, 20 chaos");
   await expect(line).toHaveAttribute(
     "title",
     /^Median of the listings shown \(1\)/,
@@ -203,7 +205,7 @@ test("a long item name does not wrap the single-unit line", async ({
 
   release();
   const line = page.getByTitle(/^Медиана/);
-  await expect(line).toHaveText(
+  await expect(line).toContainText(
     "1 × Древнее концентрированное жидкое отчуждение = 0.3333",
   );
   expect((await table.boundingBox())!.y).toBe(before!.y);

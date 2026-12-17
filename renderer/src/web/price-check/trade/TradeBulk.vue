@@ -10,37 +10,19 @@
         <span v-if="!result" class="text-gray-600">...</span>
         <div v-else class="flex items-center">
           <button
+            v-for="{ key, icon, name } of CURRENCIES"
+            :key="key"
             class="btn mr-1 flex items-center"
             :style="{
-              background:
-                selectedCurr !== 'xchgExalted' ? 'transparent' : undefined,
+              background: selectedCurr !== key ? 'transparent' : undefined,
             }"
-            @click="selectedCurr = 'xchgExalted'"
+            :title="currencyTitle(key)"
+            :aria-label="`${t(name)}: ${result[key].listed.value?.total ?? '?'}`"
+            :aria-pressed="selectedCurr === key"
+            @click="pickCurrency(key)"
           >
-            <img src="/images/exa.png" class="trade-bulk-currency-icon" />
-            <span>{{ result.xchgExalted.listed.value?.total ?? "?" }}</span>
-          </button>
-          <button
-            class="btn mr-1 flex items-center"
-            :style="{
-              background:
-                selectedCurr !== 'xchgChaos' ? 'transparent' : undefined,
-            }"
-            @click="selectedCurr = 'xchgChaos'"
-          >
-            <img src="/images/chaos.png" class="trade-bulk-currency-icon" />
-            <span>{{ result.xchgChaos.listed.value?.total ?? "?" }}</span>
-          </button>
-          <button
-            class="btn mr-1 flex items-center"
-            :style="{
-              background:
-                selectedCurr !== 'xchgStable' ? 'transparent' : undefined,
-            }"
-            @click="selectedCurr = 'xchgStable'"
-          >
-            <img src="/images/divine.png" class="trade-bulk-currency-icon" />
-            <span>{{ result.xchgStable.listed.value?.total ?? "?" }}</span>
+            <img :src="icon" class="trade-bulk-currency-icon" />
+            <span>{{ result[key].listed.value?.total ?? "?" }}</span>
           </button>
         </div>
         <span class="ml-1 min-w-0"
@@ -66,6 +48,9 @@
           class="trade-bulk-currency-icon shrink-0"
           style="margin-left: 0.25rem"
         />
+        <span v-if="unitPriceElsewhere" class="ml-1 font-sans text-xs">{{
+          unitPriceElsewhere
+        }}</span>
       </span>
     </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
@@ -210,14 +195,38 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
-import { useBulkApi } from "./bulk-api";
+import { useBulkApi, type BulkCurrencyKey } from "./bulk-api";
 import { medianUnitPrice } from "./bulk-unit-price";
+import { useOtherPrices } from "./price-units";
 
-const CURRENCY_ICONS = {
-  xchgExalted: "/images/exa.png",
-  xchgChaos: "/images/chaos.png",
-  xchgStable: "/images/divine.png",
-};
+const CURRENCIES: Array<{
+  key: BulkCurrencyKey;
+  tag: string;
+  icon: string;
+  name: string;
+}> = [
+  {
+    key: "xchgExalted",
+    tag: "exalted",
+    icon: "/images/exa.png",
+    name: "online_filter.currency_only_exalted",
+  },
+  {
+    key: "xchgChaos",
+    tag: "chaos",
+    icon: "/images/chaos.png",
+    name: "online_filter.currency_only_chaos",
+  },
+  {
+    key: "xchgStable",
+    tag: "divine",
+    icon: "/images/divine.png",
+    name: "online_filter.currency_only_div",
+  },
+];
+
+const currencyOf = (key: BulkCurrencyKey) =>
+  CURRENCIES.find((currency) => currency.key === key)!;
 
 export default defineComponent({
   components: {
@@ -236,8 +245,14 @@ export default defineComponent({
       type: Object as PropType<ParsedItem>,
       required: true,
     },
+    // the player's choice; the parent holds it, because a new search mounts this again
+    picked: {
+      type: String as PropType<BulkCurrencyKey | null>,
+      default: null,
+    },
   },
-  setup(props) {
+  emits: ["update:picked"],
+  setup(props, ctx) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     const { error, rateLimitWait, siteError, result, search } = useBulkApi();
 
@@ -245,7 +260,7 @@ export default defineComponent({
 
     const useExalts = computed(() => widget.value.coreCurrency === "exalted");
 
-    const selectedCurr = shallowRef<"xchgExalted" | "xchgChaos" | "xchgStable">(
+    const selectedCurr = shallowRef<BulkCurrencyKey>(
       // only does this check on first load, otherwise will use last used currency
       widget.value.coreCurrency === "exalted" ? "xchgExalted" : "xchgChaos",
     );
@@ -259,7 +274,16 @@ export default defineComponent({
       return arr;
     });
 
+    function pickCurrency(key: BulkCurrencyKey) {
+      ctx.emit("update:picked", key);
+      selectedCurr.value = key;
+    }
+
     watch(result, () => {
+      if (props.picked) {
+        selectedCurr.value = props.picked;
+        return;
+      }
       // TODO: If we start having more than just ex & c, this is not scalable
       const stableTotal = result.value?.xchgStable.listed.value?.total;
       const exaltedTotal = result.value?.xchgExalted.listed.value?.total;
@@ -283,16 +307,32 @@ export default defineComponent({
     });
 
     const unitPrice = computed(() => medianUnitPrice(selectedResults.value));
-    const currencyIcon = computed(() => CURRENCY_ICONS[selectedCurr.value]);
+    const currencyIcon = computed(() => currencyOf(selectedCurr.value).icon);
+    const inOtherCurrencies = useOtherPrices();
+    const unitPriceElsewhere = computed(
+      () =>
+        unitPrice.value &&
+        inOtherCurrencies(
+          unitPrice.value.price,
+          currencyOf(selectedCurr.value).tag,
+        ),
+    );
+
+    // what one unit costs when it is paid in this currency, to compare the three
+    function currencyTitle(key: BulkCurrencyKey) {
+      const { name, tag } = currencyOf(key);
+      // `listed` and not `listedLazy`: reading that one sends a request
+      const unit = medianUnitPrice(
+        result.value?.[key].listed.value?.listed ?? [],
+      );
+      if (!unit) return t(name);
+      return [`${t(name)}: ${unit.price}`, inOtherCurrencies(unit.price, tag)]
+        .filter(Boolean)
+        .join(" ");
+    }
 
     function makeTradeLink(_have?: string[]) {
-      const have =
-        _have ??
-        (selectedCurr.value === "xchgStable"
-          ? ["divine"]
-          : selectedCurr.value === "xchgExalted"
-            ? ["exalted"]
-            : ["chaos"]);
+      const have = _have ?? [currencyOf(selectedCurr.value).tag];
       const httpPostBody = createTradeRequest(props.filters, props.item, have);
       const httpGetQuery = { exchange: httpPostBody.query };
       return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
@@ -315,7 +355,11 @@ export default defineComponent({
       result,
       selectedResults,
       selectedCurr,
+      CURRENCIES,
+      currencyTitle,
+      pickCurrency,
       unitPrice,
+      unitPriceElsewhere,
       currencyIcon,
       execSearch: () => {
         search(props.item, props.filters);

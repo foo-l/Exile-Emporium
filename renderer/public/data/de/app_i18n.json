@@ -419,7 +419,7 @@
     "rate_policy": "Richtlinie: {0}",
     "rate_usage": "{0} / {1} in {2} s",
     "rate_queue": "(Warteschlange: {0})",
-    "matched": "Übereinstimmend: {0}",
+    "matched": "Treffer: {0}",
     "trade": "Handel",
     "open_builtin": "Im integrierten Browser öffnen. Rechtsklick kopiert den Link.",
     "open_external": "In deinem Browser öffnen. Rechtsklick kopiert den Link.",

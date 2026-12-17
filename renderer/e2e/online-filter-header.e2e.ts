@@ -62,7 +62,8 @@ test("a chosen currency, league and listed time show in the button and its title
 
   await openPopover(page);
   await page.getByRole("radio", { name: "Chaos Orb" }).click();
-  await expect(filterButton(page)).toHaveText("Instant, Chaos Orb");
+  // the currency is a lit icon beside the button
+  await expect(filterButton(page)).toHaveText("Instant");
   await expect(filterButton(page)).toHaveAttribute(
     "title",
     "Instant, Chaos Orb",
@@ -76,7 +77,7 @@ test("a chosen currency, league and listed time show in the button and its title
   );
   await openPopover(page);
   await page.getByRole("radio", { name: "Hardcore" }).click();
-  await expect(filterButton(page)).toHaveText("Instant, Chaos Orb, Hardcore");
+  await expect(filterButton(page)).toHaveText("Instant, Hardcore");
   await expect(filterButton(page)).toHaveAttribute(
     "title",
     "Instant, Chaos Orb, 1 Day Ago, Hardcore",
@@ -217,8 +218,12 @@ for (const { lang, item } of WIDTH_CASES) {
       .click();
 
     const button = filterButton(page);
-    await expect(button).toContainText("Hardcore");
-    await expect(button).toContainText(words.currency_only_exalted);
+    await expect(
+      page.getByRole("button", {
+        name: words.currency_only_exalted,
+        exact: true,
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
     const title = await button.getAttribute("title");
     expect(title).toContain("Hardcore");
     expect(title).toContain(words.currency_only_exalted);
@@ -236,6 +241,8 @@ for (const { lang, item } of WIDTH_CASES) {
     // the filter button ends before the Trade button begins, on the same line
     expect(own.x + own.width).toBeLessThanOrEqual(trade.x);
     expect(Math.abs(own.y - trade.y)).toBeLessThan(6);
+    // there is room for its icon and the start of its text
+    expect(own.width).toBeGreaterThan(50);
     // the Trade button is inside the window
     expect(trade.x + trade.width).toBeLessThanOrEqual(
       windowBox.x + windowBox.width,

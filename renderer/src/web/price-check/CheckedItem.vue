@@ -22,6 +22,7 @@
     />
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
+      v-model:picked="bulkCurrency"
       ref="tradeService"
       :filters="itemFilters"
       :item="item"
@@ -86,6 +87,7 @@ import { useI18n } from "vue-i18n";
 import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
 import TradeBulk from "./trade/TradeBulk.vue";
+import type { BulkCurrencyKey } from "./trade/bulk-api";
 import TradeLinks from "./trade/TradeLinks.vue";
 import SaveSearchButton from "@/web/saved-searches/SaveSearchButton.vue";
 import { apiToSatisfySearch, getTradeEndpoint } from "./trade/common";
@@ -160,6 +162,8 @@ export default defineComponent({
     let loggedId: string | null = null;
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
+    const bulkCurrency = ref<BulkCurrencyKey | null>(null);
+
     // TradeListing.vue OR TradeBulk.vue
     const tradeService = ref<{ execSearch(): void } | null>(null);
     // FiltersBlock.vue
@@ -172,6 +176,12 @@ export default defineComponent({
         const prevCurrency =
           presets.value != null ? itemFilters.value.trade.currency : null;
 
+        const sameItem =
+          prevItem &&
+          item.info.namespace === prevItem.info.namespace &&
+          item.info.refName === prevItem.info.refName;
+        if (!sameItem) bulkCurrency.value = null;
+
         presets.value = createPresets(item, {
           league: leagues.selectedId.value!,
           collapseListings: widget.value.collapseListings,
@@ -181,12 +191,7 @@ export default defineComponent({
             (AppConfig().language === "cmn-Hant" &&
               AppConfig().realm === "pc-ggg") ||
             AppConfig().preferredTradeSite === "www",
-          currency:
-            prevItem &&
-            item.info.namespace === prevItem.info.namespace &&
-            item.info.refName === prevItem.info.refName
-              ? prevCurrency
-              : widget.value.defaultCurrency,
+          currency: sameItem ? prevCurrency : widget.value.defaultCurrency,
           listingType: widget.value.listingType,
           defaultAllSelected: widget.value.defaultAllSelected,
           defaultBaseItemOnMagic: widget.value.defaultBaseItemOnMagic,
@@ -377,6 +382,7 @@ export default defineComponent({
       itemStats,
       doSearch,
       tradeAPI,
+      bulkCurrency,
       tradeService,
       filtersComponent,
       showTip,

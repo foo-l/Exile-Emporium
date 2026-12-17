@@ -102,14 +102,9 @@ export default defineComponent({
     return {
       t,
       tradeLeagues: leagues.list,
-      // the button says this; the title adds the listed time
+      // the button says this; the icons beside it show the currency, and the title adds the listed time
       shown: computed(() =>
-        compact([
-          parts.value.type,
-          parts.value.currency,
-          parts.value.maxPrice,
-          parts.value.league,
-        ]),
+        compact([parts.value.type, parts.value.maxPrice, parts.value.league]),
       ),
       all: computed(() =>
         compact([

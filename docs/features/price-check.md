@@ -115,7 +115,7 @@ Current filters, as labelled in the window:
 
 ## Bulk Listings
 
-For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in.
+For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in. Hover one to see what a unit costs when you pay in that currency, and what that is in the other two, so you can tell which way of paying is cheapest. Your choice stays for the next searches of the same item.
 
 A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
@@ -230,9 +230,13 @@ Below the stat filters:
 
 ## Online Filters
 
-As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), then a currency other than the default and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
+As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), the price limit, and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
-Under the currencies is **Max. price**, the buyout price limit of the trade site: "up to 20" with Divine Orb chosen shows only listings priced at 20 divine or less. The unit stands next to the field. With any currency, or Exalted and Divine, the trade site compares in Exalted Orbs (its "Exalted Orb Equivalent"), so the limit is in exalted. The limit is applied when you press Enter or leave the field, not on each key, so typing "150" makes one search. An empty field removes the limit. A new item starts without one, and the button shows it, for example "≤ 20 div". When no listing is that cheap, the list says so. The field is not in the settings.
+The three icons between "Matched" and that button are the Exalted Orb, the Chaos Orb and the Divine Orb. Click one to search only the listings priced in it, and click it again for any currency. Each change is one search; a search made in the last five minutes is shown again without asking the trade site.
+
+Hover a price in the list to see its worth in the other two currencies, from the rates the app has loaded.
+
+Under the currencies is **Max. price**, the buyout price limit of the trade site: "up to 20" with Divine Orb chosen shows only listings priced at 20 divine or less. The unit stands next to the field. With any currency, or Exalted and Divine, the trade site compares in Exalted Orbs (its "Exalted Orb Equivalent"), so the limit is in exalted. The limit is applied when you press Enter or leave the field, not on each key, so typing "150" makes one search. An empty field removes the limit. When you change the currency, the limit keeps its worth: 20 divine becomes 6000 exalted at a rate of 300. It is rounded up to three digits. Without a rate for the currency the limit is left out, and it comes back with the first currency. A new item starts without one, and the button shows it, for example "≤ 20 div". When no listing is that cheap, the list says so. The field is not in the settings.
 
 ## Trade Link
 

@@ -11,6 +11,7 @@
         :class="{
           'line-through': false,
         }"
+        :title="otherPrices"
         >{{ result.priceAmount }} {{ result.priceCurrency
         }}{{
           result.normalizedPriceCurrency &&
@@ -156,6 +157,7 @@ import "tippy.js/dist/tippy.css";
 import { AppConfig } from "@/web/Config";
 import { ItemCategory } from "@/parser";
 import TooltipItem from "./TooltipItem.vue";
+import { useOtherPrices } from "./price-units";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 
 export default defineComponent({
@@ -197,6 +199,7 @@ export default defineComponent({
   },
 
   setup(props) {
+    const inOtherCurrencies = useOtherPrices();
     const tooltipOption = computed(
       () => AppConfig<PriceCheckWidget>("price-check")!.itemHoverTooltip,
     );
@@ -269,6 +272,9 @@ export default defineComponent({
     });
     return {
       t,
+      otherPrices: computed(() =>
+        inOtherCurrencies(props.result.priceAmount, props.result.priceCurrency),
+      ),
       showTally: computed(() => props.searched.some(isComparable)),
       tally: computed(() =>
         props.result.displayItem

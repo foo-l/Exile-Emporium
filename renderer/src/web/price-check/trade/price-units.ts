@@ -1,0 +1,55 @@
+import { useI18n } from "vue-i18n";
+import { usePoeninja } from "@/web/background/Prices";
+import type { DivineRates } from "@/web/currency-rates/rows";
+
+/** As in the texts `online_filter.unit_*`. */
+export type PriceUnit = "ex" | "chaos" | "div";
+
+/** The trade site's id of each currency the app knows a rate of. */
+const UNITS: Record<string, PriceUnit> = {
+  divine: "div",
+  exalted: "ex",
+  chaos: "chaos",
+};
+
+/** The same worth in another currency; null when a rate is unknown. */
+export function convertPrice(
+  amount: number,
+  from: PriceUnit,
+  to: PriceUnit,
+  rates: DivineRates,
+): number | null {
+  if (from === to) return amount;
+  const perDivine = { div: 1, ex: rates.exalted, chaos: rates.chaos };
+  const worth = (amount / perDivine[from]!) * perDivine[to]!;
+  return Number.isFinite(worth) && worth > 0 ? worth : null;
+}
+
+/** The price in the other core currencies; empty for a currency without a rate. */
+export function otherPrices(
+  amount: number,
+  currency: string,
+  rates: DivineRates,
+): Array<{ amount: number; unit: PriceUnit }> {
+  const from = UNITS[currency];
+  if (!from) return [];
+  return Object.values(UNITS).flatMap((unit) => {
+    const other =
+      unit === from ? null : convertPrice(amount, from, unit, rates);
+    return other === null
+      ? []
+      : [{ amount: Number(other.toPrecision(3)), unit }];
+  });
+}
+
+/** A price in the other core currencies as a text, "≈ 0.0333 div, 1.33 chaos". */
+export function useOtherPrices() {
+  const { t } = useI18n();
+  const { divineRates } = usePoeninja();
+  return (amount: number, currency: string): string | undefined => {
+    const prices = otherPrices(amount, currency, divineRates.value).map(
+      (price) => `${price.amount} ${t(`online_filter.unit_${price.unit}`)}`,
+    );
+    return prices.length ? `≈ ${prices.join(", ")}` : undefined;
+  };
+}

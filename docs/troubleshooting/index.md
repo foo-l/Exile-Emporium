@@ -96,7 +96,7 @@ On macOS the message adds "macOS may ask you to allow Screen Recording." On Linu
 
 > GeForce NOW may not copy item text to this computer. Turn on "Experimental screen OCR fallback" in Settings > General, then press the same hotkey again.
 
-**Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW" or the word "GFN". Another window with such a title also triggers this message.
+**Cause:** the copy failed and the app thinks you play through GeForce NOW. It decides this from window titles, for example a title that contains "GeForce NOW". Another window with such a title also triggers this message.
 
 **Fix:** if you do not use GeForce NOW, follow [Nothing happens when I try to price check](/troubleshooting/nothing-happens). If you do, the app has two other ways to read items: the [OCR fallback](/features/ocr), or typing the item text into the **Paste the item text here** box (it names Ctrl + V, or Cmd + V on macOS) in the overlay's widget menu. Nothing in this fork has been tried with GeForce NOW.
 

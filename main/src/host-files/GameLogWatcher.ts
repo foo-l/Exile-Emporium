@@ -125,6 +125,7 @@ export class GameLogWatcher {
         } else {
           this.logger.write("error [GameLogWatcher] No log file found");
         }
+        this._wantedPath = null;
         return;
       }
     }
@@ -143,6 +144,8 @@ export class GameLogWatcher {
         partialLine: "",
       };
     } catch {
+      // Forget the path, so that the next settings save with it tries again.
+      this._wantedPath = null;
       this.logger.write("error [GameLogWatcher] Failed to watch file.");
     }
   }

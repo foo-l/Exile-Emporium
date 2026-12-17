@@ -166,7 +166,10 @@ export class Shortcuts {
           error: result.recognized.length ? undefined : "no-text",
         },
       });
-    } catch {
+    } catch (error) {
+      this.logger.write(
+        `warn [Shortcuts] Heist gem screen read failed: ${String(error)}`,
+      );
       this.server.sendEventTo("last-active", {
         name: "MAIN->CLIENT::ocr-text",
         payload: {

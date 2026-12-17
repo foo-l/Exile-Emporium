@@ -202,6 +202,21 @@ describe("ConfigStore", () => {
     expect(await aptDataFiles()).toEqual(["config.json", "config.json.tmp"]);
   });
 
+  it("keeps a config.json that exists but cannot be read: logs it and saves to config.json.tmp", async () => {
+    await writeConfig(cfgPath, "OLD");
+    const { store, save, logger } = createStore();
+    vi.spyOn(fs, "readFile").mockRejectedValueOnce(fsError("EACCES"));
+
+    expect(await store.load()).toBeNull();
+    save("DEFAULTS");
+    await waitForFile(`${cfgPath}.tmp`, "DEFAULTS");
+
+    expect(await fs.readFile(cfgPath, "utf8")).toBe("OLD");
+    expect(logger.history).toContain(
+      `error [Config] Could not read ${cfgPath}; it is kept, and settings are saved to config.json.tmp until the next start: Error: EACCES`,
+    );
+  });
+
   it("exits with code 1 when the config cannot be written", async () => {
     vi.spyOn(fs, "writeFile").mockRejectedValueOnce(
       Object.assign(new Error("EACCES: permission denied"), {

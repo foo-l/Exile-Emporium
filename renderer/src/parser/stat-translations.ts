@@ -364,6 +364,36 @@ function trySecondaryParseTranslation(stat: string): ParsedStat | undefined {
   return { stat: statLine, translation: statLine.matchers[0] };
 }
 
+function variantsOfAnyItem(found: Stat | StatGroup): Stat[] {
+  if (!("stats" in found)) return [found];
+  const { resolve, stats } = found;
+  // names of passive skills, which are modifiers on a jewel only
+  return resolve.strat === "filter"
+    ? stats.filter((_, i) => resolve.test[i] === null)
+    : stats;
+}
+
+/**
+ * Whether the text is a modifier of one of the types on any item. The variants
+ * of a modifier that depend on the item category all count.
+ */
+export function isModifierOfAnyItem(
+  text: string,
+  types: ModifierType[],
+): boolean {
+  for (const { stat: matchStr } of _statPlaceholderGenerator(text)) {
+    const found = STAT_BY_MATCH_STR_V2(matchStr);
+    const variants = !found ? [] : variantsOfAnyItem(found);
+    const ids = variants
+      .filter((stat) => stat.matchers.some((m) => m.string === matchStr))
+      .map((stat) => stat.trade.ids);
+    const tradeIds = TRADE_STAT_BY_MATCH_STR(matchStr);
+    if (tradeIds) ids.push(tradeIds);
+    if (ids.some((id) => id && types.some((type) => type in id))) return true;
+  }
+  return false;
+}
+
 interface FindResolveParams {
   matchStr: string;
   modType: ModifierType;

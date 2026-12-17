@@ -1,5 +1,6 @@
 import {
   CLIENT_STRINGS as _$,
+  ITEM_BY_REF,
   ITEM_BY_TRANSLATED,
   ITEM_NS_NAMES,
   STATS_ITERATOR,
@@ -8,7 +9,7 @@ import {
 import { ACCESSORY, ARMOUR, ItemCategory, WEAPON } from "./meta";
 import { ItemRarity } from "./ParsedItem";
 import { ModifierType } from "./modifiers";
-import { linesToStatStrings, tryParseTranslation } from "./stat-translations";
+import { isModifierOfAnyItem, linesToStatStrings } from "./stat-translations";
 
 const SECTION_SEPARATOR = "--------";
 // parseNamePlate only checks that the line exists, the value is not used.
@@ -36,12 +37,28 @@ const HAS_RARITY = new Set<ItemCategory>([
   ItemCategory.Tablet,
   ItemCategory.Relic,
 ]);
-// A number or its placeholder in a modifier, with its sign.
-const STAT_VALUE = /([+-]?(?:#|\d+(?:\.\d+)?))/;
+// A number or its placeholder in a modifier, with its sign and the roll range
+// the game can draw after it, "81(60-100)%": the parser reads the range.
+const NUMBER = String.raw`[+-]?\d+(?:\.\d+)?`;
+const STAT_VALUE = new RegExp(
+  String.raw`([+-]?#|${NUMBER}(?:\(${NUMBER}-${NUMBER}\))?)`,
+);
+// A plus sign read as a hash: "#17 to maximum Life".
+const HASH_AS_PLUS = /(^|\s)#(?=\d)/g;
+// A value below zero with a range above it: the plus sign was read as a minus,
+// unless the game writes the modifier itself with a minus.
+const MINUS_AS_PLUS = /^-(?=\d+(?:\.\d+)?\(\d)/;
+const LITERAL_MINUS = "-#";
+// What stands between a modifier and "Unscalable Value".
+const DASHES = /^[\s—–-]+|[\s—–-]+$/g;
 // Marks of the background that OCR reads beside a line have no word in them.
-const HAS_WORD = /\p{L}{3}/u;
+// Korean, Chinese and Japanese words are often two characters long.
+const HAS_WORD =
+  /\p{L}{3}|[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2}/u;
 // Marks tried as not part of a modifier, on each side of its line.
 const MAX_STRIPPED_WORDS = 3;
+// The most lines one modifier takes in a tooltip.
+const MAX_STAT_LINES = 4;
 // Misread characters allowed when a text is compared with the game data.
 const maxMisread = (length: number) => (length < 8 ? 0 : length < 16 ? 1 : 2);
 // Answers kept for texts already compared with the game data.
@@ -70,6 +87,8 @@ interface Header {
   start: number;
   lines: string[];
   rarity?: ItemRarity;
+  /** The base type was not read; it is known from the name of the unique. */
+  withoutBaseLine?: true;
 }
 
 interface BodyLine {
@@ -107,7 +126,8 @@ function bestCandidate(lines: string[], lookup: NameLookup) {
   let best:
     { header: Header; body: BodyLine[]; recognized: number } | undefined;
   for (const header of findHeaders(lines, lookup)) {
-    const bodyStart = header.start + header.lines.length;
+    const bodyStart =
+      header.start + (header.withoutBaseLine ? 1 : header.lines.length);
     const body = classifyBody(
       lines.slice(bodyStart, bodyStart + MAX_TOOLTIP_LINES),
     );
@@ -121,8 +141,14 @@ function bestCandidate(lines: string[], lookup: NameLookup) {
         break;
       }
     }
-    // a base type inside a longer line is only an item if a tooltip follows
-    if (!recognized && header.rarity === ItemRarity.Magic) continue;
+    // a base type inside a longer line, or a unique's name alone, is only an
+    // item if a tooltip follows
+    if (
+      !recognized &&
+      (header.rarity === ItemRarity.Magic || header.withoutBaseLine)
+    ) {
+      continue;
+    }
     // an item name can also appear in chat or a stash tab: the candidate
     // followed by the most tooltip lines is the one under the cursor, and
     // of two above the same lines the nearer one
@@ -156,7 +182,11 @@ export function createClipboardFromOcr(
     // a line of other text above a normal item was taken for a rare name
     const bases = nameIndex(ITEM_NS_NAMES);
     const base = bases.get(nameKey(lines[1]));
-    if (base && !bases.has(nameKey(lines[0]))) {
+    if (
+      base &&
+      !bases.has(nameKey(lines[0])) &&
+      !isClassLine(base, lines[0], bases)
+    ) {
       lines = [base, ...lines.slice(2)];
     }
   }
@@ -197,7 +227,7 @@ export function createClipboardFromOcr(
 function toLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    .map((line) => line.trim().replace(HASH_AS_PLUS, "$1+"))
     .filter(Boolean);
 }
 
@@ -208,7 +238,13 @@ const wordKey = (word: string) =>
 
 /** A name in lower case, without the marks OCR sticks to the ends of words. */
 const nameKey = (text: string) =>
-  text.split(" ").map(wordKey).filter(Boolean).join(" ");
+  text
+    .replace(/[‘’`´]/g, "'")
+    .replace(/ß/gi, "ss") // its upper case is "SS"
+    .split(" ")
+    .map(wordKey)
+    .filter(Boolean)
+    .join(" ");
 
 // The tooltip header is drawn in small caps, which OCR reads as upper case.
 // Each name list scans the item data, so its index is built once per list;
@@ -343,6 +379,45 @@ const digitsAsLetters = (line: string) =>
     )
     .join(" ");
 
+/** The base types of a unique item, as the names of the loaded language. */
+function basesOfUnique(name: string): string[] {
+  return (ITEM_BY_TRANSLATED("UNIQUE", name) ?? []).flatMap((item) => {
+    const base = item.unique && ITEM_BY_REF("ITEM", item.unique.base);
+    return base ? [base[0].name] : [];
+  });
+}
+
+/**
+ * Whether the line is the class of the item, drawn under its name. "Ring" is
+ * a base type too, and stands under every "Sapphire Ring".
+ */
+function isClassLine(
+  base: string,
+  previous: string,
+  bases: Map<string, string>,
+): boolean {
+  const key = nameKey(base);
+  const above = nameKey(withoutMarks(previous));
+  if (above === key) return true;
+  const isLonger = (name: string | undefined) =>
+    name !== undefined && nameKey(name).endsWith(` ${key}`);
+  if (isLonger(nearest(above, bases))) return true;
+  const words = above.split(" ");
+  // a magic item has its base type between other words
+  return words.some((_, start) =>
+    words.some((_, end) =>
+      isLonger(bases.get(words.slice(start, end + 1).join(" "))),
+    ),
+  );
+}
+
+/** Whether the only words around the base type say "Superior" or "Exceptional". */
+const isQualityName = (name: string, base: string) =>
+  [_$.ITEM_SUPERIOR, _$.ITEM_EXCEPTIONAL].some((pattern) => {
+    const match = new RegExp(pattern.source, "i").exec(name);
+    return match != null && nameKey(match[1]) === nameKey(base);
+  });
+
 function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
   const bases = nameIndex(ITEM_NS_NAMES);
   const uniques = nameIndex(UNIQUE_NS_NAMES);
@@ -360,18 +435,42 @@ function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
       continue;
     }
     const nameLine = lines[i - 1] as string | undefined;
+    if (nameLine && isClassLine(base, nameLine, bases)) continue;
     const name = nameLine && (withoutMarks(nameLine) || nameLine);
-    const unique =
+    const exact =
       nameLine &&
-      (uniques.get(nameKey(nameLine)) ?? lookup(nameKey(name!), uniques));
-    if (unique) {
-      yield { start: i - 1, lines: [unique, base], rarity: ItemRarity.Unique };
+      (uniques.get(nameKey(nameLine)) ?? uniques.get(nameKey(name!)));
+    const misread = name ? nearest(nameKey(name), uniques) : undefined;
+    const ownBases = basesOfUnique(exact || misread || "");
+    const ownBase = ownBases.includes(base) ? base : ownBases[0];
+    // the base type below it confirms a name with misread letters; below an
+    // exact name, another base type is the one that was misread
+    if (exact || (misread && ownBase === base)) {
+      yield {
+        start: i - 1,
+        lines: [exact || misread!, ownBase ?? base],
+        rarity: ItemRarity.Unique,
+      };
     } else if (name) {
       // shortcut: a normal item under unrelated text reads as rare,
       // the rarity stays editable in the review step.
       yield { start: i - 1, lines: [name, base], rarity: ItemRarity.Rare };
     } else {
       yield { start: i, lines: [base], rarity: ItemRarity.Normal };
+    }
+  }
+
+  // a unique whose base type was not read, or not well enough
+  for (const [i, line] of lines.entries()) {
+    const unique = lookup(nameKey(withoutMarks(line)), uniques);
+    if (!unique) continue;
+    for (const base of basesOfUnique(unique)) {
+      yield {
+        start: i,
+        lines: [unique, base],
+        rarity: ItemRarity.Unique,
+        withoutBaseLine: true,
+      };
     }
   }
 
@@ -395,7 +494,9 @@ function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
           base,
           ...words.slice(start + length),
         ].join(" ");
-        yield { start: i, lines: [name], rarity: ItemRarity.Magic };
+        yield isQualityName(name, base)
+          ? { start: i, lines: [base], rarity: ItemRarity.Normal }
+          : { start: i, lines: [name], rarity: ItemRarity.Magic };
       }
     }
   }
@@ -420,11 +521,7 @@ function isOwnSection(line: string): boolean {
 
 function isStat(line: string): boolean {
   const stat = linesToStatStrings([line]).next();
-  if (stat.done) return false;
-  return STAT_TYPES.some((type) => {
-    const parsed = tryParseTranslation(stat.value, type);
-    return parsed != null && type in parsed.stat.trade.ids;
-  });
+  return !stat.done && isModifierOfAnyItem(stat.value.string, STAT_TYPES);
 }
 
 /** The words of a line without the marks before its first and after its last word. */
@@ -517,6 +614,16 @@ const restoredLines = new WeakMap<object, Map<string, string>>();
 
 function restoreLineCase(line: string, marks: boolean): string {
   const lower = line.toLowerCase();
+  const unscalable = lower.indexOf(
+    _$.UNSCALABLE_VALUE.replace(DASHES, "").toLowerCase(),
+  );
+  if (unscalable > 0) {
+    const stat = restoreLineCase(
+      line.slice(0, unscalable).replace(DASHES, ""),
+      marks,
+    );
+    return isStat(stat) ? stat + _$.UNSCALABLE_VALUE : line;
+  }
   const { prefixes, markers } = knownLabels();
   const marker = markers.get(lower) ?? nearest(nameKey(line), markers);
   if (marker) return marker;
@@ -541,7 +648,12 @@ function restoreLineCase(line: string, marks: boolean): string {
     }
     // marks after the value: no letter or digit, or one or two letters
     const words = value.split(" ");
-    while (words.length > 1 && !/\d|\p{L}{3}/u.test(words.at(-1)!)) words.pop();
+    while (
+      words.length > 1 &&
+      !/\d/.test(words.at(-1)!) &&
+      !HAS_WORD.test(words.at(-1)!)
+    )
+      words.pop();
     return prefix.text + words.join(" ");
   }
 
@@ -581,8 +693,14 @@ function statCaseIndex(): Map<string, string> {
       const stats = "stats" in entry ? entry.stats : [entry];
       for (const stat of stats) {
         for (const matcher of stat.matchers) {
-          if (!matcher.string.includes("\n")) {
-            index.set(statKey(matcher.string), matcher.string);
+          // two lines of one modifier are joined with a space to look them up
+          const key = statKey(matcher.string.replace(/\s*\n\s*/g, " "));
+          const known = index.get(key);
+          if (
+            !known ||
+            (!matcher.string.includes("\n") && !known.includes(LITERAL_MINUS))
+          ) {
+            index.set(key, matcher.string);
           }
         }
       }
@@ -623,9 +741,41 @@ function restoreStatCase(
       const values = text.split(STAT_VALUE).filter((_, i) => i % 2);
       return copied
         .split(STAT_VALUE)
-        .map((part, i) => (i % 2 ? values[(i - 1) / 2] : part))
+        .map((part, i) => {
+          if (i % 2 === 0) return part;
+          const value = values[(i - 1) / 2];
+          return part === LITERAL_MINUS
+            ? value
+            : value.replace(MINUS_AS_PLUS, "+");
+        })
         .join("");
     }
+  }
+  return undefined;
+}
+
+/**
+ * The modifier that starts on line `start` and continues on the next ones: the
+ * tooltip wrapped it, or it has several lines in the game data. The longest
+ * comes first, because a shorter modifier can start with the same words.
+ */
+function joinedStat(
+  lines: string[],
+  start: number,
+): { text: string; length: number } | undefined {
+  const continued = lines
+    .slice(start + 1, start + MAX_STAT_LINES)
+    .map((line) => restoreCase(line))
+    .findIndex((line) => isOwnSection(line) || isStat(line));
+  const longest = continued === -1 ? MAX_STAT_LINES : continued + 1;
+  for (
+    let length = Math.min(longest, lines.length - start);
+    length > 1;
+    length -= 1
+  ) {
+    const joined = lines.slice(start, start + length).join(" ");
+    const text = restoreCase(joined, false);
+    if (isStat(text)) return { text, length };
   }
   return undefined;
 }
@@ -636,27 +786,25 @@ function classifyBody(lines: string[]): BodyLine[] {
   let inProperties = true;
   for (let i = 0; i < lines.length; i += 1) {
     const text = restoreCase(lines[i]);
-    const next = lines[i + 1] as string | undefined;
     if (isOwnSection(text)) {
       inProperties = false;
       body.push({ text, section: "own", recognized: true });
-    } else if (text.startsWith(_$.REQUIRES)) {
+      continue;
+    }
+    if (text.startsWith(_$.REQUIRES)) {
       // misread requirements would stop the parser; keep them out of its way
       body.push({ text, section: "ignored", recognized: false });
-    } else if (
-      next &&
-      !isOwnSection(restoreCase(next)) &&
-      !isStat(restoreCase(next)) &&
-      isStat(restoreCase(`${lines[i]} ${next}`, false))
-    ) {
-      // the tooltip wrapped a long modifier
+      continue;
+    }
+    const joined = joinedStat(lines, i);
+    if (joined) {
       inProperties = false;
       body.push({
-        text: restoreCase(`${lines[i]} ${next}`, false),
+        text: joined.text,
         section: "modifiers",
         recognized: true,
       });
-      i += 1;
+      i += joined.length - 1;
     } else if (isStat(text)) {
       inProperties = false;
       body.push({ text, section: "modifiers", recognized: true });

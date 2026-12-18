@@ -23,7 +23,7 @@ test("a change made while the host is disconnected is saved once when it comes b
     name: "Map rolling",
     exact: true,
   });
-  const shown = page.getByText('"Increased Pack Size"');
+  const shown = page.getByRole("button", { name: "Pack Size", exact: true });
   await menuEntry.click();
   await expect(shown).toBeVisible();
   await loseFocus(page);

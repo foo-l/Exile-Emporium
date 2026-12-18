@@ -69,6 +69,35 @@ describe("the item search widget's Heist gem hotkey", () => {
   });
 });
 
+describe("a stash search hotkey", () => {
+  it("is sent for a search and not for a heading, which has no text to search", () => {
+    const defaults = Config.defaultConfig();
+    Config.updateConfig({
+      ...defaults,
+      widgets: defaults.widgets.map((w) =>
+        w.wmTitle === "Map rolling"
+          ? {
+              ...w,
+              entries: [
+                { id: 1, name: "Rewards", text: "", hotkey: "F8" },
+                { id: 2, name: "", text: '"Pack Size"', hotkey: "F9" },
+              ],
+            }
+          : w,
+      ),
+    });
+    Config.pushHostConfig();
+    const sent = vi.mocked(Host.sendEvent).mock.lastCall![0]
+      .payload as HostConfig;
+
+    expect(
+      sent.shortcuts.filter((s) => s.action.type === "stash-search"),
+    ).toEqual([
+      { shortcut: "F9", action: { type: "stash-search", text: '"Pack Size"' } },
+    ]);
+  });
+});
+
 describe("updateConfig with a font size saved by an older version", () => {
   it.each([
     [0, 10],

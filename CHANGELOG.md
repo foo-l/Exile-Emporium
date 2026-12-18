@@ -35,7 +35,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
-- A Mageblood is price checked with all four of its Legacy modifiers; before, they were not read as modifiers (#?)
+- A Mageblood is price checked with all four of its Legacy modifiers; before, they were not read as modifiers (#288)
 - `Edit` on the XP tracker opens the Leveling settings instead of the Hotkeys page. Currency rates and Saved searches, which have nothing to set, no longer show `Edit` (#286)
 - A stopwatch has a `Hide` button like the other widgets; it keeps counting while hidden (#286)
 - The menu buttons of Item search, Settings, Currency rates and Saved searches are named without a number (#286)

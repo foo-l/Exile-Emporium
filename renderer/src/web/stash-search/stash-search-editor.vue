@@ -42,13 +42,16 @@
             :placeholder="t('stash_search.friendly_name')"
             class="col-start-2 rounded bg-gray-900 px-1 leading-6"
           />
-          <hotkey-input v-model="entry.hotkey" />
+          <hotkey-input v-if="entry.text.trim()" v-model="entry.hotkey" />
         </div>
       </template>
     </dnd-container>
     <button class="btn mt-2" style="min-width: 6rem" @click="addEntry">
       {{ t("Add") }}
     </button>
+    <p class="mt-2 text-sm text-gray-400">
+      {{ t("stash_search.heading_hint") }}
+    </p>
   </div>
 </template>
 

@@ -5,25 +5,36 @@
       style="min-width: 5rem"
     >
       <div class="flex items-center justify-between gap-4 p-1 text-gray-100">
-        <span class="truncate">{{ config.wmTitle || "Untitled" }}</span>
+        <span class="truncate">{{
+          config.wmTitle || t("stash_search.name")
+        }}</span>
         <ui-toggle v-if="hasHotkeys" v-model="config.enableHotkeys">{{
           t("stash_search.enable_keys")
         }}</ui-toggle>
       </div>
-      <div class="flex min-h-0 flex-col gap-y-1 overflow-y-auto">
-        <button
-          v-for="entry in config.entries"
-          :key="entry.id"
-          @click="stashSearch(entry.text)"
-          :class="$style.searchBtn"
+      <div class="flex min-h-0 gap-x-1 overflow-auto">
+        <div
+          v-for="column in columns"
+          :key="column[0].id"
+          class="flex flex-col gap-y-1"
         >
-          <span>{{ entry.name || entry.text }}</span>
-          <span
-            v-if="entry.hotkey && config.enableHotkeys"
-            :class="$style.hotkey"
-            >{{ entry.hotkey }}</span
-          >
-        </button>
+          <template v-for="entry in column" :key="entry.id">
+            <button
+              v-if="entry.text.trim()"
+              @click="stashSearch(entry.text)"
+              :title="entry.text"
+              :class="$style.searchBtn"
+            >
+              <span>{{ entry.name || entry.text }}</span>
+              <span
+                v-if="entry.hotkey && config.enableHotkeys"
+                :class="$style.hotkey"
+                >{{ entry.hotkey }}</span
+              >
+            </button>
+            <div v-else :class="$style.heading">{{ entry.name }}</div>
+          </template>
+        </div>
       </div>
     </div>
   </Widget>
@@ -32,63 +43,25 @@
 <script lang="ts">
 import type { WidgetSpec } from "../overlay/interfaces.js";
 import type { StashSearchWidget } from "./widget.js";
+import { columnsOf, SHIPPED_SEARCHES } from "./defaults.js";
 
 export default {
   widget: {
     type: "stash-search",
     instances: "multi",
     trNameKey: "stash_search.name",
-    defaultInstances: (): StashSearchWidget[] => {
-      return [
-        {
-          wmId: 0,
-          wmType: "stash-search",
-          wmTitle: "Map rolling",
-          wmWants: "hide",
-          wmZorder: null,
-          wmFlags: ["invisible-on-blur"],
-          anchor: {
-            pos: "tl",
-            x: 35,
-            y: 46,
-          },
-          enableHotkeys: true,
-          entries: [
-            { id: 1, name: "", text: '"Increased Pack Size"', hotkey: null },
-            { id: 2, name: "", text: '"Additional Packs"', hotkey: null },
-            { id: 3, name: "", text: '"Ignited Ground"', hotkey: null },
-            { id: 4, name: "", text: '"Less Recovery Rate"', hotkey: null },
-          ],
-        },
-        {
-          wmId: 0,
-          wmType: "stash-search",
-          wmTitle: "Dump sorting",
-          wmWants: "hide",
-          wmZorder: null,
-          wmFlags: ["invisible-on-blur"],
-          anchor: {
-            pos: "tl",
-            x: 55,
-            y: 46,
-          },
-          enableHotkeys: true,
-          entries: [
-            { id: 1, name: "", text: "Currency", hotkey: null },
-            { id: 2, name: "", text: '"Martial Weapon"', hotkey: null },
-            { id: 3, name: "", text: "Jewel", hotkey: null },
-            { id: 4, name: "", text: '"Waystone Tier"', hotkey: null },
-            {
-              id: 5,
-              name: "",
-              text: '"Rarity: Normal"',
-              hotkey: null,
-            },
-            { id: 6, name: "", text: "Trials:", hotkey: null },
-          ],
-        },
-      ];
-    },
+    defaultInstances: (): StashSearchWidget[] =>
+      SHIPPED_SEARCHES.map(({ title, entries, anchor }) => ({
+        wmId: 0,
+        wmType: "stash-search",
+        wmTitle: title,
+        wmWants: "hide",
+        wmZorder: null,
+        wmFlags: ["invisible-on-blur"],
+        anchor: { pos: "tl", ...anchor },
+        enableHotkeys: true,
+        entries: entries(),
+      })),
   } satisfies WidgetSpec,
 };
 </script>
@@ -139,6 +112,8 @@ const hasHotkeys = computed(() =>
   props.config.entries.some((entry) => entry.hotkey != null),
 );
 
+const columns = computed(() => columnsOf(props.config.entries));
+
 watch(
   () => props.config.enableHotkeys,
   () => {
@@ -153,8 +128,8 @@ const { t } = useI18n();
 .searchBtn {
   flex-shrink: 0;
   @apply rounded;
-  @apply max-w-sm;
-  @apply p-2 leading-4;
+  @apply max-w-[13rem];
+  @apply px-2 py-1.5 leading-4;
   @apply bg-gray-800 text-gray-100;
   text-align: left;
   overflow: hidden;
@@ -164,6 +139,13 @@ const { t } = useI18n();
   &:hover {
     @apply bg-gray-700;
   }
+}
+
+.heading {
+  flex-shrink: 0;
+  @apply max-w-[13rem] truncate;
+  @apply px-2 pt-1 leading-4;
+  @apply text-sm text-gray-400;
 }
 
 .hotkey {

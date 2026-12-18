@@ -174,6 +174,19 @@ Unidentified
   });
 });
 
+const RING_WITH_SUMS = [
+  "Item Class: Rings",
+  "Rarity: Rare",
+  "Test Loop",
+  "Ruby Ring",
+  "--------",
+  "Item Level: 60",
+  "--------",
+  "+30% to Fire Resistance",
+  "+25% to Cold Resistance",
+  "+80 to maximum Life",
+].join("\n");
+
 describe("pseudo filters", () => {
   beforeEach(async () => {
     setupTests();
@@ -181,18 +194,9 @@ describe("pseudo filters", () => {
   });
 
   it("start unticked: their number is a sum, not a line of the item", () => {
-    const text = [
-      "Item Class: Rings",
-      "Rarity: Rare",
-      "Test Loop",
-      "Ruby Ring",
-      "--------",
-      "Item Level: 60",
-      "--------",
-      "+30% to Fire Resistance",
-      "+25% to Cold Resistance",
-    ].join("\n");
-    const { presets } = presetsFor(parseClipboard(text)._unsafeUnwrap());
+    const { presets } = presetsFor(
+      parseClipboard(RING_WITH_SUMS)._unsafeUnwrap(),
+    );
 
     const pseudo = presets[0].stats.filter((f) => f.tag === FilterTag.Pseudo);
     expect(pseudo.map((f) => f.statRef)).toContain(
@@ -201,6 +205,65 @@ describe("pseudo filters", () => {
     for (const filter of pseudo) {
       expect(filter.disabled).toBe(true);
     }
+  });
+
+  it("come after the item's own lines, which stay in the list", () => {
+    const { presets } = presetsFor(
+      parseClipboard(RING_WITH_SUMS)._unsafeUnwrap(),
+    );
+
+    const shown = presets[0].stats.filter((f) => !f.hidden);
+    expect(shown.map((f) => [f.tag, f.statRef])).toEqual([
+      [FilterTag.Explicit, "#% to Fire Resistance"],
+      [FilterTag.Explicit, "#% to Cold Resistance"],
+      [FilterTag.Explicit, "# to maximum Life"],
+      [FilterTag.Pseudo, "#% total Elemental Resistance"],
+    ]);
+  });
+
+  it("a sum of one line with the same number is left out", () => {
+    const { presets } = presetsFor(
+      parseClipboard(RING_WITH_SUMS)._unsafeUnwrap(),
+    );
+
+    expect(presets[0].stats.map((f) => f.statRef)).not.toContain(
+      "+# total maximum Life",
+    );
+  });
+
+  it("a unique lists its own lines too", () => {
+    const text = RING_WITH_SUMS.replace("Rarity: Rare", "Rarity: Unique")
+      .replace("Test Loop", "Blistering Bond")
+      .replace("+25% to Cold Resistance\n", "");
+    const stats = presetsFor(parseClipboard(text)._unsafeUnwrap()).presets[0]
+      .stats;
+
+    expect(stats.map((f) => [f.tag, f.statRef])).toEqual([
+      [FilterTag.Explicit, "#% to Fire Resistance"],
+      [FilterTag.Explicit, "# to maximum Life"],
+    ]);
+  });
+});
+
+describe("a unique tablet", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("keeps its uses as one filter in place of the implicit line", () => {
+    const text = TwoLineOneImplicitItem.rawText
+      .replace("Rarity: Rare", "Rarity: Unique")
+      .replace("Planar Challenge", "Clear Skies")
+      .replace("Delirium Precursor Tablet", "Delirium Tablet");
+    const item = parseClipboard(text)._unsafeUnwrap();
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    const stats = presetsFor(item).presets[0].stats;
+
+    const uses = stats.filter((f) => f.statRef.includes("remaining"));
+    expect(uses.map((f) => [f.statRef, f.hidden, f.roll?.value])).toEqual([
+      ["# uses remaining", undefined, 17],
+    ]);
   });
 });
 
@@ -216,8 +279,25 @@ describe("select all filters by default", () => {
 
     const stats = presets.flatMap((preset) => preset.stats);
     expect(stats.some((f) => f.hidden && f.disabled)).toBe(true);
-    for (const filter of stats.filter((f) => !f.hidden)) {
+    for (const filter of stats.filter(
+      (f) => !f.hidden && f.tag !== FilterTag.Pseudo,
+    )) {
       expect(filter.disabled).toBe(false);
     }
+  });
+
+  it("ticks the item's lines and leaves their sums unticked", () => {
+    const { presets } = presetsFor(
+      parseClipboard(RING_WITH_SUMS)._unsafeUnwrap(),
+      true,
+    );
+
+    const shown = presets[0].stats.filter((f) => !f.hidden);
+    expect(shown.map((f) => [f.statRef, f.disabled])).toEqual([
+      ["#% to Fire Resistance", false],
+      ["#% to Cold Resistance", false],
+      ["# to maximum Life", false],
+      ["#% total Elemental Resistance", true],
+    ]);
   });
 });

@@ -2,7 +2,7 @@
   <Widget
     :config="config"
     :removable="false"
-    :inline-edit="false"
+    readonly
     move-handles="top-bottom"
   >
     <div class="widget-default-style flex min-w-48 flex-col gap-1 p-2">

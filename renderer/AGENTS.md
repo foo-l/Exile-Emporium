@@ -60,6 +60,7 @@ Run from the repo root.
 - A widget component declares a `widget` option that `satisfies WidgetSpec` and is pushed onto `registry.widgets` in `widget-registry.ts`; the overlay renders only registered types. Widgets get the manager with `inject<WidgetManager>("wm")`.
 - `instances: "single"` widgets provide `initInstance()`. `"multi"` widgets (notepad, stopwatch, stash search, image strip) are created from the menu with only the `uninitialized` flag and fill in their own fields on first mount. A new field of a multi widget needs a value in that branch, in `defaultInstances` if the widget has one, and a migration for saved instances.
 - Only one `exclusive` widget (settings, price check, item check) shows at a time; showing one hides the other.
+- The frame (`overlay/Widget.vue`) gives every widget Hide, Edit, Move and Delete unless its props say otherwise. `:inline-edit="false"` makes Edit open the settings on the first page `menuByType()` gives for the widget's type (`SettingsWindow.vue`); a type without a case there gets `readonly` (no Edit) or its own line in the `settings::widget=` watch, as the XP tracker has. `:removable="false"` is for `instances: "single"` widgets. The table in `docs/features/widgets.md` lists the buttons of each widget.
 - The config types of the price check, stopwatch, notepad, delve grid and image strip widgets are in `overlay/widgets.ts`, not in their feature folders.
 
 ## Settings (`src/web/settings`)
@@ -85,7 +86,7 @@ Run from the repo root.
 - `INTERNAL_TRADE_IDS` in `interfaces.ts` are app-only `item.*` ids. `createTradeRequest` maps them to query filters and removes them from the stat list; an id it does not handle is dropped without error. Only append new ids: code reads entries 12 to 15 by index.
 - Preset ids and `StatFilter.hidden` reasons are translation keys (mostly `filters.*`), shown with `t()`.
 - Rule functions in `pseudo/` return nothing: they change the filter list or the `ctx` they receive, so the order in which `create-stat-filters.ts` calls them matters.
-- `filterPseudo` removes every modifier that any rule lists from `ctx.statsByType`, even when a `required` check skipped the rule, so those modifiers get no explicit stat filter of their own.
+- `filterPseudo` removes every modifier that any rule lists from `ctx.statsByType`, even when a `required` check skipped the rule. `initUiModFilters` puts them back, so the item's lines keep their own filters and the sums come after them, unticked; a sum of one line with the same number is dropped (`repeatsOneLine`). The exact preset keeps only the sums.
 - `filterPseudo` dereferences `pseudoStatByRef(rule.pseudo)!`: a rule's `pseudo` ref must exist in the stats data with a pseudo trade id.
 
 ## Trade requests (`src/web/price-check/trade`)
@@ -111,7 +112,7 @@ Run from the repo root.
 - Item search: `ocrGemsKey` becomes an `ocr-text` shortcut (target `heist-gems`) only while `screenOcrEnabled` is on. Do not add other `ocr-text` targets: the product rules allow no separate text-capture action.
 - Client log (`client-log/`, read by the XP tracker in `leveling/`): nothing here reads files. Main sends `MAIN->CLIENT::game-log` lines only while the opt-in `readClientLog` setting is on. The parsed events go back to main, which writes them to `client-log.ndjson` only while the library alpha is on; document new event types and fields in `docs/features/client-log.md`. Level-up and zone patterns come from `CLIENT_STRINGS`; the other patterns are hard-coded English.
 - Library (alpha): off unless `enableAlphas` is on and `alphas` includes `"library"`. Main writes its files only while `libraryAlpha` is on in the host config.
-- Stash search: entry hotkeys become shortcuts only while `enableHotkeys` is on; toggling it calls `pushHostConfig()`.
+- Stash search: entry hotkeys become shortcuts only while `enableHotkeys` is on; toggling it calls `pushHostConfig()`. An entry without a search text is a heading that starts a new column (`columnsOf` in `stash-search/defaults.ts`); it gets no button and no shortcut. The two widgets the app starts with are `SHIPPED_SEARCHES` there, with the list each replaced for the upgrade step.
 - Stopwatch: its hotkeys are `trigger-event` shortcuts with targets `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>`; the widget matches the same strings on `MAIN->CLIENT::widget-action`.
 - The tips shown are the numbers in `TIP_IDS` in `help/tips.ts`; number `n` is the key `tips.tip_<n>`. A new tip adds its key to `public/data/en/app_i18n.json` and its number to `TIP_IDS`. A removed tip loses both, in every language, and its number is not used again (`specs/web/tips.test.ts`).
 - Components in `ui/` take text through props and slots; none reads `AppConfig()` or calls `useI18n`.

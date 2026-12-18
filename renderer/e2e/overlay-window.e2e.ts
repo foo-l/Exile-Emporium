@@ -164,7 +164,9 @@ test("closing the price check saves the config without waiting for a blur, and c
     page.getByRole("button", { name, exact: true });
   // an unsaved change: a shown widget
   await menuButton("Map rolling").click();
-  await expect(page.getByText('"Increased Pack Size"')).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Pack Size", exact: true }),
+  ).toBeVisible();
   const before = saves(host);
 
   await page.getByRole("button", { name: "Settings - Exile Emporium" }).click();

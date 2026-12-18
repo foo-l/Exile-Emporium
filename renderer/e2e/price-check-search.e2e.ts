@@ -148,12 +148,10 @@ test("unticking a stat and changing its minimum changes the search the trade sit
     .getByPlaceholder("min");
   await expect(accuracy).toBeVisible();
   const box = accuracy.locator("i");
-  // the stat starts unticked, with the minimum its roll suggests
-  await expect(box).toHaveClass(/fa-square/);
+  // the stat starts ticked, with the minimum its roll suggests
+  await expect(box).toHaveClass(/fa-check-square/);
   await expect(minimum).toHaveValue("51");
 
-  await accuracy.click();
-  await expect(box).toHaveClass(/fa-check-square/);
   await startSearch(page);
   await expect(page.getByText("5 exalted")).toBeVisible();
   expect(statFilter(host, 0, ACCURACY_ID)).toMatchObject({
@@ -362,6 +360,6 @@ test("the Hidden toggle lists the hidden stats and the Mods toggle shows their s
   // the list folds away and the chip with the number of ticked stats brings it back
   await page.getByRole("button", { name: "Collapse" }).click();
   await expect(totalDps).toBeHidden();
-  await page.getByRole("button", { name: "2 of 8 stats" }).click();
+  await page.getByRole("button", { name: "6 of 8 stats" }).click();
   await expect(totalDps).toBeVisible();
 });

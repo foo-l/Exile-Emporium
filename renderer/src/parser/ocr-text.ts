@@ -62,8 +62,9 @@ const MISREAD_NUMBER =
   /(?<!\S)(?=\S*\d)(?=\S*(?:\d\S*\d|[%+(]))[\dOolISB.+\-()%]+(?!\S)/g;
 // A word that is a number only if the modifier has one there: "9 to 1S".
 const MISREAD_DIGITS = /(?<!\S)(?=\S*\d)[\dOolISB]+(?!\S)/g;
-// The percent sign after a value: "+3196" or "+319e" for "+31%".
-const MISREAD_PERCENT = /(?<=[\d)])9[6eos](?!\d)/g;
+// The percent sign after a value: "+3196" or "+319e" for "+31%", and with its
+// first ring read as a degree sign: "66\u00b060", "17\u00b0s", "15\u00b0".
+const MISREAD_PERCENT = /(?<=[\d)])(?:9[6eos]|\u00b0[6o0s]?[0o]?)(?!\d)/g;
 // The same read as digits only, when the modifier has a percent sign and the
 // line has none: "+3196 to Fire Resistance". One digit more, as in "+340", can
 // also be a value whose sign is missing, so it stays.
@@ -688,7 +689,14 @@ function restoreLineCase(line: string, marks: boolean): string {
       prefix = { text, at, end: at + key.length };
     }
   }
-  if (prefix) return propertyLine(prefix.text, line.slice(prefix.end));
+  if (prefix) {
+    // a skill every item of the class grants is a modifier text of its own
+    const skill =
+      prefix.text === _$.GRANTS_SKILL
+        ? statCaseIndex().get(statKey(line.slice(prefix.at)))
+        : undefined;
+    return skill ?? propertyLine(prefix.text, line.slice(prefix.end));
+  }
 
   const property = misreadProperty(line);
   if (property) return property;

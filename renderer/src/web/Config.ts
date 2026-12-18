@@ -10,6 +10,7 @@ import {
 } from "@ipc/ClipboardReadDelay";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
+import { SHIPPED_SEARCHES } from "./stash-search/defaults";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import type { XpWidget } from "./leveling/widget";
@@ -234,7 +235,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 49,
+  configVersion: 51,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -910,6 +911,42 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 49;
   }
+
+  if (config.configVersion < 50) {
+    // a price check starts with the item's modifiers ticked (owner, 2026-12-17);
+    // the setting stays, to start with none again
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).defaultAllSelected = true;
+      }
+    }
+
+    config.configVersion = 50;
+  }
+
+  if (config.configVersion < 51) {
+    // the longer lists with names and headings, only for a list still as shipped
+    for (const widget of config.widgets) {
+      if (widget.wmType !== "stash-search") continue;
+      const search = widget as StashSearchWidget;
+      const shipped = SHIPPED_SEARCHES.find(({ before }) =>
+        isDeepEqual(
+          search.entries.map((entry) => [entry.text, entry.name, entry.hotkey]),
+          before.texts.map((text) => [text, "", null]),
+        ),
+      );
+      if (!shipped) continue;
+
+      search.entries = shipped.entries();
+      // the longer lists need the room: move a widget nobody moved
+      const { x, y } = shipped.before.anchor;
+      if (search.anchor.x === x && search.anchor.y === y) {
+        search.anchor = { ...search.anchor, ...shipped.anchor };
+      }
+    }
+
+    config.configVersion = 51;
+  }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
@@ -1034,7 +1071,7 @@ export function shortcutActions(config: Config): ShortcutAction[] {
       if (!stashSearch.enableHotkeys) continue;
 
       for (const entry of stashSearch.entries) {
-        if (entry.hotkey) {
+        if (entry.hotkey && entry.text.trim()) {
           actions.push({
             shortcut: entry.hotkey,
             action: { type: "stash-search", text: entry.text },

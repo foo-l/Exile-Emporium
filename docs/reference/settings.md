@@ -84,7 +84,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Show memorized cursor position**: on by default. Marks the spot where you pressed the hotkey.
 - **Keep the item text of the last 5 price checks**: off by default. The overlay's widget menu lists the last five items you copied or pasted for a price check; click one to check it again. Items read from the screen are not kept. The texts are saved in `config.json`. Turning it off and saving deletes them.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
-- **Default all filters to enabled**: off by default.
+- **Default all filters to enabled**: on by default. A price check starts with every modifier of the item ticked; the summed rows (such as the total elemental resistance) start unticked. Turn it off to start with none ticked.
 - **Default to "Base item" filter for magic items**: off by default.
 - **Always show tier**: off by default.
 - **Search by default with the following settings**: the default listing type and currency filters for searches.
@@ -137,7 +137,7 @@ All unbound by default. Each hotkey copies the item under the cursor, like the p
 
 Open these with **edit** in the widget's menu.
 
-- **Stash search**: the widget title, and a list of entries. Each entry has a search text or regex (the field turns red above 250 characters), a friendly name and a hotkey. Drag entries to reorder them. In the widget itself, the **Keys** switch turns that widget's hotkeys on or off; it appears only when an entry has a hotkey. See [Stash search](/features/stash-search).
+- **Stash search**: the widget title, and a list of entries. Each entry has a search text or regex (the field turns red above 250 characters), a friendly name and a hotkey. Drag entries to reorder them. An entry with a name and no search text is a heading that starts a new column. In the widget itself, the **Keys** switch turns that widget's hotkeys on or off; it appears only when an entry has a hotkey. See [Stash search](/features/stash-search).
 - **Stopwatch**: **Start and Pause** and **Reset** hotkeys, unbound by default. See [Widgets](/features/widgets).
 - **Item search**: **Perform an OCR for a Skill Gem**, unbound by default. Each press captures the game window and looks for Heist skill gem names, a Path of Exile 1 feature. The key works only while **Experimental screen OCR fallback** is on in **General**; while it is off, the app does not register the key, and this settings window shows a note saying so.
 - **Library** (needs **Item Data Collection**): **Log item to csv** hotkey, **Output Folder** (empty means `csv-data` in the config folder), and which modifiers to keep: explicit, implicit, enchant and augment.

@@ -34,6 +34,7 @@ import { mapProps } from "./pseudo/maps";
 // Refs are English in every language file. Matches only stats that add skill
 // levels, not "Grants Skill: Level #" (the level of a granted skill).
 const SKILL_LEVEL_REF = "# to Level of ";
+const USES_REMAINING = "# uses remaining";
 
 export interface FiltersCreationContext {
   readonly item: ParsedItem;
@@ -184,7 +185,7 @@ export function createExactStatFilters(
       filter.disabled = false;
     }
 
-    if (filter.statRef === "# uses remaining") {
+    if (filter.statRef === USES_REMAINING) {
       filter.roll!.min = filter.roll!.value;
       filter.roll!.default.min = filter.roll!.value;
       filter.roll!.default.max = filter.roll!.value;
@@ -283,7 +284,16 @@ export function initUiModFilters(
     filterItemProp(ctx);
     // TODO: see if there are other options here, don't want to include trade site uniques with random augments
     if (item.rarity !== ItemRarity.Unique || !getMaxSockets(item)) {
+      const ownLines = ctx.statsByType;
       filterPseudo(ctx);
+      // the lines of the item stay in the list: a sum is one more choice.
+      // The uses of a tablet are no sum: that filter stands for its line.
+      const replaced = ctx.filters
+        .filter((filter) => filter.statRef === USES_REMAINING)
+        .flatMap((filter) => filter.sources.map((s) => s.stat.stat.ref));
+      ctx.statsByType = ownLines.filter(
+        (calc) => !replaced.includes(calc.stat.ref),
+      );
       // a pseudo row is a sum the item does not show: the user ticks it
       for (const filter of ctx.filters) {
         if (filter.tag === FilterTag.Pseudo) filter.disabled = true;
@@ -339,11 +349,20 @@ export function initUiModFilters(
     });
   }
 
+  // the lines first, then the sums that say more than one line does
+  const lines = ctx.filters.filter((filter) => !isSum(filter));
+  const sums = ctx.filters
+    .filter(isSum)
+    .filter((sum) => !repeatsOneLine(sum, lines));
+  ctx.filters = [...lines, ...sums];
+
   finalFilterTweaks(ctx);
 
   if (opts.defaultAllSelected) {
     enableAllFilters(ctx.filters);
   }
+  // ticked lines already hold what a sum adds up
+  for (const sum of sums) sum.disabled = true;
 
   // LAST apply not rule for cannons
   if (item.category === ItemCategory.Crossbow) {
@@ -351,6 +370,23 @@ export function initUiModFilters(
   }
 
   return ctx.filters;
+}
+
+function isSum(filter: StatFilter): boolean {
+  return (
+    filter.tag === FilterTag.Pseudo &&
+    filter.sources.length > 0 &&
+    filter.statRef !== USES_REMAINING
+  );
+}
+
+/** A sum of one line that shows the number of that line. */
+function repeatsOneLine(sum: StatFilter, lines: StatFilter[]): boolean {
+  if (sum.sources.length !== 1) return false;
+  const line = lines.find((filter) =>
+    filter.sources.some((source) => source.stat === sum.sources[0].stat),
+  );
+  return line != null && line.roll?.value === sum.roll?.value;
 }
 
 export function shortRollToFilter(
@@ -635,7 +671,7 @@ function hideNotVariableStat(filter: StatFilter, item: ParsedItem) {
   )
     return;
 
-  if (filter.statRef === "# uses remaining") return;
+  if (filter.statRef === USES_REMAINING) return;
 
   if (!filter.roll) {
     filter.hidden = "filters.hide_const_roll";
@@ -778,7 +814,7 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
     }
     if (ctx.item.category === ItemCategory.Tablet) {
       // never hide uses remaining on tablets, even unique ones
-      if (filter.statRef === "# uses remaining") {
+      if (filter.statRef === USES_REMAINING) {
         filter.hidden = undefined;
       }
     }

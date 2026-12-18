@@ -392,7 +392,8 @@
     "enable_keys": "Keys",
     "name": "Stash search",
     "search_text": "search text or regex",
-    "friendly_name": "friendly name"
+    "friendly_name": "friendly name",
+    "heading_hint": "An entry with a name and no search text is a heading: it starts a new column."
   },
   "image_strip": {
     "name": "Image strip"

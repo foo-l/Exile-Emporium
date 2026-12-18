@@ -791,6 +791,52 @@ A bow for those who ride.
     expect(item.unknownModifiers).toEqual([]);
   });
 
+  // read from the game through GeForce NOW on 2026-12-17 (1920x1080)
+  it("reads a percent sign that came out as a degree sign, and a built-in skill", () => {
+    const item = parseOcr(
+      [
+        "CALGYRA S ARC",
+        "ORNATE BUCKLER",
+        "BUCKLER",
+        "BLOCK CHANCE: 20%",
+        "EVASION RATING: 206",
+        "REQUIRES LEVEL 54, 77 DEX",
+        "BP GRANTS SKILL: PARRY",
+        "66\u00b060 INCREASED EVASION RATING",
+        "+84 TO MAXIMUM MANA",
+        "+13 TO INTELLIGENCE",
+        "INFINITE PARRY RANGE",
+        "50% INCREASED PARRIED DEBUFE DURATION",
+      ].join("\n"),
+    );
+
+    expect(item.info.refName).toBe("Calgyra's Arc");
+    expect(item.unknownModifiers).toEqual([]);
+    expect(statRefs(item)).toEqual([
+      "# to Intelligence",
+      "# to maximum Mana",
+      "#% increased Evasion Rating",
+      "#% increased Parried Debuff Duration",
+      "Infinite Parry Range",
+    ]);
+  });
+
+  it.each([
+    ["17\u00b0s INCREASED RARITY OF ITEMS FOUND", 17],
+    ["17\u00b0o INCREASED RARITY OF ITEMS FOUND", 17],
+    ["17\u00b0 INCREASED RARITY OF ITEMS FOUND", 17],
+  ])("reads %s as a percent value", (line, value) => {
+    const item = parseOcr(["BLOOD BAND", "PRISMATIC RING", line].join("\n"));
+
+    expect(item.unknownModifiers).toEqual([]);
+    expect(
+      item.statsByType.map((calc) => [
+        calc.stat.ref,
+        calc.sources[0].contributes?.value,
+      ]),
+    ).toEqual([["#% increased Rarity of Items found", value]]);
+  });
+
   it("leaves text with modifier headers to the regular parser", () => {
     const item = parseClipboard(
       `${RareItem.rawText}--------\n+10 to Strength\n`,

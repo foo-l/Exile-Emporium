@@ -85,7 +85,7 @@ Run from the repo root.
 - `INTERNAL_TRADE_IDS` in `interfaces.ts` are app-only `item.*` ids. `createTradeRequest` maps them to query filters and removes them from the stat list; an id it does not handle is dropped without error. Only append new ids: code reads entries 12 to 15 by index.
 - Preset ids and `StatFilter.hidden` reasons are translation keys (mostly `filters.*`), shown with `t()`.
 - Rule functions in `pseudo/` return nothing: they change the filter list or the `ctx` they receive, so the order in which `create-stat-filters.ts` calls them matters.
-- `filterPseudo` removes every modifier that any rule lists from `ctx.statsByType`, even when a `required` check skipped the rule, so those modifiers get no explicit stat filter of their own.
+- `filterPseudo` removes every modifier that any rule lists from `ctx.statsByType`, even when a `required` check skipped the rule. `initUiModFilters` puts them back, so the item's lines keep their own filters and the sums come after them, unticked; a sum of one line with the same number is dropped (`repeatsOneLine`). The exact preset keeps only the sums.
 - `filterPseudo` dereferences `pseudoStatByRef(rule.pseudo)!`: a rule's `pseudo` ref must exist in the stats data with a pseudo trade id.
 
 ## Trade requests (`src/web/price-check/trade`)

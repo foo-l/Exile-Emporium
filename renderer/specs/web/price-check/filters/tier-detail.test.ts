@@ -65,11 +65,12 @@ describe("tier detail of a stat row", () => {
     expect(tierRange(filter, item)).toEqual({ tier: 3, text: "46–50" });
   });
 
-  it("a pseudo row with one source gives the range in its units", () => {
+  it("a line that a sum would only repeat keeps its row, with the range", () => {
     const { item, stats } = filters(TwoImplicitItem.rawText);
-    const filter = stats.find(
-      (f) => f.statRef === "#% total to Fire Resistance",
-    )!;
+    expect(stats.map((f) => f.statRef)).not.toContain(
+      "#% total to Fire Resistance",
+    );
+    const filter = stats.find((f) => f.statRef === "#% to Fire Resistance")!;
 
     expect(tierRange(filter, item)).toEqual({ tier: 3, text: "31–35" });
     expect(affixOf(filter)).toBe("suffix");

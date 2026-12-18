@@ -773,15 +773,15 @@ test("Retry Item checks the item once more without starting a search", async ({
   await page.getByRole("button", { name: "Update item data" }).click();
   await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();
 
-  // a stat ticked in the meantime is unticked again, as in a new check
+  // a stat unticked in the meantime is ticked again, as in a new check
   const accuracy = page.getByRole("button", {
     name: "57 to Accuracy Rating",
   });
   await accuracy.click();
-  await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
+  await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
   await page.getByRole("button", { name: "Retry Item" }).click();
 
-  await expect(accuracy.locator("i")).toHaveClass(/fa-square/);
+  await expect(accuracy.locator("i")).toHaveClass(/fa-check-square/);
   await expect(page.getByText("Not recognized modifier")).toHaveCount(2);
   // the modifiers are still unknown, so the box keeps its answer
   await expect(page.getByText("Found 1 items and 1 stats")).toBeVisible();

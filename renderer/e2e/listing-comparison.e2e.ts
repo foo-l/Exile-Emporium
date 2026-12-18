@@ -21,7 +21,9 @@ test("a listing shows what the search asked for and the buyout fee", async ({
   Object.assign(first.listing, { fee: 1234 });
 
   host.copyItem(RARE_BOW);
-  await page.getByRole("button", { name: "57 to Accuracy Rating" }).click();
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeVisible();
   // the search starts when the pointer moves from the filters onto Search
   await page.getByRole("switch", { name: "Mods" }).hover();
   await page

@@ -321,7 +321,7 @@ export default defineComponent({
         showCursor: true,
         requestPricePrediction: false,
         // New Settings EE2
-        defaultAllSelected: false,
+        defaultAllSelected: true,
         itemHoverTooltip: "keybind",
         alwaysShowTier: false,
         coreCurrency: "exalted",

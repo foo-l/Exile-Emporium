@@ -6,12 +6,13 @@ Widgets are shown in the overlay, which opens with the overlay key (`Shift + Spa
 
 | Widget | Hide | Edit | Move | Delete |
 | --- | --- | --- | --- | --- |
-| Stash search, Image strip, Notepad | yes | yes | yes | yes |
-| Item search, XP tracker, Currency rates, Saved searches, Item data | yes | yes | yes | no |
-| Stopwatch | no | yes | yes | yes |
+| Stash search, Image strip, Notepad, Stopwatch | yes | yes | yes | yes |
+| Item search, XP tracker, Item data | yes | yes | yes | no |
+| Currency rates, Saved searches | yes | no | yes | no |
 | Item info and Map check | yes | yes | no | no |
+| The overlay menu itself | no | yes | yes | no |
 
-The Price check window has none of these buttons.
+Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates and Saved searches have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
 
 To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad.
 
@@ -29,7 +30,7 @@ After doing so, click and drag the white box to move the widget, hitting `Move` 
 
 ## Edit
 
-To edit a widget, hover over it then click the `Edit` button that appears. Some widgets switch to edit mode in place; others open their page in the settings.
+To edit a widget, hover over it then click the `Edit` button that appears. The Notepad, the Image strip and the overlay menu switch to edit mode in place: click `Edit` again when you are done. The others open their page in the settings: Stash search, Stopwatch, Item search and Item data their own page, the XP tracker the Leveling page, and Item info the Item info page.
 
 ![The menu of a widget with the cursor on Edit](/images/WidgetEdit.png)
 
@@ -39,13 +40,13 @@ To hide a widget, hover over it then click the `Hide` button that appears.
 
 ![The Map rolling widget with its menu open and the cursor on Hide](/images/HideWidget.png)
 
-The widget will then be hidden(minimized) and can be shown again by clicking the widget name in the main overlay window.
+The widget will then be hidden(minimized) and can be shown again by clicking the widget name in the main overlay window. A hidden stopwatch keeps counting, and its hotkeys keep working.
 
 ![The overlay menu bar with the Map rolling button circled, shown while the widget is hidden](/images/hiddenWidget.png)
 
 ## Delete
 
-To delete a widget, hover over it then click & hold the `Delete` button that appears. This will remove the widget **AND remove any associated keybinds or settings**.
+To delete a widget, hover over it then click & hold the `Delete` button that appears. This will remove the widget **AND remove any associated keybinds or settings**. The button must be held for one second, and a deleted widget cannot be brought back: a new widget of that kind starts empty.
 
 ![A paused stopwatch widget with its menu open and the cursor on the red Delete button](/images/StopwatchDelete.png)
 

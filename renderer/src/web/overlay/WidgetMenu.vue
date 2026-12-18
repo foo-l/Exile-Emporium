@@ -199,9 +199,15 @@ export default defineComponent({
           const typeName = typeNameOf(widget.wmType);
           const title = regexMatch?.groups!.title;
           // the number tells two untitled widgets of one type apart
-          const fallback = typeName
-            ? `${typeName} #${widget.wmId}`
-            : `#${widget.wmId}`;
+          const single =
+            registry.getWidgetComponent(widget.wmType)?.widget.instances ===
+            "single";
+          const fallback =
+            typeName && single
+              ? typeName
+              : typeName
+                ? `${typeName} #${widget.wmId}`
+                : `#${widget.wmId}`;
           return {
             wmId: widget.wmId,
             // the title, else the type name, names the button; the icon alone is no name

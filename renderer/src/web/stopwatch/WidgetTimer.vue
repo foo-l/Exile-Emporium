@@ -4,7 +4,6 @@
     move-handles="center"
     v-slot="{ isMoving }"
     :inline-edit="false"
-    :hideable="false"
   >
     <div :class="$style.wrapper">
       <div :class="$style.timer">

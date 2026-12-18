@@ -2,7 +2,7 @@
   <Widget
     :config="config"
     :removable="false"
-    :inline-edit="false"
+    readonly
     move-handles="top-bottom"
   >
     <div

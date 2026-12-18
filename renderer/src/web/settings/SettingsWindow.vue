@@ -283,7 +283,11 @@ export default defineComponent({
           const _wmId = Number(flagStr.split("=")[1]);
           const _widget = wm.widgets.value.find((w) => w.wmId === _wmId)!;
           selectedWmId.value = _wmId;
-          selectedComponent.value = menuByType(_widget.wmType)[0][0];
+          // the XP tracker has no page of its own: its settings are on Leveling
+          selectedComponent.value =
+            _widget.wmType === "experience-tracker"
+              ? SettingsLeveling
+              : menuByType(_widget.wmType)[0][0];
           wm.setFlag(props.config.wmId, flagStr, false);
         }
       },

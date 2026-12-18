@@ -35,6 +35,9 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- `Edit` on the XP tracker opens the Leveling settings instead of the Hotkeys page. Currency rates and Saved searches, which have nothing to set, no longer show `Edit` (#286)
+- A stopwatch has a `Hide` button like the other widgets; it keeps counting while hidden (#286)
+- The menu buttons of Item search, Settings, Currency rates and Saved searches are named without a number (#286)
 - The screen read no longer leaves a modifier unknown when the game's percent sign is read as a degree sign ("66°60 increased Evasion Rating"), or the skill a shield or buckler grants ("Grants Skill: Parry") (#284)
 - Waystones are recognized again: game version 1.0.101 starts their text with the monster level (#282)
 - The screen read finds small tooltips and is no longer misled by chat and lists beside them (#281)

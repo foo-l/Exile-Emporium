@@ -60,6 +60,7 @@ Run from the repo root.
 - A widget component declares a `widget` option that `satisfies WidgetSpec` and is pushed onto `registry.widgets` in `widget-registry.ts`; the overlay renders only registered types. Widgets get the manager with `inject<WidgetManager>("wm")`.
 - `instances: "single"` widgets provide `initInstance()`. `"multi"` widgets (notepad, stopwatch, stash search, image strip) are created from the menu with only the `uninitialized` flag and fill in their own fields on first mount. A new field of a multi widget needs a value in that branch, in `defaultInstances` if the widget has one, and a migration for saved instances.
 - Only one `exclusive` widget (settings, price check, item check) shows at a time; showing one hides the other.
+- The frame (`overlay/Widget.vue`) gives every widget Hide, Edit, Move and Delete unless its props say otherwise. `:inline-edit="false"` makes Edit open the settings on the first page `menuByType()` gives for the widget's type (`SettingsWindow.vue`); a type without a case there gets `readonly` (no Edit) or its own line in the `settings::widget=` watch, as the XP tracker has. `:removable="false"` is for `instances: "single"` widgets. The table in `docs/features/widgets.md` lists the buttons of each widget.
 - The config types of the price check, stopwatch, notepad, delve grid and image strip widgets are in `overlay/widgets.ts`, not in their feature folders.
 
 ## Settings (`src/web/settings`)

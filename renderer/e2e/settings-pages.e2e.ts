@@ -455,7 +455,7 @@ test("the settings x closes without saving and Quit asks the host to quit", asyn
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
   // the settings of one widget have no Quit
-  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  await page.getByRole("button", { name: "Item search", exact: true }).click();
   const widget = page
     .getByPlaceholder("Search by name…")
     .locator("xpath=ancestor::div[.//button[normalize-space()='edit']][1]");

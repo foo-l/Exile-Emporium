@@ -326,8 +326,8 @@ test("the image strip shows an image full size under the pointer; an added image
 test("the item search asks for three letters before it searches, and says too many only when a search finds too many", async ({
   page,
 }) => {
-  // an untitled widget is named by its type and number, for example "Item search #7"
-  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  // an untitled widget is named by its type
+  await page.getByRole("button", { name: "Item search", exact: true }).click();
   const search = page.getByPlaceholder("Search by name…");
   const tooShort = page.getByText("Type at least 3 letters of an item name.");
   const tooMany = page.getByText("Too many items found");
@@ -343,7 +343,7 @@ test("the item search asks for three letters before it searches, and says too ma
 test("an item found by name in the item search shows its price and is price checked with a click", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  await page.getByRole("button", { name: "Item search", exact: true }).click();
   const search = page.getByPlaceholder("Search by name…");
   await search.fill("nothing has this name");
   await expect(page.getByText("No items found.")).toBeVisible();
@@ -1049,7 +1049,7 @@ test("gems read from the screen for the Heist are starred in the item search, an
   page,
   host,
 }) => {
-  await page.getByRole("button", { name: /^Item search #\d+$/ }).click();
+  await page.getByRole("button", { name: "Item search", exact: true }).click();
   const read = (extra: {
     paragraphs: string[];
     error?: "capture-failed" | "no-text";
@@ -1080,4 +1080,57 @@ test("gems read from the screen for the Heist are starred in the item search, an
   read({ paragraphs: ["Anomalous Abiding Hex"] });
   await expect(gem).toBeVisible();
   await expect(page.getByText("No text was recognized.")).toBeHidden();
+});
+
+test("edit on the XP tracker opens its settings page; a widget with nothing to set has no edit", async ({
+  page,
+}) => {
+  await inMenu(page, "XP").click();
+  const tracker = await widgetOf(page.getByText("Exp:"));
+  // this widget has one more element around it, so the pointer goes to its text
+  await page.getByText("Exp:").hover();
+  await action(tracker, "edit").click();
+  await expect(page.getByPlaceholder(/Client\.txt$/)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  for (const name of ["Currency rates", "Saved searches"]) {
+    await inMenu(page, name).click();
+    const widget = await widgetOf(
+      page.locator(".widget-default-style").filter({ hasText: name }),
+    );
+    await pointAt(widget);
+    await expect(action(widget, "hide")).toBeVisible();
+    await expect(action(widget, "edit")).toHaveCount(0);
+  }
+});
+
+test("a stopwatch can be hidden and comes back from the menu with its time", async ({
+  page,
+  host,
+}) => {
+  await page.clock.install();
+  const stopwatch = await addWidget(page, "Stopwatch");
+  const face = stopwatch.getByText(/^\d\d:\d\d:\d\d$/);
+  await page.clock.pauseAt(Date.now() + 1000);
+  await pointAt(stopwatch);
+  await stopwatch.locator("button:has(i.fa-play)").click();
+  await page.clock.runFor(5000);
+  await expect(face).toHaveText("00:00:05");
+
+  await pointAt(stopwatch);
+  await action(stopwatch, "hide").click();
+  await expect(face).toBeHidden();
+  await page.clock.runFor(2000);
+  // its hotkey still works while it is hidden: this one pauses it
+  const wmId = (await stopwatch.getAttribute("id"))!.replace("widget-", "");
+  host.emit({
+    name: "MAIN->CLIENT::widget-action",
+    payload: { target: `stopwatch-start-stop:${wmId}` },
+  });
+  await page.clock.runFor(3000);
+
+  // two stopwatches without a title are told apart by their number
+  await page.getByRole("button", { name: /^Stopwatch #\d+$/ }).click();
+  await expect(face).toHaveText("00:00:07");
+  await expect(stopwatch.getByText("paused")).toBeVisible();
 });

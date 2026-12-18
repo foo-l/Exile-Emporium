@@ -69,14 +69,16 @@ async function addWidget(page: Page, name: string) {
 /** Opens the stash search "Map rolling", which the default config has, and gives the widget. */
 async function showMapRolling(page: Page) {
   await inMenu(page, "Map rolling").click();
-  return await widgetOf(page.getByText('"Increased Pack Size"'));
+  return await widgetOf(
+    page.getByRole("button", { name: "Pack Size", exact: true }),
+  );
 }
 
 test("a widget shown from the menu leaves the menu until it is hidden, and both are saved", async ({
   page,
   host,
 }) => {
-  const entry = page.getByRole("button", { name: '"Increased Pack Size"' });
+  const entry = page.getByRole("button", { name: "Pack Size", exact: true });
   const wants = () =>
     savedWidgets(host).find((widget) => widget.wmTitle === "Map rolling")
       ?.wmWants;
@@ -111,7 +113,7 @@ test('with "Show button for active widgets" on, the menu button of a shown widge
     .click();
   await action(menu, "edit").click();
 
-  const entry = page.getByRole("button", { name: '"Increased Pack Size"' });
+  const entry = page.getByRole("button", { name: "Pack Size", exact: true });
   await inMenu(page, "Map rolling").click();
   await expect(entry).toBeVisible();
   await expect(inMenu(page, "Map rolling")).toBeVisible();
@@ -367,13 +369,13 @@ test("a stash search entry sends its text to the host, once for each click", asy
   host,
 }) => {
   await inMenu(page, "Dump sorting").click();
-  await page.getByRole("button", { name: '"Waystone Tier"' }).click();
+  await page.getByRole("button", { name: "Waystones", exact: true }).click();
   await page.getByRole("button", { name: "Currency", exact: true }).click();
 
   await expect
     .poll(() => userActions(host))
     .toEqual([
-      { action: "stash-search", text: '"Waystone Tier"' },
+      { action: "stash-search", text: "Waystone" },
       { action: "stash-search", text: "Currency" },
     ]);
 });
@@ -386,7 +388,9 @@ test("a stash search edited in its settings shows the new entries and is saved",
   await pointAt(widget);
   await action(widget, "edit").click();
   await page.getByPlaceholder("widget title").fill("Waystones");
-  await page.getByPlaceholder("friendly name").first().fill("Packs");
+  // the first entry has no search text: it is the heading of the first column
+  await page.getByPlaceholder("friendly name").first().fill("Loot");
+  await page.getByPlaceholder("friendly name").nth(1).fill("Rarity");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page
     .getByPlaceholder("search text or regex")
@@ -395,29 +399,35 @@ test("a stash search edited in its settings shows the new entries and is saved",
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(widget.getByText("Waystones")).toBeVisible();
+  await expect(widget.getByText("Loot", { exact: true })).toBeVisible();
+  await expect(widget.getByRole("button", { name: "Loot" })).toHaveCount(0);
   await expect(
     widget.getByRole("button", { name: '"A made-up modifier"' }),
   ).toBeVisible();
   // the friendly name is only a label: the search text is what is sent
-  await widget.getByRole("button", { name: "Packs", exact: true }).click();
+  await widget.getByRole("button", { name: "Rarity", exact: true }).click();
   await expect
     .poll(() => userActions(host))
-    .toEqual([{ action: "stash-search", text: '"Increased Pack Size"' }]);
+    .toEqual([{ action: "stash-search", text: '"Item Rarity"' }]);
 
   await loseFocus(page);
   await expect
-    .poll(() =>
-      savedWidgets(host).find((saved) => saved.wmTitle === "Waystones"),
+    .poll(
+      () =>
+        savedWidgets(host).find((saved) => saved.wmTitle === "Waystones")
+          ?.entries,
     )
-    .toMatchObject({
-      entries: [
-        { id: 1, name: "Packs", text: '"Increased Pack Size"' },
-        { id: 2, text: '"Additional Packs"' },
-        { id: 3, text: '"Ignited Ground"' },
-        { id: 4, text: '"Less Recovery Rate"' },
-        { id: 5, name: "", text: '"A made-up modifier"', hotkey: null },
-      ],
-    });
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 1, name: "Loot", text: "" }),
+        expect.objectContaining({
+          id: 2,
+          name: "Rarity",
+          text: '"Item Rarity"',
+        }),
+        expect.objectContaining({ name: "", text: '"A made-up modifier"' }),
+      ]),
+    );
 });
 
 test('a stash search hotkey is registered with the host only while "Keys" is on', async ({
@@ -427,7 +437,7 @@ test('a stash search hotkey is registered with the host only while "Keys" is on'
   // F8 is free in the default config: the host drops a hotkey that two actions share
   const hotkey = {
     shortcut: "F8",
-    action: { type: "stash-search", text: '"Increased Pack Size"' },
+    action: { type: "stash-search", text: '"Item Rarity"' },
   };
   const widget = await showMapRolling(page);
   const keys = widget.getByRole("switch", { name: "Keys" });
@@ -848,7 +858,7 @@ test("a deleted stash search no longer has its hotkey registered", async ({
 }) => {
   const hotkey = {
     shortcut: "F8",
-    action: { type: "stash-search", text: '"Increased Pack Size"' },
+    action: { type: "stash-search", text: '"Item Rarity"' },
   };
   const savedTitles = () => savedWidgets(host).map((w) => w.wmTitle);
   await page.clock.install();
@@ -1024,7 +1034,9 @@ test("a widget dragged by its handle stays where it was put after a restart", as
   });
 
   await restartFromSaved(page, host);
-  const again = await widgetOf(page.getByText('"Increased Pack Size"'));
+  const again = await widgetOf(
+    page.getByRole("button", { name: "Pack Size", exact: true }),
+  );
   const boxRestarted = (await again
     .locator(":scope > div")
     .first()

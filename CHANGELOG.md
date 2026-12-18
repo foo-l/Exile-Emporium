@@ -22,6 +22,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 - A price check starts with the modifiers of the item ticked. **Settings > Price check > Default all filters to enabled** is now on by default and is turned on once for saved settings; turn it off to start with none ticked (#284)
 - Every modifier of an item has its own filter, also for uniques. The summed filters (total Elemental Resistance and the like) come after them, unticked, as one more choice, and a sum that would only repeat one modifier is left out (#284)
+- The stash searches "Map rolling" and "Dump sorting" are much longer and use the words game version 1.0 shows: 41 searches for waystones in the columns Rewards, Player hazards, Monster damage and Monster defences, and 32 for items. Each has a plain name, and its search text shows on hover. A widget that still has the list it came with gets the new one; a list you changed is kept (#285)
+- A stash search entry with a name and no search text is a heading that starts a new column (#285)
 - Upstream's game data of 2026-12-16 (#282)
 - Tower shields, crest shields and targes are searched each in their own category, and crossbow searches leave out the Trarthan Cannon (#282)
 - The screen read takes less work: about 0.4 s instead of 0.7 s of processor time on real captures, because only the area of the item is read (#281)

@@ -3,6 +3,7 @@ title: Price Check
 ---
 
 <!-- omit in toc -->
+
 ## Price Check
 
 Generally the main feature people use Exile Emporium for, this allows you to search the [Trade Site](https://www.pathofexile.com/trade2) for items similar to yours.
@@ -12,6 +13,7 @@ This page itself is not describing **how** to price check, and is instead attemp
 For a shorter description, see [Quick Start](/guide/quick-start)
 
 <!-- omit in toc -->
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -43,7 +45,10 @@ The screenshot is from an older version: the "Rune" tag is now called "Augment".
 
 ![The price check window of a pair of rare boots, with stat filters and a list of trade results, next to the game inventory](/images/RareCheck.png)
 
+After a price check or item check the item's copied text is still on the clipboard, and in Path of Building for Path of Exile 2 Ctrl + V in the Items tab makes an item from it (checked in Path of Building's source, not tried in the program); this does not work through GeForce NOW, where no text is copied.
+
 <!-- no toc -->
+
 1. [Window Header](#window-header)
    - It includes the selected league, the Divine Orb exchange rate and a button to close the window
 2. [Name Block](#name-block)

@@ -113,6 +113,7 @@ describe("HttpProxy", () => {
     "/proxy/www.pathofexile.com.evil.example/x",
     "/proxy/www.pathofexile.com@evil.example/x",
     "/proxy/poe.ninja:8443/x",
+    "/proxy/www.poeprices.info/api",
   ])("drops %s without a request", async (path) => {
     await expect(
       rawRequest(server, path, { headers: { cookie: SESSION } }),

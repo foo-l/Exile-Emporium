@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Security
+
+- The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)
+
 ## [0.17.0-beta.6] - 2026-12-24
 
 ### Added

@@ -4,7 +4,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
-## [0.17.0-beta.6] - 2026-12-18
+## [0.17.0-beta.6] - 2026-12-24
 
 ### Added
 

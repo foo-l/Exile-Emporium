@@ -36,7 +36,7 @@
     >
       <span
         v-if="summary"
-        class="flex min-w-0 items-center whitespace-nowrap"
+        class="flex shrink-0 items-center whitespace-nowrap"
         :title="t(':asking_title', [summary.sellers])"
       >
         <span>{{
@@ -51,9 +51,20 @@
           style="margin-left: 0.25rem"
         />
       </span>
+      <price-summary
+        v-if="summary"
+        :key="priceNote"
+        :range="
+          priceRange(summary.low, summary.high, summary.typical.priceCurrency)
+        "
+        :sellers="summary.sellers"
+        :note="priceNote"
+      />
+      <!-- gives way first, its title has the whole text -->
       <span
         v-if="showShiftHint"
         class="ml-auto truncate font-sans text-xs"
+        style="flex-shrink: 100"
         :title="t(':shift_hint')"
         >{{ t(":shift_hint") }}</span
       >
@@ -207,7 +218,8 @@ import { TradeSiteError } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import { usePoeninja } from "@/web/background/Prices";
-import { summarizeListings } from "./listing-summary";
+import PriceSummary from "./PriceSummary.vue";
+import { priceRange, summarizeListings } from "./listing-summary";
 
 const PRICE_ICONS: Record<string, string> = {
   exalted: "/images/exa.png",
@@ -222,6 +234,7 @@ export default defineComponent({
     CurrencySwitch,
     ExtractionValue,
     OnlineFilter,
+    PriceSummary,
     RateLimitWaitBox,
     TradeLinks,
     SaveSearchButton,
@@ -293,6 +306,13 @@ export default defineComponent({
       t,
       noResults,
       summary,
+      priceRange,
+      priceNote: computed(() => {
+        const typical = summary.value?.typical;
+        return (
+          typical && `~b/o ${typical.priceAmount} ${typical.priceCurrency}`
+        );
+      }),
       priceIcon: computed(
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
       ),

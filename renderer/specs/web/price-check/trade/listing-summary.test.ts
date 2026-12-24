@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { summarizeListings } from "@/web/price-check/trade/listing-summary";
+import {
+  priceRange,
+  summarizeListings,
+} from "@/web/price-check/trade/listing-summary";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
 
 type Group = PricingResult & { listedTimes: number };
@@ -107,6 +110,8 @@ describe("summarizeListings", () => {
     // in divines: 0.005, 0.75, 1, 1.25
     expect(summary.typical).toBe(rows[2]);
     expect([...summary.outliers]).toEqual([rows[0].id]);
+    expect(summary.low).toBe(rows[0]);
+    expect(summary.high).toBe(rows[1]);
   });
 
   it("a mix with another currency, or without a rate, gives no figure", () => {
@@ -116,5 +121,27 @@ describe("summarizeListings", () => {
     expect(summarizeListings(mixed, { exalted: 200, chaos: 0 })).toBeNull();
     const other = [group(1, "exalted"), group(2, "divine"), group(3, "aug")];
     expect(summarizeListings(other, { exalted: 200, chaos: 400 })).toBeNull();
+  });
+});
+
+describe("priceRange", () => {
+  it("leaves out the currency that is already shown", () => {
+    expect(priceRange(group(1), group(15), "exalted")).toBe("1\u201315");
+  });
+
+  it("names one currency that is not the one shown", () => {
+    expect(priceRange(group(1), group(300), "divine")).toBe(
+      "1\u2013300 exalted",
+    );
+  });
+
+  it("names both currencies when they differ", () => {
+    expect(priceRange(group(1), group(1.5, "divine"), "divine")).toBe(
+      "1 exalted \u2013 1.5 divine",
+    );
+  });
+
+  it("is one figure when every price is the same", () => {
+    expect(priceRange(group(5), group(5), "exalted")).toBe("5");
   });
 });

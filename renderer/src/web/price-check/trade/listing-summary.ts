@@ -6,6 +6,9 @@ type Group = PricingResult & { listedTimes: number };
 export interface ListingSummary {
   /** the listing in the middle, shown as it is listed */
   typical: PricingResult;
+  /** the cheapest and the dearest counted listing */
+  low: PricingResult;
+  high: PricingResult;
   /** how many sellers the figure comes from */
   sellers: number;
   /** ids of the counted listings under half the typical price */
@@ -15,6 +18,8 @@ export interface ListingSummary {
 /** One fetch page: the cheap end is what a seller has to beat. */
 const MAX_SELLERS = 10;
 const MIN_SELLERS = 3;
+/** Under this many sellers a price is marked as resting on few listings. */
+export const FEW_SELLERS = 5;
 
 function counted(group: Group): boolean {
   return (
@@ -74,9 +79,27 @@ export function summarizeListings(
   const middle = ranked[ranked.length >> 1];
   return {
     typical: middle.group,
+    low: ranked[0].group,
+    high: ranked[ranked.length - 1].group,
     sellers: sellers.length,
     outliers: new Set(
       ranked.filter((r) => r.value < middle.value / 2).map((r) => r.group.id),
     ),
   };
+}
+
+type Price = Pick<PricingResult, "priceAmount" | "priceCurrency">;
+
+/** "1–15" in the currency already on screen, else "1–15 chaos" or "1 exalted – 1.5 divine". */
+export function priceRange(low: Price, high: Price, shown: string): string {
+  if (low.priceCurrency !== high.priceCurrency) {
+    return `${low.priceAmount} ${low.priceCurrency} – ${high.priceAmount} ${high.priceCurrency}`;
+  }
+  const amounts =
+    low.priceAmount === high.priceAmount
+      ? `${low.priceAmount}`
+      : `${low.priceAmount}–${high.priceAmount}`;
+  return low.priceCurrency === shown
+    ? amounts
+    : `${amounts} ${low.priceCurrency}`;
 }

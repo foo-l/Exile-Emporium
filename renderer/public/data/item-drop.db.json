@@ -196,7 +196,7 @@
         "name": "Kulemak Lineage Gems",
         "description": "Drops from Large Abyssal Troves at the end of an Abyssal Depths or from Vessel of Kulemak.",
         "query": [
-          "GEM::Techrod's Revenge",
+          "GEM::Tecrod's Revenge",
           "GEM::Kulemak's Dominion",
           "GEM::Kurgal's Leash"
         ],
@@ -715,8 +715,8 @@
       },
       {
         "query": [
-          "ITEM::Legacy of Edyrns Tusks",
-          "UNIQUE::Edyrns Tusks // Iron Cuirass"
+          "ITEM::Legacy of Edyrn's Tusks",
+          "UNIQUE::Edyrn's Tusks // Iron Cuirass"
         ],
         "items": [
           "ITEM::Aldur's Legacy"
@@ -778,7 +778,7 @@
       },
       {
         "query": [
-          "ITEM::Legacy of Horns of Bynden",
+          "ITEM::Legacy of Horns of Brynden",
           "UNIQUE::Horns of Bynden // Rusted Greathelm"
         ],
         "items": [

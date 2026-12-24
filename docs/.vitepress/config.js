@@ -68,6 +68,7 @@ export default defineConfig({
           { text: "macOS Setup", link: "/guide/macos" },
           { text: "Linux Setup", link: "/guide/linux" },
           { text: "GeForce NOW", link: "/guide/geforce-now" },
+          { text: "PlayStation 5 and Xbox", link: "/guide/consoles" },
         ],
       },
       {

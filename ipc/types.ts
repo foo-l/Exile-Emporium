@@ -7,6 +7,8 @@ export interface HostConfig {
   /** Keep a record of each screen read: only meaningful with screenOcrEnabled. */
   screenOcrLog: boolean;
   screenOcrLanguage: string;
+  /** The game window is a console's picture: read the screen, send it no keys. */
+  consoleStream: boolean;
   clientLog: string | null;
   gameConfig: string | null;
   stashScroll: boolean;

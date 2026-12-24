@@ -193,6 +193,7 @@ export interface Config {
   clipboardReadDelay: number;
   itemCopyMode: ItemCopyMode;
   screenOcrEnabled: boolean;
+  consoleStream: boolean;
   /** Configs saved before it have no such field: off. */
   screenOcrLog?: boolean;
   screenOcrLanguage:
@@ -235,7 +236,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 51,
+  configVersion: 52,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -244,6 +245,7 @@ export const defaultConfig = (): Config => ({
   clipboardReadDelay: CLIPBOARD_READ_DELAY.default,
   itemCopyMode: "plain",
   screenOcrEnabled: false,
+  consoleStream: false,
   screenOcrLanguage: "auto",
   showAttachNotification: true,
   commands: [
@@ -947,6 +949,11 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 51;
   }
+
+  if (config.configVersion < 52) {
+    config.consoleStream = false;
+    config.configVersion = 52;
+  }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
@@ -1124,6 +1131,7 @@ function getConfigForHost(): HostConfig {
     shortcuts: shortcutActions(config),
     itemCopyMode: config.itemCopyMode,
     screenOcrEnabled: config.screenOcrEnabled,
+    consoleStream: config.consoleStream,
     screenOcrLog: config.screenOcrEnabled && config.screenOcrLog === true,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,

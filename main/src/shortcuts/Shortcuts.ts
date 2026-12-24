@@ -39,6 +39,7 @@ export class Shortcuts {
   private logKeys = false;
   private itemCopyMode: ItemCopyMode = "plain";
   private screenOcrEnabled = false;
+  private consoleStream = false;
   private ocrLog?: OcrLogPort;
   private nextPressScreenRead = new NextPressScreenRead();
   private appOcrLanguage = "en";
@@ -87,7 +88,17 @@ export class Shortcuts {
     this.ocrLog = ports.ocrLog;
     this.areaTracker = new WidgetAreaTracker(server, overlay, logger);
     this.clipboard = new HostClipboard(logger, clipboard);
-    this.gameInput = ports.input ?? uIOhook;
+    const input = ports.input ?? uIOhook;
+    // A console stream client turns keys into controller buttons (C is
+    // Triangle in chiaki-ng), so no key is ever sent to such a window.
+    this.gameInput = {
+      keyTap: (key, modifiers) => {
+        if (!this.consoleStream) input.keyTap(key, modifiers);
+      },
+      keyToggle: (key, toggle) => {
+        if (!this.consoleStream) input.keyToggle(key, toggle);
+      },
+    };
     this.itemTextSource = ports.itemTextSource ?? this.clipboard;
 
     this.poeWindow.on("active-change", (isActive) => {
@@ -103,7 +114,7 @@ export class Shortcuts {
     });
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", (e) => {
-      if (e.action === "stash-search") {
+      if (e.action === "stash-search" && !this.consoleStream) {
         stashSearch(e.text, this.clipboard, this.overlay, this.gameInput);
       }
     });
@@ -197,7 +208,9 @@ export class Shortcuts {
     screenOcrEnabled: boolean,
     screenOcrLanguage: string,
     chatKey: string,
+    consoleStream: boolean,
   ) {
+    this.consoleStream = consoleStream;
     this.chatKey = chatKey in UiohookKey ? chatKey : "Enter";
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
@@ -308,6 +321,18 @@ export class Shortcuts {
               });
           }
 
+          // These would type into the stream, or wait for a copy that cannot
+          // come; without them the clipboard is not touched either.
+          if (
+            this.consoleStream &&
+            (entry.action.type === "paste-in-chat" ||
+              entry.action.type === "stash-search" ||
+              (entry.action.type === "copy-item" &&
+                entry.action.target !== "price-check"))
+          ) {
+            return;
+          }
+
           if (entry.action.type === "toggle-overlay") {
             this.areaTracker.removeListeners();
             this.overlay.toggleActiveState();
@@ -342,6 +367,7 @@ export class Shortcuts {
                 ? this.nextPressScreenRead.press(
                     Date.now(),
                     this.screenOcrEnabled,
+                    this.consoleStream,
                   )
                 : "clipboard";
             if (pressRead === "busy") return;
@@ -360,6 +386,15 @@ export class Shortcuts {
               ).then((ok) => {
                 this.nextPressScreenRead.screenRead(ok, Date.now());
               });
+              return;
+            }
+            if (this.consoleStream) {
+              // OCR is off, and a console has no item text to copy.
+              this.sendOcrSuggestion(
+                action.target,
+                pressPosition,
+                Boolean(action.focusOverlay),
+              );
               return;
             }
 

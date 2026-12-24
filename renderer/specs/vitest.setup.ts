@@ -132,6 +132,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     clipboardReadDelay: 150,
     itemCopyMode: "plain",
     screenOcrEnabled: false,
+    consoleStream: false,
     screenOcrLanguage: "auto",
     commands: [],
     chatKey: "Enter",

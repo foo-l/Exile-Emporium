@@ -75,13 +75,7 @@
         >
           <p>
             <i class="fas fa-info-circle text-gray-600"></i>
-            {{
-              t(
-                hostEnvironment?.cloudProvider === "geforce-now"
-                  ? "app.ocr_enable_gfn"
-                  : `app.ocr_enable_hint_${hostEnvironment?.platform ?? "other"}`,
-              )
-            }}
+            {{ t(ocrEnableHint) }}
           </p>
           <div class="flex justify-end pb-1">
             <button class="btn" @click="openGeneralSettings">
@@ -381,6 +375,13 @@ export default defineComponent({
     const ocrSuggestion = ref(false);
     const ocrNotice = ref<"press-again" | "reading" | null>(null);
     const hostEnvironment = ref<HostEnvironment | null>(null);
+    const ocrEnableHint = computed(() =>
+      AppConfig().consoleStream
+        ? "app.ocr_enable_console"
+        : hostEnvironment.value?.cloudProvider === "geforce-now"
+          ? "app.ocr_enable_gfn"
+          : `app.ocr_enable_hint_${hostEnvironment.value?.platform ?? "other"}`,
+    );
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
 
@@ -697,7 +698,7 @@ export default defineComponent({
       ocrError,
       ocrSuggestion,
       ocrNotice,
-      hostEnvironment,
+      ocrEnableHint,
       ItemRarity,
       overlayKey,
       isLeagueSelected,

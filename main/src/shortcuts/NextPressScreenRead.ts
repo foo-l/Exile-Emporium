@@ -4,7 +4,8 @@ export type PressRead = "clipboard" | "screen" | "busy";
 /**
  * Decides what each press of the price-check hotkey reads. GGG's developer
  * policy allows one screen or clipboard read per manual key press, so after a
- * failed copy with OCR on, the next press reads the screen instead.
+ * failed copy with OCR on, the next press reads the screen instead. On a
+ * console stream every press reads the screen: nothing can be copied there.
  */
 export class NextPressScreenRead {
   private armedAt: number | undefined;
@@ -17,7 +18,8 @@ export class NextPressScreenRead {
     private readonly readTimeoutMs = 60_000,
   ) {}
 
-  press(now: number, ocrEnabled: boolean): PressRead {
+  /** `direct`: the window is a console stream, where no copy is possible. */
+  press(now: number, ocrEnabled: boolean, direct = false): PressRead {
     if (
       this.readingSince !== undefined &&
       now - this.readingSince < this.readTimeoutMs
@@ -26,8 +28,8 @@ export class NextPressScreenRead {
     }
     const armed =
       ocrEnabled &&
-      this.armedAt !== undefined &&
-      now - this.armedAt <= this.waitMs;
+      (direct ||
+        (this.armedAt !== undefined && now - this.armedAt <= this.waitMs));
     this.armedAt = undefined;
     this.readingSince = armed ? now : undefined;
     return armed ? "screen" : "clipboard";

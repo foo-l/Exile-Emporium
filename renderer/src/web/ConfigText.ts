@@ -25,6 +25,8 @@ export const MAX_TEXT_LENGTH = 1_000_000;
  *   the main process reads and writes, and hold the user's name.
  * - accountName is the user's account.
  * - windowTitle decides which window the app sends its copy keys to.
+ * - consoleStream goes with windowTitle: it says that window is a console's
+ *   picture, and stops every key the app would send to it.
  * - screenOcrEnabled and readClientLog are opt-in: someone else's text must
  *   never switch screen reading or log reading on.
  * - screenOcrLog keeps the screenshot of each screen read on this computer:
@@ -38,6 +40,7 @@ export const LOCAL_FIELDS = [
   "gameConfig",
   "accountName",
   "windowTitle",
+  "consoleStream",
   "logKeys",
   "screenOcrEnabled",
   "screenOcrLog",

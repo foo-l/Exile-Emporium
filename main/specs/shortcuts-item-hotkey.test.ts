@@ -96,6 +96,7 @@ async function setup({
   ocrOn = false,
   actions = [priceCheck()],
   chatKey = "Enter",
+  consoleStream = false,
   realClipboard = false,
   ocrLog = undefined as Pick<OcrLog, "record"> | undefined,
 } = {}) {
@@ -158,6 +159,19 @@ async function setup({
       ocrEnabled,
       "de",
       chatKey,
+      consoleStream,
+    );
+  const shortcutsWithoutConsole = () =>
+    shortcuts.updateActions(
+      [...actions],
+      false,
+      false,
+      "en",
+      "advanced",
+      ocrOn,
+      "de",
+      chatKey,
+      false,
     );
   const emitActive = (isActive: boolean) => {
     for (const listener of activeListeners) listener(isActive);
@@ -195,6 +209,7 @@ async function setup({
     overlay,
     gameWindow,
     configure,
+    shortcutsWithoutConsole,
     emitActive,
     setActive,
     press,
@@ -681,5 +696,86 @@ describe("Shortcuts item hotkey", () => {
     expect(h.write).toHaveBeenCalledWith(
       expect.stringMatching(/^error \[Shortcuts\] .*no overlay/),
     );
+  });
+
+  describe("on a console stream", () => {
+    const chat: ShortcutAction = {
+      shortcut: "F5",
+      action: { type: "paste-in-chat", text: "/hideout", send: true },
+    };
+    const stash: ShortcutAction = {
+      shortcut: "F6",
+      action: { type: "stash-search", text: "x" },
+    };
+
+    it("the first press reads only the screen and sends no key", async () => {
+      const h = await setup({ ocrOn: true, consoleStream: true });
+
+      await h.press();
+
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+      expect(h.itemTexts()).toEqual([reading, draft]);
+    });
+
+    it("every press reads the screen again", async () => {
+      const h = await setup({ ocrOn: true, consoleStream: true });
+
+      await h.press();
+      await h.press();
+
+      expect(h.captureScreenshot).toHaveBeenCalledTimes(2);
+      expect(h.readItemText).not.toHaveBeenCalled();
+    });
+
+    it("with OCR off a press suggests OCR and reads nothing", async () => {
+      const h = await setup({ consoleStream: true });
+
+      await h.press();
+
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.captureScreenshot).not.toHaveBeenCalled();
+      expect(h.detectHostEnvironment).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([suggestion]);
+    });
+
+    it("the other hotkeys that type into the game send no key and leave the clipboard", async () => {
+      const h = await setup({
+        ocrOn: true,
+        consoleStream: true,
+        realClipboard: true,
+        actions: [itemCheck, chat, stash],
+      });
+
+      await h.press(ITEM_CHECK);
+      await h.press("F5");
+      await h.press("F6");
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(systemClipboard.writeText).not.toHaveBeenCalled();
+      expect(systemClipboard.readText).not.toHaveBeenCalled();
+      expect(h.captureScreenshot).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([]);
+    });
+
+    it("the same chat hotkey types again once the setting is off", async () => {
+      const h = await setup({ consoleStream: true, actions: [chat] });
+      await h.press("F5");
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+
+      h.shortcutsWithoutConsole();
+      await h.setActive(false);
+      await h.setActive(true);
+      await h.press("F5");
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(h.input.keyTap).toHaveBeenCalled();
+    });
   });
 });

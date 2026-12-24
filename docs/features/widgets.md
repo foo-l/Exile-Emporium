@@ -4,15 +4,15 @@ title: Widgets
 
 Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons. Not every widget has all four:
 
-| Widget | Hide | Edit | Move | Delete |
-| --- | --- | --- | --- | --- |
-| Stash search, Image strip, Notepad, Stopwatch | yes | yes | yes | yes |
-| Item search, XP tracker, Item data | yes | yes | yes | no |
-| Currency rates, Saved searches | yes | no | yes | no |
-| Item info and Map check | yes | yes | no | no |
-| The overlay menu itself | no | yes | yes | no |
+| Widget                                           | Hide | Edit | Move | Delete |
+| ------------------------------------------------ | ---- | ---- | ---- | ------ |
+| Stash search, Image strip, Notepad, Stopwatch    | yes  | yes  | yes  | yes    |
+| Item search, XP tracker, Item data               | yes  | yes  | yes  | no     |
+| Currency rates, Saved searches, Campaign rewards | yes  | no   | yes  | no     |
+| Item info and Map check                          | yes  | yes  | no   | no     |
+| The overlay menu itself                          | no   | yes  | yes  | no     |
 
-Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates and Saved searches have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
+Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates, Saved searches and Campaign rewards have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
 
 To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad.
 
@@ -125,3 +125,17 @@ To show the widget, open the overlay and click the saved searches button (a star
 A saved search can stop working: a league ends, the trade site changes a stat, or you change the app's language (a search by name keeps the name of the language it was saved in). The row then shows the trade site's error, and you can still remove it. An error on one row does not affect the others.
 
 Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export leaves them out and an import keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
+
+## Campaign rewards
+
+Campaign rewards lists the permanent bonuses your character gained, as the game writes them to `Client.txt`. It needs **Allow reading of Client.txt file** in General settings, so it does not work through GeForce NOW.
+
+To show it, open the overlay and click the campaign rewards button (a scroll) in the overlay menu.
+
+- The list starts empty and fills as the lines arrive: a line "... has received ..." and the lines for passive and weapon set passive skill points. Atlas skill points are left out. A reward is ticked when it arrives, and shows the date and time.
+- The app has no list of all campaign rewards, so what you gained while the app was not running is not shown and cannot be added.
+- You can untick and tick an entry.
+- **Reset** clears the list, for a new character. It asks for a second click.
+- The list does not know which character a reward belongs to.
+
+In the one full campaign log of game version 1.0 that the project has, the game wrote the skill point lines and no "has received" line. Other bonuses may therefore be missing from the list on version 1.0.

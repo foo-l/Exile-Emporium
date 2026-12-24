@@ -395,4 +395,47 @@ test.describe("XP tracker while Client.txt is read", () => {
     });
     await expect(area).toHaveValue("6");
   });
+
+  test("permanent bonuses of the log are listed, ticked, and can be cleared", async ({
+    page,
+    host,
+  }) => {
+    await restartWith(page, host, "campaign-rewards", {});
+    const config = JSON.parse(host.config!);
+    config.readClientLog = true;
+    host.config = JSON.stringify(config);
+    await host.restart(page);
+    await page.getByRole("button", { name: /^Campaign rewards/ }).click();
+
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: {
+        lines: [
+          line(
+            ": Kvan_seven_abyss has received +10% to [Resistances|Cold Resistance].",
+          ),
+          line(": You have received 2 Weapon Set Passive Skill Points."),
+        ],
+      },
+    });
+    const bonus = page.getByRole("checkbox", {
+      name: /^\+10% to Cold Resistance\./,
+    });
+    await expect(bonus).toBeChecked();
+    await expect(
+      page.getByRole("checkbox", {
+        name: /^2 weapon set passive skill points/,
+      }),
+    ).toBeChecked();
+    await bonus.uncheck();
+    await expect(bonus).not.toBeChecked();
+
+    // the first click only asks
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Click again to clear the list" })
+      .click();
+    await expect(page.getByRole("checkbox", { name: /^\+10%/ })).toBeHidden();
+    await expect(page.getByText("Bonuses appear here")).toBeVisible();
+  });
 });

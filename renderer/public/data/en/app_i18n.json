@@ -694,12 +694,22 @@
     "tip_26": "The red circle next to an item's price shows player's status is Offline.",
     "tip_27": "Logs are shown under the \"Debug\" tab in settings.",
     "tip_28": "You can change your league in the settings.",
-    "tip_29": "You can add custom chat command hotkeys in the settings."
+    "tip_29": "You can add custom chat command hotkeys in the settings.",
+    "tip_30": "After a price check or item check the item's text stays on the clipboard. Ctrl + V in the Items tab of Path of Building adds it there. Not through GeForce NOW."
   },
   "currency_rates": {
     "name": "Currency rates",
     "updated": "Updated {0}",
     "loading": "Loading prices…"
+  },
+  "campaign_rewards": {
+    "name": "Campaign rewards",
+    "log_off": "Turn on reading of Client.txt in Settings > General",
+    "empty": "Bonuses appear here as Client.txt reports them",
+    "passive_points": "{0} passive skill points",
+    "weapon_set_points": "{0} weapon set passive skill points",
+    "reset": "Reset",
+    "reset_confirm": "Click again to clear the list"
   },
   "saved_searches": {
     "name": "Saved searches",

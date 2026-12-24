@@ -136,7 +136,7 @@ const FIND_LARGE_SCALE = 2;
 const MAX_ENLARGED_PIXELS = 8_000_000;
 const CONTRAST = {
   find: { dark: 50, light: 160 },
-  read: { dark: 70, light: 150 },
+  read: { dark: 50, light: 160 },
 };
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
 // keeps the rows under a separator that the column mode drops.

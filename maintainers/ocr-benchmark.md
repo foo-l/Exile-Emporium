@@ -11,6 +11,7 @@ How the screen read is measured, what the measurements say, and what was tried a
 - Since #281 there are two more sets, each in two halves. The `dev` half was used to find what is lost; the `test` half was only scored, so its numbers say more about the next item.
   - `real2/`: 36 more screenshots from public reports (18 and 18) in English, Japanese, Traditional Chinese, Russian and French, with typed answers.
   - `synth/`: 400 drawn game windows (200 and 200, 20 per language in each half) in the ten app languages, 720p to 4K, with backgrounds, chat and lists around the tooltip. Their answers come from the game data. The font is not the game's, so they show what breaks by size, place and language, not how well the game's own text is read.
+- Since 2026-12-24 there is the owner's set, `owner`: the 100 newest screenshots of the owner's own OCR log, whole windows of the English game streamed through GeForce NOW, 80 at 1920x1080 and 20 at 1368x770. They are in `owner-log-2026-12-24/` with the lines typed from each image (`truth.ndjson`); `tools/set.py` there writes `synth/owner.json` from them. They are the owner's play and stay out of the repository like the rest. Several items are in it two or three times, and the rarity of an item is the one the app gives the typed lines.
 
 ## The scores
 
@@ -20,10 +21,10 @@ How the screen read is measured, what the measurements say, and what was tried a
 Both scores of any set, and the CPU time of each read, come from one script, run from the root of the checkout to measure:
 
 ```sh
-sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test
+sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test, owner
 ```
 
-It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
+It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `reparse-stored.sh` scores the lines of a stored result with the parser of the checkout, `cmp.py` compares two stored results and names the images that got worse, `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
 
 The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` reads the images with the code of the checkout and writes the lines that both scores use. Run it once before a change and once after it, with two labels.
 
@@ -34,6 +35,26 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | after #269 | 137 of 181 | 123 | 1 of 6 | 25 of 37 | 68 of 175 (39 %) | 1 | 11 | 618 ms |
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
+
+### The contrast of the read (#296)
+
+2026-12-24, `read` in `CONTRAST` (`tooltip.ts`) from 70/150 to 50/160. Both sides use the parser of `master` at `e435315d`, so the numbers before differ from those after #281 below. For the drawn sets, before is the stored read of #281 (same vision code) parsed again.
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 88 | 93 of 100 | 271 | 376 of 414 | 35 | 6 | 41 | 81 | 518 ms | 542 ms |
+| of them 1920x1080, 80 | 75 | 74 of 80 | 238 | 299 of 321 | 23 | 3 | 39 | 68 | 526 ms | 542 ms |
+| of them 1368x770, 20 | 13 | 19 of 20 | 33 | 77 of 93 | 12 | 3 | 2 | 13 | 490 ms | 554 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 426 ms | 421 ms |
+| `real2-dev`, 18 real | 11 | 9 of 12 | 33 | 28 of 42 | 2 | 2 | 6 | 7 | 446 ms | 426 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 36 | 40 of 41 | 0 | 1 | 7 | 7 | 422 ms | 418 ms |
+| `synth` dev, 200 drawn | 159 | 163 of 189 | 395 | 401 of 494 | 13 | 8 | 130 | 129 | 482 ms | 504 ms |
+| `synth` test, 200 drawn | 148 | 152 of 189 | 364 | 370 of 472 | 5 | 9 | 129 | 131 | 554 ms | 533 ms |
+
+- 70/150 cut the thin strokes of `%`, `:` and digits in the blue modifier text of a streamed picture. It had been chosen on the 37 images of `gold`, which hardly change between the two.
+- `real2-dev` lost the names of two items: a small Chinese one with five modifiers, and an English one with one. The wrong modifier of `gold` is a granted skill that is not in its typed answer.
+- Tried on `owner` and `gold`: 60/155 (330 of 414 with 16 wrong; 175 of 175) and 50/150 (359 of 414 with 7 wrong; 172 of 175). On a few screenshots of `owner`, 0/255 and enlarging the 1368x770 captures first were worse.
 
 ### More sets, and every language (#281)
 

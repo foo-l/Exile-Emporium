@@ -5,7 +5,7 @@
     }}</span>
     <span
       v-if="sellers < FEW_SELLERS"
-      class="shrink-0 rounded bg-gray-700 px-1"
+      class="shrink-0 rounded bg-gray-700 px-1 text-gray-300"
       :title="t(':few_listings_title', [FEW_SELLERS])"
       >{{ t(":few_listings") }}</span
     >

@@ -1,8 +1,14 @@
 import { STASH_SEARCH_LIMIT } from "@/web/stash-search/defaults";
 import { FilterTag, type StatFilter } from "./interfaces";
 
-// rows that are no modifier line of the item: sums, computed values, exclusions
-const NOT_A_LINE = [FilterTag.Pseudo, FilterTag.Property, FilterTag.Not];
+// rows that are no modifier line of the item: sums, computed values,
+// exclusions, and augments added in the editor
+const NOT_A_LINE = [
+  FilterTag.Pseudo,
+  FilterTag.Property,
+  FilterTag.Not,
+  FilterTag.AddedAugment,
+];
 
 // a number with its sign and percent, a line break, or a character with a
 // meaning in the game's search

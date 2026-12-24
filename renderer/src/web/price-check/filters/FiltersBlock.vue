@@ -298,7 +298,7 @@
         class="flex items-baseline gap-x-2 pt-2 text-xs text-gray-400"
       >
         <button
-          class="rounded bg-gray-700 px-2 py-1 leading-none"
+          class="rounded bg-gray-700 px-2 py-1 leading-none disabled:opacity-50"
           :disabled="!stashText.text"
           :title="stashText.text"
           @click="copy(stashText.text)"

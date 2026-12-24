@@ -85,6 +85,16 @@ describe("asFraction", () => {
     expect(asFraction(price)).toBe(text);
   });
 
+  it("keeps a cheap price within half a percent, from the price before rounding", () => {
+    const exact = medianUnitPrice([row(1, 7000)])!.exact;
+    const [amount, per] = asFraction(exact)!.split("/").map(Number);
+    expect(Math.abs(amount / per - 1 / 7000)).toBeLessThan((1 / 7000) * 0.005);
+  });
+
+  it("gives nothing for a price too small to write as a fraction", () => {
+    expect(asFraction(1e-9)).toBeNull();
+  });
+
   it("gives nothing for a price rounded to zero", () => {
     expect(asFraction(0)).toBeNull();
   });

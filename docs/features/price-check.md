@@ -119,7 +119,7 @@ For a stackable item, such as a currency, the window lists the bulk listings of 
 
 A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
-Next to it are the lowest and the highest price of one unit in the table and the number of sellers. "few listings" means fewer than five sellers. The copy button copies the price of one unit as a price note, for example `~b/o 7/2 exalted` for 3.5: a price that is not a whole number is written as a fraction, rounded by at most half a percent. How much of the item was traded per hour on the Currency Exchange is shown with the price trend above.
+Next to it are the lowest and the highest price of one unit in the table and the number of sellers. "few listings" means fewer than five sellers. The copy button copies the price of one unit as a price note, for example `~b/o 7/2 exalted` for 3.5: a price that is not a whole number is written as a fraction, rounded by at most half a percent. A price shown in a greater or perfect currency has no copy button. Whether the game takes a fraction in a note was not tried in Path of Exile 2. How much of the item was traded per hour on the Currency Exchange is shown with the price trend above.
 
 ## Item Editor
 
@@ -233,7 +233,7 @@ Below the stat filters:
 - **Collapse** hides the stat filters.
 - **Hidden** (or **Explicit**) appears when some filters are hidden and shows how many, for example **Hidden (2)**. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
 - **Mods** shows which modifiers of the item add to each filter.
-- **Copy stash search text** copies a text for the search box of the game's stash, made from the ticked modifiers. Paste it there to highlight the items that have all of them, whatever their values. Hover the button to see the text.
+- **Copy stash search text** copies a text for the search box of the game's stash, made from the ticked modifiers. Paste it there to highlight the items that have all of them, with any values. A modifier that the game words differently for one value ("an additional Projectile", "2 additional Projectiles") is found only in the wording your item has. Hover the button to see the text.
 
 The text holds the words of each modifier in the language of the item, without the numbers. The game's search takes at most 250 characters, so modifiers are dropped from the end of the list when the text would be longer. Sums (pseudo filters) and properties such as Total DPS are never in it, because they are not modifier lines of an item. **Left out** next to the button counts the ticked filters that are not in the text.
 

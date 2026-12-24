@@ -309,9 +309,9 @@ export default defineComponent({
       priceRange,
       priceNote: computed(() => {
         const typical = summary.value?.typical;
-        return (
-          typical && `~b/o ${typical.priceAmount} ${typical.priceCurrency}`
-        );
+        // a ranked currency is shown under a short name that is not its trade id
+        if (!typical || typical.priceCurrencyRank) return undefined;
+        return `~b/o ${typical.priceAmount} ${typical.priceCurrency}`;
       }),
       priceIcon: computed(
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],

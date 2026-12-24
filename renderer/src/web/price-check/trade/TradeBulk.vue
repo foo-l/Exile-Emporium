@@ -328,7 +328,7 @@ export default defineComponent({
       );
     });
     const priceNote = computed(() => {
-      const amount = unitPrice.value && asFraction(unitPrice.value.price);
+      const amount = unitPrice.value && asFraction(unitPrice.value.exact);
       return amount
         ? `~b/o ${amount} ${currencyOf(selectedCurr.value).tag}`
         : undefined;

@@ -7,8 +7,10 @@ import type { ServerEvents } from "../src/server";
 vi.mock("electron", () => ({
   app: { getPath: vi.fn(), exit: vi.fn() },
 }));
+vi.mock("uiohook-napi", () => ({ uIOhook: { stop: vi.fn() } }));
 
 import { app } from "electron";
+import { uIOhook } from "uiohook-napi";
 import { ConfigStore } from "../src/host-files/ConfigStore";
 import { Logger } from "../src/RemoteLogger";
 
@@ -226,6 +228,8 @@ describe("ConfigStore", () => {
     createStore().save("A");
 
     await vi.waitFor(() => expect(app.exit).toHaveBeenCalledWith(1));
+    // app.exit emits no will-quit, so the hook is stopped here
+    expect(uIOhook.stop).toHaveBeenCalled();
   });
 
   it("still writes the next save after one that fails", async () => {

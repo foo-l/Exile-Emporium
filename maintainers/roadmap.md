@@ -20,6 +20,8 @@ One PR at a time. Each PR has a row in `history.md`. The upstream sync is prepar
 3. **v0.17.0, the first normal release**, with release validation on Windows, macOS, and Linux. The rename is done, and v0.17.0-beta.2, the first release under the new name, was published on 2026-12-11, and v0.17.0-beta.3, with the game data for version 1.0, the same day. The first release, the pre-release v0.17.0-beta.1, was published on 2026-12-11 under the old name and deleted the same day, after v0.17.0-beta.2 was published (see "The first release").
 4. **A pre-release, experimental phase.** The interface review, the feature research and the plan are written ([`prerelease-plan.md`](prerelease-plan.md)). Its steps are small pull requests in the renderer and the documentation; they do not wait for the code steps of phase 16 or for phase 17, and are worked on from 2026-12-11. Which release carries them is question 1 of the plan's section 7; The code of `master` at `d26bf0fb` has none of them.
 
+5. **The 23 features of 2026-12-24** ([`feature-plan.md`](feature-plan.md)): the owner asked for all of them on that day. They are built in batches next to the items above, one pull request per batch.
+
 ## Planned phases (written 2026-12-10)
 
 Numbers in these plans were measured on `master` at `2323d0ed` unless a step says otherwise.

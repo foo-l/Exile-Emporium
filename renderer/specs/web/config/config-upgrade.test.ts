@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 52;
+const LATEST = 53;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -98,7 +98,7 @@ function withoutClipboardOptions(config: Saved): Saved {
   };
 }
 
-/** `widgets`, the price check one with the fields steps 47, 49 and 50 set, and after them the currency rates widget of step 45 and the saved searches widget of step 48. */
+/** `widgets`, the price check one with the fields steps 47, 49 and 50 set, and after them the widgets steps 45, 48 and 53 add. */
 async function withRates(widgets: Saved[]): Promise<Saved[]> {
   const added = (type: string) =>
     defaults().then((d) => d.widgets.find((w) => w.wmType === type)!);
@@ -116,6 +116,7 @@ async function withRates(widgets: Saved[]): Promise<Saved[]> {
     ),
     { ...(await added("currency-rates")), wmId: lastId + 1 },
     { ...(await added("saved-searches")), wmId: lastId + 2 },
+    { ...(await added("campaign-rewards")), wmId: lastId + 3 },
   ];
 }
 
@@ -628,6 +629,7 @@ describe("upgrading an old config", () => {
     "delve-grid",
     "library",
     "currency-rates",
+    "campaign-rewards",
   ];
 
   /** Every widget id is unique and each single-instance widget is there once. */

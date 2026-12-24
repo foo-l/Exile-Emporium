@@ -126,6 +126,7 @@ import {
 import { APP_PATRONS } from "@/assets/data";
 import { historyAfterSettingsSave } from "@/web/price-check/history";
 import type { SavedSearchesWidget } from "@/web/saved-searches/widget";
+import type { CampaignRewardsWidget } from "@/web/campaign-rewards/widget";
 import { Host } from "@/web/background/IPC";
 import type {
   Widget,
@@ -355,6 +356,15 @@ export default defineComponent({
         if (searches) {
           searches.searches =
             AppConfig<SavedSearchesWidget>("saved-searches")!.searches;
+        }
+        // the same for the campaign rewards: the log may have added some
+        const campaign = findWidget<CampaignRewardsWidget>(
+          "campaign-rewards",
+          configClone.value!,
+        );
+        if (campaign) {
+          campaign.rewards =
+            AppConfig<CampaignRewardsWidget>("campaign-rewards")!.rewards;
         }
         updateConfig(configClone.value!);
         // saveConfig does nothing while this exclusive widget is shown

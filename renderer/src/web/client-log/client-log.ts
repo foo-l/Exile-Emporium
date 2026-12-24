@@ -1,4 +1,4 @@
-import { createGlobalState } from "@vueuse/core";
+import { createEventHook, createGlobalState } from "@vueuse/core";
 import { readonly, shallowRef } from "vue";
 import { Host } from "@/web/background/IPC";
 import { ClientLogEvent } from "@ipc/types";
@@ -21,6 +21,7 @@ export const useClientLog = createGlobalState(() => {
   let logParseVersion = 0; // UPDATE ME IF GAME LOG FORMAT CHANGES, so the default is correct for current game version
 
   let currentDateTime = 0;
+  const events = createEventHook<ClientLogEvent>();
 
   function handleLine(line: string) {
     const wholeLineMatch = line.match(LogRegex);
@@ -41,6 +42,7 @@ export const useClientLog = createGlobalState(() => {
 
     if (data.type !== ClientLogInfoType.Log) {
       // skip everything we dont care about
+      events.trigger(data);
       Host.sendEvent({
         name: "CLIENT->MAIN::write-data",
         payload: {
@@ -98,6 +100,7 @@ export const useClientLog = createGlobalState(() => {
 
   return {
     handleLine,
+    onEvent: events.on,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     areaLevelTyped: readonly(areaLevelTyped),

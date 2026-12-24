@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- **Campaign rewards** widget: lists the permanent bonuses and campaign skill points that `Client.txt` reports, with a tick you can change and a Reset for a new character. Needs reading of `Client.txt`. It has not been seen to fill with game version 1.0: the one full campaign log of 1.0 in the repository has skill point lines only (#PR)
 - **The game window is a console stream (PS5, Xbox)** in **Settings > General**, off by default, for a console's picture in a window on the computer (remote play, Xbox Cloud Gaming, a capture card). With it and the screen OCR option on, every press of the price-check hotkey reads the item from that window, and the app sends no keys to it. Not tested with a console; the new guide page "PlayStation 5 and Xbox" says how to set it up and what does not work (#306)
 
 ### Security

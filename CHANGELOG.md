@@ -36,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- Quitting or restarting the app no longer crashes it when the mouse moves or a key is pressed at that moment; macOS could show "quit unexpectedly" (#293)
 - `Edit` on the XP tracker opens the Leveling settings instead of the Hotkeys page. Currency rates and Saved searches, which have nothing to set, no longer show `Edit` (#286)
 - A stopwatch has a `Hide` button like the other widgets; it keeps counting while hidden (#286)
 - The menu buttons of Item search, Settings, Currency rates and Saved searches are named without a number (#286)

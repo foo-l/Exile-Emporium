@@ -27,6 +27,7 @@ import {
   markedRelaunchArgs,
   plainRelaunchArgs,
 } from "./platform/restartMark";
+import { stopInputHook, stopInputHookOnQuit } from "./platform/stopInputHook";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -210,6 +211,7 @@ let permissionOutcome: string | undefined;
         await applied;
       },
     );
+    stopInputHookOnQuit(app, uIOhook, logger);
     uIOhook.start();
     console.log("uIOhook started");
     const port = await startServer(appUpdater, logger);
@@ -224,5 +226,11 @@ let permissionOutcome: string | undefined;
     "Exile Emporium could not start",
     error instanceof Error ? (error.stack ?? error.message) : String(error),
   );
+  // the start can fail after the hook has started; app.exit emits no will-quit
+  stopInputHook(uIOhook, {
+    write: (line) => {
+      console.error(line);
+    },
+  });
   app.exit(1);
 });

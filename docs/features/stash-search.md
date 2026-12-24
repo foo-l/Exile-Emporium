@@ -63,6 +63,6 @@ A friendly name is shown on the button in place of the search text. This helps w
 
 ## Settings
 
-Hover the widget and click Edit. You can change the widget title, and for each search its text, friendly name and hotkey. Drag the handle on the left to reorder searches, click `x` to delete one, and click "Add" for a new one. An entry with a friendly name and no search text is a heading: it starts a new column and cannot be clicked or given a hotkey. The text field turns red above 250 characters, the longest search the game accepts.
+Hover the widget and click Edit. You can change the widget title, and for each search its text, friendly name and hotkey. Drag the handle on the left to reorder searches, click `x` to delete one, and click "Add" for a new one. An entry with a friendly name and no search text is a heading: it starts a new column and cannot be clicked or given a hotkey. The counter beside each search text, such as "34 / 250", shows its length. Above 250 characters, the longest search the game accepts, the counter turns orange and the field red.
 
-Put words in quotes to match them together, separate alternatives with `|`, and separate two quoted parts with a space when both must match.
+Put words in quotes to match them together, separate alternatives with `|`, and separate two quoted parts with a space when both must match. The price check can write such a text from the modifiers of an item: see [Additional Filters/Info](/features/price-check#additional-filters-info).

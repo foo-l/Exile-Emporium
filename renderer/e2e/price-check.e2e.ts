@@ -122,6 +122,31 @@ test("Search is the primary button and reacts to the pointer", async ({
   await expect.poll(background).not.toBe(resting);
 });
 
+test("the ticked modifiers are copied as a text for the stash search", async ({
+  page,
+  host,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  host.copyItem(RARE_BOW);
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  const copy = page.getByRole("button", { name: "Copy stash search text" });
+  const text = () => page.evaluate(() => navigator.clipboard.readText());
+
+  await copy.click();
+  await expect(copy.locator("i.fa-check")).toBeVisible();
+  expect(await text()).toContain('"to Accuracy Rating"');
+  // the damage per second is no line of the item
+  await expect(page.getByText(/^Left out: \d+$/)).toBeVisible();
+
+  await accuracy.click();
+  await copy.click();
+  await expect.poll(text).not.toContain("Accuracy Rating");
+  expect(
+    host.received.filter((event) => event.name === "CLIENT->MAIN::user-action"),
+  ).toEqual([]);
+});
+
 test("price check of a currency stack shows its price trend and the bulk listings", async ({
   page,
   host,

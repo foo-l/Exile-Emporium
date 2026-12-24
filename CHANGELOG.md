@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#PR)
+
 ### Security
 
 - The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)

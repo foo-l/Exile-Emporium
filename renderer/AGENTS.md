@@ -85,6 +85,7 @@ Run from the repo root.
 - A new `ItemFilters` field is created in `create-item-filters.ts`, gets a control in `FiltersBlock.vue` if the user can change it, and is turned into query fields in `createTradeRequest` in `trade/pathofexile-trade.ts`. The bulk request reads only `stackSize`, `trade.listingType` and `trade.league`.
 - `INTERNAL_TRADE_IDS` in `interfaces.ts` are app-only `item.*` ids. `createTradeRequest` maps them to query filters and removes them from the stat list; an id it does not handle is dropped without error. Only append new ids: code reads entries 12 to 15 by index.
 - Preset ids and `StatFilter.hidden` reasons are translation keys (mostly `filters.*`), shown with `t()`.
+- `stash-text.ts` writes the text for the game's stash search from the ticked filters. A new `FilterTag` for rows that are no modifier line of the item goes into `NOT_A_LINE` there.
 - Rule functions in `pseudo/` return nothing: they change the filter list or the `ctx` they receive, so the order in which `create-stat-filters.ts` calls them matters.
 - `filterPseudo` removes every modifier that any rule lists from `ctx.statsByType`, even when a `required` check skipped the rule. `initUiModFilters` puts them back, so the item's lines keep their own filters and the sums come after them, unticked; a sum of one line with the same number is dropped (`repeatsOneLine`). The exact preset keeps only the sums.
 - `filterPseudo` dereferences `pseudoStatByRef(rule.pseudo)!`: a rule's `pseudo` ref must exist in the stats data with a pseudo trade id.

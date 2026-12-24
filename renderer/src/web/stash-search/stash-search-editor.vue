@@ -25,12 +25,28 @@
           >
             <i class="fas fa-grip-vertical text-gray-400" />
           </button>
-          <input
-            v-model="entry.text"
-            :placeholder="t('stash_search.search_text')"
-            class="col-span-2 px-1 leading-6"
-            :class="entry.text.length > 250 ? 'bg-red-800' : 'bg-gray-900'"
-          />
+          <div class="col-span-2 flex items-center gap-x-1">
+            <input
+              v-model="entry.text"
+              :placeholder="t('stash_search.search_text')"
+              class="min-w-0 flex-1 px-1 leading-6"
+              :class="
+                entry.text.length > STASH_SEARCH_LIMIT
+                  ? 'bg-red-800'
+                  : 'bg-gray-900'
+              "
+            />
+            <span
+              v-if="entry.text"
+              class="whitespace-nowrap text-xs"
+              :class="
+                entry.text.length > STASH_SEARCH_LIMIT
+                  ? 'text-orange-400'
+                  : 'text-gray-400'
+              "
+              >{{ entry.text.length }} / {{ STASH_SEARCH_LIMIT }}</span
+            >
+          </div>
           <button
             class="h-6 w-6 rounded-r bg-gray-700 leading-none"
             @click="removeEntry(entry.id)"
@@ -62,6 +78,7 @@ import DndContainer from "vuedraggable";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import { configProp, configModelValue } from "../settings/utils.js";
 import type { StashSearchWidget } from "./widget.js";
+import { STASH_SEARCH_LIMIT } from "./defaults.js";
 
 export default defineComponent({
   name: "stash_search.name",
@@ -72,6 +89,7 @@ export default defineComponent({
 
     return {
       t,
+      STASH_SEARCH_LIMIT,
       title: configModelValue(() => props.configWidget, "wmTitle"),
       entries: configModelValue(() => props.configWidget, "entries"),
       removeEntry(id: number) {

@@ -11,6 +11,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The price line above the listings also shows the lowest and highest price, the number of sellers and a "few listings" mark under five sellers, and a button copies the price as a stash note such as `~b/o 12 exalted` (#308)
 - With advanced descriptions, a price check shows under each modifier how good its roll is within its tier, and how many prefixes and suffixes a rare item has open (#308)
 - **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#308)
+- **Review text** marks each line read from the screen: a check mark when it was read exactly as a text of the game, an orange question mark when it was corrected or not recognized. A click on the question mark of a line below the name and base type lists up to five of the closest known modifiers, and a click on one puts it in the place of the line (#PR)
 
 ### Security
 

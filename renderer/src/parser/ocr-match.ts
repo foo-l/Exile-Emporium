@@ -72,6 +72,17 @@ export const fold = (text: string) =>
     .replace(/[^\p{L}\p{N}#%]/gu, "")
     .normalize("NFC"); // a Korean syllable is one character again
 
+// Without spaces, so that "+ 57" and "+57" are the same number.
+const numbersOf = (text: string) =>
+  (text.replace(/\s/g, "").match(/[+-]?\d+(?:\.\d+)?/g) ?? []).join(" ");
+
+/**
+ * Whether the read holds the text as it is: the same letters, and no number
+ * changed or left out. Other marks around the text do not count.
+ */
+export const isAsRead = (read: string, text: string): boolean =>
+  fold(read).includes(fold(text)) && numbersOf(read) === numbersOf(text);
+
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 interface Known {
@@ -141,4 +152,25 @@ export function nearest(
   const found = tie ? undefined : best?.text;
   cache.set(key, found);
   return found;
+}
+
+/**
+ * The known texts most like `key`, nearest first, by the distance `nearest`
+ * uses and with the same number of "#". A text with half of its characters
+ * different is not like it.
+ */
+export function closest(key: string, known: Map<string, string>): string[] {
+  const max = Math.floor(key.length / 2);
+  const values = count(key, "#");
+  const found: Array<{ text: string; distance: number }> = [];
+  for (const [length, candidates] of byLength(known)) {
+    if (Math.abs(length - key.length) > max) continue;
+    for (const candidate of candidates) {
+      if (candidate.values !== values) continue;
+      const distance = editDistance(key, candidate.key, max);
+      if (distance !== undefined)
+        found.push({ text: candidate.text, distance });
+    }
+  }
+  return found.sort((a, b) => a.distance - b.distance).map(({ text }) => text);
 }

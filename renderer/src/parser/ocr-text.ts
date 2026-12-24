@@ -8,8 +8,10 @@ import {
 } from "@/assets/data";
 import { ACCESSORY, ARMOUR, ItemCategory, WEAPON } from "./meta";
 import {
+  closest,
   fold,
   HAS_UNSPACED,
+  isAsRead,
   joinCharacters,
   nearest,
   REMEMBERED_TEXTS,
@@ -109,6 +111,8 @@ const HAS_WORD =
 const MAX_STRIPPED_WORDS = 3;
 // The most lines one modifier takes in a tooltip.
 const MAX_STAT_LINES = 4;
+// Modifiers offered in the place of a line.
+const MAX_SUGGESTIONS = 5;
 // A single word of a line can be the name of a unique by chance.
 const MIN_NAME_WORDS = 2;
 // Property names end with a colon, which Japanese draws wide.
@@ -136,6 +140,16 @@ export interface OcrItemDraft {
   text: string;
   /** Undefined for items without a rarity, such as currency. */
   rarity?: ItemRarity;
+  /** The lines of the text that were read differently, with what was read. */
+  misread: ReadonlyMap<string, string>;
+}
+
+/** A line of a text, before and after the corrections that need no game data. */
+export interface SourceLine {
+  text: string;
+  read: string;
+  /** Its place among all lines of the text. */
+  at: number;
 }
 
 interface Header {
@@ -150,6 +164,9 @@ export interface BodyLine {
   text: string;
   section: "properties" | "own" | "modifiers" | "ignored";
   recognized: boolean;
+  /** The first of the lines it was read from, and their number. */
+  start: number;
+  length: number;
 }
 
 /**
@@ -162,21 +179,31 @@ export function findItemInOcrText(
   { whole = false } = {},
 ): OcrItemDraft | undefined {
   // "힘 +149", the strength modifier in Korean, has no word of two characters
-  const lines = toLines(ocrText).filter(
-    (line) =>
-      whole || HAS_WORD.test(line) || statCaseIndex().has(statKey(line)),
+  const source = toLines(ocrText).filter(
+    ({ text }) =>
+      whole || HAS_WORD.test(text) || statCaseIndex().has(statKey(text)),
   );
+  const lines = source.map((line) => line.text);
   // a name with misread letters counts only when no name was read exactly
   const best =
     bestCandidate(lines, (name, names) => names.get(name), whole) ??
     bestCandidate(lines, nearest, whole);
   if (!best) return undefined;
 
+  const { header, body, bodyStart } = best;
+  const readFrom = [
+    ...header.lines
+      .slice(0, bodyStart - header.start)
+      .map((text, i) => ({ text, start: header.start + i, length: 1 })),
+    ...body.map((line) => ({ ...line, start: bodyStart + line.start })),
+  ].map(({ text, start, length }): [string, string] => [
+    text,
+    readText(source.slice(start, start + length)),
+  ]);
   return {
-    text: [...best.header.lines, ...best.body.map((line) => line.text)].join(
-      "\n",
-    ),
-    rarity: best.header.rarity,
+    text: [...header.lines, ...body.map((line) => line.text)].join("\n"),
+    rarity: header.rarity,
+    misread: new Map(readFrom.filter(([text, read]) => !isAsRead(read, text))),
   };
 }
 
@@ -187,7 +214,13 @@ type NameLookup = (
 
 function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
   let best:
-    { header: Header; body: BodyLine[]; recognized: number } | undefined;
+    | {
+        header: Header;
+        body: BodyLine[];
+        bodyStart: number;
+        recognized: number;
+      }
+    | undefined;
   for (const header of findHeaders(lines, lookup)) {
     const bodyStart =
       header.start + (header.withoutBaseLine ? 1 : header.lines.length);
@@ -223,7 +256,12 @@ function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
         header.start > best.header.start)
     ) {
       const kept = recognized ? end + KEPT_TRAILING_LINES : 0;
-      best = { header, body: whole ? body : body.slice(0, kept), recognized };
+      best = {
+        header,
+        body: whole ? body : body.slice(0, kept),
+        bodyStart,
+        recognized,
+      };
     }
   }
   return best;
@@ -236,6 +274,9 @@ export interface ItemLines {
   /** A line above the name that is not a part of the item. */
   above: string[];
   body: BodyLine[];
+  source: SourceLine[];
+  /** The number of source lines before the body. */
+  bodyStart: number;
 }
 
 /** Reads an item text whose name comes first, followed by its base type. */
@@ -243,12 +284,16 @@ export function readItemLines(
   itemText: string,
   rarity: ItemRarity | undefined,
 ): ItemLines {
-  const lines = toLines(itemText);
+  const source = toLines(itemText);
+  const lines = source.map((line) => line.text);
   const header = knownHeader(lines, rarity);
+  const bodyStart = header?.length ?? 0;
   return {
     header: header?.lines,
     above: header?.above ?? [],
-    body: classifyBody(lines.slice(header?.length ?? 0)),
+    body: classifyBody(lines.slice(bodyStart)),
+    source,
+    bodyStart,
   };
 }
 
@@ -342,20 +387,26 @@ const joinSpaces = (line: string) =>
 const lettersAsDigits = (number: string) =>
   number.replace(/[OolISB]/g, (letter) => LETTER_AS_DIGIT[letter]);
 
-function toLines(text: string): string[] {
-  return text
+/** What was read for the lines, as one text. */
+export const readText = (lines: SourceLine[]): string =>
+  lines.map((line) => line.read).join(" ");
+
+function toLines(itemText: string): SourceLine[] {
+  return itemText
     .split(/\r?\n/)
-    .map((line) =>
-      joinSpaces(line)
+    .map((read, at) => ({
+      read,
+      at,
+      text: joinSpaces(read)
         .trim()
         .replace(HASH_AS_PLUS, "$1+")
         .replace(SPLIT_PLUS, "$1+")
         .replace(MISREAD_NUMBER, lettersAsDigits)
         .replace(DEGREE_AS_PERCENT, "%")
         .replace(SPLIT_RANGE, (_, a, b, c, d) => `(${a ?? c}-${b ?? d})`),
-    )
+    }))
     .filter(
-      (line) =>
+      ({ text: line }) =>
         line &&
         line !== SECTION_SEPARATOR &&
         !HEADING.test(line) &&
@@ -417,6 +468,24 @@ function longestInside(
   }
   return longest === text ? undefined : bases.get(longest);
 }
+
+/** Whether the data has the line as a name, or a base type in a magic item's. */
+export function isKnownName(
+  line: string,
+  rarity: ItemRarity | undefined,
+): boolean {
+  const bases = nameIndex(ITEM_NS_NAMES);
+  const key = fold(line);
+  return (
+    bases.has(key) ||
+    nameIndex(UNIQUE_NS_NAMES).has(key) ||
+    (rarity === ItemRarity.Magic && longestInside(key, bases) !== undefined)
+  );
+}
+
+/** Whether the line starts with the name of a property, as the game copies it. */
+export const hasKnownLabel = (line: string): boolean =>
+  [...knownLabels().labels.values()].some((label) => line.startsWith(label));
 
 /** The base types of a unique item, as the names of the loaded language. */
 function basesOfUnique(name: string): string[] {
@@ -855,6 +924,24 @@ function restoreStatCase(
   return undefined;
 }
 
+/** The known modifiers most like the line, nearest first, with its numbers. */
+export function nearestModifiers(line: string): string[] {
+  const suffix = line.endsWith(_$.UNSCALABLE_VALUE) ? _$.UNSCALABLE_VALUE : "";
+  const text = line.slice(0, line.length - suffix.length);
+  const read = text.split(STAT_VALUE);
+  return closest(statKey(text), statCaseIndex())
+    .map((known) =>
+      known
+        .split(STAT_VALUE)
+        // a number that is a part of the modifier can be the misread one
+        .map((part, i) => (i % 2 && part.includes("#") ? read[i] : part))
+        .join(""),
+    )
+    .filter(isStat)
+    .slice(0, MAX_SUGGESTIONS)
+    .map((known) => known + suffix);
+}
+
 /**
  * The modifier that starts on line `start` and continues on the next ones: the
  * tooltip wrapped it, or it has several lines in the game data. The longest
@@ -887,34 +974,36 @@ function classifyBody(lines: string[]): BodyLine[] {
   let inProperties = true;
   for (let i = 0; i < lines.length; i += 1) {
     const text = restoreCase(lines[i]);
+    const place = { start: i, length: 1 };
     if (isOwnSection(text)) {
       // the game draws the item level above the properties
       inProperties &&= text.startsWith(_$.ITEM_LEVEL);
-      body.push({ text, section: "own", recognized: true });
+      body.push({ text, section: "own", recognized: true, ...place });
       continue;
     }
     if (text.startsWith(_$.REQUIRES)) {
       // misread requirements would stop the parser; keep them out of its way
-      body.push({ text, section: "ignored", recognized: false });
+      body.push({ text, section: "ignored", recognized: false, ...place });
       continue;
     }
     const joined = joinedStat(lines, i);
     if (joined) {
       inProperties = false;
       body.push({
-        text: joined.text,
+        ...joined,
         section: "modifiers",
         recognized: true,
+        start: i,
       });
       i += joined.length - 1;
     } else if (isStat(text)) {
       inProperties = false;
-      body.push({ text, section: "modifiers", recognized: true });
+      body.push({ text, section: "modifiers", recognized: true, ...place });
     } else if (inProperties) {
       const recognized = PROPERTY_LINE.test(text);
-      body.push({ text, section: "properties", recognized });
+      body.push({ text, section: "properties", recognized, ...place });
     } else {
-      body.push({ text, section: "modifiers", recognized: false });
+      body.push({ text, section: "modifiers", recognized: false, ...place });
     }
   }
   return body;

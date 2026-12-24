@@ -187,6 +187,18 @@ From the work log of the buying experience (issue 279, closed on 2026-12-24; bui
 - Seen in the game on 2026-12-17 and not changed: a modifier with a range shows as "Adds 8 to 8 Physical Damage"; the "Insta…" label of the listing type is cut off; the "No item text was copied" panel covers the game's tooltip.
 - Left as it is after the audit of #286: `Edit` on a Map check opens the Item info page first; the Delve grid's Hide button never shows in the overlay window; a deleted default stash search cannot be brought back.
 
+From upstream's bug reports of 2026-12-17 to 2026-12-22, read on 2026-12-24 and checked against the fork (#301 fixes upstream issues 1133, 1135 and 1136; upstream issues 1123, 1124 and 1125 were already fixed by the revert the fork took in #282):
+
+- Upstream issue 1138: Headhunter's "When stealing #, instead…" corruptions are not recognized. The five stats exist with trade ids, but `#` is a monster modifier name and the parser fills in numbers only. `dataParser` has to write one matcher per name with its option value, as for "Allocates #"; it needs the name table of the game export and the option values of the trade site.
+- Upstream issue 1140: a price check of Kurgal's Leash shows `Can't find "Techrod's Revenge"`. The app downloads `item-drop.json` from upstream's server (`renderer/src/web/background/Prices.ts`), so the names corrected in the repository's copy (#301) do not reach it. One unknown name makes the whole related-items block show the error. Six names of the copy match no item (`renderer/specs/data/item-drop.test.ts` lists them). This goes with [`price-service-plan.md`](price-service-plan.md).
+- Augments in the item editor, left after #301: "ve(shouldn't see this)" for Legacy of Erian's Cobble, Idol of the Pharisee and Legacy of Hoghunt in every language (`zipHashAndValues` in `augment-builder.ts`); texts missing from some languages' data (the maximums are pinned in `renderer/specs/Parser/augment.test.ts`); a negative value for Stone Runes on bows and maces (Russian), Xipocado's Soul Core of Dominion (German, Spanish, Korean), Carved Cunning (Japanese, Traditional Chinese) and Rune of Consistency (Thai).
+- The modifier header line with "fractured" or "desecrated" after the modifier name: Thai (#301) and Spanish accept it. Russian, German, Portuguese, Korean, Traditional Chinese, Japanese and French accept such words before the name only; where their clients put them is not known, and one real advanced copy of such an item per language would settle it. `dataParser` builds neither the Thai file nor the Spanish form of the line (`client_string_data.py` overrides `MODIFIER_LINE` for French only), so a regeneration of the Spanish client strings would lose it.
+- A trap skill that is missing from the stat data is hidden without a warning since #301; a new searchable one needs its data entry.
+- Upstream issue 1127: Windows 11 Smart App Control blocks the unsigned app. It needs a code-signing certificate; `docs/guide/windows.md` says the packages are unsigned but does not name Smart App Control.
+- Upstream issue 1139: the price check circle is away from the cursor on Linux (Hyprland, XWayland). Not checked: it needs a Linux machine. The fork has Electron 45, which the reporter says fixes it.
+- Upstream issue 1129: crash dumps on Windows 10 while the app seems fine. It may be the abort on quit that #293 fixed; the report has no stack.
+- Upstream issue 1122 (title only, "Update FilterBlade text to be full length"): the button in `ItemCheckLinks.vue` is labelled `filter`.
+
 From the feature review (`history.md`):
 
 - Two sample items in `renderer/specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown.

@@ -179,21 +179,22 @@ export function tryParseTranslation(
     refName?: string;
   } = {},
 ): ParsedStat | undefined {
+  // the trade ids know an augment added in the item editor only as an augment
+  const realType =
+    modType === ModifierType.AddedAugment ? ModifierType.Augment : modType;
   let backupParsedStat: ParsedStat | undefined;
   let backupParsedCombination;
 
   for (const combination of _statPlaceholderGenerator(stat.string)) {
     const found = findAndResolveTranslation({
       matchStr: combination.stat,
-      modType: modType,
+      modType: realType,
       ...resolveHelpers,
       roll:
         combination.values.length === 1
           ? combination.values[0].roll
           : undefined,
     });
-    const realType =
-      modType === ModifierType.AddedAugment ? ModifierType.Augment : modType;
     if (
       !found ||
       ((!found.stat.trade.ids || !(realType in found.stat.trade.ids)) &&

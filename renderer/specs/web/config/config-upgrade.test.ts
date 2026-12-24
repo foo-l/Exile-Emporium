@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 52;
+const LATEST = 54;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -248,6 +248,40 @@ describe("upgrading a saved config", () => {
         .slice(2),
     ).toEqual(['"Ignited Ground"', '"Burning Ground|Chilled Ground"']);
     expect(upgraded.configVersion).toBe(LATEST);
+  });
+
+  it("v53 stopwatches record no splits; a record of best times edited by hand keeps its usable entries", async () => {
+    const saved = structuredClone(await defaults()) as unknown as {
+      configVersion: number;
+      widgets: Array<Record<string, unknown>>;
+    };
+    const stopwatch = {
+      wmId: 99,
+      wmType: "timer",
+      wmTitle: "",
+      wmWants: "hide",
+      wmZorder: null,
+      wmFlags: [],
+      anchor: { pos: "cc", x: 50, y: 50 },
+      toggleKey: "F6",
+      resetKey: null,
+    };
+    saved.configVersion = 53;
+    saved.widgets.push(stopwatch);
+    const upgraded = (await upgrade(saved)) as unknown as typeof saved;
+    expect(upgraded.widgets.at(-1)).toEqual({
+      ...stopwatch,
+      recordSplits: false,
+      splitBests: {},
+    });
+
+    upgraded.widgets.at(-1)!.recordSplits = true;
+    upgraded.widgets.at(-1)!.splitBests = { g1_2: 5000, g1_3: "x" };
+    const again = (await upgrade(upgraded)) as unknown as typeof saved;
+    expect(again.widgets.at(-1)).toMatchObject({
+      recordSplits: true,
+      splitBests: { g1_2: 5000 },
+    });
   });
 
   it("v44 gains the currency rates widget once and keeps one the user already has", async () => {

@@ -139,7 +139,7 @@ All unbound by default. Each hotkey copies the item under the cursor, like the p
 Open these with **edit** in the widget's menu.
 
 - **Stash search**: the widget title, and a list of entries. Each entry has a search text or regex (the field turns red above 250 characters), a friendly name and a hotkey. Drag entries to reorder them. An entry with a name and no search text is a heading that starts a new column. In the widget itself, the **Keys** switch turns that widget's hotkeys on or off; it appears only when an entry has a hotkey. See [Stash search](/features/stash-search).
-- **Stopwatch**: **Start and Pause** and **Reset** hotkeys, unbound by default. See [Widgets](/features/widgets).
+- **Stopwatch**: **Start and Pause** and **Reset** hotkeys, unbound by default. **Record splits from the game log**, off by default, shows the time of each new zone; it needs **Allow reading of Client.txt file** in **General**. **Clear best times** removes the times the splits are compared with. See [Widgets](/features/widgets#splits-from-the-game-log).
 - **Item search**: **Perform an OCR for a Skill Gem**, unbound by default. Each press captures the game window and looks for Heist skill gem names, a Path of Exile 1 feature. The key works only while **Experimental screen OCR fallback** is on in **General**; while it is off, the app does not register the key, and this settings window shows a note saying so.
 - **Library** (needs **Item Data Collection**): **Log item to csv** hotkey, **Output Folder** (empty means `csv-data` in the config folder), and which modifiers to keep: explicit, implicit, enchant and augment.
 

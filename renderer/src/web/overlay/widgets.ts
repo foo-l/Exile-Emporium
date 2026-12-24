@@ -1,3 +1,5 @@
+import type { BestTimes } from "../stopwatch/splits";
+
 export interface Widget {
   wmId: number;
   wmType: string;
@@ -70,6 +72,8 @@ export interface StopwatchWidget extends Widget {
   anchor: Anchor;
   toggleKey: string | null;
   resetKey: string | null;
+  recordSplits: boolean;
+  splitBests: BestTimes;
 }
 
 export interface DelveGridWidget extends Widget {

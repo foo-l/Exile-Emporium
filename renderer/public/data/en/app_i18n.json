@@ -383,7 +383,11 @@
     "name": "Stopwatch",
     "paused": "paused",
     "toggle_key": "Start and Pause",
-    "reset_key": "Reset"
+    "reset_key": "Reset",
+    "record_splits": "Record splits from the game log",
+    "needs_log": "Needs \"Allow reading of Client.txt file\" in Settings > General",
+    "clear_bests": "Clear best times",
+    "act": "Act {0}"
   },
   "notepad": {
     "name": "Notepad",

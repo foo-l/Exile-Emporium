@@ -112,6 +112,10 @@ The copy failed. Keep the item tooltip on screen and press the price-check hotke
 
 The app could not get an image of the game window. Check that the operating system allows the app to capture the screen (on macOS: **Screen Recording**), and that **PoE window title** in **General** is empty or matches the game window.
 
+> The text reader could not start. Restart the app, and reinstall it if this happens again.
+
+The part of the app that reads text from an image did not start, for example because an OCR file is missing or damaged. Screen capture permission and the window title are not the cause. The app tries again on a press made at least 30 seconds later. The log has the error.
+
 > No item text was recognized. Keep the tooltip visible and try again.
 
 The image had no readable text. Keep the tooltip fully visible and not covered, then press the hotkey again within 15 seconds.
@@ -120,7 +124,7 @@ The image had no readable text. Keep the tooltip fully visible and not covered, 
 
 The text was read, but no known item name was found in it. Correct the text in the box as described, then press **Continue to price check**.
 
-The Item search widget's Heist gem key shows its own two messages: "Could not capture or recognize text. Check capture permissions and OCR data." and "No text was recognized. Keep the tooltip visible and try again." The causes are the same.
+The Item search widget's Heist gem key shows its own three messages: "Could not capture or recognize text. Check capture permissions and OCR data.", "The text reader could not start. Restart the app, and reinstall it if this happens again." and "No text was recognized. Keep the tooltip visible and try again." The causes are the same.
 
 ## Error while checking for updates
 
@@ -199,6 +203,7 @@ These problems show no message in the app. Look for the line in **Debug**.
 | `Found 2 log files, please enter one into settings:` or `No log file found` | Only with **Allow reading of Client.txt file** on and **PoE log file** empty. The app looks for `Client.txt` in the usual places (two on Windows and Linux, one on macOS) and found two, or none. | Set **PoE log file** in **General**. |
 | `The game runs through GeForce NOW, which keeps Client.txt on the remote computer. The XP tracker and the client log get no data.` | **Allow reading of Client.txt file** is on and the app found a GeForce NOW window. The game writes its log on the remote computer, not on yours. | Nothing to fix: the client log does not work through GeForce NOW. The XP tracker works with an area level you type in its **Area** field. Turn the setting off to stop the line. If the game runs on this computer, the line is wrong: another open window counts as GeForce NOW (see [Known false matches](/guide/geforce-now#known-false-matches)), and the log is still read. |
 | `Multiple game windows were found; using the Path of Exile 2 default.` | More than one game window is open. | Set **PoE window title** in **General**, then restart the app. |
+| `GeForce NOW is open without a game; Exile Emporium attaches when the game starts.` | A window title names GeForce NOW, but none names the game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
 | `No supported game window is open yet; Exile Emporium attaches when one opens.` | No window title matched a game. The app checks again every 5 seconds. | Start the game. If it is running, set **PoE window title** and restart the app. |
 | `No supported game window was detected; using the Path of Exile 2 default.` | No window title matched a game, and the app does not check again, for example on Linux Wayland. | Start the game before the app, or set **PoE window title** and restart the app. |
 | `Detected a Path of Exile 1 window.` | The app targets the Path of Exile 1 window, but it still reads items and prices as Path of Exile 2. The overlay shows a notice once per start: "This is a Path of Exile 1 window". | Use the app with Path of Exile 2, and Awakened PoE Trade with Path of Exile 1. |

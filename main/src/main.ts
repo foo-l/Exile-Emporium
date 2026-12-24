@@ -27,6 +27,7 @@ import {
   markedRelaunchArgs,
   plainRelaunchArgs,
 } from "./platform/restartMark";
+import { stopInputHook, stopInputHookOnQuit } from "./platform/stopInputHook";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -135,11 +136,9 @@ let permissionOutcome: string | undefined;
             "warn [GameWindow] Detected a Path of Exile 1 window. This fork still uses Path of Exile 2 parsing and pricing data; detection only selects the window.",
           );
         } else {
-          const game =
-            target.gameVersion === "poe2"
-              ? "Path of Exile 2"
-              : "GeForce NOW window";
-          logger.write(`info [GameWindow] Auto-detected ${game}${provider}`);
+          logger.write(
+            `info [GameWindow] Auto-detected Path of Exile 2${provider}`,
+          );
         }
       } else if (target.resolution === "ambiguous") {
         logger.write(
@@ -149,7 +148,9 @@ let permissionOutcome: string | undefined;
         logger.write(
           poeWindow.isTracking
             ? "warn [GameWindow] No supported game window was detected; using the Path of Exile 2 default."
-            : "info [GameWindow] No supported game window is open yet; Exile Emporium attaches when one opens.",
+            : target.cloudProvider
+              ? "info [GameWindow] GeForce NOW is open without a game; Exile Emporium attaches when the game starts."
+              : "info [GameWindow] No supported game window is open yet; Exile Emporium attaches when one opens.",
         );
       } else if (target.resolution === "permission-required") {
         logger.write(
@@ -210,6 +211,7 @@ let permissionOutcome: string | undefined;
         await applied;
       },
     );
+    stopInputHookOnQuit(app, uIOhook, logger);
     uIOhook.start();
     console.log("uIOhook started");
     const port = await startServer(appUpdater, logger);
@@ -224,5 +226,11 @@ let permissionOutcome: string | undefined;
     "Exile Emporium could not start",
     error instanceof Error ? (error.stack ?? error.message) : String(error),
   );
+  // the start can fail after the hook has started; app.exit emits no will-quit
+  stopInputHook(uIOhook, {
+    write: (line) => {
+      console.error(line);
+    },
+  });
   app.exit(1);
 });

@@ -44,6 +44,15 @@ The app pastes these with Command + V. Nobody has run them on a Mac (M-23), so r
 - With the game in full screen, note whether the Dock icon and the menu-bar icon of Exile Emporium are still there. A click on the Dock icon does nothing today: it has no handler.
 - In an Image Strip widget, open the file picker for a picture. Note whether the overlay stays open while the picker is open, and confirm the chosen picture is added.
 
+## GeForce NOW sessions
+
+The report and its cause are in [`macos-problems.md`](macos-problems.md), "The overlay after a GeForce NOW session".
+
+- In `main/`, run `npm run check:overlay-retitle` from a terminal that has the Accessibility permission, and confirm it ends with `PASSED`. It opens stand-in windows and takes the focus for about 17 seconds. Run it after every change or update of `electron-overlay-window`.
+- With the packaged app, play through the GeForce NOW app, end the session and leave GeForce NOW open. Put a Safari video in full screen and confirm no overlay appears over it.
+- Start a second session without restarting Exile Emporium, and confirm the overlay and the price-check hotkey work.
+- With Screen Recording allowed, start Exile Emporium while GeForce NOW is open without a game. Confirm the log says `GeForce NOW is open without a game`, then start the game and confirm the overlay attaches.
+
 ## Other apps while the tool runs
 
 Two reports for the upstream apps describe lag in other apps while the tool runs; one ties it to `uiohook-napi` after 1.5.2 (M-26). Record the `uiohook-napi` version of the tested build (`main/package.json`).

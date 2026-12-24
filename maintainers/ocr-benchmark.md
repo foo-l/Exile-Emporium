@@ -11,6 +11,7 @@ How the screen read is measured, what the measurements say, and what was tried a
 - Since #281 there are two more sets, each in two halves. The `dev` half was used to find what is lost; the `test` half was only scored, so its numbers say more about the next item.
   - `real2/`: 36 more screenshots from public reports (18 and 18) in English, Japanese, Traditional Chinese, Russian and French, with typed answers.
   - `synth/`: 400 drawn game windows (200 and 200, 20 per language in each half) in the ten app languages, 720p to 4K, with backgrounds, chat and lists around the tooltip. Their answers come from the game data. The font is not the game's, so they show what breaks by size, place and language, not how well the game's own text is read.
+- Since 2026-12-24 there is the owner's set, `owner`: the 100 newest screenshots of the owner's own OCR log, whole windows of the English game streamed through GeForce NOW, 80 at 1920x1080 and 20 at 1368x770. They are in `owner-log-2026-12-24/` with the lines typed from each image (`truth.ndjson`); `tools/set.py` there writes `synth/owner.json` from them. They are the owner's play and stay out of the repository like the rest. Several items are in it two or three times, and the rarity of an item is the one the app gives the typed lines.
 
 ## The scores
 
@@ -20,10 +21,10 @@ How the screen read is measured, what the measurements say, and what was tried a
 Both scores of any set, and the CPU time of each read, come from one script, run from the root of the checkout to measure:
 
 ```sh
-sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test
+sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test, owner
 ```
 
-It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
+It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `reparse-stored.sh` scores the lines of a stored result with the parser of the checkout, `cmp.py` compares two stored results and names the images that got worse, `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
 
 The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` reads the images with the code of the checkout and writes the lines that both scores use. Run it once before a change and once after it, with two labels.
 
@@ -34,6 +35,27 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | after #269 | 137 of 181 | 123 | 1 of 6 | 25 of 37 | 68 of 175 (39 %) | 1 | 11 | 618 ms |
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
+
+### The contrast of the read (#296)
+
+2026-12-24, `read` in `CONTRAST` (`tooltip.ts`) from 70/150 to 50/160. Both sides use the parser of `master` at `e435315d`, so the numbers before differ from those after #281 below. For the drawn sets, before is the stored read of #281 (same vision code) parsed again.
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 88 | 93 of 100 | 271 | 376 of 414 | 35 | 6 | 41 | 81 | 518 ms | 542 ms |
+| of them 1920x1080, 80 | 75 | 74 of 80 | 238 | 299 of 321 | 23 | 3 | 39 | 68 | 526 ms | 542 ms |
+| of them 1368x770, 20 | 13 | 19 of 20 | 33 | 77 of 93 | 12 | 3 | 2 | 13 | 490 ms | 554 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 426 ms | 421 ms |
+| `real2-dev`, 18 real | 11 | 9 of 12 | 33 | 28 of 42 | 2 | 2 | 6 | 7 | 446 ms | 426 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 36 | 40 of 41 | 0 | 1 | 7 | 7 | 422 ms | 418 ms |
+| `synth` dev, 200 drawn | 159 | 163 of 189 | 395 | 401 of 494 | 13 | 8 | 130 | 129 | 482 ms | 504 ms |
+| `synth` test, 200 drawn | 148 | 152 of 189 | 364 | 370 of 472 | 5 | 9 | 129 | 131 | 554 ms | 533 ms |
+
+- 70/150 cut the thin strokes of `%`, `:` and digits in the blue modifier text of a streamed picture. It had been chosen on the 37 images of `gold`, which hardly change between the two.
+- `real2-dev` lost the names of two items: a small Chinese one with five modifiers, and an English one with one. The wrong modifier of `gold` is a granted skill that is not in its typed answer.
+- With the parser of #295 as well (both changes, read again on 2026-12-24): `owner` 93 of 100 items, 382 of 414 item modifiers, 5 wrong, 82 perfect items, median 520 ms; at 1920x1080 299 of 321 with 3 wrong, at 1368x770 83 of 93 with 2 wrong. `gold` stays at 175 of 175 with the same 1 wrong. Before both changes `owner` had 271 of 414 with 35 wrong and 41 perfect items.
+- Tried on `owner` and `gold`: 60/155 (330 of 414 with 16 wrong; 175 of 175) and 50/150 (359 of 414 with 7 wrong; 172 of 175). On a few screenshots of `owner`, 0/255 and enlarging the 1368x770 captures first were worse.
 
 ### More sets, and every language (#281)
 
@@ -50,7 +72,7 @@ Before is `master` at `5c95b054` (#277), after is #281. Not the same numbers of 
 
 In `real2-test` the lines with the right values fell from 89 to 82 of 94. Most of it is one screenshot cut off at its left edge, which a whole game window cannot be; the rest is single characters in small Chinese and Japanese text.
 
-The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as 419), mostly in Japanese and Chinese. The real captures have none.
+The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as 419), mostly in Japanese and Chinese. The real captures of these sets have none; three lines of the owner's log do (below).
 
 `synth` test by language, after #281 (19 items at most in most languages):
 
@@ -62,6 +84,22 @@ The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as
 Before #281 the Japanese and Chinese sets had no item right, the Korean one had one, and Thai had 3 of 48 modifiers.
 
 The parser alone, on every fourth modifier with random misreadings (`parser-compare/noise.local.test.ts`): with two wrong letters and a mark, English goes from 232 to 1,133 of 1,145 right, Korean from 159 to 893, Japanese from 131 to 1,078 of 1,125. With spaces between the characters Japanese goes from 26 to 1,125, Korean from 125 to 1,068, Thai from 44 to 1,136. Without its accents French goes from 793 to 1,159. 0 to 3 of each about 1,100 become another modifier, most of them another spelling of the same one.
+
+### The owner's log (#295)
+
+`owner-log-2026-12-24/` holds the app's own log of 148 reads in English on the owner's Mac, with the text of 100 of them typed from the screenshots. Only the parser is measured, on the logged lines. "Invented" are modifiers the item does not have; the two left are "On Corruption, Item gains two Enchantments". For the other 25 of the 403 modifiers no item was found.
+
+| Date | Code | Right | Lost | Other value | Invented |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | before | 270 of 403 | 75 | 33 | 10 |
+| 2026-12-24 | after (`ocr-text.ts`) | 319 of 403 | 33 | 26 | 2 |
+
+- A property without its colon ("PHYSICAL DAMAGE. 135-317") lost its value as a mark and became "No Physical Damage", which ended the properties and then the tooltip. Eight of the invented modifiers were this one.
+- In Korean, Japanese and Thai "Armour 26" is the text of a modifier as well as a property without its colon, so an exact modifier text and a value with a plus sign are never read as a property.
+- The word "to" is often read as "10". It is corrected only when the percent sign of the modifier was read too: "+379 10 LIGHTNING RESISTANCE" stays unknown instead of becoming 379%.
+- Never leaving out a number beside a misread modifier lost 11 modifiers of the drawn sets, where a number of the background stands after the line. A number after the modifier is still left out when the modifier has another.
+
+The lines kept from #281, parsed again: `gold` 175 of 175, `real2-dev` 33 of 42, `real2-test` 36 of 41 and `synth` dev 395 of 494 are the same before and after; `synth` test goes from 364 to 366 of 472 and from 5 wrong to 2.
 
 ### Until #271
 
@@ -100,7 +138,7 @@ The second row was also compared by eye on ten captures in Russian, Korean and T
 - **Compare letters only.** Accents, marks and spaces are what a small read loses first. No two texts of the game data differ in those alone, so the parser compares without them.
 - **Letters weigh differently.** One Korean syllable or Chinese character says as much as two or three Latin letters. Splitting a syllable into its parts counted one misreading as three, and the same limit for all scripts could turn "more" into "less".
 
-Tried and rejected in #281: more unread lines in a row before the modifiers end (text below the tooltip became modifiers); a required distance to the second best text (the noise test shows nothing for it to catch); cutting a `9` off any value whose `%` is missing (it breaks real values such as 120, and the misreading was seen only in drawn images).
+Tried and rejected in #281: more unread lines in a row before the modifiers end (text below the tooltip became modifiers); a required distance to the second best text (the noise test shows nothing for it to catch); cutting a `9` off any value whose `%` is missing (it breaks real values such as 120, and nothing in the line tells "+379" for 37% from a real 379. Real captures have the misreading too: reads 66, 145 and 147 of the owner's log. It stays rejected).
 
 Left: Japanese, Chinese and Korean title lines and small text. Real captures of them decide whether the game's font has the same problem.
 

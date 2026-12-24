@@ -45,6 +45,7 @@ vi.mock("electron", () => ({
 }));
 
 import { OcrWorker } from "../src/vision/link-main";
+import { OcrStartError } from "../src/vision/OcrStartError";
 
 const CAPTURE = {
   width: 1,
@@ -110,7 +111,9 @@ describe("OcrWorker", () => {
     state.api.init.mockRejectedValueOnce(new Error("no assets"));
     const ocr = new OcrWorker();
 
-    await expect(ocr.recognizeText(CAPTURE, "en")).rejects.toThrow("no assets");
+    await expect(ocr.recognizeText(CAPTURE, "en")).rejects.toThrow(
+      OcrStartError,
+    );
     expect(state.terminated).toBe(1);
 
     now.mockReturnValue(1_000_000 + 29_000);

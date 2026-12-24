@@ -1,6 +1,8 @@
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import { app } from "electron";
+import { uIOhook } from "uiohook-napi";
+import { stopInputHook } from "../platform/stopInputHook";
 import fs from "fs/promises";
 import path from "path";
 import { setTimeout as sleep } from "timers/promises";
@@ -133,6 +135,8 @@ export class ConfigStore {
     } catch {
       // The app exits next; a leftover part file is replaced by the next save.
       await fs.rm(part, { force: true }).catch(() => undefined);
+      // app.exit emits no will-quit
+      stopInputHook(uIOhook, this.logger);
       app.exit(1);
     }
   }

@@ -22,6 +22,8 @@ const userData = vi.hoisted(() => ({ path: "" }));
 vi.mock("electron", () => ({
   app: { getPath: () => userData.path, getVersion: () => "9.9.9" },
 }));
+// ConfigStore imports it; the native hook must not load here
+vi.mock("uiohook-napi", () => ({ uIOhook: { stop: vi.fn() } }));
 
 const EVIL = "http://evil.example";
 let mod: typeof import("../src/server");

@@ -27,6 +27,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The stash searches "Map rolling" and "Dump sorting" are much longer and use the words game version 1.0 shows: 41 searches for waystones in the columns Rewards, Player hazards, Monster damage and Monster defences, and 32 for items. Each has a plain name, and its search text shows on hover. A widget that still has the list it came with gets the new one; a list you changed is kept (#285)
 - A stash search entry with a name and no search text is a heading that starts a new column (#285)
 - Upstream's game data of 2026-12-16 (#282)
+- Upstream's updated modifier data in ten languages (#288)
 - Tower shields, crest shields and targes are searched each in their own category, and crossbow searches leave out the Trarthan Cannon (#282)
 - The screen read takes less work: about 0.4 s instead of 0.7 s of processor time on real captures, because only the area of the item is read (#281)
 - The interface is translated whole in the nine languages other than English; about 1,000 texts were shown in English before. No native speaker has checked them: corrections are welcome as an issue (#274)
@@ -37,6 +38,12 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- When the OCR text reader cannot start, the message says so; before, it said that the capture failed (#298)
+- The listings of an item that grants a skill show the largest socket count of its socketed skill gems, not the smallest (#297)
+- The screen read keeps the thin strokes of `%`, `:` and digits in a streamed picture, which it often lost or misread. On 100 screenshots of the game through GeForce NOW, modifiers with the right value went from 271 to 376 of 414 and wrong ones from 35 to 6 (#296)
+- The screen read keeps more modifiers of an item: a property whose colon was misread ("Physical Damage. 135-317") no longer hides the modifiers below it or becomes "No Physical Damage", the word "to" read as "10" and more misread percent signs are corrected, a granted skill keeps its level, and a number with a digit read as "$" is left out instead of searched with a wrong value (#295)
+- macOS: after a GeForce NOW session ends while the GeForce NOW app stays open, the overlay no longer appears over other windows, such as a browser in full screen, and it comes back in the next session without a restart of the app. An open GeForce NOW app without a game is no longer taken for the game (#294)
+- Quitting or restarting the app no longer crashes it when the mouse moves or a key is pressed at that moment; macOS could show "quit unexpectedly" (#293)
 - `Edit` on the XP tracker opens the Leveling settings instead of the Hotkeys page. Currency rates and Saved searches, which have nothing to set, no longer show `Edit` (#286)
 - A stopwatch has a `Hide` button like the other widgets; it keeps counting while hidden (#286)
 - The menu buttons of Item search, Settings, Currency rates and Saved searches are named without a number (#286)

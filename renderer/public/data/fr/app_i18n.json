@@ -49,6 +49,7 @@
     "ocr_reading": "Lecture de l'objet à l'écran…",
     "ocr_capture-failed": "Impossible de capturer ou de reconnaître la fenêtre du jeu. Vérifiez l'autorisation de capture d'écran et le titre de fenêtre configuré.",
     "ocr_no-text": "Aucun texte d'objet n'a été reconnu. Gardez l'infobulle visible et réessayez.",
+    "ocr_reader-failed": "La reconnaissance de texte n'a pas pu démarrer. Redémarrez l'application, et réinstallez-la si cela se reproduit.",
     "ocr_item_not_found": "Aucun objet connu n'a été trouvé dans le texte reconnu. Mettez son nom et, pour les objets rares et uniques, son type de base sous les titres.",
     "ocr_text": "Texte reconnu",
     "ocr_searched": "Lu à l'écran avec l'OCR expérimental. Le résultat peut être faux.",
@@ -394,6 +395,7 @@
   "item_search": {
     "ocr_capture_failed": "Impossible de capturer ou de reconnaître le texte. Vérifiez les autorisations de capture et les données OCR.",
     "ocr_no_text": "Aucun texte n'a été reconnu. Gardez l'infobulle visible et réessayez.",
+    "ocr_reader_failed": "La reconnaissance de texte n'a pas pu démarrer. Redémarrez l'application, et réinstallez-la si cela se reproduit.",
     "name": "Recherche d'objet",
     "input": "Recherche par nom…",
     "reset": "Réinitialiser les objets",

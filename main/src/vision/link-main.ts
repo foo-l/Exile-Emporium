@@ -6,6 +6,7 @@ import type { WorkerAPI } from "./link-worker";
 import type { ImageData } from "./utils";
 import { app } from "electron";
 import path from "path";
+import { OcrStartError } from "./OcrStartError";
 
 interface RunningWorker {
   api: Comlink.Remote<WorkerAPI>;
@@ -54,8 +55,9 @@ export class OcrWorker {
     const api = Comlink.wrap<WorkerAPI>(nodeEndpoint(worker));
     try {
       await Promise.race([api.init(this.binDir), stopped]);
-    } catch (error) {
+    } catch (reason) {
       void worker.terminate();
+      const error = new OcrStartError(reason);
       this.startFailure = { error, at: Date.now() };
       throw error;
     }

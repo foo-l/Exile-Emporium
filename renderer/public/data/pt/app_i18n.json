@@ -49,6 +49,7 @@
     "ocr_reading": "Lendo o item na tela…",
     "ocr_capture-failed": "Não foi possível capturar ou reconhecer a janela do jogo. Verifique a permissão de captura de tela e o título de janela configurado.",
     "ocr_no-text": "Nenhum texto do item foi reconhecido. Mantenha o tooltip visível e tente de novo.",
+    "ocr_reader-failed": "Não foi possível iniciar o leitor de texto. Reinicie o aplicativo e reinstale-o se isso acontecer de novo.",
     "ocr_item_not_found": "Nenhum item conhecido foi encontrado no texto reconhecido. Coloque o nome e, para itens raros e únicos, o tipo base abaixo dos títulos.",
     "ocr_text": "Texto reconhecido",
     "ocr_searched": "Lido da tela com OCR experimental. Pode estar errado.",
@@ -395,6 +396,7 @@
   "item_search": {
     "ocr_capture_failed": "Não foi possível capturar ou reconhecer o texto. Verifique as permissões de captura e os dados de OCR.",
     "ocr_no_text": "Nenhum texto foi reconhecido. Mantenha a descrição do item visível e tente de novo.",
+    "ocr_reader_failed": "Não foi possível iniciar o leitor de texto. Reinicie o aplicativo e reinstale-o se isso acontecer de novo.",
     "name": "Busca de itens",
     "input": "Buscar por nome…",
     "reset": "Reiniciar itens",

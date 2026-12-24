@@ -17,6 +17,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 | Coverage   | `npm run test:coverage`                                                                                                |
 | OCR models | `npm run verify:ocr-models`, after `npm run build`                                                                     |
 | Package    | `npm run package`, after `npm run build` in main and in renderer                                                       |
+| Retitle    | `npm run check:overlay-retitle`: a manual check on a Mac, takes the focus for about 17 seconds                         |
 
 - `tsc` checks `src`, `specs` and `vitest.config.mts`, so test code must type-check (`strict`). ESLint checks only `src`. Prettier skips `build/`.
 - The pre-commit hooks run `fix`, `format` and `check-types` here; the first two rewrite files.
@@ -27,7 +28,8 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - The version in `package.json` and `package-lock.json` must match three files outside `main/`; `scripts/check-versions.py` checks it (root `AGENTS.md`).
 - `uiohook-napi` and `electron-overlay-window` are `external` in `build/script.mjs`, load from `node_modules` at run time, and must stay in `dependencies`. esbuild bundles every other package except `electron`.
 - electron-builder copies `dependencies`, with everything they depend on, into `app.asar`. Build, test and lint tools go in `devDependencies`.
-- `postinstall` applies `build/app-builder-lib+26.18.0.patch` (patch-package), which adds `--ozone-platform=x11` to the AppImage `AppRun`. The patch names the app-builder-lib version: look at it when electron-builder is updated.
+- `postinstall` applies the patches in `build/` (patch-package). `app-builder-lib+26.18.0.patch` adds `--ozone-platform=x11` to the AppImage `AppRun`. Each patch names the version of its package: look at it when electron-builder or `electron-overlay-window` is updated.
+- `electron-overlay-window+5.0.1.patch` changes only the macOS code (`src/lib/mac.mm`): the library keeps the title it was started with, lets a window go when its title changes, and takes a window that gets the title. The package ships compiled binaries, so `postinstall` then runs `build/overlay-window-mac.mjs`, which on macOS compiles the package for arm64 and x64 with `node-gyp` over its two macOS prebuilds. That needs the Xcode command line tools and, the first time, network access for the Node headers. After a change to the patch, or an update of the package, run `npm run check:overlay-retitle` on a Mac: no automated test covers it.
 
 ## Build (`build/script.mjs`)
 
@@ -112,7 +114,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - Title matching and GeForce NOW detection are pure functions in `ipc/HostEnvironment.ts`; change them there.
 - `desktopCapturer.getSources` is called only through `listOtherWindows`, which drops the app's own windows by the native id in `BrowserWindow#getMediaSourceId()`, never by title.
 - Window enumeration for detection must not prompt. On macOS, check `systemPreferences.getMediaAccessStatus("screen") === "granted"` first. On Wayland every enumeration opens the portal picker: enumerate only when OCR is enabled, and never poll. `captureScreenshot` does not check, so call it only from OCR actions.
-- `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` detects again every 5 seconds instead of attaching to a guessed title. On Wayland, and when detection cannot run, it attaches to the default title. On macOS without Screen Recording, a running GeForce NOW client (`pgrep -x GeForceNOW`, no prompt) selects the title "Path of Exile 2 on GeForce NOW" instead; when that client starts after the app and the overlay never attached, `GameWindow` emits `restart-needed` and `main.ts` relaunches the app.
+- `OverlayController.attachByTitle` takes one exact title per process. When detection finds no game window (`fallback`), `GameWindow` detects again every 5 seconds instead of attaching to a guessed title. The GeForce NOW client's own window ("GeForce NOW") is never the target: the client gives its window the game's title only while a session runs, so an open client alone is `fallback` with `cloudProvider` set. On Wayland, and when detection cannot run, it attaches to the default title. On macOS without Screen Recording, a running GeForce NOW client (`pgrep -x GeForceNOW`, no prompt) selects the title "Path of Exile 2 on GeForce NOW" instead; when that client starts after the app and the overlay never attached, `GameWindow` emits `restart-needed` and `main.ts` relaunches the app.
 
 ## Tests
 

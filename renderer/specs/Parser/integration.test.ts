@@ -6,6 +6,7 @@ import { parseClipboard } from "@/parser";
 import {
   BloodMagicHelmet,
   CharmQuality,
+  Mageblood,
   NormalItem,
   RareItem,
   SpectreIncSpirit,
@@ -161,5 +162,27 @@ Item Level: 80
 `);
 
     expect(item._unsafeUnwrap().quality).toBe(20);
+  });
+});
+
+describe("Parse Mageblood Properties", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("parses Mageblood unique affixes", () => {
+    const item = parseClipboard(Mageblood.rawText);
+
+    expect(item.isOk()).toBe(true);
+
+    const parsedItem = item._unsafeUnwrap();
+
+    const legacy = parsedItem.newMods.filter((v) =>
+      v.stats.some((s) => s.stat.ref === "Legacy of #"),
+    );
+
+    expect(legacy).toHaveLength(4);
+    expect(legacy.every((v) => v.stats.some((s) => s.roll))).toBe(true);
   });
 });

@@ -49,6 +49,7 @@
     "ocr_reading": "Leyendo el objeto de la pantalla…",
     "ocr_capture-failed": "No se pudo capturar ni reconocer la ventana del juego. Revisa el permiso de captura de pantalla y el título de ventana configurado.",
     "ocr_no-text": "No se reconoció ningún texto del objeto. Mantén visible el tooltip e inténtalo de nuevo.",
+    "ocr_reader-failed": "No se pudo iniciar el lector de texto. Reinicia la aplicación y, si vuelve a ocurrir, reinstálala.",
     "ocr_item_not_found": "No se encontró ningún objeto conocido en el texto reconocido. Escribe su nombre y, en los objetos raros y únicos, su tipo base debajo de los títulos.",
     "ocr_text": "Texto reconocido",
     "ocr_searched": "Leído de la pantalla con OCR experimental. Puede ser incorrecto.",
@@ -387,6 +388,7 @@
   "item_search": {
     "ocr_capture_failed": "No se pudo capturar ni reconocer el texto. Revisa los permisos de captura y los datos de OCR.",
     "ocr_no_text": "No se reconoció ningún texto. Mantén visible la descripción del objeto e inténtalo de nuevo.",
+    "ocr_reader_failed": "No se pudo iniciar el lector de texto. Reinicia la aplicación y, si vuelve a ocurrir, reinstálala.",
     "name": "Búsqueda de objetos",
     "input": "Buscar por nombre…",
     "reset": "Reiniciar objetos",

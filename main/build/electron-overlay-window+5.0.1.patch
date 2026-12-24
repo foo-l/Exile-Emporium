@@ -1,0 +1,75 @@
+diff --git a/node_modules/electron-overlay-window/src/lib/mac.mm b/node_modules/electron-overlay-window/src/lib/mac.mm
+index 9329dfe..26108ac 100644
+--- a/node_modules/electron-overlay-window/src/lib/mac.mm
++++ b/node_modules/electron-overlay-window/src/lib/mac.mm
+@@ -93,10 +93,10 @@ static std::array<CFStringRef, 4> windowNotificationTypes = {
+
+ // Applicaton notifications: these are attached to the foreground (not
+ // necessarily the target) app
+-static std::array<CFStringRef, 5> appFocusNotificationTypes = {
++static std::array<CFStringRef, 6> appFocusNotificationTypes = {
+     kAXFocusedWindowChangedNotification, kAXApplicationDeactivatedNotification,
+     kAXApplicationHiddenNotification, kAXMainWindowChangedNotification,
+-    kAXWindowMiniaturizedNotification};
++    kAXWindowMiniaturizedNotification, kAXTitleChangedNotification};
+
+ bool requestAccessibility(bool showDialog) {
+   NSDictionary *opts =
+@@ -264,6 +264,13 @@ static void hookProcFrontmostApplication(AXObserverRef observer,
+   // NSLog(@"hookProcFrontmostApplication: processing for type %@",
+   //       notificationType);
+
++  // Any title in the app can change, a browser tab's too. Only a window that
++  // gets the target's title matters here.
++  if (CFEqual(cfNotificationType, kAXTitleChangedNotification) &&
++      ![getTitleForWindow(element) isEqualToString:@(targetInfo.title)]) {
++    return;
++  }
++
+   handleFocusMaybeChanged();
+ }
+
+@@ -297,10 +304,13 @@ static void hookProcTargetWindow(AXObserverRef observer, AXUIElementRef element,
+   // Handle title change
+   if ([notificationType
+           isEqualToString:(__bridge NSString *)kAXTitleChangedNotification]) {
+-    NSString *title = getTitleForWindow(element);
+-    if (title) {
+-      targetInfo.title = [title UTF8String];
+-    }
++    // Runs after this callback returns, since it can remove the observer that
++    // is calling it.
++    CFRunLoopRef runLoop = CFRunLoopGetCurrent();
++    CFRunLoopPerformBlock(runLoop, kCFRunLoopCommonModes, ^{
++      handleFocusMaybeChanged();
++    });
++    CFRunLoopWakeUp(runLoop);
+   }
+ }
+
+@@ -452,6 +462,25 @@ static void checkAndHandleWindow(pid_t pid, AXUIElementRef frontmostWindow) {
+   CGWindowID overlayWindowID =
+       overlayInfo.window ? (CGWindowID)[overlayInfo.window windowNumber] : 0;
+
++  // Let the target go when it no longer has the wanted title. Only the
++  // frontmost window is asked: a hung game in the background would block here.
++  if (targetWindowID != 0 && targetWindowID == frontmostWindowID) {
++    NSString *targetTitle = getTitleForWindow(targetInfo.element);
++    if (targetTitle && ![targetTitle isEqualToString:@(targetInfo.title)]) {
++      if (targetInfo.isFocused) {
++        targetInfo.isFocused = false;
++        struct ow_event e = {.type = OW_BLUR};
++        ow_emit_event(&e);
++      }
++      targetInfo.pid = -1;
++      targetInfo.isDestroyed = false;
++      clearWindowInfo(targetInfo, windowNotificationTypes);
++      targetWindowID = 0;
++      struct ow_event e = {.type = OW_DETACH};
++      ow_emit_event(&e);
++    }
++  }
++
+   // Emit blur/detach/focus if the frontmost window has changed
+   // We count the target as focused even if the overlay is focused, since
+   // we don't want to hide the overlay when the user is using it

@@ -5,6 +5,7 @@ import {
   ItemRarity,
   parseClipboard,
 } from "@/parser";
+import { readItemLines } from "@/parser/ocr-text";
 import { setupTests } from "@specs/vitest.setup";
 import { describe, expect, it } from "vitest";
 
@@ -118,6 +119,26 @@ describe("a read in another language", () => {
 
     expect(parseClipboard(text)._unsafeUnwrap().requires?.level).toBe(60);
   });
+
+  // "Armour" is a property and, without a colon, the text of a modifier
+  it.each([
+    ["ko", "방어도", "방 어 도 +26"],
+    ["ja", "アーマー", "アー マー +26"],
+    ["th", "ค่าเกราะ", "ค่าเกราะ +26"],
+  ])(
+    "%s: keeps a modifier that is spelled like a property",
+    async (lang, name, line) => {
+      setupTests({ language: lang as "ko" });
+      await init(lang);
+
+      const { body } = readItemLines(`${name}: 110\n${line}`, ItemRarity.Rare);
+
+      expect(body.at(-1)).toMatchObject({
+        section: "modifiers",
+        recognized: true,
+      });
+    },
+  );
 
   it("finds the base type inside the name of a magic item without spaces", async () => {
     setupTests({ language: "ja" });

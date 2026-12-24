@@ -65,6 +65,7 @@
     "ocr_reading": "Reading the item from the screen…",
     "ocr_capture-failed": "Could not capture or recognize the game window. Check screen capture permission and the configured window title.",
     "ocr_no-text": "No item text was recognized. Keep the tooltip visible and try again.",
+    "ocr_reader-failed": "The text reader could not start. Restart the app, and reinstall it if this happens again.",
     "ocr_item_not_found": "No known item was found in the recognized text. Put its name and, for rare and unique items, its base type under the headings.",
     "ocr_text": "Recognized text",
     "ocr_searched": "Read from the screen with experimental OCR. It may be wrong.",
@@ -401,6 +402,7 @@
   "item_search": {
     "ocr_capture_failed": "Could not capture or recognize text. Check capture permissions and OCR data.",
     "ocr_no_text": "No text was recognized. Keep the tooltip visible and try again.",
+    "ocr_reader_failed": "The text reader could not start. Restart the app, and reinstall it if this happens again.",
     "name": "Item search",
     "input": "Search by name…",
     "reset": "Reset items",

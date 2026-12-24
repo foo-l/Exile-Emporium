@@ -60,6 +60,7 @@ vi.mock("uiohook-napi", () => ({
 
 import { CLIPBOARD_READ_DELAY } from "@ipc/ClipboardReadDelay";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
+import { OcrStartError } from "../src/vision/OcrStartError";
 
 const C = 46;
 const ITEM = "Item Class: Ring\nRarity: Rare";
@@ -433,6 +434,22 @@ describe("Shortcuts item hotkey", () => {
     expect(h.readItemText).toHaveBeenCalledTimes(1);
   });
 
+  it("a screen read whose text reader cannot start sends reader-failed", async () => {
+    const h = await setup({ ocrOn: true });
+    h.ocr.recognizeText.mockRejectedValueOnce(
+      new OcrStartError(new Error("no tesseract")),
+    );
+    await h.press();
+    await h.press();
+
+    expect(h.itemTexts().at(-1)).toEqual({
+      ...BASE,
+      clipboard: "",
+      ocrDraft: true,
+      ocrError: "reader-failed",
+    });
+  });
+
   it("sends a copied item and keeps reading the clipboard", async () => {
     const h = await setup({ ocrOn: true });
     h.readItemText.mockResolvedValue("Rarity: Rare");
@@ -602,19 +619,21 @@ describe("Shortcuts item hotkey", () => {
     });
   });
 
-  it("a heist-gems press whose OCR fails to start logs why and sends capture-failed", async () => {
+  it("a heist-gems press whose OCR fails to start logs why and sends reader-failed", async () => {
     const h = await setup({ ocrOn: true, actions: [heistGems] });
-    h.ocr.findHeistGems.mockRejectedValueOnce(new Error("no tesseract"));
+    h.ocr.findHeistGems.mockRejectedValueOnce(
+      new OcrStartError(new Error("no tesseract")),
+    );
 
     await h.press("F7");
 
     expect(h.write).toHaveBeenCalledWith(
-      "warn [Shortcuts] Heist gem screen read failed: Error: no tesseract",
+      "warn [Shortcuts] Heist gem screen read failed: OcrStartError: OCR worker failed to start: Error: no tesseract",
     );
     expect(h.sendEventTo).toHaveBeenCalledWith(
       "last-active",
       expect.objectContaining({
-        payload: expect.objectContaining({ error: "capture-failed" }),
+        payload: expect.objectContaining({ error: "reader-failed" }),
       }),
     );
   });

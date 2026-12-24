@@ -36,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- When the OCR text reader cannot start, the message says so; before, it said that the capture failed (#298)
 - The listings of an item that grants a skill show the largest socket count of its socketed skill gems, not the smallest (#297)
 - The screen read keeps the thin strokes of `%`, `:` and digits in a streamed picture, which it often lost or misread. On 100 screenshots of the game through GeForce NOW, modifiers with the right value went from 271 to 376 of 414 and wrong ones from 35 to 6 (#296)
 - The screen read keeps more modifiers of an item: a property whose colon was misread ("Physical Damage. 135-317") no longer hides the modifiers below it or becomes "No Physical Damage", the word "to" read as "10" and more misread percent signs are corrected, a granted skill keeps its level, and a number with a digit read as "$" is left out instead of searched with a wrong value (#295)

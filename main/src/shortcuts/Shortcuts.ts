@@ -9,7 +9,8 @@ import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
-import type { ItemCopyMode, ShortcutAction } from "@ipc/types";
+import { OcrStartError } from "../vision/OcrStartError";
+import type { ItemCopyMode, OcrErrorKind, ShortcutAction } from "@ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameConfig } from "../host-files/GameConfig";
@@ -177,7 +178,7 @@ export class Shortcuts {
           pressTime,
           ocrTime: Date.now() - pressTime,
           paragraphs: [],
-          error: "capture-failed",
+          error: screenReadErrorKind(error),
         },
       });
     }
@@ -521,7 +522,12 @@ export class Shortcuts {
       this.logger.write(
         `warn [Shortcuts] Experimental screen OCR fallback failed: ${String(error)}`,
       );
-      this.sendOcrFailure(target, position, focusOverlay, "capture-failed");
+      this.sendOcrFailure(
+        target,
+        position,
+        focusOverlay,
+        screenReadErrorKind(error),
+      );
       return false;
     }
   }
@@ -542,7 +548,7 @@ export class Shortcuts {
     target: string,
     position: { x: number; y: number },
     focusOverlay: boolean,
-    ocrError: "capture-failed" | "no-text",
+    ocrError: OcrErrorKind,
   ) {
     this.server.sendEventTo("last-active", {
       name: "MAIN->CLIENT::item-text",
@@ -579,6 +585,10 @@ export class Shortcuts {
   private unregister() {
     globalShortcut.unregisterAll();
   }
+}
+
+function screenReadErrorKind(error: unknown): OcrErrorKind {
+  return error instanceof OcrStartError ? "reader-failed" : "capture-failed";
 }
 
 function isStashArea(

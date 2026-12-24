@@ -303,11 +303,7 @@ const ocrError = shallowRef("");
 
 Host.onEvent("MAIN->CLIENT::ocr-text", (e) => {
   if (e.target !== "heist-gems") return;
-  ocrError.value = e.error
-    ? t(
-        `:${e.error === "capture-failed" ? "ocr_capture_failed" : "ocr_no_text"}`,
-      )
-    : "";
+  ocrError.value = e.error ? t(`:ocr_${e.error.replace("-", "_")}`) : "";
   if (e.error) return;
 
   for (const para of e.paragraphs) {

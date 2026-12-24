@@ -2,6 +2,9 @@ import type { StashSearchWidget } from "./widget.js";
 
 type Entry = StashSearchWidget["entries"][number];
 
+/** The longest text the game's search box accepts, as docs/features/stash-search.md says. */
+export const STASH_SEARCH_LIMIT = 250;
+
 /** A heading, then the searches under it as [name, text for the game's search]. */
 type Column = [heading: string, ...searches: Array<[string, string]>];
 

@@ -396,6 +396,7 @@ test("a stash search edited in its settings shows the new entries and is saved",
     .getByPlaceholder("search text or regex")
     .last()
     .fill('"A made-up modifier"');
+  await expect(page.getByText("20 / 250", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(widget.getByText("Waystones")).toBeVisible();

@@ -233,6 +233,9 @@ Below the stat filters:
 - **Collapse** hides the stat filters.
 - **Hidden** (or **Explicit**) appears when some filters are hidden and shows how many, for example **Hidden (2)**. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
 - **Mods** shows which modifiers of the item add to each filter.
+- **Copy stash search text** copies a text for the search box of the game's stash, made from the ticked modifiers. Paste it there to highlight the items that have all of them, whatever their values. Hover the button to see the text.
+
+The text holds the words of each modifier in the language of the item, without the numbers. The game's search takes at most 250 characters, so modifiers are dropped from the end of the list when the text would be longer. Sums (pseudo filters) and properties such as Total DPS are never in it, because they are not modifier lines of an item. **Left out** next to the button counts the ticked filters that are not in the text.
 
 ## Online Filters
 

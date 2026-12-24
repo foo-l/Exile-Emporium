@@ -57,6 +57,10 @@ test("an advanced copy shows the tier range and the affix of each stat", async (
   await expect(
     page.getByTitle("Suffix Modifier", { exact: true }).first(),
   ).toHaveText("S");
+  // 57 in 41–60, the only row with a range
+  await expect(page.getByTitle("Roll within its tier")).toHaveCount(1);
+  await expect(page.getByTitle("Roll within its tier: 84%")).toBeVisible();
+  await expect(page.getByText("Open: 0 prefixes, 2 suffixes")).toBeVisible();
 });
 
 test("a plain copy shows no tier detail", async ({ page, host }) => {
@@ -71,6 +75,8 @@ test("a plain copy shows no tier detail", async ({ page, host }) => {
   await expect(page.getByTitle("Suffix Modifier", { exact: true })).toHaveCount(
     0,
   );
+  await expect(page.getByTitle("Roll within its tier")).toHaveCount(0);
+  await expect(page.getByText("Open:")).toHaveCount(0);
 });
 
 test("the rarity chips pick which rarity the search asks for", async ({

@@ -187,6 +187,10 @@ A tag under each stat filter names the kind of modifier it comes from, such as e
 
 With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
 
+A thin line along the bottom of a row that has such a range shows how good the roll is within its tier: empty at the tier's worst roll, full at its best. Hover it for the percentage. Where a lower number is better, the lowest number fills the line. Rows with two values, such as "Adds 5 to 82 Lightning Damage", and uniques have no line.
+
+Below the stat filters of a rare item, a line such as "Open: 1 prefix, 2 suffixes" says how many modifiers the item can still get. It needs advanced descriptions, and shows for weapons, armour, jewellery, belts, quivers, jewels, relics and tablets that are not corrupted, mirrored or sanctified.
+
 ### Pseudos
 
 A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The modifiers of the item keep their own filters, and the pseudo filters come after them as one more choice. A pseudo filter starts unticked, because its number is a sum and not a line of the item: tick the ones you want to search for. A sum of a single modifier that would show the same number is left out.

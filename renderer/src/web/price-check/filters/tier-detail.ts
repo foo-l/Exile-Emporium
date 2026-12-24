@@ -1,4 +1,6 @@
-import { ItemCategory, type ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, type ParsedItem } from "@/parser";
+import { StatBetter } from "@/assets/data";
+import { betterOf } from "./common";
 import { FilterTag, type StatFilter } from "./interfaces";
 
 // What the copied text says about the modifier behind a row. Only an
@@ -46,6 +48,25 @@ export function tierBounds(
     .map((value) => Number(value.toPrecision(15)));
   if (low === high) return;
   return { tier, low, high };
+}
+
+// Where the item's roll sits in that range: 0 at the worst roll, 100 at the
+// best. A stat without a better side, and any row of a unique, has none.
+export function tierPosition(
+  filter: StatFilter,
+  item: ParsedItem,
+): number | undefined {
+  if (item.rarity === ItemRarity.Unique) return;
+  const bounds = tierBounds(filter, item);
+  if (!bounds) return;
+  const [{ stat, contributes }] = filter.sources;
+  const better = betterOf(stat.stat);
+  if (better === StatBetter.NotComparable) return;
+  // `better` is on the stat's own scale, which a "reduced" line flips
+  const sign = stat.translation.negate ? -1 : 1;
+  const { low, high } = bounds;
+  const fromLow = (contributes!.value * sign - low) / (high - low);
+  return Math.round((better * sign > 0 ? fromLow : 1 - fromLow) * 100);
 }
 
 // The same range as the text the row shows.

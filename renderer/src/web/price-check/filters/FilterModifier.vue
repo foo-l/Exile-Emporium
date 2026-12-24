@@ -175,6 +175,14 @@
     <div class="flex flex-col">
       <modifier-anointment :filter="filter" v-if="filter.oils" />
     </div>
+    <div
+      v-if="position != null"
+      :class="$style['position']"
+      role="img"
+      :title="t('filters.tier_position', [position])"
+    >
+      <div :style="{ width: `${position}%` }"></div>
+    </div>
   </div>
 </template>
 
@@ -198,7 +206,7 @@ import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
-import { affixOf } from "./tier-detail";
+import { affixOf, tierPosition } from "./tier-detail";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
 
@@ -395,6 +403,7 @@ export default defineComponent({
       showInputs,
       fontSize: computed(() => AppConfig().fontSize),
       isDisabled: computed(() => props.filter.disabled),
+      position: computed(() => tierPosition(props.filter, props.item)),
       affix: computed(() => affixOf(props.filter)),
       affixTitle: computed(() =>
         affixOf(props.filter) === "prefix"
@@ -465,6 +474,16 @@ export default defineComponent({
   @apply border-b border-gray-700;
   display: flex;
   position: relative;
+}
+
+/* under the text, so it costs no contrast; taller than its bar for the hover */
+.position {
+  @apply absolute inset-x-0 bottom-0 flex h-2 items-end;
+
+  > div {
+    @apply bg-gray-500;
+    height: 2px;
+  }
 }
 
 .rollInput {

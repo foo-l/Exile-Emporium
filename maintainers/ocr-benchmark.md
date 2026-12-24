@@ -54,6 +54,7 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 
 - 70/150 cut the thin strokes of `%`, `:` and digits in the blue modifier text of a streamed picture. It had been chosen on the 37 images of `gold`, which hardly change between the two.
 - `real2-dev` lost the names of two items: a small Chinese one with five modifiers, and an English one with one. The wrong modifier of `gold` is a granted skill that is not in its typed answer.
+- With the parser of #295 as well (both changes, read again on 2026-12-24): `owner` 93 of 100 items, 382 of 414 item modifiers, 5 wrong, 82 perfect items, median 520 ms; at 1920x1080 299 of 321 with 3 wrong, at 1368x770 83 of 93 with 2 wrong. `gold` stays at 175 of 175 with the same 1 wrong. Before both changes `owner` had 271 of 414 with 35 wrong and 41 perfect items.
 - Tried on `owner` and `gold`: 60/155 (330 of 414 with 16 wrong; 175 of 175) and 50/150 (359 of 414 with 7 wrong; 172 of 175). On a few screenshots of `owner`, 0/255 and enlarging the 1368x770 captures first were worse.
 
 ### More sets, and every language (#281)

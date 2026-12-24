@@ -171,6 +171,22 @@ From [`archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.
 - Upstream issue 229: mouse buttons as hotkeys. Needs a new hotkey model.
 - Upstream issue 367: `@last` anywhere in a chat command.
 
+From the work log of the pass on all code (issue 278, closed on 2026-12-24; the pass itself is #272 to #276):
+
+- `dataParser`: `#% increased Strength Requirement` and its siblings say that higher is better in `stats.ndjson`. The renderer corrects only the flat requirement modifiers (`betterOf` in `renderer/src/web/price-check/filters/common.ts`).
+- A few interface keys are used nowhere, some older tips quote English button names, and the tray menu is English only.
+- A missing or damaged OCR language file still shows as a failed capture: it loads after the worker has started (#298 covers only the start).
+- Not tested: a capture on Windows and Linux with raw pixels (#272).
+
+From the work log of the buying experience (issue 279, closed on 2026-12-24; built in #275, #277, #284 to #286):
+
+- Maximum price with "any currency": the app sends the number without a currency. That the trade site then compares in Exalted Orbs was not checked on the live site.
+- Listings are not compared by DPS and defences: the listing's numbers and the item's can be based on different quality.
+- The comparison adds up several lines of one modifier; hybrid modifiers were tested with made-up listings only.
+- A saved search by name keeps the name of the language it was saved in and fails after a change of language.
+- Seen in the game on 2026-12-17 and not changed: a modifier with a range shows as "Adds 8 to 8 Physical Damage"; the "Insta…" label of the listing type is cut off; the "No item text was copied" panel covers the game's tooltip.
+- Left as it is after the audit of #286: `Edit` on a Map check opens the Item info page first; the Delve grid's Hide button never shows in the overlay window; a deleted default stash search cannot be brought back.
+
 From the feature review (`history.md`):
 
 - Two sample items in `renderer/specs/Parser/items.ts` use names the current game data no longer has (a tablet base and a waystone modifier), so they parse as unknown.

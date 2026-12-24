@@ -38,6 +38,9 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- Runes and other augments added in the price check's item editor are recognized in every game language. Before, most were unknown with a game client that is not English (reported with the Russian client), and in English 23 combinations got no search filter or the wrong one (#301)
+- Thai game client: an item with a fractured or desecrated modifier, copied with the modifier names, is read; before, it gave "Invalid regex for mod info line" (#301)
+- A trap no longer shows its own skill, such as "Grants Skill: Shrapnel Trap", as not recognized; a trap skill the search knows keeps its filter (#301)
 - When the OCR text reader cannot start, the message says so; before, it said that the capture failed (#298)
 - The listings of an item that grants a skill show the largest socket count of its socketed skill gems, not the smallest (#297)
 - The screen read keeps the thin strokes of `%`, `:` and digits in a streamed picture, which it often lost or misread. On 100 screenshots of the game through GeForce NOW, modifiers with the right value went from 271 to 376 of 414 and wrong ones from 35 to 6 (#296)

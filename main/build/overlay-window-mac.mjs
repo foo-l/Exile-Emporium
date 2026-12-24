@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -10,9 +11,12 @@ const PACKAGE_DIR = path.resolve(import.meta.dirname, '../node_modules/electron-
 const BUILD_DIR = path.join(PACKAGE_DIR, 'build')
 // node-gyp's name of each architecture, and lipo's
 const ARCHS = { arm64: 'arm64', x64: 'x86_64' }
+// Kept between installs, one folder for each Node version
+const HEADERS_DIR = path.resolve(import.meta.dirname, `../node_modules/.cache/node-headers-${process.version}`)
 
 if (process.platform === 'darwin') {
   requireCommandLineTools()
+  await fetchNodeHeaders()
   try {
     for (const [arch, lipoArch] of Object.entries(ARCHS)) buildFor(arch, lipoArch)
   } finally {
@@ -29,9 +33,37 @@ function requireCommandLineTools () {
   }
 }
 
+// node-gyp downloads Node's headers itself, but cannot unpack them with the
+// tar that package.json's `overrides` pins ("extract needs input or file"). So
+// they are fetched here, checked against Node's own list of hashes and
+// unpacked with the system's tar.
+async function fetchNodeHeaders () {
+  if (fs.existsSync(path.join(HEADERS_DIR, 'include/node/common.gypi'))) return
+  const url = process.release.headersUrl
+  const name = path.basename(url)
+  const archive = Buffer.from(await download(url).then((res) => res.arrayBuffer()))
+  const hashes = await download(new URL('SHASUMS256.txt', url)).then((res) => res.text())
+  const hash = createHash('sha256').update(archive).digest('hex')
+  if (!hashes.split('\n').includes(`${hash}  ${name}`)) {
+    throw new Error(`${url} does not have the hash that SHASUMS256.txt lists for it`)
+  }
+  fs.rmSync(HEADERS_DIR, { recursive: true, force: true })
+  fs.mkdirSync(HEADERS_DIR, { recursive: true })
+  const file = path.join(HEADERS_DIR, name)
+  fs.writeFileSync(file, archive)
+  execFileSync('tar', ['-xzf', file, '-C', HEADERS_DIR, '--strip-components=1'])
+  fs.rmSync(file)
+}
+
+async function download (url) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${url} answered ${res.status}; electron-overlay-window needs Node's headers to be compiled`)
+  return res
+}
+
 function buildFor (arch, lipoArch) {
   const nodeGyp = createRequire(import.meta.url).resolve('node-gyp/bin/node-gyp.js')
-  execFileSync(process.execPath, [nodeGyp, 'rebuild', `--arch=${arch}`], { cwd: PACKAGE_DIR, stdio: 'inherit' })
+  execFileSync(process.execPath, [nodeGyp, 'rebuild', `--arch=${arch}`, `--nodedir=${HEADERS_DIR}`], { cwd: PACKAGE_DIR, stdio: 'inherit' })
 
   const built = path.join(BUILD_DIR, 'Release/overlay_window.node')
   const archs = execFileSync('lipo', ['-archs', built], { encoding: 'utf8' }).trim()

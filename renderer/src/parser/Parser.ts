@@ -1918,8 +1918,13 @@ export function parseStatsFromMod(
     }
   }
 
+  // a trap's own skill is not in the stat data; one that is (Conduit) stays
+  const unknown =
+    item.category === ItemCategory.Trap
+      ? stat.value.filter((line) => !line.startsWith(_$.GRANTS_SKILL))
+      : stat.value;
   item.unknownModifiers.push(
-    ...stat.value.map((line) => ({
+    ...unknown.map((line) => ({
       text: line,
       type: modifier.info.type,
     })),

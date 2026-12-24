@@ -157,6 +157,10 @@
     <div class="mb-4 italic text-gray-500">
       {{ t(":hide_overlay_on_blur_hint") }}
     </div>
+    <ui-checkbox class="mb-1" v-model="consoleStream">{{
+      t(":console_stream")
+    }}</ui-checkbox>
+    <div class="mb-4 italic text-gray-500">{{ t(":console_stream_hint") }}</div>
     <div class="mb-4">
       <div class="mb-1 flex-1">
         {{ t(":window_title") }}
@@ -419,6 +423,7 @@ export default defineComponent({
         "hideOverlayOnBlur",
       ),
       windowTitle: configModelValue(() => props.config, "windowTitle"),
+      consoleStream: configModelValue(() => props.config, "consoleStream"),
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
       readClientLog: configModelValue(() => props.config, "readClientLog"),
       libraryAlpha,

@@ -62,4 +62,16 @@ describe("NextPressScreenRead", () => {
     expect(next.press(10, OCR_OFF)).toBe("clipboard");
     expect(next.press(20, OCR_ON)).toBe("clipboard");
   });
+
+  it("reads the screen on every press of a console stream", () => {
+    const next = new NextPressScreenRead(1000, 5000);
+    expect(next.press(0, OCR_ON, true)).toBe("screen");
+    expect(next.press(10, OCR_ON, true)).toBe("busy");
+    next.screenRead(true, 20);
+    expect(next.press(30, OCR_ON, true)).toBe("screen");
+  });
+
+  it("reads the clipboard on a console stream press with OCR off", () => {
+    expect(new NextPressScreenRead().press(0, OCR_OFF, true)).toBe("clipboard");
+  });
 });

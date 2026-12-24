@@ -14,12 +14,13 @@ The app never reads game memory or network traffic, and it never changes game fi
 
 **The clipboard**, once per press of an item hotkey: the price check, the item window (**Map check** / **Item info**), the **Item info** action keys and the Library's **Log item to csv** key. The app sends the copy keys, waits for **Clipboard read delay**, and reads the clipboard once. Chat commands and stash search put text into the clipboard to paste it, but do not read it. The **Settings as text** box in **General** does not read it either: you paste into the box yourself.
 
-**The screen**, only while **Experimental screen OCR fallback** is on in **General**. It is off by default. Then the app reads the screen in two cases:
+**The screen**, only while **Experimental screen OCR fallback** is on in **General**. It is off by default. Then the app reads the screen in three cases:
 
 - The price-check press after a failed copy, within 15 seconds. That press reads the screen instead of the clipboard.
+- Every price-check press while **The game window is a console stream** is on. That press reads the screen and not the clipboard, and no keys are sent to the window.
 - Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default, and the app does not register it while the OCR fallback is off.
 
-In both cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer. See the [OCR guide](/features/ocr).
+In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer. See the [OCR guide](/features/ocr).
 
 **Window titles** of the open windows, without their contents, to find the game window:
 

@@ -16,7 +16,7 @@ Item parsing and pricing work for Path of Exile 2 only. The app also finds a Pat
 
 1. [Download](/guide/download).
 2. [Quick Start](/guide/quick-start): the default hotkeys and how a price check works.
-3. Setup for your system: [Windows](/guide/windows), [macOS](/guide/macos) or [Linux](/guide/linux). Playing through GeForce NOW: [GeForce NOW](/guide/geforce-now).
+3. Setup for your system: [Windows](/guide/windows), [macOS](/guide/macos) or [Linux](/guide/linux). Playing through GeForce NOW: [GeForce NOW](/guide/geforce-now). Playing on a console with its picture on the computer: [PlayStation 5 and Xbox](/guide/consoles).
 4. Something does not work: [Troubleshooting](/troubleshooting/).
 
 ## What this fork adds or changes

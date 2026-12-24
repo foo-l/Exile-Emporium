@@ -40,6 +40,39 @@ test("screen OCR stays off until it is enabled and saved in settings", async ({
     .toBe(true);
 });
 
+test("the console stream setting reaches the host and changes the OCR hint", async ({
+  page,
+  host,
+}) => {
+  expect(lastPayload(host, "CLIENT->MAIN::update-host-config")).toMatchObject({
+    consoleStream: false,
+  });
+
+  await openGeneralSettings(page);
+  await page
+    .getByRole("checkbox", { name: "The game window is a console stream" })
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect
+    .poll(() => lastPayload(host, "CLIENT->MAIN::update-host-config"))
+    .toMatchObject({ consoleStream: true, screenOcrEnabled: false });
+
+  // what main sends for a press on a console stream while OCR is off
+  host.emit({
+    name: "MAIN->CLIENT::item-text",
+    payload: {
+      target: "price-check",
+      clipboard: "",
+      ocrSuggestion: true,
+      position: { x: 800, y: 450 },
+      focusOverlay: true,
+    },
+  });
+  await expect(
+    page.getByText("A console has no item text to copy."),
+  ).toBeVisible();
+});
+
 test("cancelling settings discards the change", async ({ page, host }) => {
   await openGeneralSettings(page);
   await page.getByRole("checkbox", { name: OCR_TOGGLE }).click();
@@ -428,6 +461,7 @@ test.describe("the settings as text", () => {
     "gameConfig",
     "accountName",
     "windowTitle",
+    "consoleStream",
     "logKeys",
     "screenOcrEnabled",
     "readClientLog",

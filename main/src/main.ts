@@ -190,6 +190,7 @@ let permissionOutcome: string | undefined;
         cfg.screenOcrEnabled,
         cfg.screenOcrLanguage,
         cfg.chatKey,
+        cfg.consoleStream,
       );
       shortcuts.updateDelay(cfg.clipboardReadDelay);
       await gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);

@@ -61,6 +61,7 @@ describe("the item search widget's Heist gem hotkey", () => {
   it("is not sent while screen OCR is off", () => {
     const sent = hostConfig(false, "F7");
     expect(sent.screenOcrEnabled).toBe(false);
+    expect(sent.consoleStream).toBe(false);
     expect(ocrShortcuts(sent)).toEqual([]);
   });
 

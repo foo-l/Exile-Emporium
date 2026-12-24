@@ -34,6 +34,24 @@ test("the item check of a waystone counts its modifiers above the list", async (
   await expect(page.getByText("Modifiers: 3")).toBeVisible();
 });
 
+test("the map check sums up the marks and totals and lists marked lines first", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(WAYSTONE, { target: "item-check" });
+
+  await expect(page.getByText("Warning: 1")).toBeVisible();
+  await expect(page.getByText("Unmarked: 2")).toBeVisible();
+  await expect(page.getByText("Waystone Drop Chance: +75%")).toBeVisible();
+  const first = page.getByTitle("Click to cycle the mark").first();
+  await expect(first).toContainText("maximum Player Resistances");
+
+  // a click changes the counts but leaves the line where it is
+  await first.click();
+  await expect(page.getByText("Good: 1")).toBeVisible();
+  await expect(first).toContainText("maximum Player Resistances");
+});
+
 test("a long modifier of a waystone wraps instead of being cut", async ({
   page,
   host,

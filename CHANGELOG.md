@@ -7,6 +7,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 ### Added
 
 - **The game window is a console stream (PS5, Xbox)** in **Settings > General**, off by default, for a console's picture in a window on the computer (remote play, Xbox Cloud Gaming, a capture card). With it and the screen OCR option on, every press of the price-check hotkey reads the item from that window, and the app sends no keys to it. Not tested with a console; the new guide page "PlayStation 5 and Xbox" says how to set it up and what does not work (#306)
+- The map check starts with a summary: a colour bar and counts of your marks, and the totals of the waystone. Marked modifiers are listed first (#PR)
 
 ### Security
 

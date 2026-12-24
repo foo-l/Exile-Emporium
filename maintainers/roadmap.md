@@ -162,9 +162,8 @@ Written on 2026-12-11 at the owner's request and not started. Each names what wa
 
 Open leads from the archived reviews, each checked against `history.md` and the current code on 2026-12-10. Not ordered. The other Part B items of the assessment (appendix 1, section 8, and the appendix 2 bug table) are unconfirmed source-reading leads; they are not tracked here.
 
-From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md) (B5, B6, B7, B9, B-2, B-3, B-5, B-7, B-10, B-16 and B-21 are fixed, checked against the code on 2026-12-17, #272 and #273):
+From [`archive/technical-assessment-2026-12-10.md`](archive/technical-assessment-2026-12-10.md) (B5, B6, B7, B9, B-2, B-3, B-5, B-7, B-10, B-16, B-21 and B10 are fixed, checked against the code on 2026-12-17, #272 and #273; B10 in #PR):
 
-- **B10** (appendix 2), `renderer/src/web/price-check/trade/pathofexile-trade.ts`: the comment says "sort in descending order", the comparator sorts ascending, so the smallest socket count is picked.
 - **B-15** (appendix 1), `main/src/vision/link-main.ts`: when the OCR worker fails to start, the log has the error but the user is told `capture-failed`.
 
 From [`archive/upstream-audit-2026-12-10.md`](archive/upstream-audit-2026-12-10.md), "Not done, with the reason":

@@ -234,6 +234,22 @@ describe("requestResults", () => {
     ]);
   });
 
+  it("shows the largest socket count of the socketed skill gems", async () => {
+    const granting = listing("a");
+    const socketedItems = [["S"], ["S", "S", "S"], ["S", "S"]].map(
+      (gemSockets) => ({ ...granting.item, gemSockets }),
+    );
+    proxy().mockResolvedValueOnce(
+      jsonResponse({
+        result: [{ ...granting, item: { ...granting.item, socketedItems } }],
+      }),
+    );
+
+    const [result] = await requestResults("q1", ["a"], { accountName: "" });
+
+    expect(result.gemSockets).toBe(3);
+  });
+
   it("spaces fetches one FETCH window apart and lets every one finish", async () => {
     const sentAt: number[] = [];
     proxy().mockImplementation(async () => {

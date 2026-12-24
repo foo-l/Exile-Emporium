@@ -21,11 +21,11 @@ Product rules are in [`AGENTS.md`](../AGENTS.md). Grinding Gear Games' policy bo
 | --- | --- | --- | --- | --- |
 | 1 | Screen read: each line of the review marked "sure" or "check", with the closest known modifiers on a click | 2 | yes | in work |
 | 2 | A Broaden button when a search finds little, which says what it loosened | 3 | yes | planned |
-| 3 | Price summary: range, number of sellers, "few listings" | 1 | yes | built, pull request pending |
-| 4 | Where a roll sits in its tier, and the open prefixes and suffixes | 1 | no | built, pull request pending |
-| 5 | Map check summary: counts of the marks, marked lines first, the waystone's totals | 1 | yes | built, pull request pending |
-| 6 | Stash search text from the ticked stats, and a length counter in the stash search editor | 1 | yes | built, pull request pending |
-| 7 | Copy a price note | 1 | yes | built, pull request pending |
+| 3 | Price summary: range, number of sellers, "few listings" | 1 | yes | built (#308) |
+| 4 | Where a roll sits in its tier, and the open prefixes and suffixes | 1 | no | built (#308) |
+| 5 | Map check summary: counts of the marks, marked lines first, the waystone's totals | 1 | yes | built (#308) |
+| 6 | Stash search text from the ticked stats, and a length counter in the stash search editor | 1 | yes | built (#308) |
+| 7 | Copy a price note | 1 | yes | built (#308) |
 | 8 | Tip: a checked item pastes into Path of Building | 2 | no | in work |
 | 9 | "I wear this": keep a checked item per slot and compare later checks and listings with it | 4 | yes | planned |
 | 10 | Rules for which filters start ticked | 3 | yes | planned |

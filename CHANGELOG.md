@@ -36,6 +36,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- The screen read keeps more modifiers of an item: a property whose colon was misread ("Physical Damage. 135-317") no longer hides the modifiers below it or becomes "No Physical Damage", the word "to" read as "10" and more misread percent signs are corrected, a granted skill keeps its level, and a number with a digit read as "$" is left out instead of searched with a wrong value (#295)
 - macOS: after a GeForce NOW session ends while the GeForce NOW app stays open, the overlay no longer appears over other windows, such as a browser in full screen, and it comes back in the next session without a restart of the app. An open GeForce NOW app without a game is no longer taken for the game (#294)
 - Quitting or restarting the app no longer crashes it when the mouse moves or a key is pressed at that moment; macOS could show "quit unexpectedly" (#293)
 - `Edit` on the XP tracker opens the Leveling settings instead of the Hotkeys page. Currency rates and Saved searches, which have nothing to set, no longer show `Edit` (#286)

@@ -678,6 +678,127 @@ EMERGENCY AID`);
     expect(draft.text).not.toContain("Emergency Aid");
   });
 
+  it("reads a property whose colon was read as another mark, and the modifiers below it", () => {
+    const { item, stats } = read(`VICTORY RAZOR
+STORM DAGGER
+PHYSICAL DAMAGE- 53-159
+DAMAGE
+CRITICAL HIT CHANCE. 15.00%
+ATTACKS PER SECOND 1.70
+REQUIRES LEVEL 77, 9S DEX, 7S INT
+IMPALES INFLICTED WITH THIS WEAPON ARE ELECTRIFIED
+67% INCREASED PHYSICAL DAMAGE
+ADDS 22 TO 35 PHYSICAL DAMAGE
++166 TO ACCURACY RATING`);
+
+    expect(item.weaponPHYSICAL).toBe(106);
+    expect(item.weaponCRIT).toBe(15);
+    expect(item.weaponAS).toBe(1.7);
+    expect(stats).toEqual([
+      ["Impales inflicted with this Weapon are Electrified", undefined],
+      ["#% increased Physical Damage", 67],
+      ["Adds # to # Physical Damage", 28.5],
+      ["# to Accuracy Rating", 166],
+    ]);
+  });
+
+  it("leaves out a stray number after a modifier that has its own value", () => {
+    const { stats } = read(`OBLIVION TURN
+RUBY RING
++20 TO STRENGTH
+FIX 80(71-87)% INCREASED ARMOUR AND EVASION 7`);
+
+    expect(stats).toEqual([
+      ["# to Strength", 20],
+      ["#% increased Armour and Evasion", 80],
+    ]);
+  });
+
+  it("does not take a property with a misread value for a modifier", () => {
+    const { stats } = read(`VICTORY RAZOR
+STORM DAGGER
+PHYSICAL DAMAGE. 13S-317
++166 TO ACCURACY RATING`);
+
+    expect(stats).toEqual([["# to Accuracy Rating", 166]]);
+  });
+
+  it.each([
+    ["+30 10 EVASION RATING", "+30 to Evasion Rating"],
+    ["+248 10 STUN THRESHOLD", "+248 to Stun Threshold"],
+    ["+27% 1O LIGHTNING RESISTANCE", "+27% to Lightning Resistance"],
+    ["+33°6 10 COLD RESISTANCE", "+33% to Cold Resistance"],
+    ["+32 19 DEXTERITY", "+32 to Dexterity"],
+    ["+44 I0 SPIRIT", "+44 to Spirit"],
+    ["ADDS 64 10 107 PHYSICAL DAMAGE", "Adds 64 to 107 Physical Damage"],
+    ["ADDS 10 10 23 PHYSICAL DAMAGE", "Adds 10 to 23 Physical Damage"],
+    // the number 10 stays one
+    ["ADDS 10 TO 23 PHYSICAL DAMAGE", "Adds 10 to 23 Physical Damage"],
+    ["7 TO 10 PHYSICAL THORNS DAMAGE", "7 to 10 Physical Thorns damage"],
+    ["GAIN 10 MANA PFR ENEMY KILLED", "Gain 10 Mana per enemy killed"],
+  ])(
+    'reads the word "to" when it looks like a number: %s',
+    (line, expected) => {
+      const { draft } = read(
+        `OBLIVION TURN\nRUBY RING\n+20 TO STRENGTH\n${line}`,
+      );
+
+      expect(draft.text.split("\n").at(-1)).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["+29°5 TO FIRE RESISTANCE", "+29% to Fire Resistance"],
+    ["-17°) TO FIRE RESISTANCE", "-17% to Fire Resistance"],
+    [
+      "MAP HAS 71°96 INCREASED CHANCE TO CONTAIN A SUMMONING CIRCLE",
+      "Map has 71% increased chance to contain a Summoning Circle",
+    ],
+    ["14°C INCREASED EVASION RATING", "14% increased Evasion Rating"],
+    ["+35°O TO LIGHTNING RESISTANCE", "+35% to Lightning Resistance"],
+    [
+      "MINIONS HAVE 5°%O INCREASED AREA OF EFFECT",
+      "Minions have 5% increased Area of Effect",
+    ],
+  ])(
+    "reads a percent sign that starts with a degree sign: %s",
+    (line, expected) => {
+      const { draft } = read(
+        `OBLIVION TURN\nRUBY RING\n+20 TO STRENGTH\n${line}`,
+      );
+
+      expect(draft.text.split("\n").at(-1)).toBe(expected);
+    },
+  );
+
+  it.each([
+    // a digit of the value was read as a currency sign
+    "+$0°° TO FIRE RESISTANCE",
+    "ADDS 22 10 ¥5 PHYSICAL DAMAGE",
+    // the percent sign was read as a 9: 37%, not 379%
+    "+379 10 LIGHTNING RESISTANCE",
+  ])("does not guess the value of %s", (line) => {
+    const { stats } = read(
+      `VENGEANCE LOCKET\nJADE AMULET\n+23 TO DEXTERITY\n${line}`,
+    );
+
+    expect(stats).toEqual([["# to Dexterity", 23]]);
+  });
+
+  it.each([
+    [
+      "wh GRANTS SKILL: LEVEL 17 IDLE HANDS",
+      "Grants Skill: Level 17 Idle Hands",
+    ],
+    ["BP GRANTS SKILL: PARRY", "Grants Skill: Parry"],
+  ])("keeps the level of the skill in %s", (line, expected) => {
+    const { draft } = read(
+      `IDLE HANDS\nSECTIONED BRACERS\nEVASION RATING: 98\n${line}\n+20 TO INTELLIGENCE`,
+    );
+
+    expect(draft.text.split("\n")).toContain(expected);
+  });
+
   it.each(["EXCEPTIONAL", "SUPERIOR"])(
     "reads a normal item with the word %s before its base type",
     (word) => {

@@ -50,7 +50,7 @@ Before is `master` at `5c95b054` (#277), after is #281. Not the same numbers of 
 
 In `real2-test` the lines with the right values fell from 89 to 82 of 94. Most of it is one screenshot cut off at its left edge, which a whole game window cannot be; the rest is single characters in small Chinese and Japanese text.
 
-The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as 419), mostly in Japanese and Chinese. The real captures have none.
+The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as 419), mostly in Japanese and Chinese. The real captures of these sets have none; three lines of the owner's log do (below).
 
 `synth` test by language, after #281 (19 items at most in most languages):
 
@@ -62,6 +62,22 @@ The wrong modifiers of the drawn sets are nearly all a `%` read as `9` ("41%" as
 Before #281 the Japanese and Chinese sets had no item right, the Korean one had one, and Thai had 3 of 48 modifiers.
 
 The parser alone, on every fourth modifier with random misreadings (`parser-compare/noise.local.test.ts`): with two wrong letters and a mark, English goes from 232 to 1,133 of 1,145 right, Korean from 159 to 893, Japanese from 131 to 1,078 of 1,125. With spaces between the characters Japanese goes from 26 to 1,125, Korean from 125 to 1,068, Thai from 44 to 1,136. Without its accents French goes from 793 to 1,159. 0 to 3 of each about 1,100 become another modifier, most of them another spelling of the same one.
+
+### The owner's log (#295)
+
+`owner-log-2026-12-24/` holds the app's own log of 148 reads in English on the owner's Mac, with the text of 100 of them typed from the screenshots. Only the parser is measured, on the logged lines. "Invented" are modifiers the item does not have; the two left are "On Corruption, Item gains two Enchantments". For the other 25 of the 403 modifiers no item was found.
+
+| Date | Code | Right | Lost | Other value | Invented |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | before | 270 of 403 | 75 | 33 | 10 |
+| 2026-12-24 | after (`ocr-text.ts`) | 319 of 403 | 33 | 26 | 2 |
+
+- A property without its colon ("PHYSICAL DAMAGE. 135-317") lost its value as a mark and became "No Physical Damage", which ended the properties and then the tooltip. Eight of the invented modifiers were this one.
+- In Korean, Japanese and Thai "Armour 26" is the text of a modifier as well as a property without its colon, so an exact modifier text and a value with a plus sign are never read as a property.
+- The word "to" is often read as "10". It is corrected only when the percent sign of the modifier was read too: "+379 10 LIGHTNING RESISTANCE" stays unknown instead of becoming 379%.
+- Never leaving out a number beside a misread modifier lost 11 modifiers of the drawn sets, where a number of the background stands after the line. A number after the modifier is still left out when the modifier has another.
+
+The lines kept from #281, parsed again: `gold` 175 of 175, `real2-dev` 33 of 42, `real2-test` 36 of 41 and `synth` dev 395 of 494 are the same before and after; `synth` test goes from 364 to 366 of 472 and from 5 wrong to 2.
 
 ### Until #271
 
@@ -100,7 +116,7 @@ The second row was also compared by eye on ten captures in Russian, Korean and T
 - **Compare letters only.** Accents, marks and spaces are what a small read loses first. No two texts of the game data differ in those alone, so the parser compares without them.
 - **Letters weigh differently.** One Korean syllable or Chinese character says as much as two or three Latin letters. Splitting a syllable into its parts counted one misreading as three, and the same limit for all scripts could turn "more" into "less".
 
-Tried and rejected in #281: more unread lines in a row before the modifiers end (text below the tooltip became modifiers); a required distance to the second best text (the noise test shows nothing for it to catch); cutting a `9` off any value whose `%` is missing (it breaks real values such as 120, and the misreading was seen only in drawn images).
+Tried and rejected in #281: more unread lines in a row before the modifiers end (text below the tooltip became modifiers); a required distance to the second best text (the noise test shows nothing for it to catch); cutting a `9` off any value whose `%` is missing (it breaks real values such as 120, and nothing in the line tells "+379" for 37% from a real 379. Real captures have the misreading too: reads 66, 145 and 147 of the owner's log. It stays rejected).
 
 Left: Japanese, Chinese and Korean title lines and small text. Real captures of them decide whether the game's font has the same problem.
 

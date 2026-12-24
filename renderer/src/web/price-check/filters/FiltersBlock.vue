@@ -258,6 +258,17 @@
             </div>
           </div>
         </template>
+        <div
+          v-if="open"
+          class="border-b border-gray-700 py-2 leading-none text-gray-500"
+        >
+          {{
+            t("filters.open_affixes", [
+              t("filters.open_prefixes", open.prefixes),
+              t("filters.open_suffixes", open.suffixes),
+            ])
+          }}
+        </div>
         <input type="submit" class="hidden" />
       </form>
       <div class="flex gap-x-4">
@@ -316,6 +327,7 @@ import { getItemEditorType } from "../item-editor/item-editor.js";
 import { ItemEditorType } from "@/parser/meta.js";
 import { CATALYST_TYPES } from "@/assets/data/index.js";
 import { RARITY_CHOICES, chooseRarity } from "./create-item-filters";
+import { openAffixes } from "./open-affixes";
 
 // keys of the app_i18n files, which spell these like the game
 const RARITY_TEXT = { normal: "Normal", magic: "Magic", rare: "Rare" };
@@ -410,6 +422,7 @@ export default defineComponent({
         }
       }),
       showUnknownMods,
+      open: computed(() => openAffixes(props.item)),
       hasStats: computed(
         () =>
           props.stats.length ||

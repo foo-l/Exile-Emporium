@@ -448,7 +448,11 @@ Adds 27 to 36 Fire Damage
     expect(item.category).toBe(ItemCategory.Currency);
 
     const rune = findItemInOcrText("Stash\nLESSER IRON RUNE");
-    expect(rune).toEqual({ text: "Lesser Iron Rune", rarity: undefined });
+    expect(rune).toEqual({
+      text: "Lesser Iron Rune",
+      rarity: undefined,
+      misread: new Map(),
+    });
   });
 
   it("finds nothing when no known item is on screen", () => {

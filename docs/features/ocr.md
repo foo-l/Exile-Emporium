@@ -54,6 +54,13 @@ Items without a name of their own have only `[Base type]`. Lines under `[Not rec
 
 **Fix text** corrects what the app can: the same corrections as after a screen read (see below), each line put under its heading. Use it after typing, or after pasting a text from another tool. **Continue to price check** makes them too, so the button only shows you the result first.
 
+A mark stands beside each line, except headings and blank lines:
+
+- A grey check mark: the line was read exactly as the game data has it, apart from capitals, accents, spaces and punctuation. A number can still be misread as another number, such as 17 as 11. The app has no table of the values a modifier can roll, so it cannot see that.
+- An orange question mark: the app corrected the line, or it matches no text of the game data. Compare it with the item. The name of a rare item and the item class under the base type always have this mark, because they are not in the game data; neither changes the search.
+
+Below the name and the base type, the question mark is a button. A click lists up to five known modifiers closest to that line, with the numbers of the line. A click on one puts it in the place of the line; choose the modifier the line already shows to confirm it. Nothing is searched and the screen is not read again until you press **Continue to price check**. A line you replace under `[Not recognized]` is searched too; **Fix text** moves it to the modifiers.
+
 Up to 0.17.0-beta.3 every screen read stopped at the review first, and that window closed as soon as the pointer moved, unless you held the hold key of the price check (Ctrl by default). In 0.17.0-beta.4 the window of a read item still closed that way, and a rare item waited for a Search button that could not be reached.
 
 The game draws tooltips in small capitals, so the text comes back in capitals, often with marks of the background beside a line. The app compares names, properties and modifiers without regard to case, leaves such marks out, and shows the lines as the game would copy them.

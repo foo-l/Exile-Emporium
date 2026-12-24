@@ -1,6 +1,12 @@
-import { init } from "@/assets/data";
+import {
+  GROUPED_AUGMENTS,
+  init,
+  ITEM_BY_REF,
+  tradeDataLoaded,
+} from "@/assets/data";
 import { ItemCategory, ItemRarity, ParsedItem, parseClipboard } from "@/parser";
 import { ParsedModifier } from "@/parser/advanced-mod-desc";
+import { ARMOUR, WEAPON } from "@/parser/meta";
 import {
   ModifierType,
   StatCalculated,
@@ -8,11 +14,12 @@ import {
 } from "@/parser/modifiers";
 import { EditorItem } from "@/parser/ParsedItem";
 import { __testExports, applySavedAugments } from "@/parser/Parser";
-import { getSavedAugments } from "@/parser/augment-builder";
+import { buildEditorItems, getSavedAugments } from "@/parser/augment-builder";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { AugmentSaveType } from "@/web/price-check/item-editor/item-editor";
 import {
+  getCategoryGroups,
   reapplySavedAugments,
   useAugment,
 } from "@/web/price-check/item-editor/augment";
@@ -709,5 +716,139 @@ describe("applySavedAugments", () => {
     expect(() => useAugment(emptyBow(), null, 2)).toThrow(
       "Augment index out of bounds",
     );
+  });
+});
+
+describe("useAugment in each game language", () => {
+  const helmets = {
+    en: `Item Class: Helmets
+Rarity: Rare
+Agony Crown
+Ancestral Tiara
+--------
+Energy Shield: 266 (augmented)
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Pulsing" (Tier: 3) — Energy Shield }
++42(42-47) to maximum Energy Shield
+{ Prefix Modifier "Dauntless" (Tier: 3) — Energy Shield }
+76(68-79)% increased Energy Shield`,
+    ru: `Класс предмета: Шлемы
+Редкость: Редкий
+Агоническая корона
+Фамильная тиара
+--------
+Энергетический щит: 266 (augmented)
+--------
+Уровень предмета: 81
+--------
+{ Префикс "Пульсирующая" (Уровень: 3) — Энергетический щит }
++42(42-47) к максимуму энергетического щита
+{ Префикс "Неустрашимая" (Уровень: 3) — Энергетический щит }
+76(68-79)% увеличение энергетического щита`,
+  };
+
+  const addedStats = (item: ParsedItem) =>
+    item.statsByType
+      .filter((s) => s.type === ModifierType.AddedAugment)
+      .map((s) => ({
+        ids: s.stat.trade.ids[ModifierType.Augment],
+        value: statSourcesTotal(s.sources)?.value,
+      }));
+
+  const emptySocketItem = (category: ItemCategory): ParsedItem => ({
+    ...createTestItem(),
+    category,
+    rarity: ItemRarity.Rare,
+    augmentSockets: {
+      empty: 1,
+      current: 1,
+      available: 1,
+      normal: 1,
+      augments: [null],
+    },
+  });
+
+  it.each(["en", "ru"] as const)(
+    "adds the energy shield of a rune to a helmet (%s)",
+    async (lang) => {
+      setupTests();
+      await init(lang);
+      await tradeDataLoaded;
+      const item = parseClipboard(helmets[lang])._unsafeUnwrap();
+      const [rune] = buildEditorItems(
+        ITEM_BY_REF("ITEM", "Greater Iron Rune")!,
+        item.category!,
+      );
+
+      useAugment(item, rune, 0);
+
+      expect(item.unknownModifiers).toEqual([]);
+      expect(addedStats(item)).toEqual([
+        { ids: ["rune.stat_3523867985"], value: 18 },
+      ]);
+      // 266 / 1.76 * (1.76 + 0.18)
+      expect(item.armourES).toBeCloseTo(293.2, 1);
+    },
+  );
+
+  it("uses the trade id of the weapon's own accuracy, not the global one", async () => {
+    setupTests();
+    await init("en");
+    await tradeDataLoaded;
+    const item = emptySocketItem(ItemCategory.Bow);
+    const [rune] = buildEditorItems(
+      ITEM_BY_REF("ITEM", "Greater Vision Rune")!,
+      ItemCategory.Bow,
+    );
+
+    useAugment(item, rune, 0);
+
+    expect(addedStats(item)).toEqual([
+      { ids: ["rune.stat_691932474"], value: 120 },
+    ]);
+  });
+
+  // Augments whose text is not recognized because of gaps in the game data.
+  // The numbers may only go down.
+  it.each([
+    ["en", 4],
+    ["ru", 4],
+    ["de", 4],
+    ["es", 4],
+    ["fr", 5],
+    ["pt", 12],
+    ["ja", 12],
+    ["ko", 12],
+    ["cmn-Hant", 7],
+    ["th", 10],
+  ])("recognizes the augments of the editor (%s)", async (lang, knownGaps) => {
+    setupTests();
+    await init(lang);
+    await tradeDataLoaded;
+
+    let total = 0;
+    const unknown = [...ARMOUR, ...WEAPON].flatMap((category) => {
+      const groups = getCategoryGroups(GROUPED_AUGMENTS, category);
+      const augments = [
+        ...Object.values(groups.Rune),
+        ...Object.values(groups.SoulCore),
+        groups.Idol,
+        groups.Legacy,
+        groups.Other,
+      ].flat();
+      total += augments.length;
+      return augments.flatMap((augment) => {
+        const item = emptySocketItem(category);
+        useAugment(item, augment, 0);
+        return item.unknownModifiers.map(
+          ({ text }) => `${category}, ${augment.refName}: ${text}`,
+        );
+      });
+    });
+
+    expect(total).toBeGreaterThan(1000);
+    expect(unknown.length, unknown.join("\n")).toBeLessThanOrEqual(knownGaps);
   });
 });

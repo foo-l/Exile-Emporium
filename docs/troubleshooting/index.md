@@ -112,6 +112,10 @@ The copy failed. Keep the item tooltip on screen and press the price-check hotke
 
 The app could not get an image of the game window. Check that the operating system allows the app to capture the screen (on macOS: **Screen Recording**), and that **PoE window title** in **General** is empty or matches the game window.
 
+> The text reader could not start. Restart the app, and reinstall it if this happens again.
+
+The part of the app that reads text from an image did not start, for example because an OCR file is missing or damaged. Screen capture permission and the window title are not the cause. The app tries again on a press made at least 30 seconds later. The log has the error.
+
 > No item text was recognized. Keep the tooltip visible and try again.
 
 The image had no readable text. Keep the tooltip fully visible and not covered, then press the hotkey again within 15 seconds.
@@ -120,7 +124,7 @@ The image had no readable text. Keep the tooltip fully visible and not covered, 
 
 The text was read, but no known item name was found in it. Correct the text in the box as described, then press **Continue to price check**.
 
-The Item search widget's Heist gem key shows its own two messages: "Could not capture or recognize text. Check capture permissions and OCR data." and "No text was recognized. Keep the tooltip visible and try again." The causes are the same.
+The Item search widget's Heist gem key shows its own three messages: "Could not capture or recognize text. Check capture permissions and OCR data.", "The text reader could not start. Restart the app, and reinstall it if this happens again." and "No text was recognized. Keep the tooltip visible and try again." The causes are the same.
 
 ## Error while checking for updates
 

@@ -18,7 +18,10 @@ function hint(host: FakeHost, platform: "windows" | "macos" | "linux") {
   });
 }
 
-function failure(host: FakeHost, ocrError: "capture-failed" | "no-text") {
+function failure(
+  host: FakeHost,
+  ocrError: "capture-failed" | "reader-failed" | "no-text",
+) {
   host.emit({
     name: "MAIN->CLIENT::item-text",
     payload: {
@@ -126,6 +129,7 @@ test("press again is a quiet box and reading shows a spinner", async ({
 
 for (const [error, text] of [
   ["capture-failed", "Could not capture or recognize the game window"],
+  ["reader-failed", "The text reader could not start"],
   ["no-text", "No item text was recognized"],
 ] as const) {
   test(`OCR error ${error} is shown in the error box without a review hint`, async ({

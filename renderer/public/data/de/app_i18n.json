@@ -49,6 +49,7 @@
     "ocr_reading": "Gegenstand wird vom Bildschirm gelesen…",
     "ocr_capture-failed": "Das Spielfenster konnte nicht aufgenommen oder erkannt werden. Prüfe die Berechtigung für die Bildschirmaufnahme und den eingestellten Fenstertitel.",
     "ocr_no-text": "Es wurde kein Gegenstandstext erkannt. Lass den Tooltip sichtbar und versuche es erneut.",
+    "ocr_reader-failed": "Die Texterkennung konnte nicht gestartet werden. Starte die App neu und installiere sie neu, falls es wieder passiert.",
     "ocr_item_not_found": "Im erkannten Text wurde kein bekannter Gegenstand gefunden. Schreibe den Namen und bei seltenen und einzigartigen Gegenständen den Basistyp unter die Überschriften.",
     "ocr_text": "Erkannter Text",
     "ocr_searched": "Mit experimenteller OCR vom Bildschirm gelesen. Das Ergebnis kann falsch sein.",
@@ -389,6 +390,7 @@
   "item_search": {
     "ocr_capture_failed": "Text konnte nicht erfasst oder erkannt werden. Prüfe die Aufnahmeberechtigungen und die OCR-Daten.",
     "ocr_no_text": "Es wurde kein Text erkannt. Lass den Tooltip sichtbar und versuche es erneut.",
+    "ocr_reader_failed": "Die Texterkennung konnte nicht gestartet werden. Starte die App neu und installiere sie neu, falls es wieder passiert.",
     "name": "Gegenstandssuche",
     "input": "Nach Namen suchen…",
     "reset": "Gegenstände zurücksetzen",

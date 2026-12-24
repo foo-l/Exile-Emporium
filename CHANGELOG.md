@@ -4,6 +4,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.6] - 2026-12-24
+
 ### Added
 
 - The buttons of the item check (wiki, poedb, filter, Craft of Exile) stand under a price check too; **Settings > Price check > Show Item Check links** hides them (#282)
@@ -314,7 +316,8 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.5...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.6...master
+[0.17.0-beta.6]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.6
 [0.17.0-beta.5]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.5
 [0.17.0-beta.4]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.4
 [0.17.0-beta.3]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.3

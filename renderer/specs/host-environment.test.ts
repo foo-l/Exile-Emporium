@@ -68,14 +68,17 @@ describe("host environment detection", () => {
     );
   });
 
-  it("detects a GFN host window when the game title is not exposed", () => {
-    expect(resolveGameWindowTarget("", ["GeForce NOW"])).toMatchObject({
-      title: "GeForce NOW",
-      gameVersion: "unknown",
-      cloudProvider: "geforce-now",
-      resolution: "detected",
-    });
-  });
+  it.each([[["GeForce NOW"]], [["GeForce NOW", "GeForce NOW - Settings"]]])(
+    "waits for the game when only GeForce NOW launcher windows are open: %j",
+    (titles) => {
+      expect(resolveGameWindowTarget("", titles)).toEqual({
+        title: "Path of Exile 2",
+        gameVersion: "unknown",
+        cloudProvider: "geforce-now",
+        resolution: "fallback",
+      });
+    },
+  );
 
   it("keeps the game window as target and detects GFN from the source list", () => {
     expect(

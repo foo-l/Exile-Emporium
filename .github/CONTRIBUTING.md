@@ -20,6 +20,8 @@ Use the Node version in [`.nvmrc`](../.nvmrc), then from the root of the reposit
 npm run setup        # npm ci in main and renderer
 ```
 
+On macOS this compiles the overlay library and needs the Xcode command line tools (`xcode-select --install`).
+
 To run the app in development mode, start the interface first, then the main process in a second shell:
 
 ```shell

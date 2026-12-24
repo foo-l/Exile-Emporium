@@ -23,7 +23,7 @@ The app does not need administrator rights. But if Path of Exile 2 runs as admin
 
 ## Game window
 
-The app looks for a window titled exactly "Path of Exile 2" or "Path of Exile". If none is open, it looks again every 5 seconds. If it finds more than one, it uses "Path of Exile 2". While no game window is open, it also takes the only window whose title names GeForce NOW, such as the GeForce NOW app or a browser tab, and then stops looking (see [Known false matches](/guide/geforce-now#known-false-matches)).
+The app looks for a window titled exactly "Path of Exile 2" or "Path of Exile". If none is open, it looks again every 5 seconds. If it finds more than one, it uses "Path of Exile 2". The GeForce NOW app without a running game does not count as the game (see [GeForce NOW](/guide/geforce-now#how-the-app-finds-a-geforce-now-window)).
 
 To choose the window yourself, enter its exact title in **PoE window title** in Settings → General, then restart the app. Hotkeys work only while that window has focus.
 

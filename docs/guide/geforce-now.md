@@ -30,11 +30,12 @@ The [XP tracker](/features/xp-tracker) and the [client log](/features/client-log
 The app looks only at window titles. On macOS it reads them only when Screen Recording is already allowed, so finding the window never makes macOS ask for it. A title counts as GeForce NOW when it contains "GeForce NOW" or "NVIDIA Games Streaming".
 
 - One GeForce NOW window with the game's name in its title, for example "Path of Exile 2": the app uses it.
-- No game window, but one GeForce NOW window: the app uses it.
-- More than one candidate: the app uses the title "Path of Exile 2" and writes a warning to its log. Set the title yourself.
-- No candidate: the app looks again every 5 seconds, except on Linux under Wayland and on macOS without Screen Recording.
+- More than one game window: the app uses the title "Path of Exile 2" and writes a warning to its log. Set the title yourself.
+- No game window, also when the GeForce NOW app is open without a game: the app looks again every 5 seconds, except on Linux under Wayland and on macOS without Screen Recording.
 
 On macOS without Screen Recording the app cannot read titles. It then asks macOS one thing: whether a program named "GeForceNOW" is running. If it is, the app uses the title "Path of Exile 2 on GeForce NOW". If GeForce NOW starts later and the overlay has not appeared over a game window yet, the app restarts itself once to use that title. In 0.17.0-beta.3 and earlier the app waited for a window titled exactly "Path of Exile 2" and never appeared over GeForce NOW on such a Mac.
+
+If GeForce NOW names its window only "GeForce NOW" while you play, which was not checked on Windows and Linux, the app keeps waiting. Then set the title yourself.
 
 To choose the window yourself, enter its exact title in **PoE window title** in Settings → General, then restart the app.
 
@@ -47,7 +48,7 @@ On Linux it then cannot tell that you play through GeForce NOW, unless the title
 
 ## Known false matches
 
-Any window whose title contains one of those words counts, for example the GeForce NOW app's own window or a web page about GeForce NOW. If such a window is open while you play on your own computer, the hint after a failed copy may name GeForce NOW. And while no game window is open, the app can pick such a window instead of waiting for the game. Keep it closed until the app has found the game, or set the window title yourself.
+Any window whose title contains one of those words counts, for example the GeForce NOW app's own window or a web page about GeForce NOW. If such a window is open while you play on your own computer, the hint after a failed copy may name GeForce NOW. A window with both the game's name and one of those words in its title, such as a web page about playing Path of Exile 2 on GeForce NOW, is taken for the game. Keep it closed until the app has found the game, or set the window title yourself.
 
 ## For maintainers
 

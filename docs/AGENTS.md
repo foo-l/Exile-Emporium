@@ -7,6 +7,7 @@ The player documentation site, built with VitePress and published to GitHub Page
 Run in `docs/`.
 
 - `npm ci`, then `npx vitepress build`: the build CI runs. The output goes to `.vitepress/dist`, which is git-ignored.
+- `overrides` in `package.json` holds vite at 6.4.6 or later: VitePress 1 asks for vite 5, which has no fix for the advisory GHSA-p4f5-76q4-ffq7 (Dependabot alert 237). Remove it only with a VitePress that asks for a fixed vite itself.
 - `npm run dev`: a local preview.
 - This part has no tests, no lint and no type check. The root `npm run lint`, `format` and `test` do not cover it. Besides the root pre-commit hooks, the build is the only check.
 - The build fails on a dead link to a page and on a missing image. It does not check `#anchors` or whether a page is in the sidebar.

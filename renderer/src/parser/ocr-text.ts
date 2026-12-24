@@ -69,8 +69,16 @@ const MISREAD_PERCENT = /(?<=[\d)])(?:9[6eos]|\u00b0[6o0s]?[0o]?)(?!\d)/g;
 // line has none: "+3196 to Fire Resistance". One digit more, as in "+340", can
 // also be a value whose sign is missing, so it stays.
 const PERCENT_AS_DIGITS = /(?<=^[+-]?\d{2,})9\d$/;
-// Its first ring read as a degree sign, which the game never writes: "24°o".
-const DEGREE_AS_PERCENT = /(?<=[\d)])\s?°[^\s\d(]?0?(?=\s|$)/g;
+// Its first ring read as a degree sign, which the game never writes: "24°o",
+// "71°96".
+const DEGREE_AS_PERCENT = /(?<=[\d)])\s?°[^\s(]{0,2}(?=\s|$)/g;
+// The word "to" after a value, read as a number: "+248 10 Stun Threshold".
+const TO_AS_NUMBER = /(?<=\d.*\s)1[09](?=\s)/g;
+// Its letters, for the modifier data to correct. In a language without the
+// word, no modifier is near them.
+const MISREAD_TO = "io";
+// A digit read as a currency sign: the rest of the number is not its value.
+const DIGIT_AS_CURRENCY = /[$¥][\d.]|\d[$¥]/;
 const LETTER_AS_DIGIT: Record<string, string> = {
   O: "0",
   o: "0",
@@ -105,6 +113,9 @@ const MAX_STAT_LINES = 4;
 const MIN_NAME_WORDS = 2;
 // Property names end with a colon, which Japanese draws wide.
 const LABEL_END = /: $|：$/;
+// The value of a property whose colon was read as another mark, or not at all:
+// "Physical Damage. 135-317". With a sign it is the value of a modifier.
+const VALUE_WITHOUT_COLON = / (?=\d[\d.,%/-]*$)/;
 // A property name of a few characters has others that differ in one of them.
 const MIN_MISREAD_LABEL = 4;
 // Letters that OCR reads as digits inside a word.
@@ -620,12 +631,17 @@ function propertyLine(label: string, value: string): string {
 
 /** The property whose misread name is a known one. */
 function misreadProperty(line: string): string | undefined {
-  const at = line.search(/[:：]/);
-  if (at === -1) return undefined;
+  const colon = line.search(/[:：]/);
+  const at = colon === -1 ? line.search(VALUE_WITHOUT_COLON) : colon;
+  // "Armour 26" is the text of a modifier in some languages
+  if (at === -1 || (colon === -1 && statCaseIndex().has(statKey(line))))
+    return undefined;
   const { labels } = knownLabels();
   const words = withoutMarks(line.slice(0, at)).split(" ");
-  // the name is the last words before the colon; marks may stand before it
-  for (let start = 0; start < words.length; start += 1) {
+  // the name is the last words before the colon; marks may stand before it.
+  // Without a colon it is all of them: "Requires Level 52" is not a level
+  const starts = colon === -1 ? 1 : words.length;
+  for (let start = 0; start < starts; start += 1) {
     const name = words.slice(start).join(" ");
     // property names are few and end with a colon: one more misreading is safe
     const extra = fold(name).length < MIN_MISREAD_LABEL ? 0 : 1;
@@ -693,7 +709,9 @@ function restoreLineCase(line: string, marks: boolean): string {
     // a skill every item of the class grants is a modifier text of its own
     const skill =
       prefix.text === _$.GRANTS_SKILL
-        ? statCaseIndex().get(statKey(line.slice(prefix.at)))
+        ? restoreStatCase(line.slice(prefix.at), marks, (key) =>
+            statCaseIndex().get(key),
+          )
         : undefined;
     return skill ?? propertyLine(prefix.text, line.slice(prefix.end));
   }
@@ -707,6 +725,11 @@ function restoreLineCase(line: string, marks: boolean): string {
   const index = statCaseIndex();
   const exact = (key: string) => index.get(key);
   const misread = (key: string) => nearest(key, index);
+  // two repairs of one line are a guess: "+379 10 Lightning Resistance"
+  const misreadTo = (key: string) => {
+    const stat = misread(key);
+    return stat && stat.includes("%") === key.includes("%") ? stat : undefined;
+  };
   const readings = new Set([
     line,
     digitsAsLetters(line),
@@ -715,7 +738,19 @@ function restoreLineCase(line: string, marks: boolean): string {
   ]);
   for (const lookup of [exact, misread]) {
     for (const reading of readings) {
-      const stat = restoreStatCase(reading, marks, lookup);
+      // a number that is left out is a value the modifier does not have
+      const stat = restoreStatCase(reading, marks, lookup, lookup === misread);
+      if (stat !== undefined) return stat;
+    }
+  }
+  for (const reading of readings) {
+    for (const { index: at, 0: word } of reading.matchAll(TO_AS_NUMBER)) {
+      const stat = restoreStatCase(
+        reading.slice(0, at) + MISREAD_TO + reading.slice(at + word.length),
+        marks,
+        misreadTo,
+        true,
+      );
       if (stat !== undefined) return stat;
     }
   }
@@ -767,11 +802,14 @@ function statCaseIndex(): Map<string, string> {
  * A modifier line as the game copies it, with the values of the line. With
  * `marks`, up to MAX_STRIPPED_WORDS marks on each side are left out.
  * `lookup` finds the modifier text for the line's text with "#" for values.
+ * With `keepNumbers`, a number before the modifier is not a mark, and one after
+ * it only when the modifier has another.
  */
 function restoreStatCase(
   line: string,
   marks: boolean,
   lookup: (key: string) => string | undefined,
+  keepNumbers = false,
 ): string | undefined {
   const words = line.split(" ");
   const isMark = (word: string) => !HAS_WORD.test(word);
@@ -779,7 +817,11 @@ function restoreStatCase(
     marks
       ? Math.min(count === -1 ? words.length : count, MAX_STRIPPED_WORDS)
       : 0;
-  const maxBefore = limit(words.findIndex((word) => !isMark(word)));
+  const maxBefore = limit(
+    words.findIndex(
+      (word) => !isMark(word) || (keepNumbers && /\d/.test(word)),
+    ),
+  );
   const maxAfter = limit(
     [...words].reverse().findIndex((word) => !isMark(word)),
   );
@@ -789,6 +831,8 @@ function restoreStatCase(
       const after = stripped - before;
       if (after > maxAfter) continue;
       const text = words.slice(before, words.length - after).join(" ");
+      if (DIGIT_AS_CURRENCY.test(text)) continue;
+      if (keepNumbers && /\d/.test(line) && !/\d/.test(text)) continue;
       const copied = lookup(statKey(text));
       if (!copied) continue;
       const read = text.split(STAT_VALUE);

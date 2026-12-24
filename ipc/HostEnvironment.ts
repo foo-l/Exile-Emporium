@@ -102,28 +102,12 @@ export function resolveGameWindowTarget(
     };
   }
 
-  const geforceNowTitles = sourceTitles.filter(
-    (title) => detectHostEnvironment("", [title]).cloudProvider,
-  );
-  if (geforceNowTitles.length === 1) {
-    return {
-      title: geforceNowTitles[0],
-      gameVersion: "unknown",
-      cloudProvider: "geforce-now",
-      resolution: "detected",
-    };
-  }
-  if (geforceNowTitles.length > 1) {
-    return {
-      title: DEFAULT_GAME_WINDOW_TITLE,
-      gameVersion: "unknown",
-      resolution: "ambiguous",
-    };
-  }
-
+  // The GeForce NOW client's own window is not the target: the window gets the
+  // game's title only while a session runs, and the overlay needs that title.
   return {
     title: DEFAULT_GAME_WINDOW_TITLE,
     gameVersion: "unknown",
+    cloudProvider: detectHostEnvironment("", sourceTitles).cloudProvider,
     resolution: "fallback",
   };
 }

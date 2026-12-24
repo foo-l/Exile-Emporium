@@ -16,7 +16,7 @@ The Linux package is an AppImage (see [Download](/guide/download)). Make the fil
 
 The app treats the session as Wayland when `XDG_SESSION_TYPE` is `wayland` or `WAYLAND_DISPLAY` is set.
 
-- **X11:** the app looks for a window titled exactly "Path of Exile 2" or "Path of Exile". If none is open, it looks again every 5 seconds. If it finds more than one, it uses "Path of Exile 2". While no game window is open, it also takes the only window whose title names GeForce NOW, such as the GeForce NOW app or a browser tab, and then stops looking (see [Known false matches](/guide/geforce-now#known-false-matches)).
+- **X11:** the app looks for a window titled exactly "Path of Exile 2" or "Path of Exile". If none is open, it looks again every 5 seconds. If it finds more than one, it uses "Path of Exile 2". The GeForce NOW app without a running game does not count as the game (see [GeForce NOW](/guide/geforce-now#how-the-app-finds-a-geforce-now-window)).
 - **Wayland:** the app looks at window titles only when Experimental screen OCR fallback is on, and only once at start. Listing windows can open your desktop's screen-sharing dialog. With OCR off, the app uses the title "Path of Exile 2" and does not look again.
 
 On both, you can enter the game window's exact title in **PoE window title** in Settings → General, then restart the app. Hotkeys work only while that window has focus. How the overlay behaves on Wayland is not known.

@@ -115,6 +115,60 @@ describe("parseModInfoLine in French", () => {
   });
 });
 
+// Item text of upstream report 1133: the Thai client writes "fractured" and
+// "desecrated" after the modifier name.
+const THAI_AMULET = `ชนิดไอเทม: สร้อย
+ความหายาก: แรร์
+Empyrean Idol
+Stellar Amulet
+--------
+{ ม็อดพรีฟิกซ์ "Spectre's" แตกร้าว (อันดับ: 5) — การหลบหลีก }
+เพิ่มอัตราการหลบหลีก 23(21-26)%
+{ ม็อดพรีฟิกซ์ "Protective" (อันดับ: 7) — โล่พลังงาน }
+เพิ่มโล่พลังงานสูงสุด 11(10-14)%
+{ ม็อดซัฟฟิกซ์ "of Disaster" สามานย์ (อันดับ: 4) — คริติคอล }
+เพิ่มโอกาสปะทะคริติคอล 24(20-24)%
+--------
+ไอเทมแตกร้าว`;
+
+describe("Thai advanced copy", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("th");
+  });
+
+  const read = (text: string) => {
+    const item = parseClipboard(text)._unsafeUnwrap();
+    expect(item.unknownModifiers).toEqual([]);
+    return item.newMods.map(({ info }) => [
+      info.type,
+      info.generation,
+      info.name,
+      info.tier,
+    ]);
+  };
+
+  it("reads fractured and desecrated written after the name", () => {
+    expect(read(THAI_AMULET)).toEqual([
+      [ModifierType.Fractured, "prefix", "Spectre's", 5],
+      [ModifierType.Explicit, "prefix", "Protective", 7],
+      [ModifierType.Desecrated, "suffix", "of Disaster", 4],
+    ]);
+  });
+
+  it("reads an item without such a modifier", () => {
+    const plain = THAI_AMULET.replace(" แตกร้าว", "")
+      .replace(" สามานย์", "")
+      .replace("\n--------\nไอเทมแตกร้าว", "");
+
+    expect(read(plain).map(([type]) => type)).toEqual([
+      ModifierType.Explicit,
+      ModifierType.Explicit,
+      ModifierType.Explicit,
+    ]);
+  });
+});
+
 describe("headers outside the usual shape", () => {
   beforeEach(async () => {
     setupTests();

@@ -50,9 +50,10 @@ const NULL_TRADE_IDS = [
   "Has Logbook Faction: Knights of the Sun",
   "Has Logbook Faction: Order of the Chalice",
 ];
-// es MODIFIER_LINE also reads a second type after the name.
+// es and th MODIFIER_LINE also read a second type after the name.
 const SHAPE_DIFFERENCES: Record<string, Record<string, string>> = {
   es: { MODIFIER_LINE: "RegExp(name,rank,tier,type,type2)" },
+  th: { MODIFIER_LINE: "RegExp(name,rank,tier,type,type2)" },
 };
 
 function read(lang: string, file: "items" | "stats") {

@@ -5,6 +5,9 @@
       <UiCheckbox v-model="recordSplits">{{
         t("stopwatch.record_splits")
       }}</UiCheckbox>
+      <UiCheckbox v-model="showMapSession">{{
+        t("stopwatch.show_map_session")
+      }}</UiCheckbox>
       <div v-if="!config.readClientLog" class="italic text-gray-500">
         {{ t("stopwatch.needs_log") }}
       </div>
@@ -41,6 +44,10 @@ import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 const props = defineProps(configProp<StopwatchWidget>());
 const { t } = useI18n();
 const recordSplits = configModelValue(() => props.configWidget, "recordSplits");
+const showMapSession = configModelValue(
+  () => props.configWidget,
+  "showMapSession",
+);
 
 const hotkeys = computed<HotkeySchema[]>(() => [
   {

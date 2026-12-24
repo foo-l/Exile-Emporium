@@ -74,6 +74,7 @@ export interface StopwatchWidget extends Widget {
   resetKey: string | null;
   recordSplits: boolean;
   splitBests: BestTimes;
+  showMapSession: boolean;
 }
 
 export interface DelveGridWidget extends Widget {

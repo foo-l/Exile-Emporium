@@ -35,7 +35,7 @@ On macOS it lists titles only when Screen Recording is allowed, and never asks f
 
 **The game's config file**, `poe2_production_Config.ini`: when the app starts and when you change **PoE config file**. The app uses only the game's "show advanced item descriptions" key from it.
 
-**The game's log file**, `Client.txt`: only when **Allow reading of Client.txt file** is on in **General**. It is off by default. The app reads the lines the game adds, checking about twice a second, from the point where the file ended when reading started. It uses them for zone changes and level-ups: the XP tracker and the splits of a stopwatch.
+**The game's log file**, `Client.txt`: only when **Allow reading of Client.txt file** is on in **General**. It is off by default. The app reads the lines the game adds, checking about twice a second, from the point where the file ended when reading started. It uses them for zone changes and level-ups (the XP tracker), and for the splits and the map session line of a stopwatch, which also counts deaths.
 
 **The settings folder of Kvan7's Exiled Exchange 2**, `exiled-exchange-2/apt-data` in your system's application data folder (`%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `~/.config` on Linux): when the app starts and its own settings folder, `exile-emporium/apt-data` in the same place, does not exist yet. The app then copies that folder into its own, once, and never changes the original. Version 0.17.0-beta.1, which was published before the rename and is no longer offered, uses the `exiled-exchange-2` folder itself.
 

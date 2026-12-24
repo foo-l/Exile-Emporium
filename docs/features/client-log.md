@@ -4,7 +4,7 @@ title: Client Log Parser
 
 Parses the game's log file (`Client.txt`) and puts the useful portion of its contents into a standardized `jsonl|ndjson` format, each line is a JSON object. Each line will **always** contain 3 standardized fields and a selection of additional fields depending on the type of log entry. Treat the file as an **UNORDERED** collection of log entries. It is most likely to be chronologically ordered, but this is not guaranteed.
 
-The app also uses some of these events itself, whether or not the file is written: the [XP tracker](/features/xp-tracker) uses `load-zone` and `level-up`, and the splits of the [stopwatch](/features/widgets#splits-from-the-game-log) use `load-zone` and the `map-nav` after it, which holds the zone's name. Through GeForce NOW there is no `Client.txt` on your computer, so there are no events.
+The app also uses some of these events itself, whether or not the file is written: the [XP tracker](/features/xp-tracker) uses `load-zone` and `level-up`, and the splits of the [stopwatch](/features/widgets#splits-from-the-game-log) use `load-zone` and the `map-nav` after it, which holds the zone's name. Its [map session line](/features/widgets#map-session) uses `load-zone` and `player-death`. Through GeForce NOW there is no `Client.txt` on your computer, so there are no events.
 
 ## Getting the file
 

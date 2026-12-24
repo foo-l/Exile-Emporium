@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 54;
+const LATEST = 55;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -250,7 +250,7 @@ describe("upgrading a saved config", () => {
     expect(upgraded.configVersion).toBe(LATEST);
   });
 
-  it("v53 stopwatches record no splits; a record of best times edited by hand keeps its usable entries", async () => {
+  it("v53 stopwatches record no splits and show no map session; a record of best times edited by hand keeps its usable entries", async () => {
     const saved = structuredClone(await defaults()) as unknown as {
       configVersion: number;
       widgets: Array<Record<string, unknown>>;
@@ -273,6 +273,7 @@ describe("upgrading a saved config", () => {
       ...stopwatch,
       recordSplits: false,
       splitBests: {},
+      showMapSession: false,
     });
 
     upgraded.widgets.at(-1)!.recordSplits = true;

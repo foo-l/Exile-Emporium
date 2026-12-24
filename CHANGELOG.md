@@ -8,6 +8,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 - **The game window is a console stream (PS5, Xbox)** in **Settings > General**, off by default, for a console's picture in a window on the computer (remote play, Xbox Cloud Gaming, a capture card). With it and the screen OCR option on, every press of the price-check hotkey reads the item from that window, and the app sends no keys to it. Not tested with a console; the new guide page "PlayStation 5 and Xbox" says how to set it up and what does not work (#306)
 - **Record splits from the game log**, an option of the stopwatch, off by default: the time of each new zone of a run, with the difference to your best time for it. It needs reading of `Client.txt` and does not work through GeForce NOW (#PR)
+- **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#PR)
 
 ### Security
 

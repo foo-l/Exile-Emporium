@@ -108,7 +108,18 @@ The last five splits are shown under the time. Beside each is the difference to 
 
 The best time of a zone is the shortest time the stopwatch showed when you entered it, whichever run that was. So a stopwatch started in the middle of the campaign saves times that a full run cannot beat: **Clear best times** in the settings of the stopwatch removes them all. Each stopwatch keeps its own best times, for up to 200 zones; after that the zone added first is dropped.
 
-This does not work through GeForce NOW: the game writes `Client.txt` on the remote computer there.
+### Map session
+
+Tick **Show the map session line** in the settings of a stopwatch (off by default) for a line under the time. It needs **Allow reading of Client.txt file** too, and shows, since the stopwatch was started or reset:
+
+- **This map**: the time spent in the current map. In town or in your hideout it stands still at the time of the last map, and it goes on when you return to that map.
+- **Maps**: the maps you have left, each counted once. The log does not say whether a map was completed, so one you gave up counts too, and the map you are in does not count yet.
+- **Per hour**: those maps divided by the time on the stopwatch, time in town included. Pause the stopwatch for a break.
+- **Deaths**: the lines "... has been slain." in the log, in the campaign too. They are recognized only in the English game, and the app does not check whose name is in the line.
+
+A map is an area whose id in the log starts with "Map", such as `MapRiverside`. Areas with other ids do not count. The log holds no loot, so the line shows no value of it.
+
+Neither the splits nor the map session works through GeForce NOW: the game writes `Client.txt` on the remote computer there.
 
 ## Currency rates
 

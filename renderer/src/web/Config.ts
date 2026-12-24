@@ -237,7 +237,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 54,
+  configVersion: 55,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -964,6 +964,16 @@ export function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 54;
+  }
+
+  if (config.configVersion < 55) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "timer") {
+        (widget as widget.StopwatchWidget).showMapSession = false;
+      }
+    }
+
+    config.configVersion = 55;
   }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);

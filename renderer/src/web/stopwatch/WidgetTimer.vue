@@ -39,6 +39,21 @@
         </button>
       </div>
     </div>
+    <div
+      v-if="config.showMapSession"
+      :class="$style.splits"
+      class="flex gap-x-3 whitespace-nowrap px-1"
+    >
+      <span
+        >{{ t("stopwatch.this_map") }}
+        {{ mapMillis === undefined ? "–" : formatTime(mapMillis) }}</span
+      >
+      <span :title="t('stopwatch.maps_hint')"
+        >{{ t("stopwatch.maps") }} {{ session.done.length }}</span
+      >
+      <span>{{ t("stopwatch.maps_per_hour") }} {{ perHour.toFixed(1) }}</span>
+      <span>{{ t("stopwatch.deaths") }} {{ session.deaths }}</span>
+    </div>
     <table v-if="lastSplits.length" :class="$style.splits">
       <tbody>
         <tr v-for="split in lastSplits" :key="split.zone">
@@ -87,6 +102,14 @@ import {
   type Split,
 } from "./splits";
 import {
+  addDeath,
+  enterArea,
+  mapTime,
+  mapsPerHour,
+  newSession,
+  resetSession,
+} from "./map-session";
+import {
   WidgetManager,
   StopwatchWidget,
   WidgetSpec,
@@ -118,6 +141,7 @@ export default defineComponent({
       props.config.resetKey = null;
       props.config.recordSplits = false;
       props.config.splitBests = {};
+      props.config.showMapSession = false;
       wm.show(props.config.wmId);
     }
     props.config.wmFlags = ["invisible-on-blur"];
@@ -167,12 +191,20 @@ export default defineComponent({
     });
 
     const splits = shallowRef<Split[]>([]);
+    // followed with the option off too: turned on, it knows the map
+    const session = shallowRef(newSession());
     useClientLog().onEvent((e) => {
+      updateTime();
+      if (e.type === "load-zone") {
+        session.value = enterArea(session.value, e, millis.value);
+      } else if (e.type === "player-death" && isRunning.value) {
+        session.value = addDeath(session.value);
+      }
+
       if (!props.config.recordSplits) return;
       if (e.type === "map-nav") {
         splits.value = nameLastSplit(splits.value, e.mapName);
       } else if (e.type === "load-zone" && isRunning.value) {
-        updateTime();
         recordSplit(e.zone);
       }
     });
@@ -208,6 +240,7 @@ export default defineComponent({
       prevTick.value = Date.now();
       millis.value = isRunning.value ? 1000 : 0;
       splits.value = [];
+      session.value = resetSession(session.value, millis.value);
       if (!isRunning.value) {
         wm.setFlag(props.config.wmId, "invisible-on-blur", true);
       }
@@ -230,6 +263,9 @@ export default defineComponent({
       ),
       formatTime: (ms: number) => Duration.fromMillis(ms).toFormat("hh:mm:ss"),
       formatDiff,
+      session,
+      mapMillis: computed(() => mapTime(session.value, millis.value)),
+      perHour: computed(() => mapsPerHour(session.value, millis.value)),
       isRunning,
       start,
       stop,

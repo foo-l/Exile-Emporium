@@ -387,7 +387,13 @@
     "record_splits": "Record splits from the game log",
     "needs_log": "Needs \"Allow reading of Client.txt file\" in Settings > General",
     "clear_bests": "Clear best times",
-    "act": "Act {0}"
+    "act": "Act {0}",
+    "show_map_session": "Show the map session line",
+    "this_map": "This map",
+    "maps": "Maps",
+    "maps_hint": "Maps you have left. The log does not say whether a map was completed.",
+    "maps_per_hour": "Per hour",
+    "deaths": "Deaths"
   },
   "notepad": {
     "name": "Notepad",

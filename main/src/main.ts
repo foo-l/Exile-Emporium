@@ -27,10 +27,7 @@ import {
   markedRelaunchArgs,
   plainRelaunchArgs,
 } from "./platform/restartMark";
-import {
-  stopInputHook,
-  stopInputHookOnQuit,
-} from "./platform/stopInputHook";
+import { stopInputHook, stopInputHookOnQuit } from "./platform/stopInputHook";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();

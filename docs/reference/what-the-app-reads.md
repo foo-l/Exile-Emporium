@@ -67,7 +67,7 @@ With **Enable builtin browser** on, or after you press **Open in browser** in a 
 The app does not contact:
 
 - `poe.ninja`. The app opens poe.ninja pages in your browser only when you click a poe.ninja link.
-- `www.poeprices.info`. The app's request forwarder allows it, but the price prediction that used it is switched off.
+- `www.poeprices.info`. The price prediction that used it is switched off, and the app's request forwarder refuses the host: in December 2026 the site's address was up for sale.
 
 ## Opened in your default browser
 

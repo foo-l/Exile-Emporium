@@ -45,7 +45,7 @@ Help: [SUPPORT.md](./.github/SUPPORT.md). Security reports: [SECURITY.md](./.git
 - [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
-- [poeprices.info](https://www.poeprices.info/)
+- poeprices.info (no link: in December 2026 its address was up for sale)
 - [poe.ninja](https://poe.ninja/)
 
 Licence: MIT, see [LICENSE](./LICENSE). The software, fonts, OCR models and game content that the app bundles, with their licences: [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

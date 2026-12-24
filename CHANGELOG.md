@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- The map check starts with a summary: a colour bar and counts of your marks, and the totals of the waystone. Marked modifiers are listed first (#PR)
+
 ### Security
 
 - The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)

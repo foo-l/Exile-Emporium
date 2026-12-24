@@ -428,7 +428,8 @@
     "new_mods_icon": "Show icon for new mods",
     "decision_w": "Warning",
     "decision_d": "Danger",
-    "decision_g": "Good"
+    "decision_g": "Good",
+    "unmarked": "Unmarked"
   },
   "trade_result": {
     "error": "Trade site request failed",

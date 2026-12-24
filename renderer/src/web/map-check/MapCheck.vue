@@ -18,6 +18,36 @@
         </button>
       </div>
     </div>
+    <div v-if="mapStats.length || totals.length" class="px-8 pt-2">
+      <template v-if="mapStats.length">
+        <div class="flex h-1 bg-gray-700">
+          <div
+            v-for="mark in summary"
+            :key="mark.id"
+            :class="mark.bar"
+            :style="{ flexGrow: mark.count }"
+          />
+        </div>
+        <div class="flex w-0 min-w-full flex-wrap gap-x-4 pt-1">
+          <div
+            v-for="mark in summary"
+            :key="mark.id"
+            class="flex items-center gap-1"
+          >
+            <span class="h-2 w-2" :class="mark.bar" />
+            {{ t(mark.name) }}: {{ mark.count }}
+          </div>
+        </div>
+      </template>
+      <div
+        v-if="totals.length"
+        class="flex w-0 min-w-full flex-wrap gap-x-4 pt-1 text-gray-400"
+      >
+        <span v-for="total in totals" :key="total.key">{{
+          t(total.key, [total.value])
+        }}</span>
+      </div>
+    </div>
     <FullscreenImage v-if="image" :src="image" style="height: auto" />
     <div v-if="!mapStats.length" class="px-8 py-2">
       {{ t("map_check.no_mods") }}
@@ -56,10 +86,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { ItemRarity, ParsedItem } from "@/parser";
-import { prepareMapStats } from "./prepare-map-stats";
+import { prepareMapStats, type PreparedStat } from "./prepare-map-stats";
+import { countMarks, mapTotals, sortByMark, MARKS, type Mark } from "./summary";
 import { type MapCheckConfig, hasMark, isOutdated } from "./common.js";
 
 import MapStatButton from "./MapStatButton.vue";
@@ -85,7 +116,29 @@ const image = computed(() =>
     : props.item.info.map?.screenshot,
 );
 
-const mapStats = computed(() => prepareMapStats(props.item));
+// ordered once per item and profile: a click must not move the line under the pointer
+const mapStats = shallowRef<PreparedStat[]>([]);
+watch(
+  [() => props.item, () => props.config.profile],
+  () => {
+    mapStats.value = sortByMark(prepareMapStats(props.item), props.config);
+  },
+  { immediate: true },
+);
+
+const MARK_STYLES: Record<Mark, { name: string; bar: string }> = {
+  d: { name: "map_check.decision_d", bar: "bg-red-700" },
+  w: { name: "map_check.decision_w", bar: "bg-orange-600" },
+  g: { name: "map_check.decision_g", bar: "bg-green-700" },
+  none: { name: "map_check.unmarked", bar: "bg-gray-600" },
+};
+
+const summary = computed(() => {
+  const counts = countMarks(mapStats.value, props.config);
+  return MARKS.map((id) => ({ id, count: counts[id], ...MARK_STYLES[id] }));
+});
+
+const totals = computed(() => mapTotals(props.item));
 
 const profiles = computed(() => {
   const ROMAN_NUMERALS = ["I", "II", "III"];

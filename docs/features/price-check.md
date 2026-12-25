@@ -300,11 +300,13 @@ The "Trade" button opens the search on the trade site in your default browser. R
 
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
-A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is left out with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
 
 Next to it are the lowest and the highest price of the same sellers, including listings marked "low", and the number of sellers, for example "1–15 · sellers: 6". "few listings" means the price rests on fewer than five sellers. The copy button copies the typical price as a price note, for example `~b/o 12 exalted`, to paste into the note of the item in your stash. It only fills the clipboard; nothing is sent to the game.
 
 When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
+
+When the item has many stats, the window scrolls: the **Search** button stays at the bottom, and a search scrolls to its listings.
 
 To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
 

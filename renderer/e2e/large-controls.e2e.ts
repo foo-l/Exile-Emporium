@@ -32,6 +32,8 @@ test("large controls give bigger targets and need no hover", async ({
   host.copyItem(RARE_BOW);
   const search = page.getByRole("button", { name: "Search", exact: true });
   expect(await height(search)).toBeGreaterThanOrEqual(TARGET);
+  // pinned to the bottom of the window while the stats are taller than it
+  await expect(search).toBeInViewport({ ratio: 1 });
   await search.click();
   // the listings are below the taller stats: the window scrolls to them
   await expect(page.getByText("5 exalted")).toBeInViewport();

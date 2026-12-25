@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
 <style lang="postcss" module>
 .titlebar {
-  @apply bg-gray-900 text-gray-600;
+  @apply bg-gray-900 text-gray-500;
   display: flex;
   justify-content: space-between;
   align-items: center;

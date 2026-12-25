@@ -77,7 +77,10 @@
           </div> -->
         </div>
         <div class="layout-column grow bg-gray-900 text-gray-100">
-          <div class="grow overflow-y-auto rounded-tl bg-gray-800">
+          <div
+            :class="$style.page"
+            class="grow overflow-y-auto rounded-tl bg-gray-800"
+          >
             <component
               v-if="configClone"
               :is="selectedComponent"
@@ -483,11 +486,17 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   }
 }
 
+/* help texts of every page: the italic of small caps reads slowly */
+.page :global(.italic.text-gray-500) {
+  font-family: Fontin, sans-serif;
+  font-style: normal;
+}
+
 .menu-item {
   text-align: left;
   @apply p-2;
   line-height: 1;
-  @apply text-gray-600;
+  @apply text-gray-500;
   @apply rounded-l;
 
   &:hover {
@@ -501,7 +510,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 }
 
 .quit-btn {
-  @apply text-gray-600;
+  @apply text-gray-500;
   @apply border border-gray-800;
   @apply mr-2 mt-2 rounded p-1;
 

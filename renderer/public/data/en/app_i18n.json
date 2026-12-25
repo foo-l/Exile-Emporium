@@ -405,6 +405,7 @@
     "picture_needs_ocr": "To read a picture, turn on the experimental screen OCR option in Settings > General.",
     "picture_refused": "This picture could not be read. Use a PNG or JPEG of at most 20 MB and 8192 pixels on a side.",
     "more": "More widgets",
+    "settings_label": "Settings",
     "normal": "Normal",
     "magic": "Magic",
     "rare": "Rare",

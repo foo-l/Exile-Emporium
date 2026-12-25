@@ -11,7 +11,7 @@
       {{ label }}
     </button>
     <button v-if="filters.corrupted" class="px-2" @click="toggleCorrupted">
-      <span v-if="!filters.corrupted.value" class="text-gray-600">{{
+      <span v-if="!filters.corrupted.value" class="text-gray-500">{{
         t("item.not_corrupted")
       }}</span>
       <span v-else-if="filters.corrupted.twice" class="text-red-500">{{

@@ -207,7 +207,7 @@ test("a search that finds nothing can be broadened, one search per click", async
   });
 
   // from the exact values, not from the lowered ones
-  await choice("80 %").click();
+  await choice("−20 %").click();
   await expect.poll(() => posts(host).length).toBe(3);
   expect(statFilter(host, 2, ACCURACY_ID)).toMatchObject({
     value: { min: 40 },

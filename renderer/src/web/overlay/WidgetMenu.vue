@@ -7,7 +7,10 @@
     v-slot="{ isEditing }"
   >
     <div class="widget-default-style">
-      <div class="flex items-center gap-1 p-1 text-base">
+      <div
+        class="flex items-center gap-1 p-1 text-base"
+        :class="{ 'flex-wrap': largeControls }"
+      >
         <template v-for="widget in widgets" :key="widget.wmId">
           <button
             @click="toggle(widget)"
@@ -24,6 +27,9 @@
               :class="widget.icon"
             />
             <template v-if="widget.title">{{ widget.title }}</template>
+            <span v-else-if="largeControls" class="ml-1">{{
+              widget.label
+            }}</span>
           </button>
         </template>
         <ui-popover :trigger="popoverTrigger">
@@ -64,7 +70,7 @@
         <textarea
           ref="manualItemTextElement"
           v-model="manualItemText"
-          class="block w-72 resize-y rounded bg-gray-700 px-2 py-1.5"
+          class="block w-full min-w-72 resize-y rounded bg-gray-700 px-2 py-1.5"
           rows="3"
           spellcheck="false"
           :placeholder="t(':paste_item_text', [pasteKey])"
@@ -190,8 +196,9 @@ export default defineComponent({
     const { t } = useI18nNs("widget_menu");
     const { locale } = useI18n();
     const manualItemText = ref("");
+    const largeControls = computed(() => AppConfig().largeControls);
     const popoverTrigger = computed(() =>
-      AppConfig().largeControls ? "click" : undefined,
+      largeControls.value ? "click" : undefined,
     );
     const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
     const typeNameOf = (wmType: string) => {
@@ -227,6 +234,11 @@ export default defineComponent({
             wmId: widget.wmId,
             // the title, else the type name, names the button; the icon alone is no name
             name: title || fallback,
+            // the settings' own title is too long beside its icon
+            label:
+              widget.wmType === "settings"
+                ? t(":settings_label")
+                : title || fallback,
             wmWants: widget.wmWants,
             title: title || (!regexMatch?.groups!.icon ? fallback : undefined),
             icon: regexMatch?.groups!.icon,
@@ -311,6 +323,7 @@ export default defineComponent({
         event.preventDefault();
         readPicture(firstPicture(items)?.getAsFile());
       },
+      largeControls,
       popoverTrigger,
       t,
       widgets,

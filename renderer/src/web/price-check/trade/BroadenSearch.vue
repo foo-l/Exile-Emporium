@@ -33,7 +33,7 @@ const emit = defineEmits<{ broaden: [percent: number] }>();
 
 const { t } = useI18nNs("trade_result");
 
-const LOOSER_TEXT = { 10: "−10 %", 20: "80 %" } as const;
+const LOOSER_TEXT = { 10: "−10 %", 20: "−20 %" } as const;
 
 const label = computed(() => t(":broaden"));
 const choices = computed(() => [

@@ -48,6 +48,7 @@ The page has five headings.
 - **PoE log file**: the path of the game's `Client.txt`. Empty means the app looks in the usual places.
 - **Allow reading of Client.txt file**: off by default. Lets the app read the game's log for zone changes and level-ups. The XP tracker needs it: turning this on adds the XP tracker to the widget menu, turning it off hides the widget and removes it from the menu.
 - **PoE config file**: the path of the game's `poe2_production_Config.ini`. Empty means the app looks in the usual places. See [no stats](/troubleshooting/no-stats).
+- **Loot filter file**: the full path of your loot filter, a file that ends in `.filter`. Empty (the default) means off. With it, a price check says which rule of the filter shows or hides the item. See [Loot filter rule](/features/price-check#loot-filter-rule).
 
 ### Overlay window
 
@@ -70,7 +71,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Copy** puts the box on the clipboard and shows a check mark on the button.
 - **Import** reads the box. Paste the text into the box yourself: the app never reads the clipboard for this. The settings of the text replace those in this window, and the window shows "Unsaved changes". Nothing is saved, and nothing is sent to the game or to the app's main part, until you press **Save**. **Cancel** or closing the window drops the import.
 - The text goes through the same upgrade as `config.json`, so text from an older version works. Text from a newer version is refused, and so is text that is not valid settings text or longer than 1,000,000 characters. A refused import says why and changes nothing.
-- These are never exported and never imported: the PoE log file and the PoE config file paths, the account name, the PoE window title, **The game window is a console stream**, **Record all key presses**, **Experimental screen OCR fallback**, **Allow reading of Client.txt file**, the price-check history and its switch, and the Library's **Output Folder**. After an import they keep the values you have now, so text from another person cannot turn on reading of the screen or of the log, or point the app at other files.
+- These are never exported and never imported: the PoE log file, PoE config file and loot filter file paths, the account name, the PoE window title, **The game window is a console stream**, **Record all key presses**, **Experimental screen OCR fallback**, **Allow reading of Client.txt file**, the price-check history and its switch, and the Library's **Output Folder**. After an import they keep the values you have now, so text from another person cannot turn on reading of the screen or of the log, or point the app at other files.
 - Pictures of an Image strip widget are files in the config folder, and only their names are in the text. On another computer they show as broken until you add the pictures there. An entry that is a web address or a path instead of a file name is left out of an import. The built-in browser state of the price check is not imported either. Text whose **Background when the Overlay is clickable** is not a plain colour is refused.
 - Hotkeys, chat commands and stash search entries come from the text and act in the game when their key is pressed. Check them before you press **Save**.
 

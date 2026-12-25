@@ -20,6 +20,7 @@ import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { FileWriter } from "./host-files/FileWriter";
+import { LootFilterFile } from "./host-files/LootFilterFile";
 import { OcrLog } from "./host-files/OcrLog";
 import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
 import {
@@ -86,6 +87,7 @@ let permissionOutcome: string | undefined;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _httpProxy = new HttpProxy(server, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
+    const lootFilterFile = new LootFilterFile(eventPipe);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
 
     if (process.env.VITE_DEV_SERVER_URL) {
@@ -178,6 +180,8 @@ let permissionOutcome: string | undefined;
         cfg.screenOcrEnabled,
       );
       logGameWindowTarget(target);
+      // not waited for: a slow drive must not hold back the other settings
+      void lootFilterFile.update(cfg.lootFilterPath);
       ocrLog.enabled = cfg.screenOcrEnabled && cfg.screenOcrLog;
       // updateActions reserves the chord with the game's show-mods key
       await gameConfig.readConfig(cfg.gameConfig ?? "");

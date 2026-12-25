@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 59;
+const LATEST = 60;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -202,6 +202,7 @@ describe("loading config.json", () => {
       priceCheckHistory: null,
       largeControls: false,
       wornItems: {},
+      lootFilterPath: "",
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -408,6 +409,15 @@ describe("upgrading a saved config", () => {
     expect(upgraded.configVersion).toBe(LATEST);
   });
 
+  it("v59 gets no loot filter path", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 59;
+    delete saved.lootFilterPath;
+    const upgraded = await upgrade(saved);
+    expect(upgraded.lootFilterPath).toBe("");
+    expect(upgraded.configVersion).toBe(LATEST);
+  });
+
   it("v56 gets no kept items; damaged ones are dropped on load", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.configVersion = 56;
@@ -561,6 +571,7 @@ describe("upgrading a saved config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      lootFilterPath: "",
       itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
@@ -641,6 +652,7 @@ describe("upgrading a saved config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      lootFilterPath: "",
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
     });
@@ -747,6 +759,7 @@ describe("upgrading an old config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      lootFilterPath: "",
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
       screenOcrEnabled: false,

@@ -604,6 +604,8 @@
     "overlay_always_close": "Always fully close the overlay instead of hiding it",
     "poe_log_file": "PoE log file",
     "poe_cfg_file": "PoE config file",
+    "loot_filter_file": "Loot filter file",
+    "loot_filter_explain": "The full path of your .filter file. A price check then says which rule of it shows or hides the item. The app only reads the file. Empty: off.",
     "item_copy_mode": "Item copy mode",
     "item_copy_mode_advanced": "Advanced descriptions (Ctrl + show-mods key + C)",
     "item_copy_mode_compatibility": "Plain (Ctrl + C)",
@@ -811,6 +813,23 @@
     "save": "Save",
     "confirm": "Confirm",
     "clear": "Clear Saved"
+  },
+  "loot_filter": {
+    "label": "Loot filter",
+    "shown": "Shown by the rule at line {0}",
+    "hidden": "Hidden by the rule at line {0}",
+    "none": "No rule matches (the game shows it)",
+    "unsure": "No rule surely matches",
+    "maybe": "May be decided earlier by:",
+    "maybe_unsure": "May be decided by:",
+    "maybe_title": "The app cannot check: {0}",
+    "maybe_line": "line {0} ({1})",
+    "more": "and {0} more",
+    "skipped": "Lines that belong to no rule and were not understood: {0}",
+    "no_rules": "The loot filter file has no rules",
+    "missing": "The loot filter file was not found",
+    "too-large": "The loot filter file is larger than 2 MB",
+    "not-readable": "The loot filter file cannot be read. The setting needs the full path of a .filter file."
   },
   "worn_item": {
     "keep": "I wear this",

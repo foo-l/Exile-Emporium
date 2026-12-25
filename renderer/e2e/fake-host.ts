@@ -25,6 +25,8 @@ export class FakeHost {
   readonly uploads = new Map<string, Buffer>();
   /** saved config returned by GET /config; null means first run */
   config: string | null = null;
+  /** the loot filter file the host reads, sent when the page asks for it */
+  lootFilter: string | null = null;
   listings = [listing("r1", 5, "exalted"), listing("r2", 1, "divine")];
 
   private socket?: WebSocketRoute;
@@ -80,7 +82,18 @@ export class FakeHost {
   connect(socket: WebSocketRoute) {
     this.socket = socket;
     socket.onMessage((message) => {
-      this.received.push(JSON.parse(String(message)));
+      const event: IpcEvent = JSON.parse(String(message));
+      this.received.push(event);
+      if (
+        event.name === "CLIENT->MAIN::read-loot-filter" &&
+        this.lootFilter !== null &&
+        event.payload.have !== this.lootFilter
+      ) {
+        this.emit({
+          name: "MAIN->CLIENT::loot-filter",
+          payload: { stamp: this.lootFilter, text: this.lootFilter },
+        });
+      }
     });
   }
 

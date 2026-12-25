@@ -61,6 +61,7 @@ describe("export", () => {
       ...defaultConfig(),
       clientLog: "/Users/me/Client.txt",
       gameConfig: "/Users/me/poe2.ini",
+      lootFilterPath: "/Users/me/my.filter",
       accountName: "me#1234",
       windowTitle: "My window",
       priceCheckHistory: [
@@ -121,6 +122,7 @@ describe("import", () => {
       ...defaultConfig(),
       clientLog: "/mine/Client.txt",
       gameConfig: "/mine/poe2.ini",
+      lootFilterPath: "/mine/my.filter",
       accountName: "mine#1",
       windowTitle: "Mine",
       consoleStream: false,
@@ -135,6 +137,7 @@ describe("import", () => {
       Object.assign(saved, {
         clientLog: "/theirs/Client.txt",
         gameConfig: "/theirs/poe2.ini",
+        lootFilterPath: "/theirs/their.filter",
         accountName: "theirs#2",
         windowTitle: "Theirs",
         consoleStream: true,

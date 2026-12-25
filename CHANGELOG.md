@@ -14,6 +14,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - With advanced descriptions, a price check shows under each modifier how good its roll is within its tier, and how many prefixes and suffixes a rare item has open (#308)
 - **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#308)
 - **Review text** marks each line read from the screen: a check mark when it was read exactly as a text of the game, an orange question mark when it was corrected or not recognized. A click on the question mark of a line below the name and base type lists up to five of the closest known modifiers, and a click on one puts it in the place of the line (#PR)
+- **Record splits from the game log**, an option of the stopwatch, off by default: the time of each new zone of a run, with the difference to your best time for it. It needs reading of `Client.txt` and does not work through GeForce NOW (#PR)
+- **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#PR)
 
 ### Security
 

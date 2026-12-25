@@ -100,6 +100,27 @@ To bind the keys, hover the stopwatch and click `Edit`. Remember to hit `Save` a
 
 ![The Stopwatch settings page with the hotkeys Start and Pause and Reset, both Not Set](/images/StopwatchSettings.png)
 
+### Splits from the game log
+
+Tick **Record splits from the game log** in the settings of a stopwatch (off by default) to time a campaign run. It needs **Allow reading of Client.txt file** in **Settings > General**. Start the stopwatch at the beginning of the run. Each time the log says that you entered a zone for the first time in this run, the stopwatch adds a split with the zone and its time. Hideouts are left out, and so are zones you enter while the stopwatch is paused. "Act 2" and the like stand before the first zone of each act; the app takes the act from the zone's id in the log.
+
+The last five splits are shown under the time. Beside each is the difference to your best time for that zone: green when you are ahead, red when you are behind, nothing when the zone has no best time yet. Reset ends the run and removes its splits.
+
+The best time of a zone is the shortest time the stopwatch showed when you entered it, whichever run that was. So a stopwatch started in the middle of the campaign saves times that a full run cannot beat: **Clear best times** in the settings of the stopwatch removes them all. Each stopwatch keeps its own best times, for up to 200 zones; after that the zone added first is dropped.
+
+### Map session
+
+Tick **Show the map session line** in the settings of a stopwatch (off by default) for a line under the time. It needs **Allow reading of Client.txt file** too, and shows, since the stopwatch was started or reset:
+
+- **This map**: the time spent in the current map. In town or in your hideout it stands still at the time of the last map, and it goes on when you return to that map.
+- **Maps**: the maps you have left, each counted once. The log does not say whether a map was completed, so one you gave up counts too, and the map you are in does not count yet.
+- **Per hour**: those maps divided by the time on the stopwatch, time in town included. Pause the stopwatch for a break.
+- **Deaths**: the lines "... has been slain." in the log, in the campaign too. They are recognized only in the English game, and the app does not check whose name is in the line.
+
+A map is an area whose id in the log starts with "Map", such as `MapRiverside`. Areas with other ids do not count. The log holds no loot, so the line shows no value of it.
+
+Neither the splits nor the map session works through GeForce NOW: the game writes `Client.txt` on the remote computer there.
+
 ## Currency rates
 
 The currency rates widget shows what a Divine Orb and an Exalted Orb are worth, as three short rows: `1 : N` with the icon of each currency at its ends. They are 1 Divine Orb in Exalted Orbs, 1 Divine Orb in Chaos Orbs, and 1 Exalted Orb in Chaos Orbs. When an Exalted Orb is worth less than a Chaos Orb, the third row is written the other way round (1 Chaos Orb in Exalted Orbs), so the number is not 0. The numbers are rounded to whole numbers, as in the exchange rate in the title bar of the price check window. Under the rows are the league and the time the prices were last loaded, written as is usual in the app's language.

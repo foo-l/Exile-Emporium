@@ -18,6 +18,7 @@ import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
 import { validSavedSearches } from "./saved-searches/saved-search";
+import { validBests } from "./stopwatch/splits";
 import type { SavedSearchesWidget } from "./saved-searches/widget";
 import { validRewards } from "./campaign-rewards/rewards";
 import type { CampaignRewardsWidget } from "./campaign-rewards/widget";
@@ -238,7 +239,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 53,
+  configVersion: 55,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -970,12 +971,35 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 53;
   }
+
+  if (config.configVersion < 54) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "timer") {
+        (widget as widget.StopwatchWidget).recordSplits = false;
+      }
+    }
+
+    config.configVersion = 54;
+  }
+
+  if (config.configVersion < 55) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "timer") {
+        (widget as widget.StopwatchWidget).showMapSession = false;
+      }
+    }
+
+    config.configVersion = 55;
+  }
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
     if (widget.wmType === "saved-searches") {
       const saved = widget as SavedSearchesWidget;
       saved.searches = validSavedSearches(saved.searches);
+    } else if (widget.wmType === "timer") {
+      const stopwatch = widget as widget.StopwatchWidget;
+      stopwatch.splitBests = validBests(stopwatch.splitBests);
     }
     if (widget.wmType === "campaign-rewards") {
       const saved = widget as CampaignRewardsWidget;

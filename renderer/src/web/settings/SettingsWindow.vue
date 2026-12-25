@@ -127,8 +127,10 @@ import { APP_PATRONS } from "@/assets/data";
 import { historyAfterSettingsSave } from "@/web/price-check/history";
 import type { SavedSearchesWidget } from "@/web/saved-searches/widget";
 import type { CampaignRewardsWidget } from "@/web/campaign-rewards/widget";
+import { bestsAfterSettingsSave } from "@/web/stopwatch/splits";
 import { Host } from "@/web/background/IPC";
 import type {
+  StopwatchWidget,
   Widget,
   WidgetManager,
   WidgetSpec,
@@ -365,6 +367,17 @@ export default defineComponent({
         if (campaign) {
           campaign.rewards =
             AppConfig<CampaignRewardsWidget>("campaign-rewards")!.rewards;
+        }
+        for (const widget of configClone.value!.widgets) {
+          if (widget.wmType !== "timer") continue;
+          const edited = widget as StopwatchWidget;
+          const live = AppConfig().widgets.find(
+            (w) => w.wmId === edited.wmId,
+          ) as StopwatchWidget | undefined;
+          edited.splitBests = bestsAfterSettingsSave(
+            live?.splitBests,
+            edited.splitBests,
+          );
         }
         updateConfig(configClone.value!);
         // saveConfig does nothing while this exclusive widget is shown

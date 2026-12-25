@@ -39,6 +39,41 @@
         </button>
       </div>
     </div>
+    <div
+      v-if="config.showMapSession"
+      :class="$style.splits"
+      class="flex gap-x-3 whitespace-nowrap px-1"
+    >
+      <span
+        >{{ t("stopwatch.this_map") }}
+        {{ mapMillis === undefined ? "–" : formatTime(mapMillis) }}</span
+      >
+      <span :title="t('stopwatch.maps_hint')"
+        >{{ t("stopwatch.maps") }} {{ session.done.length }}</span
+      >
+      <span>{{ t("stopwatch.maps_per_hour") }} {{ perHour.toFixed(1) }}</span>
+      <span>{{ t("stopwatch.deaths") }} {{ session.deaths }}</span>
+    </div>
+    <table v-if="lastSplits.length" :class="$style.splits">
+      <tbody>
+        <tr v-for="split in lastSplits" :key="split.zone">
+          <td class="text-gray-400">
+            {{ split.act && t("stopwatch.act", [split.act]) }}
+          </td>
+          <td>{{ split.name ?? split.zone }}</td>
+          <td class="text-right font-mono">{{ formatTime(split.ms) }}</td>
+          <td
+            class="text-right font-mono"
+            :class="{
+              'text-green-400': split.diff! < 0,
+              'text-red-400': split.diff! > 0,
+            }"
+          >
+            {{ split.diff === undefined ? "" : formatDiff(split.diff) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </widget>
 </template>
 
@@ -48,13 +83,32 @@ import {
   PropType,
   inject,
   ref,
+  shallowRef,
   onUnmounted,
   computed,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import Widget from "../overlay/Widget.vue";
 import { MainProcess } from "@/web/background/IPC";
+import { saveConfig } from "@/web/Config";
+import { useClientLog } from "../client-log/client-log";
 import { Duration } from "luxon";
+import {
+  SHOWN_SPLITS,
+  addSplit,
+  formatDiff,
+  nameLastSplit,
+  withBest,
+  type Split,
+} from "./splits";
+import {
+  addDeath,
+  enterArea,
+  mapTime,
+  mapsPerHour,
+  newSession,
+  resetSession,
+} from "./map-session";
 import {
   WidgetManager,
   StopwatchWidget,
@@ -85,6 +139,9 @@ export default defineComponent({
       };
       props.config.toggleKey = null;
       props.config.resetKey = null;
+      props.config.recordSplits = false;
+      props.config.splitBests = {};
+      props.config.showMapSession = false;
       wm.show(props.config.wmId);
     }
     props.config.wmFlags = ["invisible-on-blur"];
@@ -133,6 +190,37 @@ export default defineComponent({
       };
     });
 
+    const splits = shallowRef<Split[]>([]);
+    // followed with the option off too: turned on, it knows the map
+    const session = shallowRef(newSession());
+    useClientLog().onEvent((e) => {
+      updateTime();
+      if (e.type === "load-zone") {
+        session.value = enterArea(session.value, e, millis.value);
+      } else if (e.type === "player-death" && isRunning.value) {
+        session.value = addDeath(session.value);
+      }
+
+      if (!props.config.recordSplits) return;
+      if (e.type === "map-nav") {
+        splits.value = nameLastSplit(splits.value, e.mapName);
+      } else if (e.type === "load-zone" && isRunning.value) {
+        recordSplit(e.zone);
+      }
+    });
+    function recordSplit(zone: string) {
+      const { splitBests } = props.config;
+      const added = addSplit(splits.value, splitBests, zone, millis.value);
+      if (added === splits.value) return;
+      splits.value = added;
+
+      const bests = withBest(splitBests, zone, millis.value);
+      if (bests === splitBests) return;
+      props.config.splitBests = bests;
+      // the window has no focus to lose while the player plays
+      saveConfig();
+    }
+
     function start() {
       isRunning.value = true;
       prevTick.value = Date.now();
@@ -151,6 +239,8 @@ export default defineComponent({
     function reset() {
       prevTick.value = Date.now();
       millis.value = isRunning.value ? 1000 : 0;
+      splits.value = [];
+      session.value = resetSession(session.value, millis.value);
       if (!isRunning.value) {
         wm.setFlag(props.config.wmId, "invisible-on-blur", true);
       }
@@ -168,6 +258,14 @@ export default defineComponent({
     return {
       t,
       formatted,
+      lastSplits: computed(() =>
+        props.config.recordSplits ? splits.value.slice(-SHOWN_SPLITS) : [],
+      ),
+      formatTime: (ms: number) => Duration.fromMillis(ms).toFormat("hh:mm:ss"),
+      formatDiff,
+      session,
+      mapMillis: computed(() => mapTime(session.value, millis.value)),
+      perHour: computed(() => mapsPerHour(session.value, millis.value)),
       isRunning,
       start,
       stop,
@@ -206,6 +304,7 @@ export default defineComponent({
 }
 
 .wrapper {
+  position: relative;
   @apply px-2 py-1;
   @apply rounded text-white;
   @apply bg-gray-300/30;
@@ -214,6 +313,15 @@ export default defineComponent({
     .controls {
       display: none;
     }
+  }
+}
+
+.splits {
+  @apply mt-1 rounded text-white;
+  @apply bg-gray-800/80;
+
+  td {
+    @apply whitespace-nowrap px-1;
   }
 }
 

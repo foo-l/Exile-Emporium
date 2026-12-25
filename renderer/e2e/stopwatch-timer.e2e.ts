@@ -156,3 +156,129 @@ test("the stopwatch keys set in its settings are registered, and the reset key r
     "00:00:00",
   );
 });
+
+test("splits from the game log show the difference to the best time until they are reset", async ({
+  page,
+  host,
+}) => {
+  await page.clock.install();
+  const { widget: stopwatch, wmId } = await addStopwatch(page);
+  const openSettings = async () => {
+    await pointAt(stopwatch);
+    await stopwatch.getByRole("button", { name: "edit", exact: true }).click();
+  };
+  await openSettings();
+  await expect(page.getByText(/^Needs "Allow reading of/)).toBeVisible();
+  const clear = page.getByRole("button", { name: "Clear best times" });
+  await expect(clear).toBeDisabled();
+  await page
+    .getByRole("checkbox", { name: "Record splits from the game log" })
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(clear).toBeHidden();
+
+  await page.clock.pauseAt(Date.now() + 1000);
+  const act = (action: "start-stop" | "reset") =>
+    host.emit({
+      name: "MAIN->CLIENT::widget-action",
+      payload: { target: `stopwatch-${action}:${wmId}` },
+    });
+  const enter = (zone: string, name: string) => {
+    const line = (text: string) =>
+      `2025/09/11 18:24:17 167845515 2caa1afc [INFO Client 438888] ${text}`;
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: {
+        lines: [
+          line(`Generating level 2 area "${zone}" with seed 3515667606`),
+          line("[SCENE] Set Source [(null)]"),
+          line(`[SCENE] Set Source [${name}]`),
+        ],
+      },
+    });
+  };
+  const rows = stopwatch.getByRole("row");
+
+  act("start-stop");
+  await expect(stopwatch.getByText("paused")).toBeHidden();
+  await page.clock.runFor(10_000);
+  enter("G1_2", "Clearfell");
+  await expect(rows).toHaveText(/Act 1\s*Clearfell\s*00:00:(09|10)\s*$/);
+  // the second visit of the run is no split
+  enter("G1_2", "Clearfell");
+  enter("G1_4", "The Grelwood");
+  await expect(rows).toHaveCount(2);
+
+  act("reset");
+  await expect(rows).toHaveCount(0);
+  await page.clock.runFor(20_000);
+  enter("G1_2", "Clearfell");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.getByText(/^\+0:1[0-2]$/)).toHaveClass(/text-red-400/);
+
+  // faster than the first run
+  act("reset");
+  await expect(rows).toHaveCount(0);
+  enter("G1_2", "Clearfell");
+  await expect(rows.getByText(/^-0:0[89]$/)).toHaveClass(/text-green-400/);
+
+  act("start-stop");
+  await expect(stopwatch.getByText("paused")).toBeVisible();
+  await page.clock.resume();
+  await openSettings();
+  await clear.click();
+  await expect(clear).toBeDisabled();
+});
+
+test("the map session line counts maps and deaths from the game log", async ({
+  page,
+  host,
+}) => {
+  await page.clock.install();
+  const { widget: stopwatch, wmId } = await addStopwatch(page);
+  await pointAt(stopwatch);
+  await stopwatch.getByRole("button", { name: "edit", exact: true }).click();
+  await page
+    .getByRole("checkbox", { name: "Show the map session line" })
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const session = stopwatch.getByText(/^This map/);
+  await expect(session).toHaveText(
+    /^This map –\s*Maps 0\s*Per hour 0\.0\s*Deaths 0$/,
+  );
+
+  await page.clock.pauseAt(Date.now() + 1000);
+  const log = (text: string) =>
+    host.emit({
+      name: "MAIN->CLIENT::game-log",
+      payload: {
+        lines: [
+          `2025/09/11 18:24:17 167845515 2caa1afc [INFO Client 438888] ${text}`,
+        ],
+      },
+    });
+  host.emit({
+    name: "MAIN->CLIENT::widget-action",
+    payload: { target: `stopwatch-start-stop:${wmId}` },
+  });
+  await expect(stopwatch.getByText("paused")).toBeHidden();
+  log('Generating level 65 area "MapRiverside" with seed 3771665551');
+  await expect(session).toHaveText(/^This map 00:00:00/);
+  await page.clock.runFor(360_000);
+  log(": Kvan_seven_abyss has been slain.");
+  await expect(session).toHaveText(
+    /^This map 00:0(5:59|6:00)\s*Maps 0\s*Per hour 0\.0\s*Deaths 1$/,
+  );
+  log('Generating level 65 area "G_Endgame_Town" with seed 1');
+  await expect(session).toHaveText(
+    /^This map 00:0(5:59|6:00)\s*Maps 1\s*Per hour 10\.0\s*Deaths 1$/,
+  );
+
+  host.emit({
+    name: "MAIN->CLIENT::widget-action",
+    payload: { target: `stopwatch-reset:${wmId}` },
+  });
+  await expect(session).toHaveText(
+    /^This map –\s*Maps 0\s*Per hour 0\.0\s*Deaths 0$/,
+  );
+});

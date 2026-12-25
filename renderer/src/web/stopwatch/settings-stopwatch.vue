@@ -1,6 +1,24 @@
 <template>
   <div class="flex max-w-md flex-col gap-4 p-2">
     <HotkeysGeneric :hotkeys="hotkeys" />
+    <div>
+      <UiCheckbox v-model="recordSplits">{{
+        t("stopwatch.record_splits")
+      }}</UiCheckbox>
+      <UiCheckbox v-model="showMapSession">{{
+        t("stopwatch.show_map_session")
+      }}</UiCheckbox>
+      <div v-if="!config.readClientLog" class="italic text-gray-500">
+        {{ t("stopwatch.needs_log") }}
+      </div>
+    </div>
+    <button
+      class="btn self-start"
+      :disabled="!Object.keys(configWidget.splitBests).length"
+      @click="configWidget.splitBests = {}"
+    >
+      {{ t("stopwatch.clear_bests") }}
+    </button>
   </div>
 </template>
 
@@ -12,12 +30,24 @@ export default {
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { configProp, _configModelValue } from "../settings/utils.js";
+import { useI18n } from "vue-i18n";
+import {
+  configModelValue,
+  configProp,
+  _configModelValue,
+} from "../settings/utils.js";
 import type { StopwatchWidget } from "@/web/overlay/interfaces";
 
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp<StopwatchWidget>());
+const { t } = useI18n();
+const recordSplits = configModelValue(() => props.configWidget, "recordSplits");
+const showMapSession = configModelValue(
+  () => props.configWidget,
+  "showMapSession",
+);
 
 const hotkeys = computed<HotkeySchema[]>(() => [
   {

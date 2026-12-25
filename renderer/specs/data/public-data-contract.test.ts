@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import type { BaseType, Stat, StatOrGroup } from "@/assets/data";
+import type { TierData } from "@/web/price-check/filters/tier-ladder";
 
 // What src/assets/data/index.ts and make-index-files.mjs expect of the
 // shipped data, whoever generated it.
@@ -55,6 +56,52 @@ const SHAPE_DIFFERENCES: Record<string, Record<string, string>> = {
   es: { MODIFIER_LINE: "RegExp(name,rank,tier,type,type2)" },
   th: { MODIFIER_LINE: "RegExp(name,rank,tier,type,type2)" },
 };
+
+describe("the modifier tiers (tiers.json)", () => {
+  const tiers = JSON.parse(
+    fs.readFileSync(path.join(DATA, "tiers.json"), "utf8"),
+  ) as TierData;
+
+  it("every index leads to a ladder", () => {
+    expect(tiers.version).toMatch(/^\d+(\.\d+)+$/);
+    expect(
+      Object.values(tiers.bases).filter((group) => !tiers.groups[group]),
+    ).toEqual([]);
+    expect(
+      tiers.groups
+        .flatMap((group) => Object.values(group))
+        .filter((ladder) => !tiers.ladders[ladder]),
+    ).toEqual([]);
+  });
+
+  it("a ladder has at least two tiers, the highest item level first", () => {
+    const wrong = tiers.ladders.filter(
+      (ladder) =>
+        ladder.length < 2 ||
+        ladder.some(([level], i) => i > 0 && level >= ladder[i - 1][0]) ||
+        ladder.some(([, ranges]) => ranges.some(([low, high]) => low > high)),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("every base and stat id is in the item and stat data", () => {
+    const items = new Set(
+      read("en", "items")
+        .trim()
+        .split("\n")
+        .map((line) => (JSON.parse(line) as BaseType).refName),
+    );
+    const ids = new Set(flatStats("en").map((stat) => stat.id));
+    expect(Object.keys(tiers.bases).filter((name) => !items.has(name))).toEqual(
+      [],
+    );
+    expect(
+      tiers.groups
+        .flatMap((group) => Object.keys(group))
+        .filter((key) => !ids.has(key.replace(/^(prefix|suffix) /, ""))),
+    ).toEqual([]);
+  });
+});
 
 function read(lang: string, file: "items" | "stats") {
   return fs.readFileSync(path.join(DATA, lang, `${file}.ndjson`), "utf8");

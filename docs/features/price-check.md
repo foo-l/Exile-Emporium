@@ -206,6 +206,8 @@ A tag under each stat filter names the kind of modifier it comes from, such as e
 
 With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
 
+Click a tier tag to list every tier of that modifier for this base type: the range of its values and the item level it needs. The item's own tier is bold, and tiers its item level is too low for are grey. The list comes from the game data of version 1.0.1.2.2 and may lag behind a patch. It opens only when the item's tier and range match that data, and never for uniques, jewels or modifiers of several lines; then the tag is plain text or says that the tiers are not known. Tiers 3 and lower have a tag only with **Settings > Price check > Always show tier**.
+
 A thin line along the bottom of a row that has such a range shows how good the roll is within its tier: empty at the tier's worst roll, full at its best. Hover it for the percentage. Where a lower number is better, the lowest number fills the line. Rows with two values, such as "Adds 5 to 82 Lightning Damage", and uniques have no line.
 
 Below the stat filters of a rare item, a line such as "Open: 1 prefix, 2 suffixes" says how many modifiers the item can still get. It needs advanced descriptions, and shows for weapons, armour, jewellery, belts, quivers, jewels, relics and tablets that are not corrupted, mirrored or sanctified.

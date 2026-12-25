@@ -33,6 +33,7 @@ export enum StatBetter {
 
 export interface Stat {
   ref: string;
+  id?: string; // the game's stat id, the first one of a line with several
   dp?: true; // rarely also number
   matchers: StatMatcher[];
   better: StatBetter;

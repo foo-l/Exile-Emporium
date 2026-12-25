@@ -63,6 +63,28 @@ test("an advanced copy shows the tier range and the affix of each stat", async (
   await expect(page.getByText("Open: 0 prefixes, 2 suffixes")).toBeVisible();
 });
 
+test("a click on the tier tag lists every tier of the modifier", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    RARE_BOW.replace(
+      /\{ Suffix[^]*/,
+      '{ Prefix Modifier "Test" (Tier: 2) }\n+500(451-550) to Accuracy Rating\n',
+    ),
+  );
+
+  await page.getByRole("button", { name: "Tier 2: show all tiers" }).click();
+
+  const own = page.locator('li[aria-current="true"]');
+  await expect(own).toHaveCount(1);
+  await expect(own).toContainText("451–550");
+  await expect(own).toContainText("Item Level: 76");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "551–650" }),
+  ).toContainText("Item Level: 82");
+});
+
 test("a plain copy shows no tier detail", async ({ page, host }) => {
   host.copyItem(
     RARE_BOW.replace(/^\{.*\}\n/gm, "").replace(/\(\d+-\d+\)/g, ""),

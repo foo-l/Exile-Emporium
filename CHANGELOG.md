@@ -11,6 +11,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The price line above the listings also shows the lowest and highest price, the number of sellers and a "few listings" mark under five sellers, and a button copies the price as a stash note such as `~b/o 12 exalted` (#PR)
 - With advanced descriptions, a price check shows under each modifier how good its roll is within its tier, and how many prefixes and suffixes a rare item has open (#PR)
 - **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#PR)
+- Rules for the stats that start ticked: the pin on a stat row of the price check sets **Always tick**, **Never tick** or **Always tick** for one item category, and **Settings > Price check** lists and deletes the rules (#PR)
 
 ### Security
 

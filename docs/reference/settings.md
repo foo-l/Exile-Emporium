@@ -86,6 +86,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Keep the item text of the last 5 price checks**: off by default. The overlay's widget menu lists the last five items you copied or pasted for a price check; click one to check it again. Items read from the screen are not kept. The texts are saved in `config.json`. Turning it off and saving deletes them.
 - **Show item when hovering over price**: "off", "SHIFT + hover" (default) or "hover". Shows the listed item when the cursor is over a result.
 - **Default all filters to enabled**: on by default. A price check starts with every modifier of the item ticked; the summed rows (such as the total elemental resistance) start unticked. Turn it off to start with none ticked.
+- **Rules for the stats that start ticked**: shown once you have made a rule on a stat row of the price check. Lists each rule, with a button to delete it, and **Delete all**. See [Rules for Ticked Stats](/features/price-check#rules-for-ticked-stats).
 - **Default to "Base item" filter for magic items**: off by default.
 - **Always show tier**: off by default.
 - **Search by default with the following settings**: the default listing type and currency filters for searches.

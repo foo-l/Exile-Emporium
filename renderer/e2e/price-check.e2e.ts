@@ -1075,3 +1075,41 @@ test("settings forget the remembered values", async ({ page, host }) => {
     statRow(page, ACCURACY_ROW).getByRole("spinbutton").first(),
   ).toHaveValue("51");
 });
+
+test("a rule made on a stat row decides whether it starts ticked, until it is deleted in the settings", async ({
+  page,
+  host,
+}) => {
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  const ticked = accuracy.locator("i.fa-check-square");
+  const row = page.locator("form > div").filter({ has: accuracy });
+  const close = page.getByRole("button", { name: "Close", exact: true });
+
+  host.copyItem(RARE_BOW);
+  await expect(ticked).toBeVisible();
+  await row.hover();
+  await row.getByTitle("Rule for this stat").click();
+  await expect(
+    row.getByRole("button", { name: "Always tick for Bow" }),
+  ).toBeVisible();
+  await row.getByRole("button", { name: "Never tick" }).click();
+  await expect(ticked).toHaveCount(0);
+
+  await close.click();
+  host.copyItem(RARE_BOW);
+  await expect(
+    row.getByTitle("Rule: Never tick. Click to change."),
+  ).toBeVisible();
+  await expect(ticked).toHaveCount(0);
+
+  await close.click();
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  await expect(page.getByText("Never tick", { exact: true })).toBeVisible();
+  await page.getByTitle("Delete rule").click();
+  await expect(page.getByText("Never tick", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  host.copyItem(RARE_BOW);
+  await expect(ticked).toBeVisible();
+});

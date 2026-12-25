@@ -160,6 +160,28 @@
     <ui-checkbox class="mb-4" v-model="defaultAllSelected">{{
       t(":default_all_selected")
     }}</ui-checkbox>
+    <div v-if="tickRules.length" class="mb-4">
+      <div class="mb-1 flex-1">{{ t(":tick_rules") }}</div>
+      <div
+        v-for="(rule, idx) of tickRules"
+        :key="idx"
+        class="flex items-baseline gap-x-2 px-1 odd:bg-gray-800 even:bg-gray-700"
+      >
+        <button
+          class="text-red-300"
+          :title="t(':tick_rule_delete')"
+          :aria-label="t(':tick_rule_delete')"
+          @click="deleteTickRule(idx)"
+        >
+          <i class="far fa-times-circle" />
+        </button>
+        <div class="min-w-0 flex-1">{{ statText(rule.stat) }}</div>
+        <div class="text-gray-500">{{ tickRuleText(rule) }}</div>
+      </div>
+      <button class="btn mt-1" @click="deleteTickRules">
+        {{ t(":tick_rules_delete_all") }}
+      </button>
+    </div>
     <ui-checkbox class="mb-4" v-model="defaultBaseItemOnMagic">{{
       t(":default_base_item_on_magic")
     }}</ui-checkbox>
@@ -271,7 +293,11 @@ import UiItemImg from "../ui/UiItemImg.vue";
 import OnlineFilterCore from "./trade/OnlineFilterCore.vue";
 import { ItemFilters } from "./filters/interfaces.js";
 import UiCollapsable from "../ui/UiCollapsable.vue";
-import { AUGMENT_DATA_BY_AUGMENT } from "@/assets/data/index.js";
+import {
+  AUGMENT_DATA_BY_AUGMENT,
+  STAT_BY_REF_V2,
+} from "@/assets/data/index.js";
+import { useTickRuleText } from "./filters/tick-rule-text";
 import { HISTORY_SIZE } from "./history";
 
 export default defineComponent({
@@ -445,6 +471,22 @@ export default defineComponent({
       ),
       forgetRemembered() {
         configWidget.value.statRollChoices = {};
+      },
+      tickRules: computed(() => configWidget.value.tickRules),
+      tickRuleText: useTickRuleText(),
+      // in the app language; a stat the data does not know shows its ref
+      statText(ref: string) {
+        const found = STAT_BY_REF_V2(ref);
+        const stat = found && "stats" in found ? found.stats[0] : found;
+        return stat?.matchers[0].string ?? ref;
+      },
+      deleteTickRule(idx: number) {
+        configWidget.value.tickRules = configWidget.value.tickRules.filter(
+          (_, i) => i !== idx,
+        );
+      },
+      deleteTickRules() {
+        configWidget.value.tickRules = [];
       },
       removeAugmentByName(name: string) {
         configWidget.value.savedAugments[name] = [];

@@ -69,6 +69,7 @@ export default defineConfig({
           { text: "Linux Setup", link: "/guide/linux" },
           { text: "GeForce NOW", link: "/guide/geforce-now" },
           { text: "PlayStation 5 and Xbox", link: "/guide/consoles" },
+          { text: "Item text as a QR code", link: "/tools/qr-bridge" },
         ],
       },
       {

@@ -18,7 +18,7 @@ Run in `docs/`.
 - Every `.md` file under `docs/` is published as a page at `/<folder>/<name>`. Only `AGENTS.md` and `CLAUDE.md` are left out (`srcExclude` in `.vitepress/config.js`). Do not put notes, plans or records here.
 - Link a page root-absolute and without the extension: `/features/ocr`. Link an `index.md` as its folder: `/troubleshooting/`.
 - A page shows in the sidebar only with an entry in `themeConfig.sidebar`, in the group of its folder. Without the entry it is still published, reachable only by its URL.
-- Where content goes: setup steps in `guide/`; what a feature does, how to turn it on and its settings in `features/`; problems and their fixes in `troubleshooting/`; lookup material in `reference/`.
+- Where content goes: setup steps in `guide/`; what a feature does, how to turn it on and its settings in `features/`; problems and their fixes in `troubleshooting/`; lookup material in `reference/`; pages that do something in the browser in `tools/`.
 - `README.md`, `.github/SUPPORT.md` and `.github/ISSUE_TEMPLATE/bug-report.yml` link pages by full URL (`https://foo-l.github.io/Exile-Emporium/<path>`), outside what the build checks. Before moving or renaming a page, grep the repository for its path and update those links.
 - When a page that came from upstream is moved, split, merged or removed, add a row to the path table in `maintainers/upstream-sync.md`. Later upstream changes to the old path are ported through that table.
 - For a line break inside a paragraph, end the line with a backslash. The pre-commit hook `trailing-whitespace` removes the two-space form.
@@ -55,7 +55,7 @@ Run in `docs/`.
 ## Theme and config
 
 - The site has its own theme, `.vitepress/theme/Layout.vue`; the VitePress default theme is not used. `Layout.vue` renders only `themeConfig.sidebar` and `themeConfig.socialLinks`, so default-theme options such as `nav` or `search` have no effect.
-- `mpa: true`: pages ship no JavaScript files. Vue in a page (`<script setup>`, `v-if`) runs at build time only. Interactivity in the browser needs a `<script client>` block.
+- `mpa: true`: pages ship no JavaScript files. Vue in a page (`<script setup>`, `v-if`) runs at build time only. Interactivity in the browser needs a `<script client>` block, as in `tools/qr-bridge.md`. The app decodes what `.vitepress/qr-payload.js` writes (`main/src/vision/item-code.ts`), and a test of `main/` imports that file, so it has no npm import.
 - `transformHead` in `config.js` adds the link-preview tags (`og:*`, `twitter:card`) and the canonical link of each page except the 404 page: the title is the page title plus the site title, the description is the page's frontmatter `description` or the site description. There is no share image on purpose.
 - `Layout.vue` starts with a "Skip to content" link to `#content` (the `<main>`); keep it the first focusable element.
 - `base` must stay `/Exile-Emporium/`, the fork's GitHub Pages path.

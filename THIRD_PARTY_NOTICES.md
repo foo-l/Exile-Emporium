@@ -64,11 +64,12 @@ Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron bin
 
 ## Bundled into `main.js` and `vision.js`
 
-38 packages, among them `electron-updater` and `ws`.
+39 packages, among them `electron-updater` and `ws`.
 
 | Name | Version | Licence | Link |
 | --- | --- | --- | --- |
 | comlink | 4.4.2 | Apache-2.0 | [npm](https://www.npmjs.com/package/comlink) |
+| jsqr | 1.4.0 | Apache-2.0 | [npm](https://www.npmjs.com/package/jsqr) |
 | sax | 1.6.0 | BlueOak-1.0.0 | [npm](https://www.npmjs.com/package/sax) |
 | jszip | 3.10.1 | MIT OR GPL-3.0-or-later; used under MIT | [npm](https://www.npmjs.com/package/jszip) |
 | pako | 1.0.11 | MIT AND Zlib | [npm](https://www.npmjs.com/package/pako) |
@@ -88,6 +89,14 @@ Electron's own `LICENSE` and `LICENSES.chromium.html` come with the Electron bin
 | Licence | Packages |
 | --- | --- |
 | MIT (29) | @intlify/core-base 11.4.26, @intlify/message-compiler 11.4.26, @intlify/shared 11.4.26, @popperjs/core 2.11.8, @sindresorhus/fnv1a 3.1.0, @vue/compiler-core 3.5.47, @vue/compiler-dom 3.5.47, @vue/reactivity 3.5.47, @vue/runtime-core 3.5.47, @vue/runtime-dom 3.5.47, @vue/shared 3.5.47, @vueuse/core 11.3.0, @vueuse/shared 11.3.0, animate.css 4.1.1, apexcharts 4.7.0, dot-prop 9.0.0, fast-deep-equal 3.1.3, fastest-levenshtein 1.0.16, luxon 3.7.2, neverthrow 8.2.0, object-hash 3.0.0, sockette 2.0.6, sortablejs 1.14.0, tailwindcss 3.4.19 (generated CSS), tippy.js 6.3.7, vue-demi 0.14.10, vue-i18n 11.4.26, vue3-apexcharts 1.1.1, vuedraggable 4.1.0 |
+
+## Documentation site (not in the app)
+
+The page `docs/tools/qr-bridge.md` ships this package to the browser.
+
+| Name | Version | Licence | Link |
+| --- | --- | --- | --- |
+| qrcode-generator | 2.0.4 | MIT, "Copyright (c) 2009 Kazuhiko Arase" | [npm](https://www.npmjs.com/package/qrcode-generator) |
 
 ## OCR runtime and models (`cv-ocr`)
 

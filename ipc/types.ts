@@ -9,8 +9,12 @@ export interface HostConfig {
   screenOcrLanguage: string;
   /** The game window is a console's picture: read the screen, send it no keys. */
   consoleStream: boolean;
+  /** A controller button stands for the price check hotkey. */
+  gamepadPriceCheck: boolean;
   clientLog: string | null;
   gameConfig: string | null;
+  /** The player's loot filter file; empty: never read. */
+  lootFilterPath: string;
   stashScroll: boolean;
   overlayKey: string;
   logKeys: boolean;
@@ -94,6 +98,7 @@ export type IpcEvent =
   | IpcOverlayRenderState
   | IpcHideExclusiveWidget
   | IpcTrackArea
+  | IpcGamepadPriceCheck
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -108,7 +113,9 @@ export type IpcEvent =
   | IpcUserAction
   | IpcWriteToFile
   | IpcReparseLog
-  | IpcOcrLogResult;
+  | IpcOcrLogResult
+  | IpcReadLootFilter
+  | IpcLootFilter;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -160,6 +167,8 @@ type IpcTrackArea = Event<
   }
 >;
 
+type IpcGamepadPriceCheck = Event<"OVERLAY->MAIN::gamepad-price-check">;
+
 type IpcHostConfig = Event<"CLIENT->MAIN::update-host-config", HostConfig>;
 
 type IpcClientIsActive = Event<
@@ -201,7 +210,8 @@ type IpcWidgetAction = Event<
 >;
 
 /** reader-failed: the OCR worker did not start. */
-export type OcrErrorKind = "capture-failed" | "reader-failed" | "no-text";
+export type OcrErrorKind =
+  "capture-failed" | "picture-failed" | "reader-failed" | "no-text";
 
 type IpcItemText = Event<
   "MAIN->CLIENT::item-text",
@@ -210,12 +220,14 @@ type IpcItemText = Event<
     clipboard: string;
     item?: unknown;
     ocrDraft?: boolean;
+    /** The exact text of a code on the screen, sent after the hotkey was released. */
+    fromScreen?: boolean;
     /** The record of this screen read, when the user keeps one. */
     ocrLogId?: string;
     ocrError?: OcrErrorKind;
     ocrSuggestion?: boolean;
     /** press-again: the copy failed and the next press reads the screen; reading: that read has started. */
-    ocrNotice?: "press-again" | "reading";
+    ocrNotice?: "press-again" | "reading" | "reading-picture";
     hostEnvironment?: HostEnvironment;
     position: { x: number; y: number };
     focusOverlay: boolean;
@@ -247,6 +259,21 @@ type IpcOcrLogResult = Event<
   "CLIENT->MAIN::ocr-log-result",
   { id: string; item: unknown; filters: unknown; request: unknown }
 >;
+
+/** `have` is the stamp of the text the client holds: an unchanged file is not sent again. */
+type IpcReadLootFilter = Event<
+  "CLIENT->MAIN::read-loot-filter",
+  { have: string | null }
+>;
+
+export type LootFilterError = "missing" | "too-large" | "not-readable";
+
+/** `stamp` names this version of the file. */
+export type LootFilterRead =
+  | { stamp: string; text: string; error?: undefined }
+  | { stamp: string; error: LootFilterError };
+
+type IpcLootFilter = Event<"MAIN->CLIENT::loot-filter", LootFilterRead>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 

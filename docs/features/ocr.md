@@ -27,6 +27,8 @@ One press never reads both the clipboard and the screen, because Grinding Gear G
 
 To read the screen, the app asks the operating system for images of the open windows. It uses only the image of the game window: the window whose title contains the configured or detected game window title. On Linux, when the system returns exactly one window, that window is used. The app recognizes the text in that image. The game centres every line of an item tooltip on one vertical line. When at least three lines above each other are centred like that, the app keeps only the text of that area and drops the rest: chat, the area name, other panels. When no such lines are found, it keeps all text.
 
+Before that, the app looks in the image for a QR code made by the page [Item text as a QR code](/tools/qr-bridge). When it finds one, it uses the text in the code as a copied item: nothing is recognized, no review opens, and **Keep a record of screen reads** saves nothing for that read. The page is meant for GeForce NOW; it has not been tried there, and a blurred or video-compressed code may not be found. See [GeForce NOW](/guide/geforce-now).
+
 The app first looks for the tooltip without reading anything: light strokes in lines, centred above each other on a nearly black box. Lists and chat, whose lines start or end at one side, count less. This takes a few hundredths of a second. Then it reads only the area around those lines, enlarged to the height the text recognition reads best. A line that was seen and not read, such as a base type between the ornaments of the title, is read once more on its own. When too little text is found there, it reads the whole image to find the tooltip by its words, which takes two to three times as long. The log has a line with the times of each read: `info [Shortcuts] Screen read: capture 80 ms, recognition 450 ms, 9 lines` (the numbers are an example). It then looks for an item whose name or base type is in its item data. The other images are not used, and no image is sent anywhere. An image is stored only when **Keep a record of screen reads** is on (see below).
 
 The app searches for the item with the lines it attributes to it right away, for every rarity (a copied rare item waits for the Search button), unless automatic search is turned off in Settings > Price check. The overlay takes the focus for the result, so the window stays open when you move the pointer and you can change the filters; press `Esc` or click the game to go back to the game. Lines below the last modifier the app recognises, such as the grey help text of a tooltip, are not listed as filters; a misread modifier in that place is left out with them and shows under **Review text**. While the overlay has the focus for a read item, it draws no background shade. Above the result, the price-check window says that the item was read from the screen, and a **Review text** button shows those lines and the rarity the app inferred. You can correct both and search again.
@@ -86,6 +88,16 @@ Limits of the text conversion:
 - Lines that match no known modifier are listed as unknown modifiers and are not searched.
 
 OCR may misread item names, values, or modifiers. Compare the item in the price-check window with the item in the game, and use **Review text** when they differ.
+
+## A picture you give the app
+
+With **Experimental screen OCR fallback** on, the paste box of the overlay menu also takes a picture of an item: paste a screenshot with `Ctrl + V` (`Cmd + V` on macOS), or drop a picture file on the box. The app reads the item from that picture like a screen read and price checks it, with the same **Review text**. No screen is read and no screen permission is needed.
+
+- PNG or JPEG, at most 20 MB, 8192 pixels on a side and 40 million pixels in all. With several pictures, only the first is read; a paste while the last picture is still being read is ignored.
+- The picture stays in the app's memory: it is not saved, not sent anywhere, and not kept by **Keep a record of screen reads**.
+- With the setting off, the box says that a picture needs it. Nothing is read.
+
+This was tried only with the unit tests' made-up pictures, which are not decoded or read, and not on a real system.
 
 ## Record of screen reads
 

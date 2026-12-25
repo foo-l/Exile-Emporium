@@ -131,6 +131,20 @@
         placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
       />
     </div>
+    <div class="mb-1">
+      <label class="mb-1 block" for="loot-filter-path">{{
+        t(":loot_filter_file")
+      }}</label>
+      <input
+        id="loot-filter-path"
+        v-model.trim="lootFilterPath"
+        class="block w-full rounded bg-gray-900 px-1 font-sans"
+        placeholder="...?/My Games/Path of Exile 2/*.filter"
+      />
+    </div>
+    <div class="mb-4 italic text-gray-500">
+      {{ t(":loot_filter_explain") }}
+    </div>
     <div class="mb-4 border-b border-gray-700" />
     <div class="mb-2 text-lg">{{ t(":section_overlay_window") }}</div>
     <div class="mb-2">
@@ -349,6 +363,7 @@ export default defineComponent({
       ),
       clientLog: configModelValue(() => props.config, "clientLog"),
       gameConfig: configModelValue(() => props.config, "gameConfig"),
+      lootFilterPath: configModelValue(() => props.config, "lootFilterPath"),
       language: computed<typeof props.config.language>({
         get() {
           return props.config.language;

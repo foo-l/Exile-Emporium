@@ -72,6 +72,20 @@ describe("the item search widget's Heist gem hotkey", () => {
   });
 });
 
+describe("the controller button of the price check", () => {
+  it.each([
+    [[], false],
+    [[3], true],
+  ])("%j is sent as %j", (gamepadPriceCheck, expected) => {
+    Config.updateConfig({ ...Config.defaultConfig(), gamepadPriceCheck });
+    Config.pushHostConfig();
+    expect(vi.mocked(Host.sendEvent).mock.lastCall![0].payload).toHaveProperty(
+      "gamepadPriceCheck",
+      expected,
+    );
+  });
+});
+
 describe("a stash search hotkey", () => {
   it("is sent for a search and not for a heading, which has no text to search", () => {
     const defaults = Config.defaultConfig();

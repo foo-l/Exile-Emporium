@@ -106,6 +106,16 @@ class HostTransport {
     return body.name;
   }
 
+  /** Sends a picture to be read; resolves with the HTTP status. */
+  async readPicture(picture: Blob): Promise<number> {
+    const response = await fetch("/read-picture", {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: picture,
+    });
+    return response.status;
+  }
+
   proxy: (typeof window)["fetch"] = async (url, init) => {
     return await window.fetch(`/proxy/${url as string}`, init);
   };

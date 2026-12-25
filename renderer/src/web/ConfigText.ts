@@ -21,7 +21,7 @@ export const MAX_TEXT_LENGTH = 1_000_000;
 /**
  * Fields that belong to this computer. The text never holds them and an import
  * never takes them: the values the user has now stay.
- * - clientLog, gameConfig and the library's output folder decide which files
+ * - clientLog, gameConfig, lootFilterPath and the library's output folder decide which files
  *   the main process reads and writes, and hold the user's name.
  * - accountName is the user's account.
  * - windowTitle decides which window the app sends its copy keys to.
@@ -39,6 +39,7 @@ export const MAX_TEXT_LENGTH = 1_000_000;
 export const LOCAL_FIELDS = [
   "clientLog",
   "gameConfig",
+  "lootFilterPath",
   "accountName",
   "windowTitle",
   "consoleStream",

@@ -4,6 +4,7 @@ export { parseClipboard } from "./Parser";
 export {
   createClipboardFromOcr,
   findItemInOcrText,
+  ITEM_CLASS_PLACEHOLDER,
   nearestModifiers,
 } from "./ocr-text";
 export { markLines, misreadLines, replaceLines } from "./ocr-marks";

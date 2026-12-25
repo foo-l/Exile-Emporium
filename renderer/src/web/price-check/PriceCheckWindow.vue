@@ -90,7 +90,7 @@
           <i
             class="fas text-gray-600"
             :class="
-              ocrNotice === 'reading' ? 'fa-dna fa-spin' : 'fa-info-circle'
+              ocrNotice === 'press-again' ? 'fa-info-circle' : 'fa-dna fa-spin'
             "
           ></i>
           {{ t(`app.ocr_${ocrNotice}`) }}
@@ -254,6 +254,7 @@ import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { AppConfig } from "@/web/Config";
 import { addToHistory, keepsCheck } from "./history";
+import { useLootFilter } from "./loot-filter/loot-filter";
 import type { HostEnvironment } from "@ipc/HostEnvironment";
 import {
   createClipboardFromOcr,
@@ -366,6 +367,9 @@ export default defineComponent({
       props.config.wmFlags = ["hide-on-blur", "menu::skip"];
     });
 
+    // from the start: main sends the filter when the settings arrive
+    const lootFilter = useLootFilter();
+
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const ocrDraft = ref<string | null>(null);
     // the text of the item on screen, while it came from a screen read
@@ -378,7 +382,9 @@ export default defineComponent({
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
     const ocrSuggestion = ref(false);
-    const ocrNotice = ref<"press-again" | "reading" | null>(null);
+    const ocrNotice = ref<"press-again" | "reading" | "reading-picture" | null>(
+      null,
+    );
     const hostEnvironment = ref<HostEnvironment | null>(null);
     const ocrEnableHint = computed(() =>
       AppConfig().consoleStream
@@ -394,12 +400,14 @@ export default defineComponent({
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
       if (e.target !== "price-check") return;
       performance.mark("price-check-event");
+      if (!e.ocrSuggestion && !e.ocrNotice) lootFilter.refresh();
 
       // Recognized text is searched at once. It is shown for review only when
       // no item can be read from it, or on request.
       const ocr = e.ocrDraft && !e.ocrError ? readOcrText(e.clipboard) : null;
-      wm.setFlag(props.config.wmId, "no-shade", ocr !== null);
-      if (Host.isElectron && ocr !== null) {
+      const takesFocus = ocr !== null || e.fromScreen === true;
+      wm.setFlag(props.config.wmId, "no-shade", takesFocus);
+      if (Host.isElectron && takesFocus) {
         // the read ends after the hotkey is released: an unfocused window
         // would close as soon as the pointer moves towards it
         MainProcess.sendEvent({

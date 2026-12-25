@@ -6,7 +6,7 @@ import {
   type Page,
   PRICE_OVERVIEW,
 } from "./fake-host";
-import { RARE_BOW } from "./items";
+import { OCR_WINDOW_TEXT, RARE_BOW } from "./items";
 
 /** The widgets in the config the page last sent to the host to be saved. */
 function savedWidgets(host: FakeHost): Array<Record<string, unknown>> {
@@ -1137,4 +1137,48 @@ test("a stopwatch can be hidden and comes back from the menu with its time", asy
   await page.getByRole("button", { name: /^Stopwatch #\d+$/ }).click();
   await expect(face).toHaveText("00:00:07");
   await expect(stopwatch.getByText("paused")).toBeVisible();
+});
+
+/** Pastes a made-up screenshot into the element, as Ctrl+V with an image does. */
+async function pastePicture(box: Locator) {
+  await box.evaluate((element, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(
+      new File([bytes], "item.png", { type: "image/png" }),
+    );
+    element.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }, ONE_PIXEL_PNG.toString("base64"));
+}
+
+test("a picture pasted into the menu box is sent once and its text is price checked, and needs OCR", async ({
+  page,
+  host,
+}) => {
+  const box = page.getByPlaceholder(/^Paste the item text here/);
+  const hint = page.getByText("To read a picture, turn on");
+
+  await pastePicture(box);
+  await expect(hint).toBeVisible();
+  expect(host.pictures).toEqual([]);
+
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "General", exact: true }).click();
+  await page
+    .getByRole("checkbox", { name: "Experimental screen OCR fallback" })
+    .click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await pastePicture(box);
+  await expect.poll(() => host.pictures).toEqual([ONE_PIXEL_PNG]);
+  await expect(hint).toBeHidden();
+
+  // what main sends once it has read the picture
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true });
+  await expect(page.getByText("Category: Bow")).toBeVisible();
 });

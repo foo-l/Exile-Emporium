@@ -70,7 +70,18 @@
           :placeholder="t(':paste_item_text', [pasteKey])"
           @keydown.ctrl.enter.prevent="handleItemPaste"
           @keydown.meta.enter.prevent="handleItemPaste"
+          @paste="handlePicturePaste"
+          @dragover="allowFileDrop"
+          @drop="handlePictureDrop"
         ></textarea>
+        <!-- w-0 min-w-full: a long line wraps instead of widening the menu -->
+        <div
+          v-if="pictureLine"
+          role="status"
+          class="w-0 min-w-full text-sm text-orange-400"
+        >
+          {{ t(pictureLine) }}
+        </div>
         <div class="flex justify-end">
           <button
             class="rounded bg-gray-800 px-2 py-1 text-gray-100 disabled:text-gray-500"
@@ -138,6 +149,7 @@ import { AppConfig } from "@/web/Config";
 import { luxonLocale } from "@/web/luxon-locale";
 import { RARITY_CLASS, entryTimeFormat } from "@/web/price-check/history";
 import { pasteShortcut } from "./paste-shortcut";
+import { firstPicture } from "./pasted-picture";
 
 // widgets that have an icon for a title and no trNameKey of their own
 const ICON_ONLY_NAME_KEYS: Record<string, string> = {
@@ -257,7 +269,48 @@ export default defineComponent({
       }));
     });
 
+    // why the last pasted or dropped file was not read
+    const pictureLine = ref<":picture_needs_ocr" | ":picture_refused" | null>(
+      null,
+    );
+
+    async function readPicture(picture: File | null | undefined) {
+      pictureLine.value = null;
+      if (!AppConfig().screenOcrEnabled) {
+        pictureLine.value = ":picture_needs_ocr";
+        return;
+      }
+      const status = picture
+        ? await Host.readPicture(picture).catch(() => 0)
+        : 0;
+      // 409: the picture before this one is still being read
+      if (status !== 200 && status !== 409) {
+        pictureLine.value = ":picture_refused";
+      }
+    }
+
     return {
+      pictureLine,
+      handlePicturePaste(event: ClipboardEvent) {
+        const picture = firstPicture(event.clipboardData?.items ?? []);
+        if (!picture) {
+          pictureLine.value = null;
+          return;
+        }
+        event.preventDefault();
+        readPicture(picture.getAsFile());
+      },
+      allowFileDrop(event: DragEvent) {
+        if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+      },
+      handlePictureDrop(event: DragEvent) {
+        const items = Array.from(event.dataTransfer?.items ?? []);
+        // a dropped text goes into the box as before
+        if (!items.some((item) => item.kind === "file")) return;
+        // else the page would leave for the dropped file
+        event.preventDefault();
+        readPicture(firstPicture(items)?.getAsFile());
+      },
       popoverTrigger,
       t,
       widgets,

@@ -36,12 +36,12 @@ Product rules are in [`AGENTS.md`](../AGENTS.md). Grinding Gear Games' policy bo
 | 15 | Tier ladder: every tier of a modifier with its range and item level | 4 | partly | built (#311) from the RePoE-fork export of 1.0.1.2.2 (`dataParser/src/build_tiers.py`); half of the test items' rows get a list |
 | 16 | Saved searches in folders, per league, with export | 3 | yes | built (#310); extends the saved searches of #275 |
 | 17 | Currency rates from GGG's public hourly digest | 4 | yes | waits for the owner: the feed answers without sign-in, but GGG's policy asks every application for a registered client id and a contact address in its User-Agent, and registration is closed (checked 2026-12-25); see `status.md` |
-| 18 | Reward lists (Ritual and the like) priced with the item hotkey | 6 | yes | planned |
-| 19 | Price a picture the player pastes or drops | 5 | yes | planned |
-| 20 | Exact item text out of a cloud session through a QR code | 5 | yes | planned |
-| 21 | Which loot filter rule shows or hides this item | 5 | no | planned |
+| 18 | Reward lists (Ritual and the like) priced with the item hotkey | 6 | yes | ruled yes on 2026-12-25: the press of the item hotkey that reads the screen may read a reward panel, one read, no new key. Not built: the Ritual panel shows icons without names, so it needs icon recognition and a set of the game's item icons (bundled, or downloaded in bulk from the game's servers: the owner's call), and Well of Souls needs a price estimate per modifier that the app does not have. Waits for the owner: screenshots of the Favours, Runeshape and Well of Souls panels, and the icon question |
+| 19 | Price a picture the player pastes or drops | 5 | yes | built (#313): a picture pasted or dropped into the menu's paste box, only with OCR on; no real picture decoded in a test |
+| 20 | Exact item text out of a cloud session through a QR code | 5 | yes | built (#313): docs page `/tools/qr-bridge` and a QR search before OCR in every screen read; not tried in a GeForce NOW session |
+| 21 | Which loot filter rule shows or hides this item | 5 | no | built (#313): reads the one `.filter` file whose path is set; 17 item classes known, other conditions "cannot tell"; not tried with a filter from a filter site |
 | 22 | Build-aware upgrade check | 6 | yes | planned; 9 is its first half |
-| 23 | Controller button as the price-check hotkey | 5 | yes | planned |
+| 23 | Controller button as the price-check hotkey | 5 | yes | built (#313), experimental: the overlay polls the Gamepad API; not tried with a controller on any system |
 
 Console streams (PS5 and Xbox, #306) came from a separate request of the same day. Open there: the reader on the controller layout of the item panel, which was not measured.
 

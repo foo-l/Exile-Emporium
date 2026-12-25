@@ -680,6 +680,11 @@ test.describe("in the overlay window", () => {
     host.copyItem("some words", { focusOverlay: false, ocrDraft: true });
     await expect(page.getByLabel("Recognized text")).toBeVisible();
     await expect.poll(focusRequests).toBe(2);
+
+    // the exact text of a QR code: no review, but a screen read too
+    host.copyItem(RARE_BOW, { focusOverlay: false, fromScreen: true });
+    await expect(page.getByLabel("Recognized text")).toBeHidden();
+    await expect.poll(focusRequests).toBe(3);
     expect(tracked()).toBe(0);
   });
 });

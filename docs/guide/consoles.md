@@ -33,6 +33,8 @@ None of these titles names the game, so the app cannot tell that Path of Exile 2
 
 Show the item's panel in the game, then press the price-check hotkey (`Ctrl + D` unless you changed it) on the computer's keyboard while the stream window has the focus. That one press reads the window once and price checks what it read. Compare the result with the item; **Review text** shows what was read.
 
+A [controller button](/features/price-check#controller-button) connected to the computer can stand for that hotkey (experimental, not tried with a controller). The stream program receives the same press and passes it on to the console, so choose two buttons the game does not use together.
+
 The hotkey itself must be a key your stream program does not use. chiaki-ng and Greenlight turn many keyboard keys into controller buttons; `D` is free in chiaki-ng's defaults.
 
 ## What the setting changes

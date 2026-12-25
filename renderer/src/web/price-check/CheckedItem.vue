@@ -1,6 +1,7 @@
 <template>
   <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
     <filter-name :filters="itemFilters" :item="item" />
+    <loot-filter-rule :item="item" />
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
     <price-trend :item="item" :filters="itemFilters" />
@@ -114,6 +115,7 @@ import { applyRemembered } from "./filters/quick-rolls";
 import { broaden } from "./filters/broaden";
 import { applyTickRules } from "./filters/tick-rules";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
+import LootFilterRule from "./loot-filter/LootFilterRule.vue";
 import WornItem from "./worn-item/WornItem.vue";
 import { keepWorn, slotOf } from "./worn-item/worn-items";
 import StackValue from "./stack-value/StackValue.vue";
@@ -148,6 +150,7 @@ export default defineComponent({
     FiltersBlock,
     FilterName,
     StackValue,
+    LootFilterRule,
     WornItem,
     Tip,
     ItemCheckLinks,

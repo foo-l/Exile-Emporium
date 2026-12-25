@@ -19,6 +19,9 @@ export interface Screenshot {
   toPNG: () => Uint8Array;
 }
 
+/** A picture the player gave: it is never encoded, so nothing keeps its decoder's copy. */
+export type Picture = Omit<Screenshot, "toPNG"> & { toPNG?: undefined };
+
 export interface GameWindowPort {
   readonly bounds: Rectangle;
   isActive: boolean;

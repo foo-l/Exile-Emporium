@@ -196,11 +196,13 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - Selecting an empty cell will fill it with the default min/max based on your selected stat-fill type, exact or %.
 - You can right click a cell to empty it quickly.
 - When a cell has the number selected (highlighted) the scroll wheel can be used to increment or decrement the value, to allow not having to use the keyboard.
-- Under the boxes, when the pointer is over the row, small numbers offer this item's value and, with advanced descriptions, the worst roll of the modifier's tier. Click one to put it in the box. The app remembers that choice for the stat and shows it outlined next time, except on items it searches at once; click it again to go back to the fill.
-- The pin that shows next to the tags, when the pointer is over the row, makes a rule for the stat: **Always tick for** the item's category, **Always tick** or **Never tick**. See [Rules for Ticked Stats](#rules-for-ticked-stats).
+- Under the boxes, when the pointer is over the row, small numbers offer this item's value and, with advanced descriptions, the worst roll of the modifier's tier. Click one to put it in the box. On a row without tags, such as Total DPS, they are to the left of the boxes. The app remembers that choice for the stat and shows it outlined next time, except on items it searches at once; click it again to go back to the fill.
+- The pin that shows next to the tags, when the pointer is over the row, makes a rule for the stat: **Always tick for** the item's category, **Always tick** or **Never tick**. See [Rules for Ticked Stats](#rules-for-ticked-stats). On a row without tags the pin is to the left of the boxes.
+- With **Settings > General > Large controls** the pin, the small numbers and the other buttons of a row do not show with the pointer. Click the line with the tags, or the three dots of a row without tags, to open them; a click on the stat's name or a box opens them too.
+- With the keyboard, Space ticks or unticks the stat that has the focus and Enter starts the search.
 - Stats that add skill levels, such as "+3 to Level of all Spell Skills", always start at the item's value.
 - **Change this stat**, the two arrows next to the pin when the pointer is over the row, opens a search in place of the stat's name. Pick another stat and the row becomes that stat: it keeps its number, its MIN and MAX and its tick, and loses the tier and the small numbers, which described the old modifier. Use it when a screen read took a line for another stat. Escape or a click elsewhere leaves the row as it was, and a click on the stat's name still only ticks the row. Property rows such as Total DPS, hidden filters and rows with a choice have no such button.
-- **Add a stat**, under the last row, adds a stat the item does not have. The row comes ticked, with the cursor in MIN; leave both boxes empty to ask only that a listing has the stat. Nothing is searched until you search. An added row belongs to the tab it was added in, is left out of the stash search text, and is gone at the next check of an item; untick it to leave it out of a search.
+- **Add a stat**, under the last row, adds a stat the item does not have. The row comes ticked, with the cursor in MIN; leave both boxes empty to ask only that a listing has the stat. Nothing is searched until you search. An added row belongs to the tab it was added in, is left out of the stash search text, and is gone at the next check of an item; untick it to leave it out of a search, or take it out of the list with **Remove this stat**, the cross next to the two arrows.
 
 ### Stat Search
 
@@ -230,7 +232,7 @@ A rule decides whether the row of a stat starts ticked, in place of the app's ow
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
-With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
+With advanced descriptions, the row also says whether the modifier is a prefix or a suffix, and shows the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
 
 Click a tier tag to list every tier of that modifier for this base type: the range of its values and the item level it needs. The item's own tier is bold, and tiers its item level is too low for are grey. The list comes from the game data of version 1.0.1.2.2 and may lag behind a patch. It opens only when the item's tier and range match that data, and never for uniques, jewels or modifiers of several lines; then the tag is plain text or says that the tiers are not known. Tiers 3 and lower have a tag only with **Settings > Price check > Always show tier**.
 
@@ -276,11 +278,11 @@ Some filters are hidden by default because they rarely help the search, such as 
 Below the stat filters:
 
 - **Collapse** hides the stat filters.
-- **Hidden** (or **Explicit**) appears when some filters are hidden and shows how many, for example **Hidden (2)**. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
+- **Show hidden only** (or **Show explicit only**) appears when some filters are hidden and shows how many, for example **Show hidden only (2)**. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
 - **Mods** shows which modifiers of the item add to each filter.
 - **Copy stash search text** copies a text for the search box of the game's stash, made from the ticked modifiers. Paste it there to highlight the items that have all of them, with any values. A modifier that the game words differently for one value ("an additional Projectile", "2 additional Projectiles") is found only in the wording your item has. Hover the button to see the text.
 
-The text holds the words of each modifier in the language of the item, without the numbers. The game's search takes at most 250 characters, so modifiers are dropped from the end of the list when the text would be longer. Sums (pseudo filters) and properties such as Total DPS are never in it, because they are not modifier lines of an item. **Left out** next to the button counts the ticked filters that are not in the text.
+The text holds the words of each modifier in the language of the item, without the numbers. The game's search takes at most 250 characters, so modifiers are dropped from the end of the list when the text would be longer. Sums (pseudo filters) and properties such as Total DPS are never in it, because they are not modifier lines of an item. Next to the button, a line such as "4 not in the text" counts the ticked filters that are not in it.
 
 ## Online Filters
 
@@ -300,15 +302,17 @@ The "Trade" button opens the search on the trade site in your default browser. R
 
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
-A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is left out with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
 
 Next to it are the lowest and the highest price of the same sellers, including listings marked "low", and the number of sellers, for example "1–15 · sellers: 6". "few listings" means the price rests on fewer than five sellers. The copy button copies the typical price as a price note, for example `~b/o 12 exalted`, to paste into the note of the item in your stash. It only fills the clipboard; nothing is sent to the game.
 
 When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
 
+When the item has many stats, the window scrolls: the **Search** button stays at the bottom, and a search scrolls to its listings.
+
 To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
 
-When a search finds fewer than five listings, a **Broaden the search** row appears above the table. **−10 %** lowers the minimum of every ticked stat by 10 %, **80 %** lowers it by 20 %; where lower is better, such as reload time, the maximum is raised instead. Whole numbers stay whole and are rounded to the looser side. **Exact** goes back to the values before the first click. Each click changes the filters and searches once, and the row says what was loosened. The app never loosens a search by itself. Bulk listings have no such row.
+When a search finds fewer than five listings, a **Broaden the search** row appears above the table. **−10 %** lowers the minimum of every ticked stat by 10 %, **−20 %** lowers it by 20 %; where lower is better, such as reload time, the maximum is raised instead. Whole numbers stay whole and are rounded to the looser side. **Exact** goes back to the values before the first click. Each click changes the filters and searches once, and the row says what was loosened. The app never loosens a search by itself. Bulk listings have no such row.
 
 - The round arrow next to the number of matches searches again. The app otherwise reuses an answer for five minutes.
 - **Load 10 more** under the list asks for the next listings, up to the 100 the trade site returns for a search. Each click is one request.

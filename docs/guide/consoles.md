@@ -48,5 +48,4 @@ The hotkey itself must be a key your stream program does not use. chiaki-ng and 
 
 - The [XP tracker](/features/xp-tracker) works only when you type the area level in its **Area** field, and the [client log](/features/client-log) gets no data: a console keeps no `Client.txt` on your computer.
 - The screen read was measured only on pictures from the PC game. A console draws the item panel for a controller, and a stream blurs small text; how well it is read there is not known.
-- A controller button cannot be the hotkey.
 - A PlayStation Portal and PlayStation cloud streaming put no picture on a computer.

@@ -78,3 +78,42 @@ export function tierRange(
   if (!bounds) return;
   return { tier: bounds.tier, text: `${bounds.low}–${bounds.high}` };
 }
+
+// The tier tags of a row, best tier first; tiers 3 and lower only when asked for.
+export function tierTags(
+  filter: StatFilter,
+  item: ParsedItem,
+  alwaysShowTier: boolean,
+): Array<{ type: string; tier: number }> {
+  if (
+    item.category === ItemCategory.Map ||
+    item.category === ItemCategory.Tablet
+  ) {
+    return [];
+  }
+  const out: Array<{ type: string; tier: number }> = [];
+  for (const source of filter.sources) {
+    const tier = source.modifier.info.tier;
+    if (!tier) continue;
+
+    if (
+      (filter.tag === FilterTag.Explicit ||
+        filter.tag === FilterTag.Desecrated ||
+        filter.tag === FilterTag.Fractured ||
+        filter.tag === FilterTag.Crafted ||
+        filter.tag === FilterTag.Pseudo ||
+        filter.tag === FilterTag.Property) &&
+      item.category !== ItemCategory.Jewel &&
+      item.category !== ItemCategory.ClusterJewel &&
+      item.category !== ItemCategory.MemoryLine
+    ) {
+      if (tier === 1) out.push({ type: "tier-1", tier });
+      else if (tier === 2) out.push({ type: "tier-2", tier });
+      else if (alwaysShowTier) out.push({ type: "tier-3-plus", tier });
+    } else if (tier >= 2) {
+      // fractured, explicit-* filters
+      out.push({ type: "not-tier-1", tier });
+    }
+  }
+  return out.sort((a, b) => a.tier - b.tier);
+}

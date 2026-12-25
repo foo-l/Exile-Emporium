@@ -105,3 +105,48 @@ test("Search again asks the trade site for the listings of now", async ({
   await expect(page.getByText("3 exalted")).toBeVisible();
   await expect(page.getByText("7 exalted")).toHaveCount(0);
 });
+
+test("a search shows its listings, also below many stats", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    RARE_BOW +
+      ["Prefix", "Suffix", "Suffix"]
+        .map((affix, i) => `{ ${affix} Modifier "Test" }\n+${20 + i} to `)
+        .map((text, i) => text + ["Strength", "Dexterity", "Intelligence"][i])
+        .join("\n"),
+  );
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page.getByText("5 exalted")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("1 divine")).toBeInViewport({ ratio: 1 });
+  // the links are below the listings, inside the window
+  await expect(page.getByRole("button", { name: "wiki" })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
+test("scrolling the Search button under the pointer searches nothing", async ({
+  page,
+  host,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 600 });
+  host.copyItem(RARE_BOW);
+  const search = page.getByRole("button", { name: "Search", exact: true });
+  await expect(search).toBeInViewport({ ratio: 1 });
+
+  const { x, y } = (await search.boundingBox())!;
+  await page.mouse.move(x + 20, y - 60);
+  await page.mouse.move(x + 20, y - 30);
+  await page.mouse.wheel(0, 2000);
+  await expect
+    .poll(() => search.evaluate((el) => el.matches(":hover")))
+    .toBe(true);
+  expect(host.proxied.filter(({ method }) => method === "POST")).toEqual([]);
+
+  // the pointer itself starts it
+  await page.mouse.move(x + 20, y - 80);
+  await page.mouse.move(x + 20, y - 30);
+  await expect(page.getByText("5 exalted")).toBeInViewport({ ratio: 1 });
+});

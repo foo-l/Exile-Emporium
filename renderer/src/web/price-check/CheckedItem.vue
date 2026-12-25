@@ -1,5 +1,13 @@
 <template>
-  <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
+  <!-- the scroll bar has its place in the right padding, so nothing moves when it shows -->
+  <div
+    v-if="noUniqueSelection"
+    ref="column"
+    class="layout-column min-h-0 scroll-pb-16 overflow-y-auto overflow-x-hidden p-4 pr-0.5"
+    style="scrollbar-gutter: stable"
+    @mousemove="rememberPointer"
+    @wheel.passive="rememberPointer"
+  >
     <filter-name :filters="itemFilters" :item="item" />
     <loot-filter-rule :item="item" />
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
@@ -37,12 +45,16 @@
       :filters="itemFilters"
       :item="item"
     />
-    <div v-if="!doSearch" class="flex items-center justify-between">
+    <!-- stays at the bottom of the window while the column scrolls -->
+    <div
+      v-if="!doSearch"
+      class="sticky -bottom-4 flex items-center justify-between border-t border-gray-700 bg-gray-800 py-2"
+    >
       <div class="flex w-40" @mouseenter="handleSearchMouseenter">
         <button
-          class="btn btn-primary"
+          class="btn btn-primary w-full"
+          :title="t('search_title')"
           @click="doSearch = true"
-          style="min-width: 5rem"
         >
           {{ t("Search") }}
         </button>
@@ -196,7 +208,10 @@ export default defineComponent({
     const bulkCurrency = ref<BulkCurrencyKey | null>(null);
 
     // TradeListing.vue OR TradeBulk.vue
-    const tradeService = ref<{ execSearch(): void } | null>(null);
+    const tradeService = ref<{ execSearch(): void; $el: HTMLElement } | null>(
+      null,
+    );
+    const column = ref<HTMLElement | null>(null);
     // FiltersBlock.vue
     const filtersComponent = ref<ComponentPublicInstance>(null!);
 
@@ -287,8 +302,10 @@ export default defineComponent({
     );
 
     watch(
-      () => [props.item, doSearch.value],
-      () => {
+      () => [props.item, doSearch.value] as const,
+      ([item], prev) => {
+        // a new item starts at its top
+        if (item !== prev?.[0] && column.value) column.value.scrollTop = 0;
         if (doSearch.value === false) return;
 
         tradeAPI.value = apiToSatisfySearch(
@@ -301,6 +318,7 @@ export default defineComponent({
         nextTick(() => {
           if (tradeService.value) {
             tradeService.value.execSearch();
+            scrollToListings(tradeService.value.$el);
           }
         });
       },
@@ -340,17 +358,13 @@ export default defineComponent({
       { deep: false },
     );
 
-    // large controls: the listings start below the taller stats, out of view
-    watch(doSearch, async (searching) => {
-      if (!searching || !AppConfig().largeControls) return;
-      await nextTick();
-      const listing = (tradeService.value as { $el?: HTMLElement } | null)?.$el;
-      const column = listing?.parentElement;
-      if (!column || !listing.getBoundingClientRect) return;
-      column.scrollTop +=
-        listing.getBoundingClientRect().top -
-        column.getBoundingClientRect().top;
-    });
+    // the listings can start below the window when the item has many stats
+    function scrollToListings(listings: HTMLElement) {
+      if (!column.value) return;
+      column.value.scrollTop +=
+        listings.getBoundingClientRect().top -
+        column.value.getBoundingClientRect().top;
+    }
 
     const noUniqueSelection = computed(() => {
       return !(
@@ -360,7 +374,14 @@ export default defineComponent({
       );
     });
 
+    let pointer: { x: number; y: number } | null = null;
+    function rememberPointer({ clientX: x, clientY: y }: MouseEvent) {
+      pointer = { x, y };
+    }
+
     function handleSearchMouseenter(e: MouseEvent) {
+      // scrolling moved the button under a pointer at rest: not the player's search
+      if (pointer?.x === e.clientX && pointer.y === e.clientY) return;
       if (
         (filtersComponent.value.$el as HTMLElement).contains(
           e.relatedTarget as HTMLElement,
@@ -445,6 +466,8 @@ export default defineComponent({
       tradeAPI,
       bulkCurrency,
       tradeService,
+      column,
+      rememberPointer,
       filtersComponent,
       showTip,
       noUniqueSelection,

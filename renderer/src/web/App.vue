@@ -162,16 +162,7 @@ input[type="number"]::-webkit-outer-spin-button {
     align-items: center;
   }
 
-  span.cursor-pointer {
-    display: inline-block;
-    min-height: 2.75rem;
-  }
-
-  /* taller rows: the content of the price check scrolls, so nothing is cut off at the bottom */
-  #price-window .layout-column.p-4 {
-    overflow-y: auto;
-  }
-
+  /* the listings scroll with the rest of the price check, not in a small area of their own */
   #price-window .layout-column.p-4 > .layout-column {
     flex-shrink: 0;
   }

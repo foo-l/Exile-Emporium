@@ -56,7 +56,7 @@ test("an advanced copy shows the tier range and the affix of each stat", async (
   await expect(page.getByTitle("Tier 1", { exact: true })).toHaveText("41–60");
   await expect(
     page.getByTitle("Suffix Modifier", { exact: true }).first(),
-  ).toHaveText("S");
+  ).toHaveText("Suffix");
   // 57 in 41–60, the only row with a range
   await expect(page.getByTitle("Roll within its tier")).toHaveCount(1);
   await expect(page.getByTitle("Roll within its tier: 84%")).toBeVisible();
@@ -165,7 +165,7 @@ test("the ticked modifiers are copied as a text for the stash search", async ({
   await expect(copy.locator("i.fa-check")).toBeVisible();
   expect(await text()).toContain('"to Accuracy Rating"');
   // the damage per second is no line of the item
-  await expect(page.getByText(/^Left out: \d+$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ not in the text$/)).toBeVisible();
 
   await accuracy.click();
   await copy.click();
@@ -626,13 +626,13 @@ test("the marks in a listing row carry titles", async ({ page, host }) => {
   await expect(page.getByTitle("No price note")).toHaveCount(2);
 });
 
-test("the Hidden toggle shows how many stats it holds and what the toggles do", async ({
+test("the hidden stats toggle shows how many stats it holds and what the toggles do", async ({
   page,
   host,
 }) => {
   host.copyItem(RARE_BOW);
 
-  const hidden = page.getByRole("switch", { name: "Hidden (2)" });
+  const hidden = page.getByRole("switch", { name: "Show hidden only (2)" });
   await expect(hidden).toBeVisible();
   await expect(hidden).toHaveAttribute("title", /hidden/i);
   await expect(page.getByRole("switch", { name: "Mods" })).toHaveAttribute(

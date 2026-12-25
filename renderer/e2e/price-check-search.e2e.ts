@@ -207,7 +207,7 @@ test("a search that finds nothing can be broadened, one search per click", async
   });
 
   // from the exact values, not from the lowered ones
-  await choice("80 %").click();
+  await choice("−20 %").click();
   await expect.poll(() => posts(host).length).toBe(3);
   expect(statFilter(host, 2, ACCURACY_ID)).toMatchObject({
     value: { min: 40 },
@@ -367,14 +367,14 @@ test("switching to the Base item tab changes the stats that are searched", async
   });
 });
 
-test("the Hidden toggle lists the hidden stats and the Mods toggle shows their sources", async ({
+test("the hidden stats toggle lists the hidden stats and the Mods toggle shows their sources", async ({
   page,
   host,
 }) => {
   host.copyItem(RARE_BOW);
   const totalDps = page.getByRole("button", { name: "Total DPS: 173" });
   const physicalDps = page.getByRole("button", { name: "Physical DPS: 69" });
-  const hidden = page.getByRole("switch", { name: "Hidden (2)" });
+  const hidden = page.getByRole("switch", { name: "Show hidden only (2)" });
   await expect(totalDps).toBeVisible();
   await expect(physicalDps).toBeHidden();
 

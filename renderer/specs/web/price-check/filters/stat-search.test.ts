@@ -184,7 +184,56 @@ describe("the stat search of the price check", () => {
     expect(pickedFilter(life(), old).roll?.value).toBeNaN();
   });
 
+  it("keeps what 'Broaden the search' remembered of the exact value", () => {
+    const broadened = { percent: 10, min: { from: 100, to: 90 } };
+    const old = row({
+      roll: {
+        value: 100,
+        min: 90,
+        max: undefined,
+        default: { min: 90, max: 110 },
+        dp: false,
+        isNegated: false,
+        broadened,
+      },
+    });
+
+    expect(pickedFilter(life(), old).roll?.broadened).toEqual(broadened);
+  });
+
+  it("keeps a row that is no line of the item out of the stash text after a change", () => {
+    const added = pickedFilter(life());
+    const mana = searchStats("to maximum mana", { limit: 500 })[0];
+
+    // an added stat changed to another is still a stat the item lacks
+    expect(pickedFilter(mana, added).picked).toBe(true);
+    // a sum of several lines is no line either
+    expect(pickedFilter(mana, row({ tag: FilterTag.Pseudo })).picked).toBe(
+      true,
+    );
+  });
+
+  it("marks the local one of two stats with the same text and kind", () => {
+    const twins = searchStats("to accuracy rating", { limit: 500 }).filter(
+      (choice) =>
+        choice.type === "explicit" && choice.text === "# to Accuracy Rating",
+    );
+
+    expect(twins).toHaveLength(2);
+    expect(new Set(twins.map((choice) => choice.tradeId[0])).size).toBe(2);
+    expect(twins.filter((choice) => choice.local)).toHaveLength(1);
+    // a stat without such a twin has no mark, local or not
+    expect(
+      searchStats("maximum life", { limit: 500 }).some(
+        (choice) => choice.local,
+      ),
+    ).toBe(false);
+  });
+
   it("lets only a plain modifier row change its stat", () => {
+    expect(canChangeStat(row({ hidden: "filters.hide_const_roll" }))).toBe(
+      false,
+    );
     expect(canChangeStat(row())).toBe(true);
     expect(canChangeStat(row({ tag: FilterTag.Property }))).toBe(false);
     expect(canChangeStat(row({ tradeId: ["item.total_dps"] }))).toBe(false);

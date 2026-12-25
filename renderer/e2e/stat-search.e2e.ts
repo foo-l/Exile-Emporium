@@ -136,3 +136,65 @@ test("a row's stat is changed only through its own button, and keeps its number"
     false,
   );
 });
+
+test("two stats with the same text and kind are told apart, and each has its own row", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const rows = page.getByRole("button", { name: "to Accuracy Rating" });
+  await expect(rows).toHaveCount(1);
+
+  // the bow's accuracy is the weapon's own. Changed to the character's stat of
+  // the same text, the row keeps its number and the search field closes
+  await rows.hover();
+  await page.getByRole("button", { name: "Change this stat" }).first().click();
+  const box = page.getByRole("combobox", { name: "Change this stat" });
+  await box.fill("to accuracy rating");
+  await expect(page.getByRole("option").first()).toHaveText(
+    /^# to Accuracy Rating\s*explicit$/,
+  );
+  await box.press("Enter");
+  await expect(box).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "57 to Accuracy Rating" }),
+  ).toBeFocused();
+
+  // the weapon's own stat is offered again, marked, and gets a row of its own
+  await page.getByRole("button", { name: "Add a stat" }).click();
+  await page
+    .getByRole("combobox", { name: "Add a stat" })
+    .fill("to accuracy rating expl");
+  await page
+    .getByRole("option")
+    .filter({ hasText: /^# to Accuracy Rating\s*local explicit$/ })
+    .click();
+  await expect(rows).toHaveCount(2);
+
+  await page
+    .getByRole("button", { name: "Search", exact: true })
+    .hover({ force: true });
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  const ids = searchedStats(host).map((stat) => stat.id);
+  expect(ids).toContain("explicit.stat_803737631");
+  expect(ids).toContain("explicit.stat_691932474");
+});
+
+test("Escape gives the focus back to what opened the search", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const add = page.getByRole("button", { name: "Add a stat" });
+  await add.click();
+  await page.getByRole("combobox", { name: "Add a stat" }).press("Escape");
+  await expect(add).toBeFocused();
+
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  await accuracy.hover();
+  await page.getByRole("button", { name: "Change this stat" }).first().click();
+  await page
+    .getByRole("combobox", { name: "Change this stat" })
+    .press("Escape");
+  await expect(accuracy).toBeFocused();
+});

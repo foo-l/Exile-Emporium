@@ -2,6 +2,7 @@ import { STATS_ITERATOR } from "@/assets/data";
 import type { Stat } from "@/assets/data/interfaces";
 import { fold } from "@/parser/ocr-match";
 import { FilterTag, INTERNAL_TRADE_IDS, StatFilter } from "./interfaces";
+import { isItemLine } from "./stash-text";
 
 /** One line of the search: a stat as one kind of modifier, as the trade site lists them. */
 export interface StatChoice {
@@ -10,6 +11,8 @@ export interface StatChoice {
   type: string;
   text: string;
   tradeId: string[];
+  /** the item's own stat, where a stat of the character has the same text and kind */
+  local?: true;
 }
 
 export const STAT_SEARCH_LIMIT = 50;
@@ -49,6 +52,24 @@ function entriesOf(stat: Stat): IndexEntry[] {
     }));
 }
 
+// The data has no "(Local)" in its texts, so the game's stat id tells the two
+// apart. shortcut: twins that are not a local and a global stat (some twenty
+// texts) stay two equal lines, until dataParser writes what the trade site calls them
+function markLocalTwins(entries: IndexEntry[]): void {
+  const isLocal = ({ choice }: IndexEntry) =>
+    choice.stat.id?.startsWith("local_") === true;
+  const groups = new Map<string, IndexEntry[]>();
+  for (const entry of entries) {
+    const key = `${entry.choice.type}/${entry.choice.text}`;
+    groups.set(key, [...(groups.get(key) ?? []), entry]);
+  }
+  for (const twins of groups.values()) {
+    const local = twins.filter(isLocal);
+    if (local.length === twins.length) continue;
+    for (const entry of local) entry.choice.local = true;
+  }
+}
+
 function allEntries(): IndexEntry[] {
   if (index?.source !== STATS_ITERATOR) {
     const entries: IndexEntry[] = [];
@@ -62,6 +83,7 @@ function allEntries(): IndexEntry[] {
         STAT_KINDS.indexOf(a.choice.type) - STAT_KINDS.indexOf(b.choice.type) ||
         a.choice.text.length - b.choice.text.length,
     );
+    markLocalTwins(entries);
     index = { source: STATS_ITERATOR, entries };
   }
   return index.entries;
@@ -120,7 +142,9 @@ export function canChangeStat(filter: StatFilter): boolean {
     !INTERNAL_TRADE_IDS.includes(filter.tradeId[0]) &&
     filter.option == null &&
     !filter.oils &&
-    !filter.not
+    !filter.not &&
+    // a changed row would leave the hidden list, with nothing to say why
+    !filter.hidden
   );
 }
 
@@ -160,8 +184,10 @@ export function pickedFilter(
           dp: Boolean(carried?.dp || stat.dp),
           isNegated: false,
           tradeInvert: stat.trade.inverted,
+          ...(carried?.broadened ? { broadened: carried.broadened } : {}),
         },
     disabled: replaced?.disabled ?? false,
-    ...(replaced ? {} : { picked: true as const }),
+    // an added stat, or one in place of a row that was no line of the item
+    ...(replaced && isItemLine(replaced) ? {} : { picked: true as const }),
   };
 }

@@ -211,7 +211,7 @@
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
           v-for="filter of filteredStats"
-          :key="filter.tag + '/' + filter.text"
+          :key="filter.tag + '/' + filter.text + '/' + filter.tradeId[0]"
           :filter="filter"
           :item="item"
           :show-sources="showFilterSources"
@@ -230,10 +230,11 @@
             :taken="takenIds"
             :label="t('filters.stat_add')"
             @pick="addStat"
-            @cancel="adding = false"
+            @cancel="stopAdding"
           />
           <button
             v-else
+            ref="addBtn"
             type="button"
             class="flex items-baseline leading-none text-gray-500 hover:text-gray-300"
             @click="adding = true"
@@ -427,6 +428,9 @@ export default defineComponent({
 
     const adding = ref(false);
     const rows = ref<Array<InstanceType<typeof FilterModifier>>>([]);
+    const addBtn = ref<HTMLButtonElement | null>(null);
+    const rowOf = (filter: StatFilter) =>
+      rows.value.find((row) => row.filter.tradeId[0] === filter.tradeId[0]);
 
     watch(
       () => props.item,
@@ -464,6 +468,11 @@ export default defineComponent({
       t,
       adding,
       rows,
+      addBtn,
+      stopAdding(byKey: boolean) {
+        adding.value = false;
+        if (byKey) nextTick(() => addBtn.value?.focus());
+      },
       takenIds: computed(
         () => new Set(props.stats.map((stat) => stat.tradeId[0])),
       ),
@@ -472,15 +481,16 @@ export default defineComponent({
         const added = pickedFilter(choice);
         props.stats.push(added);
         adding.value = false;
-        nextTick(() =>
-          rows.value
-            .find((row) => row.filter.tradeId[0] === added.tradeId[0])
-            ?.inputMinEl?.focus(),
-        );
+        // a stat without a number has no MIN: the focus stays on the button
+        nextTick(() => (rowOf(added)?.inputMinEl ?? addBtn.value)?.focus());
       },
       changeStat(filter: StatFilter, choice: StatChoice) {
         const at = props.stats.indexOf(filter);
-        if (at !== -1) props.stats.splice(at, 1, pickedFilter(choice, filter));
+        if (at === -1) return;
+        const changed = pickedFilter(choice, filter);
+        props.stats.splice(at, 1, changed);
+        // the row is drawn anew: keep the focus in it
+        nextTick(() => rowOf(changed)?.nameBtn?.focus());
       },
       RARITY_CHOICES,
       RARITY_TEXT,

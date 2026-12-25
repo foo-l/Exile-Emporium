@@ -199,7 +199,7 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - Under the boxes, when the pointer is over the row, small numbers offer this item's value and, with advanced descriptions, the worst roll of the modifier's tier. Click one to put it in the box. The app remembers that choice for the stat and shows it outlined next time, except on items it searches at once; click it again to go back to the fill.
 - The pin that shows next to the tags, when the pointer is over the row, makes a rule for the stat: **Always tick for** the item's category, **Always tick** or **Never tick**. See [Rules for Ticked Stats](#rules-for-ticked-stats).
 - Stats that add skill levels, such as "+3 to Level of all Spell Skills", always start at the item's value.
-- **Change this stat**, the two arrows next to the pin when the pointer is over the row, opens a search in place of the stat's name. Pick another stat and the row becomes that stat: it keeps its number, its MIN and MAX and its tick, and loses the tier and the small numbers, which described the old modifier. Use it when a screen read took a line for another stat. Escape or a click elsewhere leaves the row as it was, and a click on the stat's name still only ticks the row.
+- **Change this stat**, the two arrows next to the pin when the pointer is over the row, opens a search in place of the stat's name. Pick another stat and the row becomes that stat: it keeps its number, its MIN and MAX and its tick, and loses the tier and the small numbers, which described the old modifier. Use it when a screen read took a line for another stat. Escape or a click elsewhere leaves the row as it was, and a click on the stat's name still only ticks the row. Property rows such as Total DPS, hidden filters and rows with a choice have no such button.
 - **Add a stat**, under the last row, adds a stat the item does not have. The row comes ticked, with the cursor in MIN; leave both boxes empty to ask only that a listing has the stat. Nothing is searched until you search. An added row belongs to the tab it was added in, is left out of the stash search text, and is gone at the next check of an item; untick it to leave it out of a search.
 
 ### Stat Search
@@ -211,6 +211,7 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - The start of a kind's name is a word too: `life impl` lists only implicit modifiers.
 - In one kind the shortest text comes first, and at most 50 lines are listed: add a word to narrow the list.
 - Pick a line with a click, or with the arrow keys and Enter. Enter takes the first line.
+- Where a stat of the item itself and a stat of the character have the same text, such as accuracy on a weapon, the item's own is marked **local**. Some twenty other texts belong to two stats that the list cannot tell apart; they are two equal lines.
 - Stats the list already has are not offered again. Stats that need a choice from a list on the trade site, and wordings such as "reduced" in place of "increased", are not offered.
 
 ### Rules for Ticked Stats

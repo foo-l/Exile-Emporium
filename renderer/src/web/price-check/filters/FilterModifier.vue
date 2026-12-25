@@ -14,10 +14,11 @@
           :first="tag"
           :label="t('filters.stat_change')"
           @pick="changeStat"
-          @cancel="changing = false"
+          @cancel="stopChanging"
         />
         <button
           v-else
+          ref="nameBtn"
           class="flex min-w-0 items-baseline text-left"
           @click="toggleFilter"
           type="button"
@@ -503,10 +504,17 @@ export default defineComponent({
     }
 
     const changing = ref(false);
+    const nameBtn = ref<HTMLButtonElement | null>(null);
 
     return {
       t,
       changing,
+      nameBtn,
+      // after Escape the focus goes back into the row; the change button itself shows only with it
+      stopChanging(byKey: boolean) {
+        changing.value = false;
+        if (byKey) nextTick(() => nameBtn.value?.focus());
+      },
       canChange: computed(() => canChangeStat(props.filter)),
       changeStat(choice: StatChoice) {
         ctx.emit("change-stat", choice);

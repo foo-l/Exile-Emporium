@@ -27,13 +27,13 @@ Product rules are in [`AGENTS.md`](../AGENTS.md). Grinding Gear Games' policy bo
 | 6 | Stash search text from the ticked stats, and a length counter in the stash search editor | 1 | yes | built (#308) |
 | 7 | Copy a price note | 1 | yes | built (#308) |
 | 8 | Tip: a checked item pastes into Path of Building | 2 | no | built (#309) |
-| 9 | "I wear this": keep a checked item per slot and compare later checks and listings with it | 4 | yes | planned |
+| 9 | "I wear this": keep a checked item per slot and compare later checks and listings with it | 4 | yes | built (#311); one weapon kept, listings compared on the searched stats |
 | 10 | Rules for which filters start ticked | 3 | yes | built (#310) |
 | 11 | Campaign reward checklist that ticks itself from the client log | 2 | no | built (#309) |
 | 12 | Zone splits on the stopwatch, against the best | 2 | no | built (#309) |
 | 13 | Map session line: time, maps per hour, deaths | 2 | no | built (#309) |
 | 14 | Large controls mode for trackpad, Steam Deck and controller | 3 | yes | built (#310); not tried on a Steam Deck, a touch screen or with a controller |
-| 15 | Tier ladder: every tier of a modifier with its range and item level | 4 | partly | planned; starts in `dataParser`, because the app's data holds no tier tables |
+| 15 | Tier ladder: every tier of a modifier with its range and item level | 4 | partly | built (#311) from the RePoE-fork export of 1.0.1.2.2 (`dataParser/src/build_tiers.py`); half of the test items' rows get a list |
 | 16 | Saved searches in folders, per league, with export | 3 | yes | built (#310); extends the saved searches of #275 |
 | 17 | Currency rates from GGG's public hourly digest | 4 | yes | waits for the owner: the feed answers without sign-in, but GGG's policy asks every application for a registered client id and a contact address in its User-Agent, and registration is closed (checked 2026-12-25); see `status.md` |
 | 18 | Reward lists (Ritual and the like) priced with the item hotkey | 6 | yes | planned |

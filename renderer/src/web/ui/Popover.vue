@@ -26,7 +26,8 @@ export default defineComponent({
   props: {
     trigger: {
       type: String,
-      default: undefined,
+      // tippy's own default, spelled out so that a change back to it applies
+      default: "mouseenter focus",
     },
     boundary: {
       type: String,
@@ -91,6 +92,11 @@ export default defineComponent({
     watch(
       () => props.disabled,
       (disabled) => (disabled ? instance.disable() : instance.enable()),
+    );
+
+    watch(
+      () => props.trigger,
+      (trigger) => instance.setProps({ trigger }),
     );
 
     onBeforeUnmount(() => {

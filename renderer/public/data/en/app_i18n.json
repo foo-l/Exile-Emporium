@@ -585,6 +585,8 @@
     "debug": "Debug",
     "about": "About",
     "font_size": "Font size",
+    "large_controls": "Large controls",
+    "large_controls_hint": "Bigger buttons and boxes, and no control that only appears when you hover.",
     "section_interface": "Interface",
     "section_item_reading": "Item reading",
     "section_game_files": "Game files",

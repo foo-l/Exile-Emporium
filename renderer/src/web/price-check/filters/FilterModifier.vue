@@ -89,6 +89,7 @@
             v-if="isHidden"
             tag-name="div"
             class="flex"
+            :trigger="popoverTrigger"
             placement="right-start"
             boundary="#price-window"
           >
@@ -500,6 +501,9 @@ export default defineComponent({
       changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
       showInputs,
       fontSize: computed(() => AppConfig().fontSize),
+      popoverTrigger: computed(() =>
+        AppConfig().largeControls ? "click" : undefined,
+      ),
       isDisabled: computed(() => props.filter.disabled),
       position: computed(() => tierPosition(props.filter, props.item)),
       affix: computed(() => affixOf(props.filter)),
@@ -644,6 +648,7 @@ export default defineComponent({
 .quick {
   visibility: hidden;
 }
+:global(.large-controls) .quick,
 .filter:hover .quick,
 .filter:focus-within .quick,
 .quick-lit {

@@ -53,6 +53,10 @@ export function updateConfig(updates: Config) {
   // a config saved before the clamp may hold 0 or an empty string
   _config.value!.fontSize = clampFontSize(_config.value!.fontSize);
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
+  document.documentElement.classList.toggle(
+    "large-controls",
+    _config.value!.largeControls,
+  );
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {
@@ -230,6 +234,7 @@ export interface Config {
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
   fontSize: number;
+  largeControls: boolean;
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
   enableAlphas: boolean;
@@ -240,7 +245,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 57,
+  configVersion: 58,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -295,6 +300,7 @@ export const defaultConfig = (): Config => ({
   preferredTradeSite: "default",
   realm: "pc-ggg",
   fontSize: 16,
+  largeControls: false,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
     (widgets, { widget }) => {
       const res: widget.Widget[] = [];
@@ -1007,6 +1013,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 57) {
     // saved searches can have a folder; none has one yet
     config.configVersion = 57;
+  }
+
+  if (config.configVersion < 58) {
+    config.largeControls = false;
+    config.configVersion = 58;
   }
 
   // the menu and the price check need a list of whole entries, whatever the file holds

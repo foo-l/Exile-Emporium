@@ -30,7 +30,7 @@
       class="flex-1"
       style="overflow-y: scroll"
       :items="filteredStats"
-      :item-height="2 * fontSize"
+      :item-height="rowHeight * fontSize"
       v-slot="props"
     >
       <SettingsMatcherEntry
@@ -58,6 +58,7 @@ export default {
 </script>
 
 <script setup lang="ts">
+import { AppConfig } from "@/web/Config";
 import { computed, ref } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import { configProp, findWidget, configModelValue } from "../settings/utils";
@@ -112,6 +113,8 @@ const filteredStats = computed<StatMatcher[]>(() => {
 const selectedStats = computed(() => widget.value.maps.selectedStats);
 const profile = computed(() => widget.value.maps.profile);
 const fontSize = computed(() => props.config.fontSize);
+// the height of .row in SettingsMatcherEntry, in rem
+const rowHeight = computed(() => (AppConfig().largeControls ? 2.75 : 2));
 const showNewStats = configModelValue(() => widget.value.maps, "showNewStats");
 const { t } = useI18nNs("map_check");
 </script>

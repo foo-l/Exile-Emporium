@@ -152,11 +152,15 @@ export default defineComponent({
   line-height: 1;
 }
 
+:global(.large-controls) .row {
+  height: 2.75rem;
+}
+
 .row:hover {
   @apply bg-gray-700;
 }
 
-.row:not(:hover) .controls-auto-hide {
+:global(html:not(.large-controls)) .row:not(:hover) .controls-auto-hide {
   display: none !important;
 }
 

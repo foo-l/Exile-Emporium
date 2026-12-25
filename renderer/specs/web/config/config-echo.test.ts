@@ -19,7 +19,9 @@ beforeAll(async () => {
   await import("@/web/overlay/widget-registry");
   Config = await import("@/web/Config");
   // updateConfig sets the page font size. Stubbed after the imports: vue uses `document` when it loads.
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
   await Config.initConfig();
   const call = vi
     .mocked(Host.onEvent)

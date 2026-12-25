@@ -51,7 +51,9 @@ async function start(saved: Partial<Config>, ...replies: Response[]) {
   await import("@/web/overlay/widget-registry");
   const config = await import("@/web/Config");
   // updateConfig sets the page font size.
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
   config.updateConfig({ ...config.defaultConfig(), ...saved });
   const { useLeagues } = await import("@/web/background/Leagues");
   return { leagues: useLeagues(), AppConfig: config.AppConfig };

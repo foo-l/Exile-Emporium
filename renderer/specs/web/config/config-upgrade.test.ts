@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 57;
+const LATEST = 58;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -79,7 +79,9 @@ async function boot(saved: string | null) {
   await import("@/web/overlay/widget-registry");
   const config = await import("@/web/Config");
   // updateConfig sets the page font size. Stubbed after the imports: vue uses `document` when it loads.
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
   await config.initConfig();
   return config;
 }
@@ -198,6 +200,7 @@ describe("loading config.json", () => {
       consoleStream: false,
       chatKey: "Enter",
       priceCheckHistory: null,
+      largeControls: false,
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -395,6 +398,15 @@ describe("upgrading a saved config", () => {
     expect(kept?.map((e) => e.text)).toEqual(["t0", "t1", "t2", "t3", "t4"]);
   });
 
+  it("v56 gets large controls, off", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 56;
+    delete saved.largeControls;
+    const upgraded = await upgrade(saved);
+    expect(upgraded.largeControls).toBe(false);
+    expect(upgraded.configVersion).toBe(LATEST);
+  });
+
   it("v47 gains the saved searches widget, hidden and empty", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.configVersion = 47;
@@ -531,6 +543,7 @@ describe("upgrading a saved config", () => {
       ...upgraded,
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
@@ -609,6 +622,7 @@ describe("upgrading a saved config", () => {
       ...withoutClipboardOptions(forkV41),
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
@@ -713,6 +727,7 @@ describe("upgrading an old config", () => {
     expect(config).toMatchObject({
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       clipboardReadDelay: 150,
       itemCopyMode: "plain",

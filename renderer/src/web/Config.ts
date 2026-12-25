@@ -17,6 +17,7 @@ import type { XpWidget } from "./leveling/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
+import { validTickRules } from "./price-check/filters/tick-rules";
 import { validSavedSearches } from "./saved-searches/saved-search";
 import { validBests } from "./stopwatch/splits";
 import type { SavedSearchesWidget } from "./saved-searches/widget";
@@ -239,7 +240,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 55,
+  configVersion: 56,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -991,6 +992,18 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 55;
   }
+
+  if (config.configVersion < 56) {
+    // the rules for which stats start ticked, none yet
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).tickRules ??= [];
+      }
+    }
+
+    config.configVersion = 56;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
@@ -1004,6 +1017,10 @@ export function upgradeConfig(_config: Config): Config {
     if (widget.wmType === "campaign-rewards") {
       const saved = widget as CampaignRewardsWidget;
       saved.rewards = validRewards(saved.rewards);
+    }
+    if (widget.wmType === "price-check") {
+      const priceCheck = widget as widget.PriceCheckWidget;
+      priceCheck.tickRules = validTickRules(priceCheck.tickRules);
     }
   }
 

@@ -125,6 +125,45 @@
               :filter="filter"
               v-if="tradeId === 'item.has_empty_modifier'"
             />
+            <ui-popover
+              v-if="canHaveRule"
+              tag-name="button"
+              type="button"
+              trigger="click"
+              placement="bottom-start"
+              boundary="#price-window"
+              class="px-0.5 text-xs leading-none hover:text-gray-300"
+              :class="
+                rule ? 'text-gray-300' : [$style['quick'], 'text-gray-500']
+              "
+              :title="ruleTitle"
+              :aria-label="ruleTitle"
+            >
+              <template #target><i class="fas fa-thumbtack"></i></template>
+              <template #content>
+                <div class="flex flex-col items-start">
+                  <button
+                    v-for="choice of ruleChoices"
+                    :key="choice.text"
+                    type="button"
+                    class="px-1 text-left"
+                    :class="{ 'font-bold': choice.active }"
+                    :aria-pressed="choice.active"
+                    @click="setRule(choice.rule)"
+                  >
+                    {{ choice.text }}
+                  </button>
+                  <button
+                    v-if="rule"
+                    type="button"
+                    class="px-1 text-left"
+                    @click="forgetRule"
+                  >
+                    {{ t("filters.rule_forget") }}
+                  </button>
+                </div>
+              </template>
+            </ui-popover>
           </div>
           <filter-modifier-item-is-elemental
             :filter="filter"
@@ -209,6 +248,14 @@ import { CLIENT_STRINGS as _$ } from "@/assets/data";
 import { affixOf, tierPosition } from "./tier-detail";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
+import {
+  addTickRule,
+  forgetTickRules,
+  takesTickRule,
+  tickRuleOf,
+  type TickRule,
+} from "./tick-rules";
+import { useTickRuleText } from "./tick-rule-text";
 
 export default defineComponent({
   components: {
@@ -385,8 +432,59 @@ export default defineComponent({
       );
     }
 
+    const ruleText = useTickRuleText();
+    const rule = computed(() =>
+      tickRuleOf(
+        widget.value.tickRules,
+        props.filter.statRef,
+        props.item.category,
+      ),
+    );
+    const ruleChoices = computed(() => {
+      const { category } = props.item;
+      const choices: Array<Pick<TickRule, "action" | "category">> = [
+        ...(category ? [{ action: "tick" as const, category }] : []),
+        { action: "tick", category: null },
+        { action: "untick", category: null },
+      ];
+      return choices.map((choice) => ({
+        rule: { ...choice, stat: props.filter.statRef },
+        text: ruleText(choice),
+        active:
+          rule.value?.action === choice.action &&
+          rule.value.category === choice.category,
+      }));
+    });
+
+    function setRule(picked: TickRule) {
+      widget.value.tickRules = addTickRule(
+        widget.value.tickRules,
+        picked,
+        props.item.category,
+      );
+      props.filter.disabled = picked.action === "untick";
+    }
+
+    function forgetRule() {
+      widget.value.tickRules = forgetTickRules(
+        widget.value.tickRules,
+        props.filter.statRef,
+        props.item.category,
+      );
+    }
+
     return {
       t,
+      rule,
+      canHaveRule: computed(() => takesTickRule(props.filter)),
+      ruleTitle: computed(() =>
+        rule.value
+          ? t("filters.rule_active", [ruleText(rule.value)])
+          : t("filters.rule_menu"),
+      ),
+      ruleChoices,
+      setRule,
+      forgetRule,
       quickValues,
       pickQuick,
       showTag,
@@ -542,7 +640,7 @@ export default defineComponent({
   display: none;
 }
 
-/* the values show with the pointer or focus in the row, so nothing moves */
+/* the values and the rule button show with the pointer or focus in the row, so nothing moves */
 .quick {
   visibility: hidden;
 }

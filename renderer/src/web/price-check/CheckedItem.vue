@@ -104,6 +104,7 @@ import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import { applyRemembered } from "./filters/quick-rolls";
 import { broaden } from "./filters/broaden";
+import { applyTickRules } from "./filters/tick-rules";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -233,6 +234,7 @@ export default defineComponent({
           widget.value.statRollChoices,
           doSearch.value,
         );
+        applyTickRules(presets.value.presets, item, widget.value.tickRules);
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,

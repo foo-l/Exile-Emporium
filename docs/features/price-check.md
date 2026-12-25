@@ -26,6 +26,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
   - [Catalysts](#catalysts)
 - [Stat Filters](#stat-filters)
   - [Basic Structure](#basic-structure)
+  - [Rules for Ticked Stats](#rules-for-ticked-stats)
   - [Tags](#tags)
   - [Pseudos](#pseudos)
   - [Property Filters](#property-filters)
@@ -184,7 +185,18 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - You can right click a cell to empty it quickly.
 - When a cell has the number selected (highlighted) the scroll wheel can be used to increment or decrement the value, to allow not having to use the keyboard.
 - Under the boxes, when the pointer is over the row, small numbers offer this item's value and, with advanced descriptions, the worst roll of the modifier's tier. Click one to put it in the box. The app remembers that choice for the stat and shows it outlined next time, except on items it searches at once; click it again to go back to the fill.
+- The pin that shows next to the tags, when the pointer is over the row, makes a rule for the stat: **Always tick for** the item's category, **Always tick** or **Never tick**. See [Rules for Ticked Stats](#rules-for-ticked-stats).
 - Stats that add skill levels, such as "+3 to Level of all Spell Skills", always start at the item's value.
+
+### Rules for Ticked Stats
+
+A rule decides whether the row of a stat starts ticked, in place of the app's own choice. For example, "Always tick for Wand" on spell damage ticks that row on every wand you check, and "Never tick" on light radius leaves it unticked on every item.
+
+- Making a rule also ticks or unticks the row at once. You can still tick or untick it by hand for one search.
+- A row with a rule keeps its pin in view; hover the pin to see the rule. **Forget rule** in the same menu removes it.
+- A new rule replaces the rules of that stat that already hold for the item. Rules for other item categories stay. If both a "tick" and an "untick" rule hold for an item, the stat starts unticked.
+- Rules also change the first search of an item that the app searches at once.
+- Rules never apply to hidden filters. The app keeps the newest 100 rules, and **Settings > Price check** lists and deletes them.
 
 ### Tags
 

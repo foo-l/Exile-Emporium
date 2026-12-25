@@ -74,7 +74,7 @@ A controller button for the price check (`src/web/gamepad/`): only the overlay w
 
 ## Large controls
 
-`largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. The exception is the second line of a price check stat row (`.quick` in `FilterModifier.vue`), which takes room only while the row has the pointer or the focus: always shown, the rows were twice as tall and the window overflowed. The price check's content scrolls under that class, and `CheckedItem.vue` scrolls to the listings when a search starts. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
+`largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. The exception is the row's own controls in a price check stat row (`.stat-quick` in `FilterModifier.vue`), which take room only in the row that was last clicked or reached by the keyboard: always shown, the rows were twice as tall and the window overflowed; shown on hover, the rows moved under the pointer. That row changes on `click` and `keyup`, not on focus: a row that closes as the button goes down moves what is pressed below it, and the click is lost. The price check's content scrolls under that class, and `CheckedItem.vue` scrolls to the listings when a search starts. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
 
 ## Price check (`src/web/price-check`)
 

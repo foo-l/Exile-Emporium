@@ -1,5 +1,9 @@
 <template>
-  <div :class="$style['filter']">
+  <div
+    ref="rowEl"
+    class="stat-row"
+    :class="[$style['filter'], { 'stat-row-open': inUse }]"
+  >
     <div v-if="showSourceInfo" :class="$style['mods']">
       <div class="py-1 pl-5" v-for="(source, idx) of filter.sources" :key="idx">
         <source-info :source="source" :filter="filter" />
@@ -20,11 +24,13 @@
           v-else
           ref="nameBtn"
           class="flex min-w-0 items-baseline text-left"
-          @click="toggleFilter"
+          :aria-pressed="!isDisabled"
+          @click="filter.disabled = !filter.disabled"
+          @keydown.enter.prevent="$emit('submit')"
           type="button"
         >
           <i
-            class="w-5"
+            class="stat-icon-col"
             :class="{
               'far fa-square text-gray-500': isDisabled,
               'fas fa-check-square': !isDisabled,
@@ -44,7 +50,30 @@
             /></span>
           </div>
         </button>
-        <div class="flex items-baseline gap-x-1">
+        <div class="flex shrink-0 items-baseline gap-x-1">
+          <template v-if="!hasSecondLine && !changing">
+            <button
+              v-if="hasExtras"
+              type="button"
+              class="stat-opener self-center text-gray-500"
+              :title="t('filters.stat_more')"
+              :aria-label="t('filters.stat_more')"
+            >
+              <i class="fas fa-ellipsis-h"></i>
+            </button>
+            <filter-modifier-actions
+              class="self-center"
+              :filter="filter"
+              :item="item"
+              @change="changing = true"
+              @remove="$emit('remove')"
+            />
+            <filter-modifier-quick-values
+              class="self-center"
+              :choices="quickValues"
+              @pick="pickQuick"
+            />
+          </template>
           <div
             v-if="showAugmentNotice"
             :class="$style['qualityLabel']"
@@ -94,104 +123,61 @@
           </div>
         </div>
       </div>
-      <div class="flex">
-        <div class="flex w-5 items-start">
+      <!-- with large controls a click anywhere in the row opens it, so this line does too -->
+      <div
+        v-if="hasSecondLine && !changing"
+        class="flex items-center"
+        :class="{ 'cursor-pointer': largeControls && hasExtras }"
+        :role="largeControls && hasExtras ? 'group' : undefined"
+        :title="largeControls && hasExtras ? t('filters.stat_more') : undefined"
+        :aria-label="
+          largeControls && hasExtras ? t('filters.stat_more') : undefined
+        "
+      >
+        <div class="stat-icon-col flex items-center">
           <ui-popover
             v-if="isHidden"
             tag-name="div"
-            class="flex"
+            class="flex cursor-pointer items-center text-xs leading-none text-gray-600 [.large-controls_&]:min-h-[2.75rem]"
             :trigger="popoverTrigger"
             placement="right-start"
             boundary="#price-window"
           >
             <template #target>
-              <span class="cursor-pointer text-xs leading-none text-gray-600">
-                <i
-                  class="fas fa-eye-slash"
-                  :class="{ 'faa-ring': !isDisabled }"
-                ></i>
-              </span>
+              <i
+                class="fas fa-eye-slash"
+                :class="{ 'faa-ring': !isDisabled }"
+              ></i>
             </template>
             <template #content>
               <div style="max-width: 18.5rem">{{ hiddenReason }}</div>
             </template>
           </ui-popover>
+        </div>
+
+        <div class="flex min-w-0 flex-1 items-center gap-x-2">
           <span
-            v-else-if="affix"
+            v-if="affix"
             class="text-xs leading-none text-gray-500"
             :title="affixTitle"
             >{{ t(`filters.affix_${affix}`) }}</span
           >
-        </div>
-
-        <div class="flex flex-1 flex-col gap-1">
-          <div class="flex flex-1 items-start gap-x-2">
-            <span v-if="showTag" :class="[$style['tag'], $style[`tag-${tag}`]]"
-              >{{ t(`filters.tag_${tag.replace("-", "_")}`)
-              }}{{
-                filter.sources.length > 1 ? ` x ${filter.sources.length}` : null
-              }}</span
-            >
-            <filter-modifier-tiers :filter="filter" :item="item" />
-            <filter-modifier-item-has-empty
-              :filter="filter"
-              v-if="tradeId === 'item.has_empty_modifier'"
-            />
-            <ui-popover
-              v-if="canHaveRule"
-              tag-name="button"
-              type="button"
-              trigger="click"
-              placement="bottom-start"
-              boundary="#price-window"
-              class="px-0.5 text-xs leading-none hover:text-gray-300"
-              :class="
-                rule ? 'text-gray-300' : [$style['quick'], 'text-gray-500']
-              "
-              :title="ruleTitle"
-              :aria-label="ruleTitle"
-            >
-              <template #target><i class="fas fa-thumbtack"></i></template>
-              <template #content>
-                <div class="flex flex-col items-start">
-                  <button
-                    v-for="choice of ruleChoices"
-                    :key="choice.text"
-                    type="button"
-                    class="px-1 text-left"
-                    :class="{ 'font-bold': choice.active }"
-                    :aria-pressed="choice.active"
-                    @click="setRule(choice.rule)"
-                  >
-                    {{ choice.text }}
-                  </button>
-                  <button
-                    v-if="rule"
-                    type="button"
-                    class="px-1 text-left"
-                    @click="forgetRule"
-                  >
-                    {{ t("filters.rule_forget") }}
-                  </button>
-                </div>
-              </template>
-            </ui-popover>
-            <!-- a button of its own, on the line that shows with the pointer: a click on the stat's text still only ticks it -->
-            <button
-              v-if="canChange"
-              type="button"
-              class="px-0.5 text-xs leading-none text-gray-500 hover:text-gray-300"
-              :class="$style['quick']"
-              :title="t('filters.stat_change')"
-              :aria-label="t('filters.stat_change')"
-              @click="changing = true"
-            >
-              <i class="fas fa-exchange-alt"></i>
-            </button>
-          </div>
-          <filter-modifier-item-is-elemental
+          <span v-if="showTag" :class="[$style['tag'], $style[`tag-${tag}`]]"
+            >{{ t(`filters.tag_${tag.replace("-", "_")}`)
+            }}{{
+              filter.sources.length > 1 ? ` x ${filter.sources.length}` : null
+            }}</span
+          >
+          <filter-modifier-tiers :filter="filter" :item="item" />
+          <filter-modifier-item-has-empty
             :filter="filter"
-            v-if="tradeId === 'item.elemental_dps'"
+            v-if="tradeId === 'item.has_empty_modifier'"
+          />
+          <filter-modifier-actions
+            :filter="filter"
+            :item="item"
+            @change="changing = true"
+            @remove="$emit('remove')"
           />
         </div>
 
@@ -204,42 +190,23 @@
           :dp="roll.dp"
           :bounds="roll.bounds"
         />
-        <div
-          class="flex items-start gap-x-1"
+        <filter-modifier-quick-values
           :class="{ 'justify-end': roll?.quick?.side === 'max' }"
           style="width: calc(2 * 3rem + 1px)"
-        >
-          <button
-            v-for="choice of quickValues"
-            :key="choice.kind"
-            type="button"
-            class="-my-px rounded border px-0.5 font-sans text-xs leading-none hover:text-gray-300"
-            :class="[
-              $style['quick'],
-              choice.lit
-                ? [$style['quick-lit'], 'border-gray-500 text-gray-300']
-                : 'border-transparent text-gray-500',
-            ]"
-            :title="
-              t(
-                choice.lit
-                  ? 'filters.quick_lit'
-                  : `filters.quick_${choice.kind}`,
-              )
-            "
-            :aria-pressed="choice.lit ? 'true' : undefined"
-            @click="pickQuick(choice)"
-          >
-            {{ choice.value }}
-          </button>
-        </div>
+          :choices="quickValues"
+          @pick="pickQuick"
+        />
+      </div>
+      <div v-if="tradeId === 'item.elemental_dps'" class="flex pt-1">
+        <div class="stat-icon-col"></div>
+        <filter-modifier-item-is-elemental :filter="filter" />
       </div>
     </div>
     <div class="flex flex-col">
       <modifier-anointment :filter="filter" v-if="filter.oils" />
     </div>
     <div
-      v-if="position != null"
+      v-if="position != null && !changing"
       :class="$style['position']"
       role="img"
       :title="t('filters.tier_position', [position])"
@@ -250,7 +217,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, ref, nextTick } from "vue";
+import {
+  defineComponent,
+  PropType,
+  computed,
+  ref,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import StatRollSlider from "../../ui/StatRollSlider.vue";
@@ -258,6 +233,8 @@ import ItemModifierText from "../../ui/ItemModifierText.vue";
 import ModifierAnointment from "./FilterModifierAnointment.vue";
 import FilterModifierItemHasEmpty from "./FilterModifierItemHasEmpty.vue";
 import FilterModifierTiers from "./FilterModifierTiers.vue";
+import FilterModifierActions from "./FilterModifierActions.vue";
+import FilterModifierQuickValues from "./FilterModifierQuickValues.vue";
 import { AppConfig } from "@/web/Config";
 import {
   ItemCategory,
@@ -269,17 +246,10 @@ import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
-import { affixOf, tierPosition } from "./tier-detail";
+import { affixOf, tierPosition, tierRange, tierTags } from "./tier-detail";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
-import {
-  addTickRule,
-  forgetTickRules,
-  takesTickRule,
-  tickRuleOf,
-  type TickRule,
-} from "./tick-rules";
-import { useTickRuleText } from "./tick-rule-text";
+import { takesTickRule } from "./tick-rules";
 import StatSearch from "./StatSearch.vue";
 import { canChangeStat, type StatChoice } from "./stat-search";
 
@@ -289,13 +259,15 @@ export default defineComponent({
     ModifierAnointment,
     FilterModifierItemHasEmpty,
     FilterModifierTiers,
+    FilterModifierActions,
+    FilterModifierQuickValues,
     SourceInfo,
     StatRollSlider,
     UiPopover,
     FilterModifierItemIsElemental,
     StatSearch,
   },
-  emits: ["submit", "change-stat"],
+  emits: ["submit", "change-stat", "remove"],
   props: {
     filter: {
       type: Object as PropType<StatFilter>,
@@ -402,14 +374,6 @@ export default defineComponent({
       target.focus();
     }
 
-    function toggleFilter(e: MouseEvent) {
-      if (e.detail === 0) {
-        ctx.emit("submit");
-      } else {
-        props.filter.disabled = !props.filter.disabled;
-      }
-    }
-
     const text = computed(() => {
       if (
         !(INTERNAL_TRADE_IDS as readonly string[]).includes(
@@ -462,46 +426,37 @@ export default defineComponent({
       );
     }
 
-    const ruleText = useTickRuleText();
-    const rule = computed(() =>
-      tickRuleOf(
-        widget.value.tickRules,
-        props.filter.statRef,
-        props.item.category,
-      ),
-    );
-    const ruleChoices = computed(() => {
-      const { category } = props.item;
-      const choices: Array<Pick<TickRule, "action" | "category">> = [
-        ...(category ? [{ action: "tick" as const, category }] : []),
-        { action: "tick", category: null },
-        { action: "untick", category: null },
-      ];
-      return choices.map((choice) => ({
-        rule: { ...choice, stat: props.filter.statRef },
-        text: ruleText(choice),
-        active:
-          rule.value?.action === choice.action &&
-          rule.value.category === choice.category,
-      }));
+    // with large controls the row's own controls take room only while it is in
+    // use. A click ends before this is read: a row that closed as the button
+    // goes down would move what is pressed below it, and the click would be lost
+    const rowEl = ref<HTMLElement | null>(null);
+    const inUse = ref(false);
+    function trackUse(e: Event) {
+      inUse.value = rowEl.value!.contains(e.target as Node);
+    }
+    onMounted(() => {
+      window.addEventListener("click", trackUse, true);
+      window.addEventListener("keyup", trackUse, true);
+    });
+    onBeforeUnmount(() => {
+      window.removeEventListener("click", trackUse, true);
+      window.removeEventListener("keyup", trackUse, true);
     });
 
-    function setRule(picked: TickRule) {
-      widget.value.tickRules = addTickRule(
-        widget.value.tickRules,
-        picked,
-        props.item.category,
+    // without anything to show at rest there is no second line: its controls
+    // are on the first one
+    const hasSecondLine = computed(() => {
+      const { filter, item } = props;
+      return (
+        showTag.value ||
+        filter.hidden != null ||
+        affixOf(filter) != null ||
+        filter.tradeId[0] === "item.has_empty_modifier" ||
+        filter.roll?.bounds != null ||
+        tierRange(filter, item) != null ||
+        tierTags(filter, item, widget.value.alwaysShowTier).length > 0
       );
-      props.filter.disabled = picked.action === "untick";
-    }
-
-    function forgetRule() {
-      widget.value.tickRules = forgetTickRules(
-        widget.value.tickRules,
-        props.filter.statRef,
-        props.item.category,
-      );
-    }
+    });
 
     const changing = ref(false);
     const nameBtn = ref<HTMLButtonElement | null>(null);
@@ -515,7 +470,17 @@ export default defineComponent({
         changing.value = false;
         if (byKey) nextTick(() => nameBtn.value?.focus());
       },
-      canChange: computed(() => canChangeStat(props.filter)),
+      rowEl,
+      inUse,
+      hasSecondLine,
+      hasExtras: computed(
+        () =>
+          takesTickRule(props.filter) ||
+          canChangeStat(props.filter) ||
+          props.filter.picked === true ||
+          quickValues.value.length > 0,
+      ),
+      largeControls: computed(() => AppConfig().largeControls),
       changeStat(choice: StatChoice) {
         ctx.emit("change-stat", choice);
       },
@@ -524,16 +489,6 @@ export default defineComponent({
         const value = props.filter.roll?.value;
         return Number.isNaN(value) ? undefined : value;
       }),
-      rule,
-      canHaveRule: computed(() => takesTickRule(props.filter)),
-      ruleTitle: computed(() =>
-        rule.value
-          ? t("filters.rule_active", [ruleText(rule.value)])
-          : t("filters.rule_menu"),
-      ),
-      ruleChoices,
-      setRule,
-      forgetRule,
       quickValues,
       pickQuick,
       showTag,
@@ -601,7 +556,6 @@ export default defineComponent({
       ),
       inputFocus,
       clearInput,
-      toggleFilter,
       showShortText: computed(
         () =>
           (props.item.category === ItemCategory.Jewel &&
@@ -689,22 +643,6 @@ export default defineComponent({
 }
 
 .filter:not(:hover) > .mods {
-  display: none;
-}
-
-/* the values and the rule button show with the pointer or focus in the row, so nothing moves */
-.quick {
-  visibility: hidden;
-}
-.filter:hover .quick,
-.filter:focus-within .quick,
-.quick-lit {
-  visibility: visible;
-}
-/* with large controls a row would be twice as tall: its second line takes room only while the row is in use */
-:global(.large-controls)
-  .filter:not(:hover):not(:focus-within)
-  .quick:not(.quick-lit) {
   display: none;
 }
 
@@ -826,6 +764,35 @@ export default defineComponent({
 </style>
 
 <style lang="postcss">
+/* the tick, and what is under it: the texts beside them share one left edge */
+.stat-icon-col {
+  @apply w-5 shrink-0;
+}
+.large-controls .stat-icon-col {
+  @apply w-7;
+}
+
+/* the values and the buttons show with the pointer or focus in the row, so nothing moves */
+.stat-quick {
+  visibility: hidden;
+}
+.stat-row:hover .stat-quick,
+.stat-row:focus-within .stat-quick,
+.large-controls .stat-row-open .stat-quick,
+.stat-quick-lit {
+  visibility: visible;
+}
+/* with large controls every row would be twice as tall: they take room only in the row in use, never for the pointer alone */
+.large-controls .stat-row:not(.stat-row-open) .stat-quick:not(.stat-quick-lit) {
+  display: none;
+}
+.stat-opener {
+  display: none;
+}
+.large-controls .stat-row:not(.stat-row-open) .stat-opener {
+  display: block;
+}
+
 .search-text-full {
   position: absolute;
   left: 0px;

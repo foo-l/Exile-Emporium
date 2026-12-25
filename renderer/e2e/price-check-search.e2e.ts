@@ -367,14 +367,14 @@ test("switching to the Base item tab changes the stats that are searched", async
   });
 });
 
-test("the Hidden toggle lists the hidden stats and the Mods toggle shows their sources", async ({
+test("the hidden stats toggle lists the hidden stats and the Mods toggle shows their sources", async ({
   page,
   host,
 }) => {
   host.copyItem(RARE_BOW);
   const totalDps = page.getByRole("button", { name: "Total DPS: 173" });
   const physicalDps = page.getByRole("button", { name: "Physical DPS: 69" });
-  const hidden = page.getByRole("switch", { name: "Hidden (2)" });
+  const hidden = page.getByRole("switch", { name: "Show hidden only (2)" });
   await expect(totalDps).toBeVisible();
   await expect(physicalDps).toBeHidden();
 

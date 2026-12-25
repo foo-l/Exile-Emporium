@@ -219,19 +219,21 @@
           ref="rows"
           @submit="handleStatsSubmit"
           @change-stat="changeStat(filter, $event)"
+          @remove="removeStat(filter)"
         />
         <div
           v-if="!showHidden"
           class="flex items-baseline border-b border-gray-700 py-2"
         >
-          <stat-search
-            v-if="adding"
-            class="ml-5"
-            :taken="takenIds"
-            :label="t('filters.stat_add')"
-            @pick="addStat"
-            @cancel="stopAdding"
-          />
+          <template v-if="adding">
+            <div class="stat-icon-col"></div>
+            <stat-search
+              :taken="takenIds"
+              :label="t('filters.stat_add')"
+              @pick="addStat"
+              @cancel="stopAdding"
+            />
+          </template>
           <button
             v-else
             ref="addBtn"
@@ -239,7 +241,7 @@
             class="flex items-baseline leading-none text-gray-500 hover:text-gray-300"
             @click="adding = true"
           >
-            <i class="fas fa-plus w-5 text-left text-xs"></i
+            <i class="fas fa-plus stat-icon-col text-left text-xs"></i
             >{{ t("filters.stat_add") }}
           </button>
         </div>
@@ -300,10 +302,10 @@
       <div class="flex gap-x-4">
         <button
           @click="statsVisibility.disabled = !statsVisibility.disabled"
-          class="w-40 rounded-b bg-gray-700 px-2 py-1 leading-none text-gray-400"
+          class="flex items-center pt-2 text-gray-400 hover:text-gray-300"
         >
           {{ t("filters.collapse") }}
-          <i class="fas fa-chevron-up pl-1 text-xs text-gray-600"></i>
+          <i class="fas fa-chevron-up pl-1 text-xs text-gray-500"></i>
         </button>
         <ui-toggle
           v-if="filteredStats.length !== stats.length"
@@ -491,6 +493,12 @@ export default defineComponent({
         props.stats.splice(at, 1, changed);
         // the row is drawn anew: keep the focus in it
         nextTick(() => rowOf(changed)?.nameBtn?.focus());
+      },
+      removeStat(filter: StatFilter) {
+        const at = props.stats.indexOf(filter);
+        if (at === -1) return;
+        props.stats.splice(at, 1);
+        nextTick(() => addBtn.value?.focus());
       },
       RARITY_CHOICES,
       RARITY_TEXT,

@@ -3,6 +3,7 @@
 
 export const MAX_PICTURE_BYTES = 20 * 1024 * 1024;
 export const MAX_PICTURE_SIDE = 8192;
+export const MAX_PICTURE_PIXELS = 40_000_000;
 
 export type PictureProblem = "bytes" | "type" | "dimensions";
 
@@ -18,7 +19,8 @@ export function pictureProblem(bytes: Buffer): PictureProblem | undefined {
   const size = pngSize(bytes) ?? jpegSize(bytes);
   if (!size) return "type";
   const sides = [size.width, size.height];
-  return sides.every((side) => side > 0 && side <= MAX_PICTURE_SIDE)
+  return sides.every((side) => side > 0 && side <= MAX_PICTURE_SIDE) &&
+    size.width * size.height <= MAX_PICTURE_PIXELS
     ? undefined
     : "dimensions";
 }

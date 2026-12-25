@@ -107,8 +107,20 @@ const state =
     return actual === Boolean(wanted);
   };
 
-/** An item from the Item search has no text: a line it lacks says nothing. */
-const hasText = (item: ParsedItem) => item.rawText !== "VIRTUAL_ITEM";
+/** The first line of a text read from the screen, in every language. */
+const isScreenRead = ({ rawText }: ParsedItem) =>
+  rawText.split("\n", 1)[0].endsWith(`: ${ITEM_CLASS_PLACEHOLDER}`);
+
+/**
+ * Whether a line the item lacks says something: an item from the Item search
+ * has no text, and a screen read can miss a line.
+ */
+const hasAllLines = (item: ParsedItem) =>
+  item.rawText !== "VIRTUAL_ITEM" && !isScreenRead(item);
+
+/** Whether the item has the line of a state. */
+const hasLine = (item: ParsedItem, found: unknown): Verdict =>
+  Boolean(found) || (hasAllLines(item) ? false : undefined);
 
 const CHECKS = new Map<string, Check>([
   [
@@ -129,18 +141,26 @@ const CHECKS = new Map<string, Check>([
   ],
   [
     "Rarity",
-    (condition, { rarity }) =>
-      compareNumber(condition, rarity && RARITIES.indexOf(rarity), (value) => {
-        const rank = RARITIES.indexOf(value as ItemRarity);
-        return rank === -1 ? NaN : rank;
-      }),
+    (condition, item) => {
+      // the tooltip does not name the rarity: a screen read guesses it
+      const rarity = isScreenRead(item) ? undefined : item.rarity;
+      return compareNumber(
+        condition,
+        rarity && RARITIES.indexOf(rarity),
+        (value) => {
+          const rank = RARITIES.indexOf(value as ItemRarity);
+          return rank === -1 ? NaN : rank;
+        },
+      );
+    },
   ],
   ["ItemLevel", number((item) => item.itemLevel)],
   [
     "Quality",
     // the game writes the line only from 1 % on
     number(
-      (item) => item.quality ?? (item.rarity && hasText(item) ? 0 : undefined),
+      (item) =>
+        item.quality ?? (item.rarity && hasAllLines(item) ? 0 : undefined),
     ),
   ],
   ["Sockets", number((item) => item.augmentSockets?.current)],
@@ -150,18 +170,16 @@ const CHECKS = new Map<string, Check>([
     "Corrupted",
     state((item) =>
       // the parser also marks "Unmodifiable" items as corrupted
-      hasText(item) && !item.isUnmodifiable
-        ? Boolean(item.isCorrupted)
-        : undefined,
+      item.isUnmodifiable ? undefined : hasLine(item, item.isCorrupted),
     ),
   ],
-  [
-    "Mirrored",
-    state((item) => (hasText(item) ? Boolean(item.isMirrored) : undefined)),
-  ],
+  ["Mirrored", state((item) => hasLine(item, item.isMirrored))],
   [
     "Identified",
-    state((item) => (hasText(item) ? !item.isUnidentified : undefined)),
+    state((item) => {
+      const unidentified = hasLine(item, item.isUnidentified);
+      return unidentified === undefined ? undefined : !unidentified;
+    }),
   ],
 ]);
 

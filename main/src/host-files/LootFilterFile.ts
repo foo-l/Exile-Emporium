@@ -1,4 +1,5 @@
-import { readFile, stat } from "fs/promises";
+import type { Stats } from "fs";
+import { open, stat, type FileHandle } from "fs/promises";
 import path from "path";
 import type { LootFilterError, LootFilterRead } from "@ipc/types";
 import type { ServerEvents } from "../server";
@@ -24,17 +25,46 @@ export async function readLootFilter(
     ) {
       return refused("not-readable");
     }
+    const problem = (info: Stats): LootFilterError | undefined => {
+      if (!info.isFile()) return "not-readable";
+      return info.size > MAX_FILTER_BYTES ? "too-large" : undefined;
+    };
+    const stampOf = (info: Stats) => `${info.mtimeMs}:${info.size}:${filePath}`;
     // before the file is opened: opening a pipe would wait for a writer
-    const info = await stat(filePath);
-    if (!info.isFile()) return refused("not-readable");
-    if (info.size > MAX_FILTER_BYTES) return refused("too-large");
-    const stamp = `${info.mtimeMs}:${info.size}:${filePath}`;
-    if (stamp === have) return undefined;
-    return { stamp, text: await readFile(filePath, "utf8") };
+    const found = await stat(filePath);
+    const foundProblem = problem(found);
+    if (foundProblem) return refused(foundProblem);
+    if (stampOf(found) === have) return undefined;
+
+    const file = await open(filePath);
+    try {
+      // the path can name another file by now, and the file can still grow
+      const opened = await file.stat();
+      const openedProblem = problem(opened);
+      if (openedProblem) return refused(openedProblem);
+      const bytes = await readPastLimit(file);
+      if (bytes.length > MAX_FILTER_BYTES) return refused("too-large");
+      return { stamp: stampOf(opened), text: bytes.toString("utf8") };
+    } finally {
+      await file.close();
+    }
   } catch (error) {
     const missing = (error as NodeJS.ErrnoException).code === "ENOENT";
     return refused(missing ? "missing" : "not-readable");
   }
+}
+
+/** The contents, up to one byte more than the limit. */
+async function readPastLimit(file: FileHandle): Promise<Buffer> {
+  const buffer = Buffer.alloc(MAX_FILTER_BYTES + 1);
+  let length = 0;
+  let bytesRead: number;
+  // one read can return less than the file still holds
+  do {
+    ({ bytesRead } = await file.read(buffer, length, buffer.length - length));
+    length += bytesRead;
+  } while (bytesRead > 0);
+  return buffer.subarray(0, length);
 }
 
 /** Reads the one file the user named, when the settings arrive or an item is checked. It never writes it. */

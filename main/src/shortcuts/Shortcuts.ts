@@ -7,7 +7,7 @@ import { guardHookListener } from "./guardHookListener";
 import { NextPressScreenRead } from "./NextPressScreenRead";
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
-import { HostClipboard } from "./HostClipboard";
+import { HostClipboard, isPoeItem } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
 import { OcrStartError } from "../vision/OcrStartError";
 import type { ItemCopyMode, OcrErrorKind, ShortcutAction } from "@ipc/types";
@@ -21,6 +21,7 @@ import type {
   GamePlatformPorts,
   GameWindowPort,
   ItemTextSource,
+  Picture,
   Screenshot,
 } from "../platform/GameServices";
 
@@ -41,6 +42,7 @@ export class Shortcuts {
   private itemCopyMode: ItemCopyMode = "plain";
   private screenOcrEnabled = false;
   private consoleStream = false;
+  private gamepadPriceCheck = false;
   private ocrLog?: OcrLogPort;
   private nextPressScreenRead = new NextPressScreenRead();
   // shortcut: a hung OCR job refuses pictures until a restart; time it out if that happens
@@ -125,7 +127,7 @@ export class Shortcuts {
     // The overlay saw the chosen controller button go down: the price check
     // hotkey's function, only while its hotkeys would be registered.
     this.server.onEventAnyClient("OVERLAY->MAIN::gamepad-price-check", () => {
-      if (!this.poeWindow.isActive) return;
+      if (!this.gamepadPriceCheck || !this.poeWindow.isActive) return;
       this.runAction({
         type: "copy-item",
         target: "price-check",
@@ -209,10 +211,16 @@ export class Shortcuts {
     }
   }
 
-  /** A picture the player pasted or dropped: no key press and no screen read. */
-  readPastedPicture(picture: Screenshot): "started" | "busy" | "ocr-off" {
+  /** Why a picture would not be read now. */
+  pictureRefusal(): "busy" | "ocr-off" | undefined {
     if (!this.screenOcrEnabled) return "ocr-off";
-    if (this.readingPicture) return "busy";
+    return this.readingPicture ? "busy" : undefined;
+  }
+
+  /** A picture the player pasted or dropped: no key press and no screen read. */
+  readPastedPicture(picture: Picture): "started" | "busy" | "ocr-off" {
+    const refusal = this.pictureRefusal();
+    if (refusal) return refusal;
     this.readingPicture = true;
     const position = screen.getCursorScreenPoint();
     this.sendOcrNotice("price-check", position, true, "reading-picture");
@@ -241,8 +249,10 @@ export class Shortcuts {
     screenOcrLanguage: string,
     chatKey: string,
     consoleStream: boolean,
+    gamepadPriceCheck: boolean,
   ) {
     this.consoleStream = consoleStream;
+    this.gamepadPriceCheck = gamepadPriceCheck;
     this.chatKey = chatKey in UiohookKey ? chatKey : "Enter";
     this.stashScroll = stashScroll;
     this.logKeys = logKeys;
@@ -549,25 +559,22 @@ export class Shortcuts {
     target: string,
     focusOverlay: boolean,
     // read instead of the game window
-    picture?: Screenshot,
+    picture?: Picture,
   ): Promise<boolean> {
     try {
       const started = performance.now();
       const screenshot = picture ?? (await this.poeWindow.captureScreenshot());
       const captured = performance.now();
       // the code is looked for on the screen only; a pasted picture is read as text
-      const itemText = picture
+      const codeText = picture
         ? undefined
         : await this.ocrWorker.readItemCode(screenshot);
+      // any page can show a code: one with other text counts as none
+      const itemText = codeText && isPoeItem(codeText) ? codeText : undefined;
       const read =
         itemText === undefined
-          ? await this.recognizeItemText(
-              screenshot,
-              started,
-              captured,
-              picture !== undefined,
-            )
-          : { clipboard: itemText };
+          ? await this.recognizeItemText(screenshot, started, captured)
+          : { clipboard: itemText, fromScreen: true };
       if (!read) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
         return false;
@@ -609,11 +616,11 @@ export class Shortcuts {
 
   /** The text recognized in the capture; undefined when there is none. */
   private async recognizeItemText(
-    screenshot: Screenshot,
+    screenshot: Screenshot | Picture,
     started: number,
     captured: number,
-    isPicture: boolean,
   ) {
+    const isPicture = !screenshot.toPNG;
     const paragraphs = await this.ocrWorker.recognizeText(
       screenshot,
       this.screenOcrLanguage,

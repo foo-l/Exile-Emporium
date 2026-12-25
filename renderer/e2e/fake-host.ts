@@ -50,6 +50,7 @@ export class FakeHost {
       target?: string;
       focusOverlay?: boolean;
       ocrDraft?: boolean;
+      fromScreen?: boolean;
       ocrNotice?: "press-again" | "reading";
     } = {},
   ) {

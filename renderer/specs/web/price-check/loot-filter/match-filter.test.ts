@@ -1,7 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
-import { ItemCategory, ItemRarity, parseClipboard } from "@/parser";
+import {
+  createClipboardFromOcr,
+  ItemCategory,
+  ItemRarity,
+  parseClipboard,
+} from "@/parser";
 import { createVirtualItem, type ParsedItem } from "@/parser/ParsedItem";
 import { parseFilter } from "@/web/price-check/loot-filter/parse-filter";
 import {
@@ -128,6 +133,57 @@ describe("a condition", () => {
       expect(check(`${state} False`, item)).toEqual([state]);
     expect(check("Quality 0", item)).toEqual(["Quality"]);
     expect(check("Class Bows", item)).toBe("yes");
+  });
+});
+
+describe("an item read from the screen", () => {
+  const read = (...lines: string[]) =>
+    parse(
+      createClipboardFromOcr(
+        ["Dragon Core", "Siege Crossbow", ...lines].join("\n"),
+        ItemRarity.Rare,
+      )!,
+    );
+  const readUnread = () =>
+    read("Item Level: 82", "36% increased Physical Damage");
+
+  it.each([
+    "Corrupted False",
+    "Corrupted True",
+    "Mirrored False",
+    "Identified True",
+    "Quality 0",
+    // the parser is given a rarity guessed from the lines around the base type
+    "Rarity Rare",
+    "Rarity Normal",
+  ])("cannot tell %s from a line that was not read", (condition) => {
+    const unread = readUnread();
+    expect(check(condition, unread)).toEqual([condition.split(" ")[0]]);
+    // in every language the game writes
+    const german = {
+      ...unread,
+      rawText: unread.rawText.replace("Item Class: ", "Gegenstandsklasse: "),
+    };
+    expect(check(condition, german)).toEqual([condition.split(" ")[0]]);
+  });
+
+  it("is certain about the lines that were read", () => {
+    const unread = readUnread();
+    const item = read(
+      "Quality: +20%",
+      "Item Level: 82",
+      "36% increased Physical Damage",
+      "Corrupted",
+    );
+    expect(check("Corrupted True", item)).toBe("yes");
+    expect(check("Corrupted False", item)).toBe("no");
+    expect(check("Quality 20", item)).toBe("yes");
+    expect(check("ItemLevel 82", item)).toBe("yes");
+    expect(check('BaseType "Siege Crossbow"', item)).toBe("yes");
+    expect(check("Mirrored True", { ...unread, isMirrored: true })).toBe("yes");
+    expect(check("Identified True", { ...unread, isUnidentified: true })).toBe(
+      "no",
+    );
   });
 });
 

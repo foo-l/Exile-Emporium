@@ -405,8 +405,9 @@ export default defineComponent({
       // Recognized text is searched at once. It is shown for review only when
       // no item can be read from it, or on request.
       const ocr = e.ocrDraft && !e.ocrError ? readOcrText(e.clipboard) : null;
-      wm.setFlag(props.config.wmId, "no-shade", ocr !== null);
-      if (Host.isElectron && ocr !== null) {
+      const takesFocus = ocr !== null || e.fromScreen === true;
+      wm.setFlag(props.config.wmId, "no-shade", takesFocus);
+      if (Host.isElectron && takesFocus) {
         // the read ends after the hotkey is released: an unfocused window
         // would close as soon as the pointer moves towards it
         MainProcess.sendEvent({

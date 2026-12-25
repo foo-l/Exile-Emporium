@@ -45,7 +45,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 
 ## Controller button
 
-Experimental, not tried with a controller. In **Settings → Hotkeys**, click **Press a controller button**, then press one button on the controller, or two together, and release. While the game has the focus, that press does what the price-check hotkey does (the one without **Open without auto-hide**), whether or not that hotkey is set. Holding the button does not repeat it. **Clear** turns it off.
+Experimental, not tried with a controller. In **Settings → Hotkeys**, click **Press a controller button**, then press one button on the controller, or two together, and release. While the game has the focus, that press does what the price-check hotkey does (the one without **Open without auto-hide**), whether or not that hotkey is set. Holding the button does not repeat it. A button that is already down when the app first sees the controller, or sees it again after it dropped out, does not count: release it and press again. **Clear** turns it off.
 
 - The game receives the same press, so choose a combination the game does not use, such as two buttons you never hold together.
 - The button names are those of the standard controller layout. A controller with another layout may show other names.
@@ -323,7 +323,7 @@ Type the full path of your loot filter (a file that ends in `.filter`) in **Sett
 
 Filters are usually in the folder of the game's config file; [no stats](/troubleshooting/no-stats#the-show-mods-key) lists that folder for each system.
 
-An item's text does not hold everything a filter can ask for. The app checks `BaseType`, `Class`, `Rarity`, `ItemLevel`, `Quality`, `Sockets` (the number only), `StackSize`, `WaystoneTier`, `Corrupted`, `Mirrored` and `Identified`. It cannot check any other condition, for example `AreaLevel`, `DropLevel`, `Height` or `Width`, nor the rules of a file that the filter loads with `Import`. An earlier rule that depends on one of these is listed under "May be decided earlier by" with its line number and the condition. The same happens when the item's text lacks the value, such as the stack size of a bow. With the game in another language than English, or for an item read from the screen, `Class` can be checked only for the item classes the app has a confirmed English name for.
+An item's text does not hold everything a filter can ask for. The app checks `BaseType`, `Class`, `Rarity`, `ItemLevel`, `Quality`, `Sockets` (the number only), `StackSize`, `WaystoneTier`, `Corrupted`, `Mirrored` and `Identified`. It cannot check any other condition, for example `AreaLevel`, `DropLevel`, `Height` or `Width`, nor the rules of a file that the filter loads with `Import`. An earlier rule that depends on one of these is listed under "May be decided earlier by" with its line number and the condition. The same happens when the item's text lacks the value, such as the stack size of a bow. With the game in another language than English, or for an item read from the screen, `Class` can be checked only for the item classes the app has a confirmed English name for. For an item read from the screen, `Rarity` cannot be checked, because the app guesses it, and a `Quality`, `Corrupted`, `Mirrored` or `Unidentified` line counts only when it was read: a missing one proves nothing.
 
 The rule is that of the item as you copied it: an item you have identified or changed since it dropped may have matched another rule on the ground.
 

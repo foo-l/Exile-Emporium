@@ -1243,6 +1243,7 @@ function getConfigForHost(): HostConfig {
     itemCopyMode: config.itemCopyMode,
     screenOcrEnabled: config.screenOcrEnabled,
     consoleStream: config.consoleStream,
+    gamepadPriceCheck: config.gamepadPriceCheck.length > 0,
     screenOcrLog: config.screenOcrEnabled && config.screenOcrLog === true,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,

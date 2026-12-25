@@ -31,16 +31,26 @@ const NAMES = [
 
 export const buttonName = (index: number): string | undefined => NAMES[index];
 
-/** `pressed` once, on the poll where all of `buttons` are first down on one controller. */
+/**
+ * `pressed` on the poll where all of `buttons` are down on a controller that
+ * was in `released`: seen without them since it appeared, by its index. One
+ * that appears with them down gives no press until they are released.
+ */
 export function pressStep(
-  wasHeld: boolean,
+  released: ReadonlySet<number>,
   pads: Pads,
   buttons: readonly number[],
-): { held: boolean; pressed: boolean } {
-  const held =
-    buttons.length > 0 &&
-    pads.some((pad) => buttons.every((i) => pad?.buttons[i]?.pressed));
-  return { held, pressed: held && !wasHeld };
+): { released: ReadonlySet<number>; pressed: boolean } {
+  const isDown = (pad: PadState) =>
+    buttons.every((i) => pad.buttons[i]?.pressed);
+  return {
+    released: new Set(
+      pads.flatMap((pad, index) => (pad && !isDown(pad) ? [index] : [])),
+    ),
+    pressed: pads.some(
+      (pad, index) => pad && released.has(index) && isDown(pad),
+    ),
+  };
 }
 
 /** The setting's recorder: the most held together in one press, done on release. */

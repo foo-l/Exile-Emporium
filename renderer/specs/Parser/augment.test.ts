@@ -1,4 +1,5 @@
 import {
+  AUGMENT_DATA_BY_TRADE_ID,
   GROUPED_AUGMENTS,
   init,
   ITEM_BY_REF,
@@ -15,6 +16,7 @@ import {
 import { EditorItem } from "@/parser/ParsedItem";
 import { __testExports, applySavedAugments } from "@/parser/Parser";
 import { buildEditorItems, getSavedAugments } from "@/parser/augment-builder";
+import { combinations } from "@/parser/utils";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { AugmentSaveType } from "@/web/price-check/item-editor/item-editor";
@@ -25,7 +27,10 @@ import {
 } from "@/web/price-check/item-editor/augment";
 import { createTestItem, makeCalcStat } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
-import { beforeEach, describe, expect, it } from "vitest";
+import * as items from "@specs/Parser/items";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/parser/utils", { spy: true });
 
 describe("determineAugments", () => {
   beforeEach(async () => {
@@ -542,6 +547,37 @@ describe("applyAugmentSockets", () => {
     expect(item.augmentSockets.augments).toHaveLength(2);
     expect(item.augmentSockets.augments[0]?.refName).toBe("Fox Idol");
     expect(item.augmentSockets.augments[1]).toBeNull();
+  });
+});
+
+describe("an item text with more rune lines than any item has", () => {
+  const LINES = 30;
+
+  it("parses, and combines only the first 12 of their stats", async () => {
+    setupTests();
+    await init("en");
+    const stats = new Set(
+      Object.values(AUGMENT_DATA_BY_TRADE_ID).map((of) => of![0].baseStat),
+    );
+    const runeLines = [...stats]
+      .filter((stat) => /^[^#\n]*#[^#\n]*$/.test(stat) && !/^Bonded/.test(stat))
+      .slice(0, LINES)
+      .map((stat) => `${stat.replace("#", "7")} (rune)`);
+    expect(runeLines).toHaveLength(LINES);
+    const oneLine = "36% increased Physical Damage (rune)";
+    expect(items.HighDamageRareItem.rawText).toContain(oneLine);
+    vi.mocked(combinations).mockClear();
+
+    const item = parseClipboard(
+      items.HighDamageRareItem.rawText.replace(oneLine, runeLines.join("\n")),
+    )._unsafeUnwrap();
+
+    const runes = item.statsByType.filter(
+      (stat) => stat.type === ModifierType.Augment,
+    );
+    expect(runes.length).toBeGreaterThan(12);
+    expect(combinations).toHaveBeenCalledOnce();
+    expect(vi.mocked(combinations).mock.lastCall![0]).toHaveLength(12);
   });
 });
 

@@ -9,6 +9,8 @@ export interface HostConfig {
   screenOcrLanguage: string;
   /** The game window is a console's picture: read the screen, send it no keys. */
   consoleStream: boolean;
+  /** A controller button stands for the price check hotkey. */
+  gamepadPriceCheck: boolean;
   clientLog: string | null;
   gameConfig: string | null;
   /** The player's loot filter file; empty: never read. */
@@ -218,6 +220,8 @@ type IpcItemText = Event<
     clipboard: string;
     item?: unknown;
     ocrDraft?: boolean;
+    /** The exact text of a code on the screen, sent after the hotkey was released. */
+    fromScreen?: boolean;
     /** The record of this screen read, when the user keeps one. */
     ocrLogId?: string;
     ocrError?: OcrErrorKind;

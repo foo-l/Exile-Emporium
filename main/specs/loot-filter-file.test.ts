@@ -1,13 +1,18 @@
-import fs from "fs/promises";
+import fs, { open, stat } from "fs/promises";
 import os from "os";
 import path from "path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeServer } from "./fake-server";
 import {
   LootFilterFile,
   MAX_FILTER_BYTES,
   readLootFilter,
 } from "../src/host-files/LootFilterFile";
+
+vi.mock("fs/promises", async (importOriginal) => {
+  const real = await importOriginal<typeof import("fs/promises")>();
+  return { ...real, stat: vi.fn(real.stat), open: vi.fn(real.open) };
+});
 
 let dir: string;
 const write = async (name: string, text: string) => {
@@ -71,6 +76,38 @@ describe("readLootFilter", () => {
     });
     await write("big.filter", "#".repeat(MAX_FILTER_BYTES));
     expect(await readLootFilter(file, null)).toHaveProperty("text");
+  });
+
+  it("refuses a file that grows after its size was looked at", async () => {
+    const small = await stat(await write("small.filter", "Show\n"));
+    const file = await write("big.filter", "#".repeat(MAX_FILTER_BYTES + 1));
+
+    // before it is opened
+    vi.mocked(stat).mockResolvedValueOnce(small);
+    expect(await readLootFilter(file, null)).toMatchObject({
+      error: "too-large",
+    });
+
+    // after it is opened
+    const handle = await open(file);
+    const close = vi.spyOn(handle, "close");
+    vi.spyOn(handle, "stat").mockResolvedValueOnce(small as never);
+    vi.mocked(stat).mockResolvedValueOnce(small);
+    vi.mocked(open).mockResolvedValueOnce(handle);
+    expect(await readLootFilter(file, null)).toMatchObject({
+      error: "too-large",
+    });
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a folder that took the place of the file", async () => {
+    const info = await stat(await write("a.filter", "Show\n"));
+    const folder = path.join(dir, "b.filter");
+    await fs.mkdir(folder);
+    vi.mocked(stat).mockResolvedValueOnce(info);
+    expect(await readLootFilter(folder, null)).toMatchObject({
+      error: "not-readable",
+    });
   });
 });
 

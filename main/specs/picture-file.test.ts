@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_PICTURE_BYTES,
+  MAX_PICTURE_PIXELS,
   MAX_PICTURE_SIDE,
   pictureProblem,
 } from "../src/vision/picture-file";
@@ -28,9 +29,16 @@ describe("pictureProblem", () => {
   it("accepts PNG and JPEG by their first bytes, up to the largest side", () => {
     expect(pictureProblem(png(1920, 1080))).toBeUndefined();
     expect(pictureProblem(jpeg(1920, 1080))).toBeUndefined();
-    expect(
-      pictureProblem(png(MAX_PICTURE_SIDE, MAX_PICTURE_SIDE)),
-    ).toBeUndefined();
+    expect(pictureProblem(png(MAX_PICTURE_SIDE, 1))).toBeUndefined();
+    expect(pictureProblem(jpeg(1, MAX_PICTURE_SIDE))).toBeUndefined();
+  });
+
+  it("refuses more than 40 million pixels within the largest sides", () => {
+    expect(MAX_PICTURE_PIXELS).toBe(40_000_000);
+    for (const make of [png, jpeg]) {
+      expect(pictureProblem(make(8000, 5000))).toBeUndefined();
+      expect(pictureProblem(make(8000, 5001))).toBe("dimensions");
+    }
   });
 
   it("refuses other contents", () => {

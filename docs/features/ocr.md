@@ -93,7 +93,7 @@ OCR may misread item names, values, or modifiers. Compare the item in the price-
 
 With **Experimental screen OCR fallback** on, the paste box of the overlay menu also takes a picture of an item: paste a screenshot with `Ctrl + V` (`Cmd + V` on macOS), or drop a picture file on the box. The app reads the item from that picture like a screen read and price checks it, with the same **Review text**. No screen is read and no screen permission is needed.
 
-- PNG or JPEG, at most 20 MB and 8192 pixels on a side. With several pictures, only the first is read; a paste while the last picture is still being read is ignored.
+- PNG or JPEG, at most 20 MB, 8192 pixels on a side and 40 million pixels in all. With several pictures, only the first is read; a paste while the last picture is still being read is ignored.
 - The picture stays in the app's memory: it is not saved, not sent anywhere, and not kept by **Keep a record of screen reads**.
 - With the setting off, the box says that a picture needs it. Nothing is read.
 

@@ -130,7 +130,7 @@ let permissionOutcome: string | undefined;
       eventPipe,
       { ocrLog },
     );
-    addPictureRoute(server, (picture) => shortcuts.readPastedPicture(picture));
+    addPictureRoute(server, shortcuts);
     const logGameWindowTarget = (target: GameWindowTarget) => {
       gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
       if (target.resolution === "detected") {
@@ -197,6 +197,7 @@ let permissionOutcome: string | undefined;
         cfg.screenOcrLanguage,
         cfg.chatKey,
         cfg.consoleStream,
+        cfg.gamepadPriceCheck,
       );
       shortcuts.updateDelay(cfg.clipboardReadDelay);
       await gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);

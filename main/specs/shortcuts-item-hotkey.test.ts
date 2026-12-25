@@ -3,7 +3,11 @@ import type { HostEnvironment } from "@ipc/HostEnvironment";
 import type { ShortcutAction } from "@ipc/types";
 import type { GameConfig } from "../src/host-files/GameConfig";
 import type { OcrLog } from "../src/host-files/OcrLog";
-import type { GameWindowPort, Screenshot } from "../src/platform/GameServices";
+import type {
+  GameWindowPort,
+  Picture,
+  Screenshot,
+} from "../src/platform/GameServices";
 import type { ServerEvents } from "../src/server";
 
 const hotkeys = vi.hoisted(() => ({
@@ -72,6 +76,11 @@ const CAPTURE: Screenshot = {
   data: new Uint8Array([1, 2, 3, 255]),
   toPNG: () => new Uint8Array([0x89]),
 };
+const PICTURE: Picture = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([1, 2, 3, 255]),
+};
 const HOST: HostEnvironment = { platform: "windows" };
 const BASE = {
   target: "price-check",
@@ -97,6 +106,7 @@ async function setup({
   actions = [priceCheck()],
   chatKey = "Enter",
   consoleStream = false,
+  gamepadPriceCheck = true,
   realClipboard = false,
   ocrLog = undefined as Pick<OcrLog, "record"> | undefined,
 } = {}) {
@@ -169,6 +179,7 @@ async function setup({
       "de",
       chatKey,
       consoleStream,
+      gamepadPriceCheck,
     );
   const shortcutsWithoutConsole = () =>
     shortcuts.updateActions(
@@ -181,6 +192,7 @@ async function setup({
       "de",
       chatKey,
       false,
+      gamepadPriceCheck,
     );
   const emitActive = (isActive: boolean) => {
     for (const listener of activeListeners) listener(isActive);
@@ -453,7 +465,8 @@ describe("Shortcuts item hotkey", () => {
     expect(h.itemTexts()).toEqual([
       pressAgain,
       reading,
-      { ...BASE, clipboard: ITEM },
+      // the window opens after the key is up, so it has to take the focus
+      { ...BASE, clipboard: ITEM, fromScreen: true },
     ]);
     expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
     expect(h.readItemText).toHaveBeenCalledTimes(1);
@@ -467,6 +480,16 @@ describe("Shortcuts item hotkey", () => {
 
     await h.press();
     expect(h.readItemText).toHaveBeenCalledTimes(2);
+  });
+
+  it("recognizes the screen when a QR code holds other text than an item", async () => {
+    const h = await setup({ ocrOn: true });
+    h.ocr.readItemCode.mockResolvedValueOnce("36% increased Damage (rune)");
+    await h.press();
+    await h.press();
+
+    expect(h.ocr.recognizeText).toHaveBeenCalledTimes(1);
+    expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
   });
 
   it("logs a failed capture and retries the screen on the next press", async () => {
@@ -842,6 +865,15 @@ describe("Shortcuts item hotkey", () => {
       expect(h.itemTexts()).toEqual([]);
     });
 
+    it("does nothing while the setting holds no button", async () => {
+      const h = await setup({ gamepadPriceCheck: false });
+
+      await h.pressController();
+
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([]);
+    });
+
     it("on a console stream reads the screen once and sends no key", async () => {
       const h = await setup({ consoleStream: true, ocrOn: true });
 
@@ -871,12 +903,14 @@ describe("Shortcuts pasted picture", () => {
     const ocrLog = { record: vi.fn() };
     const h = await setup({ ocrOn: true, ocrLog });
 
-    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("started");
+    expect(h.shortcuts.pictureRefusal()).toBeUndefined();
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("started");
     // one at a time
-    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("busy");
+    expect(h.shortcuts.pictureRefusal()).toBe("busy");
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("busy");
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(CAPTURE, "de");
+    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(PICTURE, "de");
     expect(h.captureScreenshot).not.toHaveBeenCalled();
     expect(h.readItemText).not.toHaveBeenCalled();
     expect(ocrLog.record).not.toHaveBeenCalled();
@@ -884,14 +918,14 @@ describe("Shortcuts pasted picture", () => {
       { ocrNotice: "reading-picture" },
       { clipboard: "line1\nline2", ocrDraft: true, target: "price-check" },
     ]);
-    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("started");
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("started");
   });
 
   it("says that the picture could not be read", async () => {
     const h = await setup({ ocrOn: true });
     h.ocr.recognizeText.mockRejectedValueOnce(new Error("bad"));
 
-    h.shortcuts.readPastedPicture(CAPTURE);
+    h.shortcuts.readPastedPicture(PICTURE);
     await vi.advanceTimersByTimeAsync(0);
 
     expect(h.itemTexts()[1]).toMatchObject({ ocrError: "picture-failed" });
@@ -900,7 +934,8 @@ describe("Shortcuts pasted picture", () => {
   it("reads nothing while OCR is off", async () => {
     const h = await setup();
 
-    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("ocr-off");
+    expect(h.shortcuts.pictureRefusal()).toBe("ocr-off");
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("ocr-off");
     expect(h.ocr.recognizeText).not.toHaveBeenCalled();
     expect(h.itemTexts()).toEqual([]);
   });

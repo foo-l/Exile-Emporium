@@ -14,12 +14,11 @@ export function useGamepadPriceCheck() {
     (_, __, onCleanup) => {
       const buttons = [...AppConfig().gamepadPriceCheck];
       if (!buttons.length) return;
-      // a button already down is not a new press
-      let held = pressStep(false, navigator.getGamepads(), buttons).held;
+      let { released } = pressStep(new Set(), navigator.getGamepads(), buttons);
       // The timer sends nothing by itself: it only notices the player's press.
       const timer = setInterval(() => {
-        const step = pressStep(held, navigator.getGamepads(), buttons);
-        held = step.held;
+        const step = pressStep(released, navigator.getGamepads(), buttons);
+        released = step.released;
         if (step.pressed) {
           Host.sendEvent({
             name: "OVERLAY->MAIN::gamepad-price-check",

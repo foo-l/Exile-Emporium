@@ -330,9 +330,13 @@ test("the Trade button is shown in the app language", async ({
   await page.locator('select:has(option[value="de"])').selectOption("de");
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
-  host.copyItem(GERMAN_ITEM);
-
-  await expect(page.getByRole("button", { name: /^Handel/ })).toBeVisible();
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(GERMAN_ITEM);
+    await expect(page.getByRole("button", { name: /^Handel/ })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
   await expect(page.getByRole("button", { name: /^Trade/ })).toHaveCount(0);
 });
 
@@ -1143,9 +1147,11 @@ test("a rule made on a stat row decides whether it starts ticked, until it is de
   await close.click();
   await page.locator("button:has(i.fa-cog)").first().click();
   await page.getByRole("button", { name: "Price check", exact: true }).click();
-  await expect(page.getByText("Never tick", { exact: true })).toBeVisible();
+  // the row's menu, still open, has a button with the same text
+  const listed = page.locator('div:text-is("Never tick")');
+  await expect(listed).toBeVisible();
   await page.getByTitle("Delete rule").click();
-  await expect(page.getByText("Never tick", { exact: true })).toHaveCount(0);
+  await expect(listed).toHaveCount(0);
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   host.copyItem(RARE_BOW);

@@ -167,6 +167,20 @@ input[type="number"]::-webkit-outer-spin-button {
     min-height: 2.75rem;
   }
 
+  /* taller rows: the stats scroll in their own box, and what still does not fit scrolls with the window's content */
+  .stat-list {
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+
+  #price-window .layout-column.p-4 {
+    overflow-y: auto;
+  }
+
+  #price-window .layout-column.p-4 > .layout-column {
+    flex-shrink: 0;
+  }
+
   /* the marks of the OCR review stay beside their lines of text */
   .font-mono button {
     min-width: 0;

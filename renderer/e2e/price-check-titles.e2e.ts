@@ -63,8 +63,13 @@ test("the listing times follow the app language", async ({ page, host }) => {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.locator('select:has(option[value="de"])').selectOption("de");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  host.copyItem(GERMAN_ITEM);
-  await page.getByRole("button", { name: /^(Search|Suchen)$/ }).click();
+  const search = page.getByRole("button", { name: /^(Search|Suchen)$/ });
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(GERMAN_ITEM);
+    await expect(search).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await search.click();
 
   // the fake listings are an hour old
   await expect(page.getByText(/^vor 1 Std\./).first()).toBeVisible();

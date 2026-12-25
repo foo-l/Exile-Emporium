@@ -648,11 +648,16 @@ export default defineComponent({
 .quick {
   visibility: hidden;
 }
-:global(.large-controls) .quick,
 .filter:hover .quick,
 .filter:focus-within .quick,
 .quick-lit {
   visibility: visible;
+}
+/* with large controls a row would be twice as tall: its second line takes room only while the row is in use */
+:global(.large-controls)
+  .filter:not(:hover):not(:focus-within)
+  .quick:not(.quick-lit) {
+  display: none;
 }
 
 .tag {

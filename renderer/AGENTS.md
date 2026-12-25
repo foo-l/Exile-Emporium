@@ -72,7 +72,7 @@ Run from the repo root.
 
 ## Large controls
 
-`largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
+`largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. The exception is the second line of a price check stat row (`.quick` in `FilterModifier.vue`), which takes room only while the row has the pointer or the focus: always shown, the rows were twice as tall and the window overflowed. The stat list (`.stat-list`) and the price check's content scroll under that class. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
 
 ## Price check (`src/web/price-check`)
 

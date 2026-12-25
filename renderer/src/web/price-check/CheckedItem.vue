@@ -337,6 +337,18 @@ export default defineComponent({
       { deep: false },
     );
 
+    // large controls: the listings start below the taller stats, out of view
+    watch(doSearch, async (searching) => {
+      if (!searching || !AppConfig().largeControls) return;
+      await nextTick();
+      const listing = (tradeService.value as { $el?: HTMLElement } | null)?.$el;
+      const column = listing?.parentElement;
+      if (!column || !listing.getBoundingClientRect) return;
+      column.scrollTop +=
+        listing.getBoundingClientRect().top -
+        column.getBoundingClientRect().top;
+    });
+
     const noUniqueSelection = computed(() => {
       return !(
         props.item.rarity === ItemRarity.Unique &&

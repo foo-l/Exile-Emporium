@@ -29,6 +29,8 @@ function changeOf(roll: StatFilterRoll, side: Side) {
 function canLoosen(filter: StatFilter, side: Side): boolean {
   // a looser number of an excluded stat would exclude more listings
   if (filter.disabled || filter.not) return false;
+  // the number of open affixes is what the player asks for, and 1 would become 0
+  if (filter.tradeId[0] === "item.has_empty_modifier") return false;
   const stats = statsOf(filter);
   // such a number names a variant (a jewel's seed), it is no amount
   if (

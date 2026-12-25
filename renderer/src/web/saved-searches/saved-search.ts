@@ -227,6 +227,16 @@ function isCheck(c: unknown): c is SearchCheck {
   );
 }
 
+// a trade request is some six levels deep; one far deeper could not be saved or compared
+const REQUEST_DEPTH = 12;
+
+function nestedWithin(value: unknown, depth: number): boolean {
+  if (typeof value !== "object" || value === null) return true;
+  return (
+    depth > 0 && Object.values(value).every((v) => nestedWithin(v, depth - 1))
+  );
+}
+
 /** A list edited by hand in config.json: unusable entries and checks go; at most SAVED_SEARCHES_MAX. */
 export function validSavedSearches(value: unknown): SavedSearch[] {
   if (!Array.isArray(value)) return [];
@@ -238,7 +248,8 @@ export function validSavedSearches(value: unknown): SavedSearch[] {
         LEAGUE_NAME.test(e.league) &&
         typeof e.name === "string" &&
         typeof e.request === "object" &&
-        e.request !== null,
+        e.request !== null &&
+        nestedWithin(e.request, REQUEST_DEPTH),
     )
     .map((e) => ({
       ...inFolder(e, e.folder),

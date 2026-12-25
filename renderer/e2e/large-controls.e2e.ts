@@ -33,7 +33,8 @@ test("large controls give bigger targets and need no hover", async ({
   const search = page.getByRole("button", { name: "Search", exact: true });
   expect(await height(search)).toBeGreaterThanOrEqual(TARGET);
   await search.click();
-  await expect(page.getByText("5 exalted")).toBeVisible();
+  // the listings are below the taller stats: the window scrolls to them
+  await expect(page.getByText("5 exalted")).toBeInViewport();
 
   // the header menu of the listings opens and closes by a click
   const header = page.locator("button:has(.fa-history)");

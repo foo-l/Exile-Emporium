@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
+  <div v-if="!error" class="layout-column min-h-52" style="height: auto">
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
     <div
       class="mb-2 flex items-baseline justify-between pl-2"

@@ -35,7 +35,7 @@
         <ui-popover :trigger="popoverTrigger">
           <template #target>
             <button
-              class="rounded px-2 py-1 leading-none text-gray-600"
+              class="rounded px-2 py-1 leading-none text-gray-500"
               :aria-label="t(':more')"
               :title="t(':more')"
             >
@@ -45,7 +45,7 @@
           <template #content>
             <div class="flex flex-col justify-center text-base">
               <div
-                class="select-none whitespace-nowrap px-1 text-sm text-gray-600"
+                class="select-none whitespace-nowrap px-1 text-sm text-gray-500"
               >
                 {{ t(":add") }}
               </div>

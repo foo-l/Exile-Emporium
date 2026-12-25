@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
+  <div v-if="!error" class="layout-column min-h-52" style="height: auto">
     <div class="mb-2 flex pl-2">
       <div class="mr-2 flex shrink-0 items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
@@ -31,6 +31,7 @@
     </div>
 
     <div
+      v-if="showSummaryRow"
       class="mb-1 flex items-center justify-between gap-x-2 pl-2 text-gray-500"
       style="min-height: 1.375rem"
     >
@@ -60,14 +61,6 @@
         :sellers="summary.sellers"
         :note="priceNote"
       />
-      <!-- gives way first, its title has the whole text -->
-      <span
-        v-if="showShiftHint"
-        class="ml-auto truncate font-sans text-xs"
-        style="flex-shrink: 100"
-        :title="t(':shift_hint')"
-        >{{ t(":shift_hint") }}</span
-      >
     </div>
     <broaden-search
       v-if="showBroaden"
@@ -126,14 +119,32 @@
               </div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
-              <div class="pl-4 pr-2" :title="statusLegend">
-                <span class="ml-1" style="padding-left: 0.375rem">{{
-                  t(":listed")
-                }}</span>
+              <div class="flex gap-x-2 pl-4 pr-2">
+                <span
+                  class="ml-1"
+                  style="padding-left: 0.375rem"
+                  :title="statusLegend"
+                  >{{ t(":listed") }}</span
+                >
+                <!-- takes only the room that is left, its title has the whole text -->
+                <span
+                  v-if="showShiftHint && !showSeller"
+                  class="w-0 grow truncate text-right font-normal text-gray-500"
+                  :title="t(':shift_hint')"
+                  >{{ t(":shift_hint") }}</span
+                >
               </div>
             </th>
             <th v-if="showSeller" class="trade-table-heading w-full">
-              <div class="px-2">{{ t(":seller") }}</div>
+              <div class="flex gap-x-2 px-2">
+                <span>{{ t(":seller") }}</span>
+                <span
+                  v-if="showShiftHint"
+                  class="w-0 grow truncate text-right font-normal text-gray-500"
+                  :title="t(':shift_hint')"
+                  >{{ t(":shift_hint") }}</span
+                >
+              </div>
             </th>
           </tr>
         </thead>
@@ -357,6 +368,13 @@ export default defineComponent({
             canBroaden(props.stats)),
       ),
       summary,
+      // kept free until the first listings are here, so a price does not push the table down
+      showSummaryRow: computed(
+        () =>
+          summary.value != null ||
+          (groupedResults.value.length === 0 &&
+            searchResult.value?.total !== 0),
+      ),
       priceRange,
       priceNote: computed(() => {
         const typical = summary.value?.typical;

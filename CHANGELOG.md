@@ -29,6 +29,12 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Worn gear from Path of Building** in **Settings > Price check** fills the items kept with **I wear this** from a pasted build code of Path of Building for Path of Exile 2. The code is read in the app without a request, and the app does not calculate the build's damage or defences. English game language only; tested with a hand-made code, not with one exported by the program (#314)
 - **Add a stat** under the stats of a price check, and **Change this stat** on each stat row, with a search like the trade site's stat filters: words in any order, every kind of modifier (pseudo, explicit, implicit, …), and a kind's name as a word. A changed row keeps its number, its MIN and MAX and its tick; a click on a stat's name still only ticks it (#315)
 
+### Changed
+
+- After a search the price check shows its listings: they keep room for about five rows, the window scrolls when its content does not fit, and it scrolls to the listings in every mode, not only with **Large controls**. The row with **Search** stays at the bottom of the window. The **Search** button is as wide as the area that starts a search when the pointer reaches it (#316)
+- Stat rows of the price check: a row without tags takes one line; an added stat has a button that removes it; Space ticks a stat and Enter searches; the pin and the change button are easier to hit. With **Large controls** a row opens its second line by a click or a tap, so rows no longer move under the pointer (#316)
+- Clearer words in the price check: "Suffix" and "Prefix" instead of a letter, "Show hidden only", "4 not in the text" beside the stash search text, and "−20 %" instead of "80 %" in **Broaden the search**. Grey texts in the title bar, the settings menu and the widget menu are easier to read, the help texts of the settings are upright, the menu's paste box is as wide as the menu, and with **Large controls** the menu's icon buttons show their names (#316)
+
 ### Security
 
 - The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)

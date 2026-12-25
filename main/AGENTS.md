@@ -110,6 +110,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - `bgraToGrayscale` (`image.ts`) makes red brighter than its luminance: "Corrupted" is pure red and is lost with the background otherwise. A change of the grey values or of `CONTRAST` must keep it readable.
 - The capture reaches the worker as raw pixels: `captureScreenshot` returns the BGRA bytes of `NativeImage#toBitmap`, and `link-main.ts` moves a copy of them to the worker. Only `OcrLog` encodes a PNG (`toPNG`), and only while it is on: encoding a 1920x1080 capture costs about 250 ms of the main thread.
 - The worker runs language changes and recognitions one at a time (`enqueue` in `link-worker.ts`): they share one Tesseract instance. A new worker method that uses it goes through `enqueue`.
+- `POST /read-picture` (`host-files/picture-upload.ts`) hands a pasted picture to `Shortcuts.readPastedPicture`, the second caller of the screen read's path: no capture, no OCR log. Its header is checked (`vision/picture-file.ts`) before anything decodes it.
 - Heist gem recognition uses the app language (Russian, otherwise English). Item OCR uses `screenOcrLanguage`; the renderer resolves `auto` before it sends it.
 
 ## Game window and overlay (`windowing/`)

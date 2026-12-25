@@ -1,6 +1,6 @@
 # renderer/
 
-The Vue 3 overlay and settings interface. Vite builds it into `dist/`, which the main process packages and serves. It reaches the main process only over HTTP and WebSocket (`/config`, `/uploads/`, `/proxy/`, `/events`).
+The Vue 3 overlay and settings interface. Vite builds it into `dist/`, which the main process packages and serves. It reaches the main process only over HTTP and WebSocket (`/config`, `/uploads/`, `/read-picture`, `/proxy/`, `/events`).
 
 ## Commands
 
@@ -13,7 +13,7 @@ Run from the repo root.
 - Lint: `npm run lint --prefix renderer`. It covers `src/` only.
 - Type check: `npm run check-types --prefix renderer`. It covers `src/`, `specs/` and `e2e/`.
 - Format: `npm run format --prefix renderer` (Prettier, also for the `.md` and `.json` files here; the pre-commit hook runs it).
-- Dev server: `npm run dev --prefix renderer`. It proxies the four endpoints to the main process on `127.0.0.1:8584`.
+- Dev server: `npm run dev --prefix renderer`. It proxies the five endpoints to the main process on `127.0.0.1:8584`.
 
 ## Contracts with main and ipc
 

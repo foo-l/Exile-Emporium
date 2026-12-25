@@ -209,6 +209,7 @@ async function setup({
     input.keyToggle.mock.calls.some(([, toggle]) => toggle === "down");
 
   return {
+    shortcuts,
     input,
     readItemText,
     captureScreenshot,
@@ -827,5 +828,51 @@ describe("Shortcuts item hotkey", () => {
         focusOverlay: false,
       });
     });
+  });
+});
+
+describe("Shortcuts pasted picture", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    hotkeys.registered.clear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("reads the picture like a screen read, without capture or OCR log", async () => {
+    const ocrLog = { record: vi.fn() };
+    const h = await setup({ ocrOn: true, ocrLog });
+
+    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("started");
+    // one at a time
+    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("busy");
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(CAPTURE, "de");
+    expect(h.captureScreenshot).not.toHaveBeenCalled();
+    expect(h.readItemText).not.toHaveBeenCalled();
+    expect(ocrLog.record).not.toHaveBeenCalled();
+    expect(h.itemTexts()).toMatchObject([
+      { ocrNotice: "reading-picture" },
+      { clipboard: "line1\nline2", ocrDraft: true, target: "price-check" },
+    ]);
+    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("started");
+  });
+
+  it("says that the picture could not be read", async () => {
+    const h = await setup({ ocrOn: true });
+    h.ocr.recognizeText.mockRejectedValueOnce(new Error("bad"));
+
+    h.shortcuts.readPastedPicture(CAPTURE);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(h.itemTexts()[1]).toMatchObject({ ocrError: "picture-failed" });
+  });
+
+  it("reads nothing while OCR is off", async () => {
+    const h = await setup();
+
+    expect(h.shortcuts.readPastedPicture(CAPTURE)).toBe("ocr-off");
+    expect(h.ocr.recognizeText).not.toHaveBeenCalled();
+    expect(h.itemTexts()).toEqual([]);
   });
 });

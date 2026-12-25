@@ -24,6 +24,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - A click on the tier tag of a modifier in the price check lists all its tiers for that base type, with their ranges and the item level each needs. The list comes from the game data of version 1.0.1.2.2 (#311)
 - **Loot filter file** in **Settings > General**, off by default: a price check says which rule of your `.filter` file shows or hides the item, with its line number and text, and lists earlier rules it cannot check. The app only reads the file. Tested with filter texts written by hand, not with a filter from a filter site or in the game (#PR)
 - A controller button, or two held together, can do what the price-check hotkey does: **Settings > Hotkeys**, off by default. The game receives the same press. Experimental, not tried with a controller (#PR)
+- With the screen OCR option on, a screenshot pasted into the menu's paste box, or a PNG or JPEG dropped on it, is read and price checked like a screen read; no screen is read. Not tried on a real system: only unit tests with made-up pictures, which are not decoded or read (#PR)
 
 ### Security
 

@@ -208,7 +208,8 @@ type IpcWidgetAction = Event<
 >;
 
 /** reader-failed: the OCR worker did not start. */
-export type OcrErrorKind = "capture-failed" | "reader-failed" | "no-text";
+export type OcrErrorKind =
+  "capture-failed" | "picture-failed" | "reader-failed" | "no-text";
 
 type IpcItemText = Event<
   "MAIN->CLIENT::item-text",
@@ -222,7 +223,7 @@ type IpcItemText = Event<
     ocrError?: OcrErrorKind;
     ocrSuggestion?: boolean;
     /** press-again: the copy failed and the next press reads the screen; reading: that read has started. */
-    ocrNotice?: "press-again" | "reading";
+    ocrNotice?: "press-again" | "reading" | "reading-picture";
     hostEnvironment?: HostEnvironment;
     position: { x: number; y: number };
     focusOverlay: boolean;

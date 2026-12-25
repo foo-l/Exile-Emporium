@@ -87,6 +87,16 @@ Limits of the text conversion:
 
 OCR may misread item names, values, or modifiers. Compare the item in the price-check window with the item in the game, and use **Review text** when they differ.
 
+## A picture you give the app
+
+With **Experimental screen OCR fallback** on, the paste box of the overlay menu also takes a picture of an item: paste a screenshot with `Ctrl + V` (`Cmd + V` on macOS), or drop a picture file on the box. The app reads the item from that picture like a screen read and price checks it, with the same **Review text**. No screen is read and no screen permission is needed.
+
+- PNG or JPEG, at most 20 MB and 8192 pixels on a side. With several pictures, only the first is read; a paste while the last picture is still being read is ignored.
+- The picture stays in the app's memory: it is not saved, not sent anywhere, and not kept by **Keep a record of screen reads**.
+- With the setting off, the box says that a picture needs it. Nothing is read.
+
+This was tried only with the unit tests' made-up pictures, which are not decoded or read, and not on a real system.
+
 ## Record of screen reads
 
 **Keep a record of screen reads** appears under the OCR option and is off by default. It is for testing the screen read, so that a bad read can be looked at afterwards. With it on, each read of the item hotkey saves, in the folder `ocr-log` inside the config folder (tray icon menu, **Open config folder**):

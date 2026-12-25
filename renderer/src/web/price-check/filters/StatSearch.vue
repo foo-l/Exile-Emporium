@@ -99,6 +99,8 @@ const results = computed(() =>
 onMounted(() => inputEl.value?.focus());
 watch(query, () => {
   active.value = 0;
+  // the list opens below the field: bring it out from behind the pinned Search row
+  nextTick(() => listEl.value?.scrollIntoView({ block: "nearest" }));
 });
 
 function move(step: number) {

@@ -125,9 +125,12 @@
       </div>
       <!-- with large controls a click anywhere in the row opens it, so this line does too -->
       <div
-        v-if="hasSecondLine && !changing"
+        v-if="hasSecondLine"
         class="flex items-center"
-        :class="{ 'cursor-pointer': largeControls && hasExtras }"
+        :class="{
+          'cursor-pointer': largeControls && hasExtras,
+          'invisible': changing,
+        }"
         :role="largeControls && hasExtras ? 'group' : undefined"
         :title="largeControls && hasExtras ? t('filters.stat_more') : undefined"
         :aria-label="
@@ -206,8 +209,8 @@
       <modifier-anointment :filter="filter" v-if="filter.oils" />
     </div>
     <div
-      v-if="position != null && !changing"
-      :class="$style['position']"
+      v-if="position != null"
+      :class="[$style['position'], { invisible: changing }]"
       role="img"
       :title="t('filters.tier_position', [position])"
     >
@@ -433,6 +436,9 @@ export default defineComponent({
     const inUse = ref(false);
     function trackUse(e: Event) {
       inUse.value = rowEl.value!.contains(e.target as Node);
+      // the "more" button goes away as its row opens: the focus goes to the name
+      if (inUse.value && document.activeElement?.matches(".stat-opener"))
+        nameBtn.value?.focus();
     }
     onMounted(() => {
       window.addEventListener("click", trackUse, true);

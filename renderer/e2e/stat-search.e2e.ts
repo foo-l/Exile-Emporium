@@ -244,3 +244,38 @@ test("Space ticks a stat and Enter starts the search", async ({
   await expect(page.getByText("5 exalted")).toBeVisible();
   await expect(accuracy).toHaveAttribute("aria-pressed", "true");
 });
+
+test("the row below stays where it is while a stat is being changed", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  const below = page.getByRole("button", {
+    name: "15% increased Light Radius",
+  });
+  const top = async () => (await below.boundingBox())!.y;
+  const before = await top();
+
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  await accuracy.hover();
+  await page.getByRole("button", { name: "Change this stat" }).first().click();
+  await expect(page.getByRole("combobox")).toBeFocused();
+  // a press on the row below closes the search: if the row moved now, the press would miss it
+  expect(await top()).toBe(before);
+});
+
+test("the results of Add a stat are not hidden behind the Search row of a small window", async ({
+  page,
+  host,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 560 });
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Add a stat" }).click();
+  await page.getByRole("combobox", { name: "Add a stat" }).fill("maximum life");
+
+  const list = (await page.getByRole("listbox").boundingBox())!;
+  const search = (await page
+    .getByRole("button", { name: "Search", exact: true })
+    .boundingBox())!;
+  expect(list.y + list.height).toBeLessThanOrEqual(search.y);
+});

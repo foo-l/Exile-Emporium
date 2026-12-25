@@ -162,11 +162,6 @@ input[type="number"]::-webkit-outer-spin-button {
     align-items: center;
   }
 
-  span.cursor-pointer {
-    display: inline-block;
-    min-height: 2.75rem;
-  }
-
   /* the listings scroll with the rest of the price check, not in a small area of their own */
   #price-window .layout-column.p-4 > .layout-column {
     flex-shrink: 0;

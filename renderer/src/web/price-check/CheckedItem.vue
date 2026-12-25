@@ -3,7 +3,7 @@
   <div
     v-if="noUniqueSelection"
     ref="column"
-    class="layout-column min-h-0 overflow-y-auto overflow-x-hidden p-4 pr-0.5"
+    class="layout-column min-h-0 scroll-pb-16 overflow-y-auto overflow-x-hidden p-4 pr-0.5"
     style="scrollbar-gutter: stable"
     @mousemove="rememberPointer"
     @wheel.passive="rememberPointer"

@@ -868,12 +868,15 @@ test("the same item keeps its chosen currency, another item has the default", as
   await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // the same item again: the choice stays
+  // a pointer that comes onto Search from the filters starts the search itself
+  await page.mouse.move(0, 0);
   host.copyItem(RARE_BOW);
   await expect(searchButton(page)).toBeVisible();
   await searchButton(page).click();
   await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // another item starts with the default
+  await page.mouse.move(0, 0);
   host.copyItem(MAGIC_MAUL);
   await expect(searchButton(page)).toBeVisible();
   await searchButton(page).click();

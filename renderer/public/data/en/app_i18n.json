@@ -752,7 +752,16 @@
     "unchanged": "Unchanged",
     "save": "Save search",
     "unsave": "Saved: click to remove",
-    "full": "{0} searches are saved. Remove one in Saved searches first."
+    "full": "{0} searches are saved. Remove one in Saved searches first.",
+    "folder": "Folder",
+    "all_leagues": "All leagues",
+    "none_in_league": "No searches saved in this league.",
+    "export": "Copy all",
+    "paste": "Paste copied searches here",
+    "import": "Import",
+    "imported": "Searches added: {0}.",
+    "import_full": "Left out: {0}. At most {1} searches are kept.",
+    "import_invalid": "This text holds no saved searches."
   },
   "leveling": {
     "name": "Leveling",

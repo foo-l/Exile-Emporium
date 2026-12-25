@@ -17,6 +17,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Record splits from the game log**, an option of the stopwatch, off by default: the time of each new zone of a run, with the difference to your best time for it. It needs reading of `Client.txt` and does not work through GeForce NOW (#PR)
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#PR)
 - **Broaden the search**: when a price check finds fewer than five listings, one click lowers the minimums of the ticked stats by 10 % or 20 % and searches again, and **Exact** goes back. Nothing is loosened by itself (#PR)
+- **Saved searches** can be put in folders and are shown for the league you play, with **All leagues** to see the rest; **Copy all** and **Import** move them as text (#PR)
 - Rules for the stats that start ticked: the pin on a stat row of the price check sets **Always tick**, **Never tick** or **Always tick** for one item category, and **Settings > Price check** lists and deletes the rules (#PR)
 
 ### Security

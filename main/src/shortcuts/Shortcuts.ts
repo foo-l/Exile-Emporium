@@ -21,6 +21,7 @@ import type {
   GamePlatformPorts,
   GameWindowPort,
   ItemTextSource,
+  Screenshot,
 } from "../platform/GameServices";
 
 type UiohookKeyT = keyof typeof UiohookKey;
@@ -42,6 +43,8 @@ export class Shortcuts {
   private consoleStream = false;
   private ocrLog?: OcrLogPort;
   private nextPressScreenRead = new NextPressScreenRead();
+  // shortcut: a hung OCR job refuses pictures until a restart; time it out if that happens
+  private readingPicture = false;
   private appOcrLanguage = "en";
   private screenOcrLanguage = "en";
   private chatKey = "Enter";
@@ -193,6 +196,24 @@ export class Shortcuts {
         },
       });
     }
+  }
+
+  /** A picture the player pasted or dropped: no key press and no screen read. */
+  readPastedPicture(picture: Screenshot): "started" | "busy" | "ocr-off" {
+    if (!this.screenOcrEnabled) return "ocr-off";
+    if (this.readingPicture) return "busy";
+    this.readingPicture = true;
+    const position = screen.getCursorScreenPoint();
+    this.sendOcrNotice("price-check", position, true, "reading-picture");
+    void this.captureAndSendItemText(
+      position,
+      "price-check",
+      true,
+      picture,
+    ).finally(() => {
+      this.readingPicture = false;
+    });
+    return "started";
   }
 
   updateDelay(delay: number) {
@@ -516,22 +537,30 @@ export class Shortcuts {
     position: { x: number; y: number },
     target: string,
     focusOverlay: boolean,
+    // read instead of the game window
+    picture?: Screenshot,
   ): Promise<boolean> {
     try {
       const started = performance.now();
-      const screenshot = await this.poeWindow.captureScreenshot();
+      const screenshot = picture ?? (await this.poeWindow.captureScreenshot());
       const captured = performance.now();
       const paragraphs = await this.ocrWorker.recognizeText(
         screenshot,
         this.screenOcrLanguage,
       );
-      const kept = await this.ocrLog?.record(
-        screenshot,
-        paragraphs,
-        this.screenOcrLanguage,
-      );
+      // the record is of screen reads only
+      const kept = picture
+        ? undefined
+        : await this.ocrLog?.record(
+            screenshot,
+            paragraphs,
+            this.screenOcrLanguage,
+          );
+      const recognition = `recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines`;
       this.logger.write(
-        `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines${kept ? `, saved in ${kept.screenshot}` : ""}`,
+        picture
+          ? `info [Shortcuts] Picture read: ${recognition}`
+          : `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, ${recognition}${kept ? `, saved in ${kept.screenshot}` : ""}`,
       );
       if (!paragraphs.length) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
@@ -561,7 +590,9 @@ export class Shortcuts {
         target,
         position,
         focusOverlay,
-        screenReadErrorKind(error),
+        picture && !(error instanceof OcrStartError)
+          ? "picture-failed"
+          : screenReadErrorKind(error),
       );
       return false;
     }
@@ -571,7 +602,7 @@ export class Shortcuts {
     target: string,
     position: { x: number; y: number },
     focusOverlay: boolean,
-    ocrNotice: "press-again" | "reading",
+    ocrNotice: "press-again" | "reading" | "reading-picture",
   ) {
     this.server.sendEventTo("last-active", {
       name: "MAIN->CLIENT::item-text",

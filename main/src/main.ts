@@ -21,6 +21,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { FileWriter } from "./host-files/FileWriter";
 import { OcrLog } from "./host-files/OcrLog";
+import { addPictureRoute } from "./host-files/picture-upload";
 import { ensureAccessibilityPermission } from "./platform/AccessibilityPermission";
 import {
   hasRestartMark,
@@ -127,6 +128,7 @@ let permissionOutcome: string | undefined;
       eventPipe,
       { ocrLog },
     );
+    addPictureRoute(server, (picture) => shortcuts.readPastedPicture(picture));
     const logGameWindowTarget = (target: GameWindowTarget) => {
       gameLogWatcher.setCloudGame(target.cloudProvider !== undefined);
       if (target.resolution === "detected") {

@@ -23,6 +23,8 @@ export class FakeHost {
   readonly unexpected: string[] = [];
   /** files the page uploaded, by the name the host stored them under */
   readonly uploads = new Map<string, Buffer>();
+  /** pictures the page sent to be read */
+  readonly pictures: Buffer[] = [];
   /** saved config returned by GET /config; null means first run */
   config: string | null = null;
   listings = [listing("r1", 5, "exalted"), listing("r2", 1, "divine")];
@@ -313,6 +315,10 @@ export const test = base.extend<{ host: FakeHost }>({
         }),
       );
       await page.route("**/proxy/**", (route) => host.handleProxy(route));
+      await page.route("**/read-picture", (route) => {
+        host.pictures.push(route.request().postDataBuffer()!);
+        return route.fulfill({ status: 200 });
+      });
       // by its path on this origin only: a proxied address may have /uploads/ in it too
       await page.route(
         (url) => url.origin === origin && url.pathname.startsWith("/uploads/"),

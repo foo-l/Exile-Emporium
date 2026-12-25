@@ -22,6 +22,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#309)
 - **I wear this** in a price check keeps an item for its equipment slot. Later checks for that slot show the gain and loss against it, stat by stat, and the listings can be compared with it too. **Settings > Price check** lists and deletes the kept items (#PR)
 - A click on the tier tag of a modifier in the price check lists all its tiers for that base type, with their ranges and the item level each needs. The list comes from the game data of version 1.0.1.2.2 (#PR)
+- With the screen OCR option on, a screenshot pasted into the menu's paste box, or a PNG or JPEG dropped on it, is read and price checked like a screen read; no screen is read. Not tried on a real system: only unit tests with made-up pictures, which are not decoded or read (#PR)
 
 ### Security
 

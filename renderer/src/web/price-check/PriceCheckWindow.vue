@@ -90,7 +90,7 @@
           <i
             class="fas text-gray-600"
             :class="
-              ocrNotice === 'reading' ? 'fa-dna fa-spin' : 'fa-info-circle'
+              ocrNotice === 'press-again' ? 'fa-info-circle' : 'fa-dna fa-spin'
             "
           ></i>
           {{ t(`app.ocr_${ocrNotice}`) }}
@@ -378,7 +378,9 @@ export default defineComponent({
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
     const ocrSuggestion = ref(false);
-    const ocrNotice = ref<"press-again" | "reading" | null>(null);
+    const ocrNotice = ref<"press-again" | "reading" | "reading-picture" | null>(
+      null,
+    );
     const hostEnvironment = ref<HostEnvironment | null>(null);
     const ocrEnableHint = computed(() =>
       AppConfig().consoleStream

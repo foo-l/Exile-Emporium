@@ -22,6 +22,8 @@ The app never reads game memory or network traffic, and it never changes game fi
 
 In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer. See the [OCR guide](/features/ocr).
 
+**A picture you paste or drop** into the overlay menu's paste box, only while **Experimental screen OCR fallback** is on: one picture for each paste or drop. The app reads the item from it on your computer. It does not save the picture or send it anywhere.
+
 **Window titles** of the open windows, without their contents, to find the game window:
 
 - When the app starts, and then every 5 seconds until it finds a game window. The app skips this when **PoE window title** is set.

@@ -52,8 +52,7 @@ export function asFraction(price: number): string | null {
   let per = 1;
   while (
     per <= MAX_PER &&
-    Math.abs(Math.round(price * per) / per - price) >
-    price * FRACTION_TOLERANCE
+    Math.abs(Math.round(price * per) / per - price) > price * FRACTION_TOLERANCE
   ) {
     per += 1;
   }

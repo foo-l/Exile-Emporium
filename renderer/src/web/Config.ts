@@ -240,7 +240,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 56,
+  configVersion: 57,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -1002,6 +1002,11 @@ export function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 56;
+  }
+
+  if (config.configVersion < 57) {
+    // saved searches can have a folder; none has one yet
+    config.configVersion = 57;
   }
 
   // the menu and the price check need a list of whole entries, whatever the file holds

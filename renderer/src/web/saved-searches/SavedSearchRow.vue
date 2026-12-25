@@ -20,12 +20,17 @@
         <i class="fas fa-times" />
       </button>
     </div>
-    <div
-      v-if="details"
-      class="truncate font-sans text-sm text-gray-500"
-      :title="details"
-    >
-      {{ details }}
+    <div class="flex items-center gap-2 font-sans text-sm text-gray-500">
+      <div class="min-w-0 flex-1 truncate" :title="details">{{ details }}</div>
+      <input
+        :value="entry.folder ?? ''"
+        list="saved-search-folders"
+        :maxlength="FOLDER_NAME_MAX"
+        :aria-label="t(':folder')"
+        :placeholder="t(':folder')"
+        class="w-32 rounded bg-gray-900 px-2 text-gray-100"
+        @change="setFolder($event.target as HTMLInputElement)"
+      />
     </div>
     <div class="flex flex-wrap gap-x-2 font-sans text-sm text-gray-500">
       <span v-if="checking">{{ t(":checking") }}</span>
@@ -81,6 +86,8 @@ import TradeSiteErrorText from "@/web/price-check/trade/TradeSiteErrorText.vue";
 import { RateLimitWaitError } from "@/web/price-check/trade/RateLimitWaitError";
 import { TradeSiteError } from "@/web/price-check/trade/TradeSiteError";
 import {
+  FOLDER_NAME_MAX,
+  folderName,
   previousPrice,
   type SavedSearch,
   type SearchCheck,
@@ -89,7 +96,11 @@ import {
 import { checkSavedSearch } from "./check";
 
 const props = defineProps<{ entry: SavedSearch }>();
-const emit = defineEmits<{ checked: [check: SearchCheck]; remove: [] }>();
+const emit = defineEmits<{
+  checked: [check: SearchCheck];
+  folder: [name: string];
+  remove: [];
+}>();
 
 const { t } = useI18nNs("saved_searches");
 const { locale } = useI18n();
@@ -118,6 +129,11 @@ function when(time: number) {
         ? DateTime.TIME_SIMPLE
         : DateTime.DATE_SHORT,
     );
+}
+
+function setFolder(input: HTMLInputElement) {
+  input.value = folderName(input.value) ?? "";
+  emit("folder", input.value);
 }
 
 const last = computed(() => props.entry.checks.at(0));

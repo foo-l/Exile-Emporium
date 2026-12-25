@@ -223,3 +223,40 @@ test("the site's error shows on its row only, and the row can still be removed",
   await expect(broken).toBeHidden();
   await expect(good).toBeVisible();
 });
+
+test("searches are put in a folder, shown per league and copied out and back in", async ({
+  page,
+  host,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await restartWith(page, host, [
+    entry("Adonia's Ego", 1),
+    { ...entry("Old League Ring", 2), league: "Hardcore" },
+  ]);
+  const bow = row(page, "Adonia's Ego");
+  const ring = row(page, "Old League Ring");
+  await expect(bow).toBeVisible();
+  await expect(ring).toBeHidden();
+  await widget(page).getByText("All leagues").click();
+  await expect(ring.getByText(/Hardcore/)).toBeVisible();
+
+  await bow.getByRole("combobox", { name: "Folder" }).fill("  Bows ");
+  await bow.getByRole("combobox", { name: "Folder" }).press("Enter");
+  await expect(
+    widget(page).getByRole("heading", { name: "Bows" }),
+  ).toBeVisible();
+
+  await widget(page).getByRole("button", { name: "Copy all" }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  await bow.getByRole("button", { name: "Remove" }).click();
+  await expect(bow).toBeHidden();
+
+  await widget(page).getByLabel("Paste copied searches here").fill(text);
+  await widget(page).getByRole("button", { name: "Import" }).click();
+  await expect(widget(page).getByText("Searches added: 1.")).toBeVisible();
+  await expect(bow.getByRole("combobox", { name: "Folder" })).toHaveValue(
+    "Bows",
+  );
+  expect(searches(host)).toEqual([]);
+});

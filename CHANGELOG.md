@@ -18,6 +18,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#PR)
 - **Broaden the search**: when a price check finds fewer than five listings, one click lowers the minimums of the ticked stats by 10 % or 20 % and searches again, and **Exact** goes back. Nothing is loosened by itself (#PR)
 - Rules for the stats that start ticked: the pin on a stat row of the price check sets **Always tick**, **Never tick** or **Always tick** for one item category, and **Settings > Price check** lists and deletes the rules (#PR)
+- **I wear this** in a price check keeps an item for its equipment slot. Later checks for that slot show the gain and loss against it, stat by stat, and the listings can be compared with it too. **Settings > Price check** lists and deletes the kept items (#PR)
 
 ### Security
 

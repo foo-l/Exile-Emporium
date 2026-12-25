@@ -125,6 +125,7 @@ import {
 } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
 import { historyAfterSettingsSave } from "@/web/price-check/history";
+import { wornAfterSettingsSave } from "@/web/price-check/worn-item/worn-items";
 import type { SavedSearchesWidget } from "@/web/saved-searches/widget";
 import type { CampaignRewardsWidget } from "@/web/campaign-rewards/widget";
 import { bestsAfterSettingsSave } from "@/web/stopwatch/splits";
@@ -349,6 +350,10 @@ export default defineComponent({
         configClone.value!.priceCheckHistory = historyAfterSettingsSave(
           AppConfig().priceCheckHistory,
           configClone.value!.priceCheckHistory,
+        );
+        configClone.value!.wornItems = wornAfterSettingsSave(
+          AppConfig().wornItems,
+          configClone.value!.wornItems,
         );
         // no page edits saved searches: the live list keeps what was saved or checked meanwhile
         const searches = findWidget<SavedSearchesWidget>(

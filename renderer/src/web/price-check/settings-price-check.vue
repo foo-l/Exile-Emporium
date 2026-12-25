@@ -139,6 +139,25 @@
     <ui-checkbox class="mb-4" v-model="keepHistory">{{
       t(":history", [historySize])
     }}</ui-checkbox>
+    <div v-if="wornItems.length" class="mb-4">
+      <div class="mb-1 flex-1">{{ t(":worn_items") }}</div>
+      <div
+        v-for="worn of wornItems"
+        :key="worn.slot + worn.text"
+        class="flex items-baseline gap-x-2 px-1 odd:bg-gray-800 even:bg-gray-700"
+      >
+        <button
+          class="text-red-300"
+          :title="t(':worn_item_delete')"
+          :aria-label="t(':worn_item_delete')"
+          @click="deleteWornItem(worn.slot, worn.text)"
+        >
+          <i class="far fa-times-circle" />
+        </button>
+        <div class="min-w-0 flex-1">{{ worn.name }}</div>
+        <div class="text-gray-500">{{ t(slotLabel[worn.slot]) }}</div>
+      </div>
+    </div>
 
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":use_tooltip_hover") }}</div>
@@ -299,6 +318,12 @@ import {
 } from "@/assets/data/index.js";
 import { useTickRuleText } from "./filters/tick-rule-text";
 import { HISTORY_SIZE } from "./history";
+import {
+  listWorn,
+  removeWorn,
+  SLOT_LABEL,
+  type EquipmentSlot,
+} from "./worn-item/worn-items";
 
 export default defineComponent({
   name: "price_check.name",
@@ -352,6 +377,11 @@ export default defineComponent({
           props.config.priceCheckHistory = on ? [] : null;
         },
       }),
+      wornItems: computed(() => listWorn(props.config.wornItems)),
+      slotLabel: SLOT_LABEL,
+      deleteWornItem(slot: EquipmentSlot, text: string) {
+        props.config.wornItems = removeWorn(props.config.wornItems, slot, text);
+      },
       builtinBrowser: configModelValue(
         () => configWidget.value,
         "builtinBrowser",

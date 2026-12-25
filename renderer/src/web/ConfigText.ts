@@ -34,6 +34,7 @@ export const MAX_TEXT_LENGTH = 1_000_000;
  * - logKeys records every key press.
  * - priceCheckHistory holds the item texts the user priced and is the switch
  *   of the list: someone else's text must neither read it nor turn it on.
+ * - wornItems holds the item texts the user keeps as worn.
  */
 export const LOCAL_FIELDS = [
   "clientLog",
@@ -46,6 +47,7 @@ export const LOCAL_FIELDS = [
   "screenOcrLog",
   "readClientLog",
   "priceCheckHistory",
+  "wornItems",
 ] as const satisfies ReadonlyArray<keyof Config>;
 
 export const LANGUAGES = [

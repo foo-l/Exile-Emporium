@@ -39,6 +39,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Search Results](#search-results)
 - [Rate Limit](#rate-limit)
 - [Recent Price Checks](#recent-price-checks)
+- [What You Wear](#what-you-wear)
 
 ## Overview
 
@@ -293,3 +294,13 @@ The trade site limits how many searches you can make. Click the "Rate limiting" 
 ## Recent Price Checks
 
 With **Keep the item text of the last 5 price checks** on in the price check settings, the overlay's widget menu lists the last five items you price checked, newest first. Click one to check it again, as if you had pasted its text. **Clear** empties the list.
+
+## What You Wear
+
+**I wear this** at the top of a price check keeps the item for its slot: helmet, body armour, gloves, boots, belt, amulet, ring, weapon or off-hand (shields, bucklers, foci and quivers). A new item replaces the kept one. For rings the app keeps two and replaces the older. Flasks, charms and jewels have no slot here, an unidentified item cannot be kept, and neither can an item read from the screen.
+
+When you check another item for the slot, **Against what you wear** lists what changes if you swap: the difference in each stat, green for better and red for worse, and in the damage per second, defences and other computed values both items have. "gained" and "lost" mark a stat only one of the items has. The same stat on several lines is added up, and a stat with two numbers, such as "Adds 5 to 82 Lightning Damage", is compared by its average. The defences and the physical damage are those at 20 % quality, as in the filters. The app does not know your build: it compares the two items, not your character. With two weapons, only one is kept.
+
+With a kept item, a button beside the **Stats** heading of the listings changes what they are compared with: the item you checked or the one you wear. Only the stats you searched for are compared, so a stat of your own item that is not in the search is not counted as lost. The comparison sends no request.
+
+The kept items are listed in **Settings > Price check**, where you can delete them. They stay on this computer and are not part of **Settings as text**. After you change the game language, keep the items again: a text in another language cannot be read.

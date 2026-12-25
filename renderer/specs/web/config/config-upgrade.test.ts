@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 56;
+const LATEST = 59;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -198,6 +198,7 @@ describe("loading config.json", () => {
       consoleStream: false,
       chatKey: "Enter",
       priceCheckHistory: null,
+      wornItems: {},
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -395,6 +396,20 @@ describe("upgrading a saved config", () => {
     expect(kept?.map((e) => e.text)).toEqual(["t0", "t1", "t2", "t3", "t4"]);
   });
 
+  it("v56 gets no kept items; damaged ones are dropped on load", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 56;
+    delete saved.wornItems;
+    const upgraded = await upgrade(saved);
+    expect(upgraded.wornItems).toEqual({});
+    expect(upgraded.configVersion).toBe(LATEST);
+
+    const belt = { text: "Item Class: Belts", name: "Belt", time: 1 };
+    saved.configVersion = LATEST;
+    saved.wornItems = { belt: ["oops", belt], tail: [belt], ring: 7 };
+    expect((await upgrade(saved)).wornItems).toEqual({ belt: [belt] });
+  });
+
   it("v47 gains the saved searches widget, hidden and empty", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.configVersion = 47;
@@ -532,6 +547,7 @@ describe("upgrading a saved config", () => {
       configVersion: LATEST,
       consoleStream: false,
       priceCheckHistory: null,
+      wornItems: {},
       itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
@@ -610,6 +626,7 @@ describe("upgrading a saved config", () => {
       configVersion: LATEST,
       consoleStream: false,
       priceCheckHistory: null,
+      wornItems: {},
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
     });
@@ -714,6 +731,7 @@ describe("upgrading an old config", () => {
       configVersion: LATEST,
       consoleStream: false,
       priceCheckHistory: null,
+      wornItems: {},
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
       screenOcrEnabled: false,

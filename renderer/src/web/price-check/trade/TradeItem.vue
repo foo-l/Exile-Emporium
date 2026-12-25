@@ -63,7 +63,13 @@
       <span
         v-if="tally"
         class="inline-flex items-baseline gap-x-2"
-        :title="t(':tally_title', [tally.better, tally.equal, tally.worse])"
+        :title="
+          t(againstWorn ? ':tally_title_worn' : ':tally_title', [
+            tally.better,
+            tally.equal,
+            tally.worse,
+          ])
+        "
       >
         <span v-if="tally.better" class="text-green-400"
           ><i class="fas fa-caret-up" /> {{ tally.better }}</span
@@ -195,6 +201,10 @@ export default defineComponent({
     searched: {
       type: Array as PropType<SearchedStat[]>,
       default: () => [],
+    },
+    againstWorn: {
+      type: Boolean,
+      default: false,
     },
   },
 

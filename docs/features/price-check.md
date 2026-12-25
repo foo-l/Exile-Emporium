@@ -263,6 +263,8 @@ When you search with ticked modifiers, the **Stats** column compares each listin
 
 To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
 
+When a search finds fewer than five listings, a **Broaden the search** row appears above the table. **−10 %** lowers the minimum of every ticked stat by 10 %, **80 %** lowers it by 20 %; where lower is better, such as reload time, the maximum is raised instead. Whole numbers stay whole and are rounded to the looser side. **Exact** goes back to the values before the first click. Each click changes the filters and searches once, and the row says what was loosened. The app never loosens a search by itself. Bulk listings have no such row.
+
 - The round arrow next to the number of matches searches again. The app otherwise reuses an answer for five minutes.
 - **Load 10 more** under the list asks for the next listings, up to the 100 the trade site returns for a search. Each click is one request.
 - The star saves the search, with the price on screen, for later: see [Saved searches](/features/widgets#saved-searches).

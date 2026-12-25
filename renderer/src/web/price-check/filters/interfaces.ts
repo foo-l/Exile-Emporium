@@ -138,6 +138,12 @@ export interface StatFilterRoll {
   goodness?: number;
   // the side the fill uses and what "Exact value" would put there
   quick?: { side: "min" | "max"; exact: number };
+  // what "Broaden the search" changed (broaden.ts), to go back to the exact values
+  broadened?: {
+    percent: number;
+    min?: { from: number; to: number };
+    max?: { from: number; to: number };
+  };
 }
 
 export interface StatFilter {

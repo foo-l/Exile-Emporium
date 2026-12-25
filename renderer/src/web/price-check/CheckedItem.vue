@@ -19,6 +19,7 @@
       :filters="itemFilters"
       :stats="itemStats"
       :item="item"
+      @broaden="broadenSearch"
     />
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
@@ -102,6 +103,7 @@ import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import { applyRemembered } from "./filters/quick-rolls";
+import { broaden } from "./filters/broaden";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -406,6 +408,12 @@ export default defineComponent({
       ),
       selectPreset(id: string) {
         presets.value.active = id;
+      },
+      async broadenSearch(percent: number) {
+        broaden(itemStats.value, percent);
+        // the changed values end the search first, as an edit by hand does
+        await nextTick();
+        doSearch.value = true;
       },
       makeTradeLink() {
         return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;

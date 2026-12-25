@@ -69,6 +69,12 @@
         >{{ t(":shift_hint") }}</span
       >
     </div>
+    <broaden-search
+      v-if="showBroaden"
+      :current="broadening"
+      :loading="!list"
+      @broaden="$emit('broaden', $event)"
+    />
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
@@ -219,7 +225,9 @@ import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import { usePoeninja } from "@/web/background/Prices";
 import PriceSummary from "./PriceSummary.vue";
-import { priceRange, summarizeListings } from "./listing-summary";
+import { FEW_SELLERS, priceRange, summarizeListings } from "./listing-summary";
+import BroadenSearch from "./BroadenSearch.vue";
+import { broadeningOf, canBroaden } from "../filters/broaden";
 
 const PRICE_ICONS: Record<string, string> = {
   exalted: "/images/exa.png",
@@ -230,7 +238,9 @@ const PRICE_ICONS: Record<string, string> = {
 const SHOW_RESULTS = 20;
 
 export default defineComponent({
+  emits: { broaden: (percent: number) => typeof percent === "number" },
   components: {
+    BroadenSearch,
     CurrencySwitch,
     ExtractionValue,
     OnlineFilter,
@@ -302,9 +312,20 @@ export default defineComponent({
         .join(", "),
     );
 
+    const broadening = computed(() => broadeningOf(props.stats));
+
     return {
       t,
       noResults,
+      broadening,
+      // stays after a broadening that found many, to go back
+      showBroaden: computed(
+        () =>
+          broadening.value.percent > 0 ||
+          (searchResult.value != null &&
+            searchResult.value.total < FEW_SELLERS &&
+            canBroaden(props.stats)),
+      ),
       summary,
       priceRange,
       priceNote: computed(() => {

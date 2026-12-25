@@ -242,7 +242,8 @@ test("the map session line counts maps and deaths from the game log", async ({
     .getByRole("checkbox", { name: "Show the map session line" })
     .click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  const session = stopwatch.getByText(/^This map/);
+  // the whole line: the text found is its first part
+  const session = stopwatch.getByText(/^This map/).locator("xpath=..");
   await expect(session).toHaveText(
     /^This map –\s*Maps 0\s*Per hour 0\.0\s*Deaths 0$/,
   );

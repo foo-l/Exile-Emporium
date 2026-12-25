@@ -208,7 +208,7 @@
         </div>
         <div class="flex-1 border-b border-gray-700" />
       </div>
-      <form class="stat-list" @submit.prevent="handleStatsSubmit">
+      <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
           v-for="filter of filteredStats"
           :key="filter.tag + '/' + filter.text"

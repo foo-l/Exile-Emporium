@@ -317,6 +317,14 @@ describe("importSearches", () => {
     expect(importSearches([], " ".repeat(2_000_000))).toBeNull();
   });
 
+  it("refuses a request nested deeper than a trade request is", () => {
+    let deep: object = {};
+    for (let i = 0; i < 50; i++) deep = { deep };
+    const entry = { ...saved("a"), request: { query: deep } };
+    expect(importSearches([], JSON.stringify([entry]))).toBeNull();
+    expect(validSavedSearches([entry, saved("b")])).toHaveLength(1);
+  });
+
   it("refuses a league that would change the address of the request", () => {
     for (const league of ["..", ".", "../whisper", "a?b", "%2e%2e", ".\t."]) {
       expect(importSearches([], text(saved("a", 1, league)))).toBeNull();

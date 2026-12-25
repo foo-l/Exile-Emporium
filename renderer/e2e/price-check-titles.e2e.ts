@@ -198,14 +198,16 @@ test("a long item name does not wrap the single-unit line", async ({
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   fakeBulkListings(host, { exalted: [1 / 3], chaos: [1], divine: [1] }, held);
-  host.copyItem(`Класс предмета: Stackable Currency
+  const table = page.locator("table.table-stripped");
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(`Класс предмета: Stackable Currency
 Редкость: Валюта
 Древнее концентрированное жидкое отчуждение
 --------
 `);
-
-  const table = page.locator("table.table-stripped");
-  await expect(table).toBeVisible();
+    await expect(table).toBeVisible({ timeout: 1000 });
+  }).toPass();
   const before = await table.boundingBox();
 
   release();

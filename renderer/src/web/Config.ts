@@ -55,7 +55,8 @@ export function updateConfig(updates: Config) {
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
   document.documentElement.classList.toggle(
     "large-controls",
-    _config.value!.largeControls,
+    // a value edited by hand that is no boolean would flip the class on every update
+    _config.value!.largeControls === true,
   );
 }
 

@@ -69,6 +69,15 @@ describe("broadening a search", () => {
     expect(broadeningOf(stats)).toEqual({ percent: 0, mins: 0, maxs: 0 });
   });
 
+  it("leaves the number of empty modifiers alone: it is what the player asks for", () => {
+    const empty = row(
+      { value: 2, min: 2 },
+      { statRef: "# Empty Modifier", tradeId: ["item.has_empty_modifier"] },
+    );
+    expect(broadenedRoll(empty, 10)!.min).toBe(2);
+    expect(canBroaden([empty])).toBe(false);
+  });
+
   it("rounds to the looser side and keeps the decimals of a decimal stat", () => {
     const min = (value: number, dp = false) =>
       broadenedRoll(row({ min: value, dp }), 10)!.min;

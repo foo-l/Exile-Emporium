@@ -81,12 +81,12 @@ export function listingStat(
   return id ? { id, roll: rollOf(text) } : undefined;
 }
 
-function statsOf(filter: StatFilter): Stat[] {
+export function statsOf(filter: StatFilter): Stat[] {
   const found = STAT_BY_REF_V2(filter.statRef);
   return found && "stats" in found ? found.stats : found ? [found] : [];
 }
 
-function higherIsBetter(stat: StatFilter): boolean | undefined {
+export function higherIsBetter(stat: StatFilter): boolean | undefined {
   // a group holds one stat per item class: they must agree
   const betters = new Set(statsOf(stat).map(betterOf));
   const [better] = betters;

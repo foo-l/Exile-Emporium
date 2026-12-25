@@ -822,6 +822,21 @@
     "same": "No difference in the stats.",
     "unreadable": "The text of the kept item cannot be read. Was it copied in another game language?",
     "slot_weapon": "Weapon",
-    "slot_offhand": "Off-hand"
+    "slot_offhand": "Off-hand",
+    "import_title": "Worn gear from Path of Building",
+    "import_hint": "In Path of Building for Path of Exile 2, open Import/Export Build, press Generate and paste the code here. The app reads the equipped items on this computer and calculates nothing for the build.",
+    "import": "Import",
+    "import_save": "Save keeps these items in place of the ones kept for the same slots.",
+    "import_unread": "(lines not read: {0})",
+    "import_empty": "No item in this slot",
+    "import_unknown": "The app does not know this item",
+    "import_unreadable": "The item text cannot be read",
+    "import_other_slot": "The app keeps no item of this type for this slot",
+    "import_link": "This is a link. The app opens no links: paste the code itself.",
+    "import_no_code": "This is not a complete Path of Building code.",
+    "import_too_long": "This code is too long.",
+    "import_no_build": "This code holds no build for Path of Exile 2.",
+    "import_no_items": "This build has no item set.",
+    "import_language": "This works only with English as the game language, because Path of Building writes the items in English."
   }
 }

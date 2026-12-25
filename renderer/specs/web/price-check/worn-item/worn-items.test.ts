@@ -1,5 +1,6 @@
 import { ItemCategory } from "@/parser";
 import {
+  importWorn,
   keepWorn,
   removeWorn,
   slotOf,
@@ -106,6 +107,36 @@ describe("wornAfterSettingsSave", () => {
     expect(wornAfterSettingsSave(live, removeWorn(live, "belt", "c"))).toEqual(
       {},
     );
+  });
+});
+
+describe("importWorn", () => {
+  const found = [
+    { slot: "ring" as const, item: entry("new a", 5) },
+    { slot: "ring" as const, item: entry("new b", 5) },
+    { slot: "belt" as const },
+  ];
+  const live = {
+    ring: [entry("a"), entry("b")],
+    belt: [entry("c")],
+  };
+
+  it("replaces the slots with a found item and survives Save", () => {
+    const edited = importWorn(live, found);
+    expect(wornAfterSettingsSave(live, edited)).toEqual({
+      ring: [entry("new b", 5), entry("new a", 5)],
+      belt: [entry("c")],
+    });
+  });
+
+  it("an imported item deleted before Save is not kept, nor is the one it replaced", () => {
+    let edited = importWorn(live, found);
+    edited = removeWorn(edited, "ring", "new a");
+    expect(wornAfterSettingsSave(live, edited).ring).toEqual([
+      entry("new b", 5),
+    ]);
+    edited = removeWorn(edited, "ring", "new b");
+    expect(wornAfterSettingsSave(live, edited)).toEqual({ belt: [entry("c")] });
   });
 });
 

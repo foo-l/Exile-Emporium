@@ -22,6 +22,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#309)
 - **I wear this** in a price check keeps an item for its equipment slot. Later checks for that slot show the gain and loss against it, stat by stat, and the listings can be compared with it too. **Settings > Price check** lists and deletes the kept items (#311)
 - A click on the tier tag of a modifier in the price check lists all its tiers for that base type, with their ranges and the item level each needs. The list comes from the game data of version 1.0.1.2.2 (#311)
+- **Worn gear from Path of Building** in **Settings > Price check** fills the items kept with **I wear this** from a pasted build code of Path of Building for Path of Exile 2. The code is read in the app without a request, and the app does not calculate the build's damage or defences. English game language only; tested with a hand-made code, not with one exported by the program (#PR)
 
 ### Security
 

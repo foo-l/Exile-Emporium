@@ -41,6 +41,8 @@ export interface WornItem {
   time: number;
   /** Deleted in the settings, which edit a copy; never in the live list. */
   removed?: true;
+  /** Imported in the settings; never in the live list. */
+  imported?: true;
 }
 
 /** The kept items of each slot, newest first. */
@@ -86,6 +88,19 @@ export function removeWorn(
   };
 }
 
+/** For the copy the settings edit: a slot with a found item holds only what was found. */
+export function importWorn(
+  worn: WornItems,
+  found: Array<{ slot: EquipmentSlot; item?: WornItem }>,
+): WornItems {
+  const items = found.reduce<WornItems>(
+    (all, { slot, item }) =>
+      item ? keepWorn(all, slot, { ...item, imported: true }) : all,
+    {},
+  );
+  return { ...worn, ...items };
+}
+
 function mapSlots(entriesOf: (slot: EquipmentSlot) => WornItem[]): WornItems {
   return Object.fromEntries(
     SLOTS.map((slot) => [slot, entriesOf(slot)] as const).filter(
@@ -94,16 +109,22 @@ function mapSlots(entriesOf: (slot: EquipmentSlot) => WornItem[]): WornItems {
   );
 }
 
-/** Settings edit a copy: deleted there is deleted, otherwise the live items win. */
+/** Settings edit a copy: imported or deleted there wins, otherwise the live items. */
 export function wornAfterSettingsSave(
   live: WornItems,
   edited: WornItems,
 ): WornItems {
-  return mapSlots((slot) =>
-    (live[slot] ?? []).filter(
+  return mapSlots((slot) => {
+    const imported = edited[slot]?.filter((e) => e.imported);
+    if (imported?.length) {
+      return imported
+        .filter((e) => !e.removed)
+        .map(({ text, name, time }) => ({ text, name, time }));
+    }
+    return (live[slot] ?? []).filter(
       ({ text }) => !edited[slot]?.some((e) => e.removed && e.text === text),
-    ),
-  );
+    );
+  });
 }
 
 /** A config edited by hand: only whole entries of known slots, as many as fit. */

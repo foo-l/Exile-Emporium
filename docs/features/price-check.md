@@ -305,4 +305,14 @@ When you check another item for the slot, **Against what you wear** lists what c
 
 With a kept item, a button beside the **Stats** heading of the listings changes what they are compared with: the item you checked or the one you wear. Only the stats you searched for are compared, so a stat of your own item that is not in the search is not counted as lost. The comparison sends no request.
 
+Instead of keeping each item by hand, you can take the worn gear from Path of Building for Path of Exile 2. There, open **Import/Export Build**, press **Generate** and copy the code. In **Settings > Price check**, paste it under **Worn gear from Path of Building** and press **Import**. The list below the button says for each slot which item was taken, how many of its lines the app could not read, or why nothing was taken. **Save** keeps the items in place of the ones kept for the same slots; slots without an item stay as they are.
+
+- The app takes the items of the active item set: main hand, off-hand, helmet, body armour, gloves, boots, belt, amulet and two rings. Swap weapons, a second wielded weapon, flasks, charms and jewels are left out.
+- It calculates nothing for the build: no damage, no defences of the character. The items are compared one with the other, as above.
+- The code has no damage per second for a weapon, so an imported weapon is compared by its modifiers only. On an item with increased modifier magnitudes, the numbers of its other modifiers are lower than in the game, because the code keeps them without the increase.
+- The code is read on your computer and is not saved. Links, such as those of pobb.in, are refused: the app opens none.
+- Path of Building writes the items in English, so the import works only with English as the game language.
+
+The import was tested with a code made by hand after Path of Building's source, not with one exported by the program.
+
 The kept items are listed in **Settings > Price check**, where you can delete them. They stay on this computer and are not part of **Settings as text**. After you change the game language, keep the items again: a text in another language cannot be read.

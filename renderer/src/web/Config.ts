@@ -229,6 +229,7 @@ export interface Config {
   chatKey: string;
   clientLog: string | null;
   gameConfig: string | null;
+  lootFilterPath: string; // empty is off
   windowTitle: string;
   logKeys: boolean;
   accountName: string;
@@ -251,7 +252,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 59,
+  configVersion: 60,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -298,6 +299,7 @@ export const defaultConfig = (): Config => ({
   chatKey: "Enter",
   clientLog: null,
   gameConfig: null,
+  lootFilterPath: "",
   windowTitle: "",
   logKeys: false,
   accountName: "",
@@ -1034,6 +1036,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 59;
   }
 
+  if (config.configVersion < 60) {
+    config.lootFilterPath = "";
+    config.configVersion = 60;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   config.wornItems = validWornItems(config.wornItems);
@@ -1227,6 +1234,7 @@ function getConfigForHost(): HostConfig {
     screenOcrLog: config.screenOcrEnabled && config.screenOcrLog === true,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,
+    lootFilterPath: config.lootFilterPath,
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
     logKeys: config.logKeys,

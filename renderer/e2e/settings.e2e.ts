@@ -459,6 +459,7 @@ test.describe("the settings as text", () => {
   const LOCAL_FIELDS = [
     "clientLog",
     "gameConfig",
+    "lootFilterPath",
     "accountName",
     "windowTitle",
     "consoleStream",

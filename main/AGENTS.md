@@ -83,6 +83,7 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - One exception, read-only: on the first load with no `apt-data` folder, `ConfigStore` copies `<appData>/exiled-exchange-2/apt-data` once. That folder belongs to upstream's app, and was this app's own up to v0.17.0-beta.1. Never write to it or delete it. `specs/app-identity.test.ts` checks that it is not this app's own folder.
 - `ConfigStore` writes one save at a time, in the order they arrive, to a `.saving` file that it renames over the config; on Windows it retries a blocked rename. Keep all three: an older save must not replace a newer one, and a failed save must not cut the config short.
 - Default game file locations are in `POSSIBLE_PATH` in `GameConfig.ts` and `GameLogWatcher.ts`. When more than one candidate exists (standalone and Steam), `guessFileLocation` returns null; do not pick one.
+- `LootFilterFile` reads the user's `lootFilterPath` on `update-host-config` and on `read-loot-filter`, and sends the text only when its stamp (time, size, path) differs from the one the page holds. Never write or watch that file.
 
 ## Hotkeys and game input (`shortcuts/`, `platform/`)
 

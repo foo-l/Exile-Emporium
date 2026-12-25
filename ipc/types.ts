@@ -11,6 +11,8 @@ export interface HostConfig {
   consoleStream: boolean;
   clientLog: string | null;
   gameConfig: string | null;
+  /** The player's loot filter file; empty: never read. */
+  lootFilterPath: string;
   stashScroll: boolean;
   overlayKey: string;
   logKeys: boolean;
@@ -108,7 +110,9 @@ export type IpcEvent =
   | IpcUserAction
   | IpcWriteToFile
   | IpcReparseLog
-  | IpcOcrLogResult;
+  | IpcOcrLogResult
+  | IpcReadLootFilter
+  | IpcLootFilter;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
@@ -247,6 +251,21 @@ type IpcOcrLogResult = Event<
   "CLIENT->MAIN::ocr-log-result",
   { id: string; item: unknown; filters: unknown; request: unknown }
 >;
+
+/** `have` is the stamp of the text the client holds: an unchanged file is not sent again. */
+type IpcReadLootFilter = Event<
+  "CLIENT->MAIN::read-loot-filter",
+  { have: string | null }
+>;
+
+export type LootFilterError = "missing" | "too-large" | "not-readable";
+
+/** `stamp` names this version of the file. */
+export type LootFilterRead =
+  | { stamp: string; text: string; error?: undefined }
+  | { stamp: string; error: LootFilterError };
+
+type IpcLootFilter = Event<"MAIN->CLIENT::loot-filter", LootFilterRead>;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 

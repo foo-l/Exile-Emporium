@@ -40,6 +40,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Rate Limit](#rate-limit)
 - [Recent Price Checks](#recent-price-checks)
 - [What You Wear](#what-you-wear)
+- [Loot Filter Rule](#loot-filter-rule)
 
 ## Overview
 
@@ -306,3 +307,15 @@ When you check another item for the slot, **Against what you wear** lists what c
 With a kept item, a button beside the **Stats** heading of the listings changes what they are compared with: the item you checked or the one you wear. Only the stats you searched for are compared, so a stat of your own item that is not in the search is not counted as lost. The comparison sends no request.
 
 The kept items are listed in **Settings > Price check**, where you can delete them. They stay on this computer and are not part of **Settings as text**. After you change the game language, keep the items again: a text in another language cannot be read.
+
+## Loot Filter Rule
+
+Type the full path of your loot filter (a file that ends in `.filter`) in **Settings > General > Loot filter file**. A price check then has a line under the item's name that says which rule of the filter decides about the item: "Shown by the rule at line 412" or "Hidden by the rule at line 980". Click it to read the rule. "No rule matches" means that the game shows the item. The app only reads the file; it never changes it, and the search stays the same.
+
+Filters are usually in the folder of the game's config file; [no stats](/troubleshooting/no-stats#the-show-mods-key) lists that folder for each system.
+
+An item's text does not hold everything a filter can ask for. The app checks `BaseType`, `Class`, `Rarity`, `ItemLevel`, `Quality`, `Sockets` (the number only), `StackSize`, `WaystoneTier`, `Corrupted`, `Mirrored` and `Identified`. It cannot check any other condition, for example `AreaLevel`, `DropLevel`, `Height` or `Width`, nor the rules of a file that the filter loads with `Import`. An earlier rule that depends on one of these is listed under "May be decided earlier by" with its line number and the condition. The same happens when the item's text lacks the value, such as the stack size of a bow. With the game in another language than English, or for an item read from the screen, `Class` can be checked only for the item classes the app has a confirmed English name for.
+
+The rule is that of the item as you copied it: an item you have identified or changed since it dropped may have matched another rule on the ground.
+
+This was tested with short filter texts written by hand, not with a filter from a filter site and not against the game. In a GeForce NOW session the filter file is on the cloud machine, so you need a copy of it on your own computer.

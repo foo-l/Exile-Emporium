@@ -16,6 +16,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 
 ## Table of Contents
 
+- [Controller button](#controller-button)
 - [Overview](#overview)
 - [Window Header](#window-header)
 - [Name Block](#name-block)
@@ -41,6 +42,14 @@ For a shorter description, see [Quick Start](/guide/quick-start)
 - [Recent Price Checks](#recent-price-checks)
 - [What You Wear](#what-you-wear)
 - [Loot Filter Rule](#loot-filter-rule)
+
+## Controller button
+
+Experimental, not tried with a controller. In **Settings → Hotkeys**, click **Press a controller button**, then press one button on the controller, or two together, and release. While the game has the focus, that press does what the price-check hotkey does (the one without **Open without auto-hide**), whether or not that hotkey is set. Holding the button does not repeat it. **Clear** turns it off.
+
+- The game receives the same press, so choose a combination the game does not use, such as two buttons you never hold together.
+- The button names are those of the standard controller layout. A controller with another layout may show other names.
+- The window closes when the mouse pointer moves away, as with the hotkey. A controller moves no pointer, so close it with its button or by the next price check.
 
 ## Overview
 

@@ -14,6 +14,7 @@ A hotkey field shows "Not Set" when it is empty. Press `Backspace` in a hotkey f
 
 - **Price check, Auto-hide Mode**: `Ctrl + D` by default. Opens the price check for the item under the cursor. The window closes when you move the mouse away, unless you hold the first key (`Ctrl` or `Alt`) while you move into it.
 - **Price check, Open without auto-hide**: `Ctrl + Alt + D` by default. Opens the price check and keeps it open.
+- **Price check with a controller button**: off by default, experimental, not tried with a controller. One button, or two held together, does what **Price check, Auto-hide Mode** does, while the game has the focus. The game receives the same press. See [Controller button](/features/price-check#controller-button).
 - **Overlay**: `Shift + Space` by default, required. Switches between the game and the clickable overlay.
 - **Map check / Item info**: one hotkey, unbound by default. Opens the item window: map modifiers for a map, item info for other items.
 - **Grid for Delve Chart**: unbound by default. Shows a grid over the Delve chart, a Path of Exile 1 feature.

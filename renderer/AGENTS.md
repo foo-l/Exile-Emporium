@@ -70,6 +70,8 @@ Run from the repo root.
 - Pages edit `props.config`, a copy made when the window opens; a widget's page also gets `configWidget`. Save applies the copy with `updateConfig`, `saveConfig` and `pushHostConfig`; Cancel drops it. A write to `AppConfig()` from a page bypasses Cancel.
 - Watches in `SettingsWindow.vue` put the XP tracker back in the menu when `readClientLog` is turned on (turning it off leaves the tracker alone: it works without the log) and hide the library widget while its alpha is off. Update them if a widget type changes.
 
+A controller button for the price check (`src/web/gamepad/`): only the overlay window polls, only while `gamepadPriceCheck` holds a button, and sends one event per press; main does the rest.
+
 ## Large controls
 
 `largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. The exception is the second line of a price check stat row (`.quick` in `FilterModifier.vue`), which takes room only while the row has the pointer or the focus: always shown, the rows were twice as tall and the window overflowed. The price check's content scrolls under that class, and `CheckedItem.vue` scrolls to the listings when a search starts. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).

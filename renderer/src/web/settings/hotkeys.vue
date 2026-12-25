@@ -7,7 +7,9 @@
       {{ t("settings.required_hotkey_legend") }}
     </div>
     <div class="mb-8 flex flex-col gap-4">
-      <HotkeysGeneric :hotkeys="hotkeys" />
+      <HotkeysGeneric :hotkeys="hotkeys.slice(0, 1)" />
+      <GamepadButton v-model="gamepadPriceCheck" />
+      <HotkeysGeneric :hotkeys="hotkeys.slice(1)" />
     </div>
     <div class="mb-8 flex">
       <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
@@ -43,6 +45,7 @@ import { ItemCheckWidget } from "../item-check/widget.js";
 import type { XpWidget } from "../leveling/widget.js";
 
 import UiRadio from "@/web/ui/UiRadio.vue";
+import GamepadButton from "./GamepadButton.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
@@ -111,5 +114,9 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   ];
 });
 
+const gamepadPriceCheck = configModelValue(
+  () => props.config,
+  "gamepadPriceCheck",
+);
 const stashScroll = configModelValue(() => props.config, "stashScroll");
 </script>

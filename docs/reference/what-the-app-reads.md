@@ -29,6 +29,8 @@ In all three cases the app asks the operating system for images of the open wind
 
 On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. Without Screen Recording and with no **PoE window title** set, it asks macOS instead whether a program named "GeForceNOW" is running: once at start, and then every 5 seconds until the overlay has appeared over a game window or that program has started. It learns nothing else about your other programs. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
 
+**Connected controllers**, only while a button is chosen under **Price check with a controller button** in **Hotkeys** (off by default). The overlay reads which buttons are down every 50 ms, to notice your press; it also reads them while you record that setting. It keeps and sends nothing else. The app cannot keep a button from the game.
+
 **The game window's position, size and focus**, to place the overlay and to turn the hotkeys on only while the game has focus.
 
 **Keyboard and mouse events**, through a system-wide hook: to hide the overlay while you hold `Alt`, to close the price-check window when the mouse moves away, and for `Ctrl` + mouse wheel stash scrolling. With **Record all key presses** on in **Debug**, the app writes the name of every key you press, in any program, to its log.

@@ -138,12 +138,18 @@ async function setup({
     captureScreenshot,
     detectHostEnvironment,
   };
+  const clientEvents = new Map<string, (payload: never) => void>();
   const shortcuts = await Shortcuts.create(
     { write } as never,
     overlay as never,
     gameWindow,
     { showModsKey: "Alt" } as GameConfig,
-    { onEventAnyClient: () => {}, sendEventTo },
+    {
+      onEventAnyClient: (name, cb) => {
+        clientEvents.set(name, cb as (payload: never) => void);
+      },
+      sendEventTo,
+    },
     realClipboard
       ? { input, ocr, ocrLog }
       : { input, itemTextSource: { readItemText }, ocr, ocrLog },
@@ -190,6 +196,10 @@ async function setup({
     callback();
     await vi.advanceTimersByTimeAsync(0);
   };
+  const pressController = async () => {
+    clientEvents.get("OVERLAY->MAIN::gamepad-price-check")!(undefined as never);
+    await vi.advanceTimersByTimeAsync(0);
+  };
   const itemTexts = () =>
     sendEventTo.mock.calls.flatMap(([, event]) =>
       event.name === "MAIN->CLIENT::item-text" ? [event.payload] : [],
@@ -213,6 +223,7 @@ async function setup({
     emitActive,
     setActive,
     press,
+    pressController,
     itemTexts,
     copyChordSent,
   };
@@ -776,6 +787,45 @@ describe("Shortcuts item hotkey", () => {
       await vi.advanceTimersByTimeAsync(5_000);
 
       expect(h.input.keyTap).toHaveBeenCalled();
+    });
+  });
+
+  describe("controller button", () => {
+    it("copies once, holding Ctrl itself and releasing no hotkey key", async () => {
+      const h = await setup({ actions: [] });
+
+      await h.pressController();
+
+      expect(h.readItemText).toHaveBeenCalledTimes(1);
+      expect(h.input.keyToggle.mock.calls[0]).toEqual([29, "down"]);
+      expect(h.copyChordSent()).toBe(true);
+    });
+
+    it("does nothing while the game window is not active", async () => {
+      const h = await setup();
+      await h.setActive(false);
+
+      await h.pressController();
+
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([]);
+    });
+
+    it("on a console stream reads the screen once and sends no key", async () => {
+      const h = await setup({ consoleStream: true, ocrOn: true });
+
+      await h.pressController();
+
+      expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.itemTexts().at(-1)).toMatchObject({
+        target: "price-check",
+        ocrDraft: true,
+        focusOverlay: false,
+      });
     });
   });
 });

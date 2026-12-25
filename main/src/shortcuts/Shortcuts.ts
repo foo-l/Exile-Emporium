@@ -28,7 +28,7 @@ type UiohookKeyT = keyof typeof UiohookKey;
 type OcrLogPort = Pick<OcrLog, "record">;
 type OcrPort = Pick<
   OcrWorker,
-  "updateOptions" | "findHeistGems" | "recognizeText"
+  "updateOptions" | "findHeistGems" | "readItemCode" | "recognizeText"
 >;
 const UiohookToName = Object.fromEntries(
   Object.entries(UiohookKey).map(([k, v]) => [v, k]),
@@ -555,36 +555,34 @@ export class Shortcuts {
       const started = performance.now();
       const screenshot = picture ?? (await this.poeWindow.captureScreenshot());
       const captured = performance.now();
-      const paragraphs = await this.ocrWorker.recognizeText(
-        screenshot,
-        this.screenOcrLanguage,
-      );
-      // the record is of screen reads only
-      const kept = picture
+      // the code is looked for on the screen only; a pasted picture is read as text
+      const itemText = picture
         ? undefined
-        : await this.ocrLog?.record(
-            screenshot,
-            paragraphs,
-            this.screenOcrLanguage,
-          );
-      const recognition = `recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines`;
-      this.logger.write(
-        picture
-          ? `info [Shortcuts] Picture read: ${recognition}`
-          : `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, ${recognition}${kept ? `, saved in ${kept.screenshot}` : ""}`,
-      );
-      if (!paragraphs.length) {
+        : await this.ocrWorker.readItemCode(screenshot);
+      const read =
+        itemText === undefined
+          ? await this.recognizeItemText(
+              screenshot,
+              started,
+              captured,
+              picture !== undefined,
+            )
+          : { clipboard: itemText };
+      if (!read) {
         this.sendOcrFailure(target, position, focusOverlay, "no-text");
         return false;
+      }
+      if (itemText !== undefined) {
+        this.logger.write(
+          `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, item text from a QR code in ${Math.round(performance.now() - captured)} ms`,
+        );
       }
       this.areaTracker.removeListeners();
       this.server.sendEventTo("last-active", {
         name: "MAIN->CLIENT::item-text",
         payload: {
           target,
-          clipboard: paragraphs.join("\n"),
-          ocrDraft: true,
-          ...(kept ? { ocrLogId: kept.id } : {}),
+          ...read,
           position,
           focusOverlay,
         },
@@ -607,6 +605,39 @@ export class Shortcuts {
       );
       return false;
     }
+  }
+
+  /** The text recognized in the capture; undefined when there is none. */
+  private async recognizeItemText(
+    screenshot: Screenshot,
+    started: number,
+    captured: number,
+    isPicture: boolean,
+  ) {
+    const paragraphs = await this.ocrWorker.recognizeText(
+      screenshot,
+      this.screenOcrLanguage,
+    );
+    // the record is of screen reads only
+    const kept = isPicture
+      ? undefined
+      : await this.ocrLog?.record(
+          screenshot,
+          paragraphs,
+          this.screenOcrLanguage,
+        );
+    const recognition = `recognition ${Math.round(performance.now() - captured)} ms, ${paragraphs.length} lines`;
+    this.logger.write(
+      isPicture
+        ? `info [Shortcuts] Picture read: ${recognition}`
+        : `info [Shortcuts] Screen read: capture ${Math.round(captured - started)} ms, ${recognition}${kept ? `, saved in ${kept.screenshot}` : ""}`,
+    );
+    if (!paragraphs.length) return undefined;
+    return {
+      clipboard: paragraphs.join("\n"),
+      ocrDraft: true,
+      ...(kept ? { ocrLogId: kept.id } : {}),
+    };
   }
 
   private sendOcrNotice(

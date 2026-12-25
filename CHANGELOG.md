@@ -25,6 +25,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Loot filter file** in **Settings > General**, off by default: a price check says which rule of your `.filter` file shows or hides the item, with its line number and text, and lists earlier rules it cannot check. The app only reads the file. Tested with filter texts written by hand, not with a filter from a filter site or in the game (#PR)
 - A controller button, or two held together, can do what the price-check hotkey does: **Settings > Hotkeys**, off by default. The game receives the same press. Experimental, not tried with a controller (#PR)
 - With the screen OCR option on, a screenshot pasted into the menu's paste box, or a PNG or JPEG dropped on it, is read and price checked like a screen read; no screen is read. Not tried on a real system: only unit tests with made-up pictures, which are not decoded or read (#PR)
+- **Item text as a QR code**, a page of the documentation site for GeForce NOW: paste an item copied in the game into it, in a browser inside the stream, and the screen read of the price-check hotkey takes the exact text from the code instead of recognizing it. Needs the screen OCR option. Not tried in a GeForce NOW session; a blurred or video-compressed code may not be found (#PR)
 
 ### Security
 

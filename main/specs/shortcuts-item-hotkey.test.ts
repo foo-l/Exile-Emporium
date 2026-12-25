@@ -110,6 +110,9 @@ async function setup({
   const captureScreenshot = vi.fn(async (): Promise<Screenshot> => CAPTURE);
   const detectHostEnvironment = vi.fn(async (_windows: boolean) => HOST);
   const ocr = {
+    readItemCode: vi.fn(
+      async (_capture: Screenshot): Promise<string | undefined> => undefined,
+    ),
     recognizeText: vi.fn(async (_capture: Screenshot, _lang: string) => [
       "line1",
       "line2",
@@ -438,6 +441,32 @@ describe("Shortcuts item hotkey", () => {
     expect(h.captureScreenshot).toHaveBeenCalledTimes(2);
     expect(h.readItemText).toHaveBeenCalledTimes(1);
     expect(h.itemTexts().at(-1)).toEqual(draft);
+  });
+
+  it("sends the text of a QR code as a copied item and recognizes nothing", async () => {
+    const ocrLog = { record: vi.fn(async () => undefined) };
+    const h = await setup({ ocrOn: true, ocrLog });
+    h.ocr.readItemCode.mockResolvedValueOnce(ITEM);
+    await h.press();
+    await h.press();
+
+    expect(h.itemTexts()).toEqual([
+      pressAgain,
+      reading,
+      { ...BASE, clipboard: ITEM },
+    ]);
+    expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+    expect(h.readItemText).toHaveBeenCalledTimes(1);
+    expect(h.ocr.recognizeText).not.toHaveBeenCalled();
+    expect(ocrLog.record).not.toHaveBeenCalled();
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^info \[Shortcuts\] Screen read: capture \d+ ms, item text from a QR code in \d+ ms$/,
+      ),
+    );
+
+    await h.press();
+    expect(h.readItemText).toHaveBeenCalledTimes(2);
   });
 
   it("logs a failed capture and retries the screen on the next press", async () => {

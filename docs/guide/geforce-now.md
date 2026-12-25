@@ -17,9 +17,24 @@ With GeForce NOW, the game runs on a remote computer. When the app presses the c
 ## What you can do when the copy fails
 
 - **Screen OCR.** Turn on **Experimental screen OCR fallback** in Settings → General. After a failed copy, press the same price-check hotkey again within 15 seconds. That press reads the item from the GeForce NOW window on your screen and price checks it. Compare the result with the item in the game; **Review text** shows what was read. See [OCR](/features/ocr).
+- **A QR code of the item text.** The page [Item text as a QR code](/tools/qr-bridge) gives the app the exact text, without text recognition. See the steps below.
 - **Manual text.** Press `Shift + Space` to open the overlay. Paste or type the item text into the box in the overlay menu, then press `Ctrl + Enter` (or Command + Enter on macOS) or click **Price check**.
 
 When the copy fails and OCR is off, the price-check window shows a hint. If the app thinks you play through GeForce NOW, the hint names GeForce NOW.
+
+### Item text through a QR code
+
+The app looks for this code in each price-check screen read, so **Experimental screen OCR fallback** must be on.
+
+1. Open [Item text as a QR code](/tools/qr-bridge) in a browser inside the stream, for example the browser of the Steam overlay. A browser on your own computer does not get the text you copy in the game.
+2. In the game, point at the item and press `Ctrl + C`.
+3. Paste the text into the box on the page. The code appears under it. Keep the whole code visible.
+4. Press the price-check hotkey. As with every screen read, the first press tries the copy.
+5. When the app asks for it, press the hotkey again within 15 seconds. That press reads the screen, finds the code and price checks its text.
+
+With **The game window is a console stream** on, the first press already reads the screen.
+
+**Not tried:** this has not been used in a GeForce NOW session. The stream is compressed video, and a blurred or compressed code may not be found. The app then reads the screen with text recognition as before.
 
 ## What does not work through GeForce NOW
 

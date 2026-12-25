@@ -50,6 +50,7 @@
     "eslint-plugin-n": "^15.0.0",
     "eslint-plugin-promise": "^6.0.0",
     "ini": "^6.0.0",
+    "jsqr": "1.4.0",
     "node-gyp": "12.4.0",
     "patch-package": "^8.0.1",
     "pngjs": "^7.0.0",

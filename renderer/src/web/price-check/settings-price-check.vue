@@ -158,6 +158,7 @@
         <div class="text-gray-500">{{ t(slotLabel[worn.slot]) }}</div>
       </div>
     </div>
+    <pob-import class="mb-4" @imported="importWornItems" />
 
     <div class="mb-4">
       <div class="mb-1 flex-1">{{ t(":use_tooltip_hover") }}</div>
@@ -318,7 +319,10 @@ import {
 } from "@/assets/data/index.js";
 import { useTickRuleText } from "./filters/tick-rule-text";
 import { HISTORY_SIZE } from "./history";
+import PobImport from "./worn-item/PobImport.vue";
+import type { SlotImport } from "./worn-item/pob-import";
 import {
+  importWorn,
   listWorn,
   removeWorn,
   SLOT_LABEL,
@@ -335,6 +339,7 @@ export default defineComponent({
     UiItemImg,
     OnlineFilterCore,
     UiCollapsable,
+    PobImport,
   },
   props: configProp(),
   setup(props) {
@@ -381,6 +386,9 @@ export default defineComponent({
       slotLabel: SLOT_LABEL,
       deleteWornItem(slot: EquipmentSlot, text: string) {
         props.config.wornItems = removeWorn(props.config.wornItems, slot, text);
+      },
+      importWornItems(found: SlotImport[]) {
+        props.config.wornItems = importWorn(props.config.wornItems, found);
       },
       builtinBrowser: configModelValue(
         () => configWidget.value,

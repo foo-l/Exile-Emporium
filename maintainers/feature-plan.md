@@ -40,7 +40,7 @@ Product rules are in [`AGENTS.md`](../AGENTS.md). Grinding Gear Games' policy bo
 | 19 | Price a picture the player pastes or drops | 5 | yes | built (#313): a picture pasted or dropped into the menu's paste box, only with OCR on; no real picture decoded in a test |
 | 20 | Exact item text out of a cloud session through a QR code | 5 | yes | built (#313): docs page `/tools/qr-bridge` and a QR search before OCR in every screen read; not tried in a GeForce NOW session |
 | 21 | Which loot filter rule shows or hides this item | 5 | no | built (#313): reads the one `.filter` file whose path is set; 17 item classes known, other conditions "cannot tell"; not tried with a filter from a filter site |
-| 22 | Build-aware upgrade check | 6 | yes | planned; 9 is its first half |
+| 22 | Build-aware upgrade check | 6 | yes | built in part (#314): the worn gear is imported from a Path of Building code and compared as in 9; the app does no build calculation; not tried with a code exported by the program |
 | 23 | Controller button as the price-check hotkey | 5 | yes | built (#313), experimental: the overlay polls the Gamepad API; not tried with a controller on any system |
 
 Console streams (PS5 and Xbox, #306) came from a separate request of the same day. Open there: the reader on the controller layout of the item panel, which was not measured.

@@ -1,5 +1,6 @@
 import { test, expect } from "./fake-host";
 import { RARE_BOW } from "./items";
+import { POB_BUILD, pobCode } from "./pob";
 
 test("a kept item is compared with the next item of its slot and its listings", async ({
   page,
@@ -53,4 +54,39 @@ test("a kept item is compared with the next item of its slot and its listings", 
     page.getByTitle("Against what you wear: 1 better, 0 equal, 0 worse"),
   ).toBeVisible();
   expect(tradeRequests()).toBe(before);
+});
+
+test("the worn gear is imported from a Path of Building code", async ({
+  page,
+  host,
+}) => {
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  const code = page.getByRole("textbox", {
+    name: "Worn gear from Path of Building",
+  });
+  const importButton = page.getByRole("button", {
+    name: "Import",
+    exact: true,
+  });
+
+  await code.fill("https://pobb.in/abc123");
+  await importButton.click();
+  await expect(page.getByText("This is a link.")).toBeVisible();
+
+  await code.fill(pobCode(POB_BUILD));
+  await importButton.click();
+  await expect(page.getByText("This is a link.")).toBeHidden();
+  // in the list of kept items and in the result of the import
+  await expect(page.getByText("Rider Bow", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("The app does not know this item")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  // the bow of the code has +57 to Accuracy Rating
+  host.copyItem(RARE_BOW.replace("+57(41-60)", "+60(41-60)"));
+  await expect(
+    page
+      .getByRole("region", { name: "Against what you wear: Rider Bow" })
+      .getByText("+3 to Accuracy Rating"),
+  ).toBeVisible();
 });

@@ -3,7 +3,11 @@ import type { HostEnvironment } from "@ipc/HostEnvironment";
 import type { ShortcutAction } from "@ipc/types";
 import type { GameConfig } from "../src/host-files/GameConfig";
 import type { OcrLog } from "../src/host-files/OcrLog";
-import type { GameWindowPort, Screenshot } from "../src/platform/GameServices";
+import type {
+  GameWindowPort,
+  Picture,
+  Screenshot,
+} from "../src/platform/GameServices";
 import type { ServerEvents } from "../src/server";
 
 const hotkeys = vi.hoisted(() => ({
@@ -72,6 +76,11 @@ const CAPTURE: Screenshot = {
   data: new Uint8Array([1, 2, 3, 255]),
   toPNG: () => new Uint8Array([0x89]),
 };
+const PICTURE: Picture = {
+  width: 1,
+  height: 1,
+  data: new Uint8Array([1, 2, 3, 255]),
+};
 const HOST: HostEnvironment = { platform: "windows" };
 const BASE = {
   target: "price-check",
@@ -97,6 +106,7 @@ async function setup({
   actions = [priceCheck()],
   chatKey = "Enter",
   consoleStream = false,
+  gamepadPriceCheck = true,
   realClipboard = false,
   ocrLog = undefined as Pick<OcrLog, "record"> | undefined,
 } = {}) {
@@ -110,6 +120,9 @@ async function setup({
   const captureScreenshot = vi.fn(async (): Promise<Screenshot> => CAPTURE);
   const detectHostEnvironment = vi.fn(async (_windows: boolean) => HOST);
   const ocr = {
+    readItemCode: vi.fn(
+      async (_capture: Screenshot): Promise<string | undefined> => undefined,
+    ),
     recognizeText: vi.fn(async (_capture: Screenshot, _lang: string) => [
       "line1",
       "line2",
@@ -138,12 +151,18 @@ async function setup({
     captureScreenshot,
     detectHostEnvironment,
   };
+  const clientEvents = new Map<string, (payload: never) => void>();
   const shortcuts = await Shortcuts.create(
     { write } as never,
     overlay as never,
     gameWindow,
     { showModsKey: "Alt" } as GameConfig,
-    { onEventAnyClient: () => {}, sendEventTo },
+    {
+      onEventAnyClient: (name, cb) => {
+        clientEvents.set(name, cb as (payload: never) => void);
+      },
+      sendEventTo,
+    },
     realClipboard
       ? { input, ocr, ocrLog }
       : { input, itemTextSource: { readItemText }, ocr, ocrLog },
@@ -160,6 +179,7 @@ async function setup({
       "de",
       chatKey,
       consoleStream,
+      gamepadPriceCheck,
     );
   const shortcutsWithoutConsole = () =>
     shortcuts.updateActions(
@@ -172,6 +192,7 @@ async function setup({
       "de",
       chatKey,
       false,
+      gamepadPriceCheck,
     );
   const emitActive = (isActive: boolean) => {
     for (const listener of activeListeners) listener(isActive);
@@ -190,6 +211,10 @@ async function setup({
     callback();
     await vi.advanceTimersByTimeAsync(0);
   };
+  const pressController = async () => {
+    clientEvents.get("OVERLAY->MAIN::gamepad-price-check")!(undefined as never);
+    await vi.advanceTimersByTimeAsync(0);
+  };
   const itemTexts = () =>
     sendEventTo.mock.calls.flatMap(([, event]) =>
       event.name === "MAIN->CLIENT::item-text" ? [event.payload] : [],
@@ -199,6 +224,7 @@ async function setup({
     input.keyToggle.mock.calls.some(([, toggle]) => toggle === "down");
 
   return {
+    shortcuts,
     input,
     readItemText,
     captureScreenshot,
@@ -213,6 +239,7 @@ async function setup({
     emitActive,
     setActive,
     press,
+    pressController,
     itemTexts,
     copyChordSent,
   };
@@ -426,6 +453,43 @@ describe("Shortcuts item hotkey", () => {
     expect(h.captureScreenshot).toHaveBeenCalledTimes(2);
     expect(h.readItemText).toHaveBeenCalledTimes(1);
     expect(h.itemTexts().at(-1)).toEqual(draft);
+  });
+
+  it("sends the text of a QR code as a copied item and recognizes nothing", async () => {
+    const ocrLog = { record: vi.fn(async () => undefined) };
+    const h = await setup({ ocrOn: true, ocrLog });
+    h.ocr.readItemCode.mockResolvedValueOnce(ITEM);
+    await h.press();
+    await h.press();
+
+    expect(h.itemTexts()).toEqual([
+      pressAgain,
+      reading,
+      // the window opens after the key is up, so it has to take the focus
+      { ...BASE, clipboard: ITEM, fromScreen: true },
+    ]);
+    expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+    expect(h.readItemText).toHaveBeenCalledTimes(1);
+    expect(h.ocr.recognizeText).not.toHaveBeenCalled();
+    expect(ocrLog.record).not.toHaveBeenCalled();
+    expect(h.write).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^info \[Shortcuts\] Screen read: capture \d+ ms, item text from a QR code in \d+ ms$/,
+      ),
+    );
+
+    await h.press();
+    expect(h.readItemText).toHaveBeenCalledTimes(2);
+  });
+
+  it("recognizes the screen when a QR code holds other text than an item", async () => {
+    const h = await setup({ ocrOn: true });
+    h.ocr.readItemCode.mockResolvedValueOnce("36% increased Damage (rune)");
+    await h.press();
+    await h.press();
+
+    expect(h.ocr.recognizeText).toHaveBeenCalledTimes(1);
+    expect(h.itemTexts()).toEqual([pressAgain, reading, draft]);
   });
 
   it("logs a failed capture and retries the screen on the next press", async () => {
@@ -777,5 +841,102 @@ describe("Shortcuts item hotkey", () => {
 
       expect(h.input.keyTap).toHaveBeenCalled();
     });
+  });
+
+  describe("controller button", () => {
+    it("copies once, holding Ctrl itself and releasing no hotkey key", async () => {
+      const h = await setup({ actions: [] });
+
+      await h.pressController();
+
+      expect(h.readItemText).toHaveBeenCalledTimes(1);
+      expect(h.input.keyToggle.mock.calls[0]).toEqual([29, "down"]);
+      expect(h.copyChordSent()).toBe(true);
+    });
+
+    it("does nothing while the game window is not active", async () => {
+      const h = await setup();
+      await h.setActive(false);
+
+      await h.pressController();
+
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([]);
+    });
+
+    it("does nothing while the setting holds no button", async () => {
+      const h = await setup({ gamepadPriceCheck: false });
+
+      await h.pressController();
+
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.itemTexts()).toEqual([]);
+    });
+
+    it("on a console stream reads the screen once and sends no key", async () => {
+      const h = await setup({ consoleStream: true, ocrOn: true });
+
+      await h.pressController();
+
+      expect(h.captureScreenshot).toHaveBeenCalledTimes(1);
+      expect(h.readItemText).not.toHaveBeenCalled();
+      expect(h.input.keyTap).not.toHaveBeenCalled();
+      expect(h.input.keyToggle).not.toHaveBeenCalled();
+      expect(h.itemTexts().at(-1)).toMatchObject({
+        target: "price-check",
+        ocrDraft: true,
+        focusOverlay: false,
+      });
+    });
+  });
+});
+
+describe("Shortcuts pasted picture", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    hotkeys.registered.clear();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("reads the picture like a screen read, without capture or OCR log", async () => {
+    const ocrLog = { record: vi.fn() };
+    const h = await setup({ ocrOn: true, ocrLog });
+
+    expect(h.shortcuts.pictureRefusal()).toBeUndefined();
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("started");
+    // one at a time
+    expect(h.shortcuts.pictureRefusal()).toBe("busy");
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("busy");
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(h.ocr.recognizeText).toHaveBeenCalledExactlyOnceWith(PICTURE, "de");
+    expect(h.captureScreenshot).not.toHaveBeenCalled();
+    expect(h.readItemText).not.toHaveBeenCalled();
+    expect(ocrLog.record).not.toHaveBeenCalled();
+    expect(h.itemTexts()).toMatchObject([
+      { ocrNotice: "reading-picture" },
+      { clipboard: "line1\nline2", ocrDraft: true, target: "price-check" },
+    ]);
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("started");
+  });
+
+  it("says that the picture could not be read", async () => {
+    const h = await setup({ ocrOn: true });
+    h.ocr.recognizeText.mockRejectedValueOnce(new Error("bad"));
+
+    h.shortcuts.readPastedPicture(PICTURE);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(h.itemTexts()[1]).toMatchObject({ ocrError: "picture-failed" });
+  });
+
+  it("reads nothing while OCR is off", async () => {
+    const h = await setup();
+
+    expect(h.shortcuts.pictureRefusal()).toBe("ocr-off");
+    expect(h.shortcuts.readPastedPicture(PICTURE)).toBe("ocr-off");
+    expect(h.ocr.recognizeText).not.toHaveBeenCalled();
+    expect(h.itemTexts()).toEqual([]);
   });
 });

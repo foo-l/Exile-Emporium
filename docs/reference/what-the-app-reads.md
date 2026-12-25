@@ -20,7 +20,11 @@ The app never reads game memory or network traffic, and it never changes game fi
 - Every price-check press while **The game window is a console stream** is on. That press reads the screen and not the clipboard, and no keys are sent to the window.
 - Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default, and the app does not register it while the OCR fallback is off.
 
-In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer. See the [OCR guide](/features/ocr).
+In the two price-check cases the app first looks in that image for a QR code made by the page [Item text as a QR code](/tools/qr-bridge). When it finds one, the text in the code is the item text, and no text recognition runs. Other QR codes are ignored. This is the same press and the same single read of the screen.
+
+In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer, except when the item text came from a QR code. See the [OCR guide](/features/ocr).
+
+**A picture you paste or drop** into the overlay menu's paste box, only while **Experimental screen OCR fallback** is on: one picture for each paste or drop. The app reads the item from it on your computer. It does not save the picture or send it anywhere.
 
 **Window titles** of the open windows, without their contents, to find the game window:
 
@@ -29,11 +33,15 @@ In all three cases the app asks the operating system for images of the open wind
 
 On macOS it lists titles only when Screen Recording is allowed, and never asks for that permission to do so. Without Screen Recording and with no **PoE window title** set, it asks macOS instead whether a program named "GeForceNOW" is running: once at start, and then every 5 seconds until the overlay has appeared over a game window or that program has started. It learns nothing else about your other programs. On Linux it never lists titles after a failed copy. On Linux with Wayland it lists them at start only when the OCR fallback is on, and does not repeat that every 5 seconds.
 
+**Connected controllers**, only while a button is chosen under **Price check with a controller button** in **Hotkeys** (off by default). The overlay reads which buttons are down every 50 ms, to notice your press; it also reads them while you record that setting. It keeps and sends nothing else. The app cannot keep a button from the game.
+
 **The game window's position, size and focus**, to place the overlay and to turn the hotkeys on only while the game has focus.
 
 **Keyboard and mouse events**, through a system-wide hook: to hide the overlay while you hold `Alt`, to close the price-check window when the mouse moves away, and for `Ctrl` + mouse wheel stash scrolling. With **Record all key presses** on in **Debug**, the app writes the name of every key you press, in any program, to its log.
 
 **The game's config file**, `poe2_production_Config.ini`: when the app starts and when you change **PoE config file**. The app uses only the game's "show advanced item descriptions" key from it.
+
+**Your loot filter**, the one `.filter` file whose path you typed in **Loot filter file** in **General**: only while that path is set, when the app starts, when you save the settings and when you price check an item. The app reads the text again only when the file has changed, refuses files over 2 MB, and does not watch the file. It never writes, renames or creates a filter file, and the text is not sent anywhere.
 
 **The game's log file**, `Client.txt`: only when **Allow reading of Client.txt file** is on in **General**. It is off by default. The app reads the lines the game adds, checking about twice a second, from the point where the file ended when reading started. It uses them for zone changes and level-ups (the XP tracker), for the permanent bonuses and skill points of the Campaign rewards widget, and for the splits and the map session line of a stopwatch, which also counts deaths.
 

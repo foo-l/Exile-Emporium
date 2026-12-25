@@ -23,8 +23,12 @@ export class FakeHost {
   readonly unexpected: string[] = [];
   /** files the page uploaded, by the name the host stored them under */
   readonly uploads = new Map<string, Buffer>();
+  /** pictures the page sent to be read */
+  readonly pictures: Buffer[] = [];
   /** saved config returned by GET /config; null means first run */
   config: string | null = null;
+  /** the loot filter file the host reads, sent when the page asks for it */
+  lootFilter: string | null = null;
   listings = [listing("r1", 5, "exalted"), listing("r2", 1, "divine")];
 
   private socket?: WebSocketRoute;
@@ -46,6 +50,7 @@ export class FakeHost {
       target?: string;
       focusOverlay?: boolean;
       ocrDraft?: boolean;
+      fromScreen?: boolean;
       ocrNotice?: "press-again" | "reading";
     } = {},
   ) {
@@ -80,7 +85,18 @@ export class FakeHost {
   connect(socket: WebSocketRoute) {
     this.socket = socket;
     socket.onMessage((message) => {
-      this.received.push(JSON.parse(String(message)));
+      const event: IpcEvent = JSON.parse(String(message));
+      this.received.push(event);
+      if (
+        event.name === "CLIENT->MAIN::read-loot-filter" &&
+        this.lootFilter !== null &&
+        event.payload.have !== this.lootFilter
+      ) {
+        this.emit({
+          name: "MAIN->CLIENT::loot-filter",
+          payload: { stamp: this.lootFilter, text: this.lootFilter },
+        });
+      }
     });
   }
 
@@ -313,6 +329,10 @@ export const test = base.extend<{ host: FakeHost }>({
         }),
       );
       await page.route("**/proxy/**", (route) => host.handleProxy(route));
+      await page.route("**/read-picture", (route) => {
+        host.pictures.push(route.request().postDataBuffer()!);
+        return route.fulfill({ status: 200 });
+      });
       // by its path on this origin only: a proxied address may have /uploads/ in it too
       await page.route(
         (url) => url.origin === origin && url.pathname.startsWith("/uploads/"),

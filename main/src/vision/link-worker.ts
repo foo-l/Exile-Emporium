@@ -4,6 +4,7 @@ import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
 import { bgraToGrayscale, invertImage, type GrayscaleImage } from "./image";
+import { readItemCode } from "./item-code";
 import type { ImageData } from "./utils";
 import { parseTsvWords, readTooltipLines, type OcrWord } from "./tooltip";
 
@@ -75,6 +76,10 @@ const WorkerBody = {
       }
       return _heistGems.ocrScreenshot(image);
     });
+  },
+  // needs neither Tesseract nor a language, so it does not go through the queue
+  readItemCode(image: ImageData): string | undefined {
+    return readItemCode(image);
   },
   async recognizeText(image: ImageData, lang: string, binDir: string) {
     return await enqueue(async () => {

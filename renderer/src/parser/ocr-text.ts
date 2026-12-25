@@ -22,7 +22,7 @@ import { isModifierOfAnyItem, linesToStatStrings } from "./stat-translations";
 
 const SECTION_SEPARATOR = "--------";
 // parseNamePlate only checks that the line exists, the value is not used.
-const ITEM_CLASS_PLACEHOLDER = "OCR";
+export const ITEM_CLASS_PLACEHOLDER = "OCR";
 // "Physical Damage: 36-61", "Stack Size: 3/20"
 // A chat line looks the same, but starts with the mark of its channel.
 const PROPERTY_LINE = /^[^:$#@%&][^:]*: \S/;

@@ -138,6 +138,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     chatKey: "Enter",
     clientLog: null,
     gameConfig: null,
+    lootFilterPath: "",
     windowTitle: "Test Window",
     logKeys: false,
     accountName: "TestAccount",
@@ -170,6 +171,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     readClientLog: false,
     priceCheckHistory: null,
     wornItems: {},
+    gamepadPriceCheck: [],
     hideOverlayOnBlur: false,
   };
 

@@ -1341,6 +1341,9 @@ function parsePlainModifiers(section: string[], item: ParsedItem) {
   return "SECTION_PARSED";
 }
 
+// The combinations double with every stat; no item has this many rune lines.
+const MAX_COMBINED_AUGMENT_STATS = 12;
+
 function applyAugmentSockets(item: ParsedItem) {
   performance.mark("applyAugmentSockets");
   // If we have any augment sockets
@@ -1351,7 +1354,8 @@ function applyAugmentSockets(item: ParsedItem) {
     );
     const augmentStats = item.statsByType
       .filter((calc) => calc.type === ModifierType.Augment)
-      .filter((calc) => !calc.stat.ref.startsWith("Bonded"));
+      .filter((calc) => !calc.stat.ref.startsWith("Bonded"))
+      .slice(0, MAX_COMBINED_AUGMENT_STATS);
 
     let statCombinations = combinations(augmentStats)
       .filter((f) => f.length)

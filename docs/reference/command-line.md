@@ -30,6 +30,7 @@ These parts of the server refuse requests without the key:
 - the app's HTML pages,
 - `/config` (your settings),
 - `/uploads` (images you added to Image Strip widgets),
+- `/read-picture` (a picture you paste or drop into the menu's paste box),
 - `/proxy` (the app's requests to the trade site and the price services),
 - `/events` (the live connection between the page and the app).
 

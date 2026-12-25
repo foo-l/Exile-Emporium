@@ -1,6 +1,6 @@
 # renderer/
 
-The Vue 3 overlay and settings interface. Vite builds it into `dist/`, which the main process packages and serves. It reaches the main process only over HTTP and WebSocket (`/config`, `/uploads/`, `/proxy/`, `/events`).
+The Vue 3 overlay and settings interface. Vite builds it into `dist/`, which the main process packages and serves. It reaches the main process only over HTTP and WebSocket (`/config`, `/uploads/`, `/read-picture`, `/proxy/`, `/events`).
 
 ## Commands
 
@@ -13,7 +13,7 @@ Run from the repo root.
 - Lint: `npm run lint --prefix renderer`. It covers `src/` only.
 - Type check: `npm run check-types --prefix renderer`. It covers `src/`, `specs/` and `e2e/`.
 - Format: `npm run format --prefix renderer` (Prettier, also for the `.md` and `.json` files here; the pre-commit hook runs it).
-- Dev server: `npm run dev --prefix renderer`. It proxies the four endpoints to the main process on `127.0.0.1:8584`.
+- Dev server: `npm run dev --prefix renderer`. It proxies the five endpoints to the main process on `127.0.0.1:8584`.
 
 ## Contracts with main and ipc
 
@@ -70,6 +70,8 @@ Run from the repo root.
 - Pages edit `props.config`, a copy made when the window opens; a widget's page also gets `configWidget`. Save applies the copy with `updateConfig`, `saveConfig` and `pushHostConfig`; Cancel drops it. A write to `AppConfig()` from a page bypasses Cancel.
 - Watches in `SettingsWindow.vue` put the XP tracker back in the menu when `readClientLog` is turned on (turning it off leaves the tracker alone: it works without the log) and hide the library widget while its alpha is off. Update them if a widget type changes.
 
+A controller button for the price check (`src/web/gamepad/`): only the overlay window polls, only while `gamepadPriceCheck` holds a button, and sends one event per press; main does the rest.
+
 ## Large controls
 
 `largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. The exception is the second line of a price check stat row (`.quick` in `FilterModifier.vue`), which takes room only while the row has the pointer or the focus: always shown, the rows were twice as tall and the window overflowed. The price check's content scrolls under that class, and `CheckedItem.vue` scrolls to the listings when a search starts. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
@@ -84,6 +86,7 @@ Run from the repo root.
 - Tick rules: `PriceCheckWidget.tickRules` (`tick-rules.ts` in `filters/`, at most 100, oldest out; `upgradeConfig` passes them through `validTickRules` on every load) say per stat ref, for every item or one `ItemCategory`, whether its row starts ticked. `applyTickRules` runs on every new set of presets, also when the item is searched at once: a rule is the player's standing choice and changes only which rows are in that search. "Untick" wins; hidden and "not" rows take no rule.
 - Recent price checks: `priceCheckHistory` is `null` (off) or a list of at most 5 `PriceCheckEntry` (`history.ts`); `upgradeConfig` passes a hand-edited value through `validHistory` on every load. `PriceCheckWindow.vue` records only copied or pasted items, never a screen read or an Item search item. The widget menu lists them and a click re-sends the text like a paste. The settings page edits a copy, so `SettingsWindow.vue` keeps the live list on Save (`historyAfterSettingsSave`).
 - Kept items ("I wear this", `worn-item/`): `wornItems` maps a slot of `slotOf` to `WornItem`s, newest first (two for rings); `upgradeConfig` passes it through `validWornItems` on every load. Only copied or pasted items (`keepsCheck`) can be kept. `CheckedItem.vue` parses the kept text for `compareWorn` and, through `searchedAgainst` in `trade/listing-comparison.ts`, for the listings. The settings page marks an entry `removed` in its copy, and `wornAfterSettingsSave` deletes only those from the live items.
+- Loot filter rule (`loot-filter/`): `matchFilter` answers a condition with yes, no or "cannot tell"; an unknown keyword or a field the item text does not carry is always "cannot tell", never yes. `CLASS_NAMES` holds only class names that an item text in `specs/Parser/items.ts` proves.
 - "Retry Item" in `fallback/ReloadTradeData.vue` re-sends the stored item text with `Host.selfDispatch`. It does not ask main to copy the item again.
 - The editors in `item-editor/` change the `ParsedItem` in place; `CheckedItem.vue` watches the item deeply and rebuilds the filter presets.
 - Saved augments: the keys `AugmentEditor.vue` writes (`getSaveType`) must match the keys `getSavedAugments` reads in `src/parser/augment-builder.ts`.

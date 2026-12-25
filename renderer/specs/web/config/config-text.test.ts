@@ -210,6 +210,14 @@ describe("import", () => {
     ).toEqual([search("SEARCH-MARKER")]);
   });
 
+  it("does not export the campaign rewards: the list of this character stays", () => {
+    const current = defaultConfig();
+    (
+      current.widgets.find((w) => w.wmType === "campaign-rewards") as Json
+    ).rewards = [{ ts: 1, done: true, bonus: "REWARD-MARKER" }];
+    expect(text.configToText(current)).not.toContain("REWARD-MARKER");
+  });
+
   it("upgrades a text from an older version like the config file", () => {
     const input = textOf((saved) => {
       saved.configVersion = 43;

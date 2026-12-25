@@ -447,7 +447,7 @@ test("the Help page steps through the tips and leaves out the dropped ones", asy
     await next.click();
     await expect(header).toHaveText(`Tip #${number}`);
   }
-  for (const number of [4, 3, 2, 1, 29]) {
+  for (const number of [4, 3, 2, 1, 30]) {
     await previous.click();
     await expect(header).toHaveText(`Tip #${number}`);
   }

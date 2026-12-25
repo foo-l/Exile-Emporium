@@ -4,6 +4,8 @@ title: Client Log Parser
 
 Parses the game's log file (`Client.txt`) and puts the useful portion of its contents into a standardized `jsonl|ndjson` format, each line is a JSON object. Each line will **always** contain 3 standardized fields and a selection of additional fields depending on the type of log entry. Treat the file as an **UNORDERED** collection of log entries. It is most likely to be chronologically ordered, but this is not guaranteed.
 
+The app also uses some of these events itself, whether or not the file is written: the [XP tracker](/features/xp-tracker) uses `load-zone` and `level-up`, and the splits of the [stopwatch](/features/widgets#splits-from-the-game-log) use `load-zone` and the `map-nav` after it, which holds the zone's name. Its [map session line](/features/widgets#map-session) uses `load-zone` and `player-death`. Through GeForce NOW there is no `Client.txt` on your computer, so there are no events.
+
 ## Getting the file
 
 The app writes `client-log.ndjson` only when both of these are on in General settings:
@@ -67,7 +69,14 @@ When a player loads into a zone.
 | `seed`      | `number`    | The seed of the zone                   |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "load-zone", "zone": "g1_4", "areaLevel": 4, "seed": 3044246516}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "load-zone",
+  "zone": "g1_4",
+  "areaLevel": 4,
+  "seed": 3044246516
+}
 ```
 
 #### `level-up`
@@ -84,7 +93,14 @@ When a character levels up.
 | `level`     | `number`   | The new level of the character         |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "level-up", "charName": "CharacterNameHere", "charClass": "Warrior", "level": 85}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "level-up",
+  "charName": "CharacterNameHere",
+  "charClass": "Warrior",
+  "level": 85
+}
 ```
 
 #### `game-version`
@@ -99,7 +115,12 @@ Game version, helpful for switching routing or log parsing logic. Only Path of E
 | `version` | `string`       | The game version string, poe2 is prefixed by 4.* |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "game-version", "version": "4.4.0j"}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "game-version",
+  "version": "4.4.0j"
+}
 ```
 
 #### `alt-tab`
@@ -112,7 +133,12 @@ Game version, helpful for switching routing or log parsing logic. Only Path of E
 | `gameFocused` | `boolean` | false when the game lost focus, true when it gained focus |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "alt-tab", "gameFocused": false}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "alt-tab",
+  "gameFocused": false
+}
 ```
 
 #### `npc`
@@ -128,7 +154,13 @@ NPC dialogue lines that show up in the chat window. Only lines from these NPCs a
 | `message` | `string` | The NPC's message                      |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "npc", "npcName": "NpcNameHere", "message": "Message here"}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "npc",
+  "npcName": "NpcNameHere",
+  "message": "Message here"
+}
 ```
 
 #### `player-death`
@@ -143,7 +175,12 @@ Entries for non-hardcore viable characters.
 | `charName` | `string`       | The name of the character              |
 
 ```jsonl
-{"ts": 1697000001000, "ms": 13584, "type": "player-death", "charName": "CharacterNameHere"}
+{
+  "ts": 1697000001000,
+  "ms": 13584,
+  "type": "player-death",
+  "charName": "CharacterNameHere"
+}
 ```
 
 #### `passive-tree`
@@ -160,12 +197,19 @@ Timestamps for when allocating nodes on passive tree
 | `nodeName` | `string`       | The name of the passive node                  |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "passive-tree", "allocate": true, "nodeId": "duelist_mercenary_notable2", "nodeName": "Remorseless"}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "passive-tree",
+  "allocate": true,
+  "nodeId": "duelist_mercenary_notable2",
+  "nodeName": "Remorseless"
+}
 ```
 
 #### `permanent-bonus`
 
-Campaign granted permanent bonuses, such as from Beira, Candlemass, or clicking objectives.
+Campaign granted permanent bonuses, such as from Beira, Candlemass, or clicking objectives. The [Campaign rewards widget](/features/widgets#campaign-rewards) lists them, with the passive and weapon set `skill-point` entries.
 
 | Key              | Type              | Extra Information                      |
 | ---------------- | ----------------- | -------------------------------------- |
@@ -176,7 +220,13 @@ Campaign granted permanent bonuses, such as from Beira, Candlemass, or clicking 
 | `permanentBonus` | `string`          | The bonus string                       |
 
 ```jsonl
-{"ts": 1697000002000, "ms": 14488, "type": "permanent-bonus", "charName": "CharacterNameHere", "permanentBonus": "+10% to [Resistances|Cold Resistance]"}
+{
+  "ts": 1697000002000,
+  "ms": 14488,
+  "type": "permanent-bonus",
+  "charName": "CharacterNameHere",
+  "permanentBonus": "+10% to [Resistances|Cold Resistance]"
+}
 ```
 
 #### `skill-point`
@@ -192,7 +242,13 @@ Specific type of permanent bonus for skill points, Mighty Silverfist or completi
 | `pointType` | `passive\|weapon-set\|atlas\|map-boss\|arbiter-boss\|abyss\|ritual\|delirium\|expedition\|breach` | type of passive point                  |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "skill-point", "points": 1, "pointType": "passive"}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "skill-point",
+  "points": 1,
+  "pointType": "passive"
+}
 ```
 
 #### `map-nav`
@@ -207,7 +263,12 @@ What the foreground scene is changed to, may indicate loading or map/atlas openi
 | `mapName` | `string`  | The name of the map navigated to, or `(null)` for loading screen, `(unknown)` for main menu, `Act X` for fullscreen map, `Atlas` for opening map device |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "map-nav", "mapName": "Act 1"}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "map-nav",
+  "mapName": "Act 1"
+}
 ```
 
 #### `afk`
@@ -222,5 +283,10 @@ Entry for when the player becomes afk, or stops being afk, time of afk can be as
 | `isAfk` | `boolean` | Whether player is starting or stopping being afk |
 
 ```jsonl
-{"ts": 1697000000000, "ms": 12347, "type": "afk", "isAfk": true}
+{
+  "ts": 1697000000000,
+  "ms": 12347,
+  "type": "afk",
+  "isAfk": true
+}
 ```

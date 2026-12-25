@@ -124,14 +124,11 @@
               </option>
             </select>
           </label>
-          <label class="flex min-h-0 grow flex-col gap-1"
-            >{{ t("app.ocr_text") }}
-            <textarea
-              v-model="ocrDraft"
-              rows="8"
-              class="min-h-24 w-full grow rounded bg-gray-900 p-2 font-mono"
-            />
-          </label>
+          <ocr-review-text
+            v-model="ocrDraft"
+            :marks="ocrMarks"
+            @confirm="confirmOcrLine"
+          />
           <div class="flex justify-end gap-2">
             <button
               class="btn"
@@ -249,6 +246,7 @@ import { useI18n } from "vue-i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import CheckedItem from "./CheckedItem.vue";
+import OcrReviewText from "./OcrReviewText.vue";
 import BackgroundInfo from "./BackgroundInfo.vue";
 import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
@@ -262,6 +260,8 @@ import {
   formatOcrText,
   ItemCategory,
   ItemRarity,
+  markLines,
+  misreadLines,
   missingModifiers,
   parseClipboard,
   ParsedItem,
@@ -331,6 +331,7 @@ export default defineComponent({
   components: {
     AppTitleBar,
     CheckedItem,
+    OcrReviewText,
     UnidentifiedResolver,
     BackgroundInfo,
     RelatedItems,
@@ -367,6 +368,8 @@ export default defineComponent({
     const ocrDraft = ref<string | null>(null);
     // the text of the item on screen, while it came from a screen read
     const ocrReviewText = ref<string | null>(null);
+    // the lines the app corrected, with what was read for them
+    const ocrMisread = shallowRef<ReadonlyMap<string, string>>(new Map());
     // names the record of the screen read the shown item comes from
     const ocrLogId = ref<string | null>(null);
     const ocrItemFound = ref(false);
@@ -441,6 +444,7 @@ export default defineComponent({
         ocrError.value = e.ocrError ?? null;
         ocrItemFound.value = ocr?.found ?? false;
         ocrItemRarity.value = ocr ? ocr.rarity : ItemRarity.Rare;
+        ocrMisread.value = ocr?.misread ?? new Map();
         if (ocr?.parsed?.isOk()) {
           ocrDraft.value = null;
           ocrReviewText.value = ocr.text;
@@ -505,20 +509,41 @@ export default defineComponent({
       return {
         text: found?.text ?? recognized,
         rarity: found ? found.rarity : ItemRarity.Rare,
+        misread: found?.misread,
         found: found !== undefined,
         parsed: found ? parseOcrText(found.text, found.rarity) : undefined,
       };
     }
 
     /** The text as a form to check and fill in, with what can be corrected corrected. */
-    const formatOcr = (text: string) =>
-      formatOcrText(text, ocrItemRarity.value, {
+    function formatOcr(text: string) {
+      // corrected lines are spelled as in the game data: remember their reads
+      ocrMisread.value = misreadLines(
+        text,
+        ocrItemRarity.value,
+        ocrMisread.value,
+      );
+      return formatOcrText(text, ocrItemRarity.value, {
         name: t("app.ocr_heading_name"),
         base: t("app.ocr_heading_base"),
         properties: t("app.ocr_heading_properties"),
         modifiers: t("app.ocr_heading_modifiers"),
         unread: t("app.ocr_heading_unread"),
       });
+    }
+
+    const ocrMarks = computed(() =>
+      ocrDraft.value === null
+        ? []
+        : markLines(ocrDraft.value, ocrItemRarity.value, ocrMisread.value),
+    );
+
+    /** The user chose the line, so it is no longer a guess. */
+    function confirmOcrLine(line: string) {
+      ocrMisread.value = new Map(
+        [...ocrMisread.value].filter(([text]) => text !== line),
+      );
+    }
 
     function fixOcrDraft() {
       if (ocrDraft.value === null) return;
@@ -529,6 +554,7 @@ export default defineComponent({
       if (found) {
         ocrItemFound.value = true;
         ocrItemRarity.value = found.rarity;
+        ocrMisread.value = new Map([...ocrMisread.value, ...found.misread]);
       }
       ocrDraft.value = formatOcr(found?.text ?? ocrDraft.value);
     }
@@ -689,6 +715,8 @@ export default defineComponent({
       handleIdentification,
       handleOcrDraft,
       fixOcrDraft,
+      ocrMarks,
+      confirmOcrLine,
       ocrProblem,
       reviewOcrText,
       ocrDraft,

@@ -4,15 +4,15 @@ title: Widgets
 
 Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons. Not every widget has all four:
 
-| Widget | Hide | Edit | Move | Delete |
-| --- | --- | --- | --- | --- |
-| Stash search, Image strip, Notepad, Stopwatch | yes | yes | yes | yes |
-| Item search, XP tracker, Item data | yes | yes | yes | no |
-| Currency rates, Saved searches | yes | no | yes | no |
-| Item info and Map check | yes | yes | no | no |
-| The overlay menu itself | no | yes | yes | no |
+| Widget                                           | Hide | Edit | Move | Delete |
+| ------------------------------------------------ | ---- | ---- | ---- | ------ |
+| Stash search, Image strip, Notepad, Stopwatch    | yes  | yes  | yes  | yes    |
+| Item search, XP tracker, Item data               | yes  | yes  | yes  | no     |
+| Currency rates, Saved searches, Campaign rewards | yes  | no   | yes  | no     |
+| Item info and Map check                          | yes  | yes  | no   | no     |
+| The overlay menu itself                          | no   | yes  | yes  | no     |
 
-Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates and Saved searches have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
+Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates, Saved searches and Campaign rewards have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
 
 To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad.
 
@@ -100,6 +100,27 @@ To bind the keys, hover the stopwatch and click `Edit`. Remember to hit `Save` a
 
 ![The Stopwatch settings page with the hotkeys Start and Pause and Reset, both Not Set](/images/StopwatchSettings.png)
 
+### Splits from the game log
+
+Tick **Record splits from the game log** in the settings of a stopwatch (off by default) to time a campaign run. It needs **Allow reading of Client.txt file** in **Settings > General**. Start the stopwatch at the beginning of the run. Each time the log says that you entered a zone for the first time in this run, the stopwatch adds a split with the zone and its time. Hideouts are left out, and so are zones you enter while the stopwatch is paused. "Act 2" and the like stand before the first zone of each act; the app takes the act from the zone's id in the log.
+
+The last five splits are shown under the time. Beside each is the difference to your best time for that zone: green when you are ahead, red when you are behind, nothing when the zone has no best time yet. Reset ends the run and removes its splits.
+
+The best time of a zone is the shortest time the stopwatch showed when you entered it, whichever run that was. So a stopwatch started in the middle of the campaign saves times that a full run cannot beat: **Clear best times** in the settings of the stopwatch removes them all. Each stopwatch keeps its own best times, for up to 200 zones; after that the zone added first is dropped.
+
+### Map session
+
+Tick **Show the map session line** in the settings of a stopwatch (off by default) for a line under the time. It needs **Allow reading of Client.txt file** too, and shows, since the stopwatch was started or reset:
+
+- **This map**: the time spent in the current map. In town or in your hideout it stands still at the time of the last map, and it goes on when you return to that map.
+- **Maps**: the maps you have left, each counted once. The log does not say whether a map was completed, so one you gave up counts too, and the map you are in does not count yet.
+- **Per hour**: those maps divided by the time on the stopwatch, time in town included. Pause the stopwatch for a break.
+- **Deaths**: the lines "... has been slain." in the log, in the campaign too. They are recognized only in the English game, and the app does not check whose name is in the line.
+
+A map is an area whose id in the log starts with "Map", such as `MapRiverside`. Areas with other ids do not count. The log holds no loot, so the line shows no value of it.
+
+Neither the splits nor the map session works through GeForce NOW: the game writes `Client.txt` on the remote computer there.
+
 ## Currency rates
 
 The currency rates widget shows what a Divine Orb and an Exalted Orb are worth, as three short rows: `1 : N` with the icon of each currency at its ends. They are 1 Divine Orb in Exalted Orbs, 1 Divine Orb in Chaos Orbs, and 1 Exalted Orb in Chaos Orbs. When an Exalted Orb is worth less than a Chaos Orb, the third row is written the other way round (1 Chaos Orb in Exalted Orbs), so the number is not 0. The numbers are rounded to whole numbers, as in the exchange rate in the title bar of the price check window. Under the rows are the league and the time the prices were last loaded, written as is usual in the app's language.
@@ -125,3 +146,18 @@ To show the widget, open the overlay and click the saved searches button (a star
 A saved search can stop working: a league ends, the trade site changes a stat, or you change the app's language (a search by name keeps the name of the language it was saved in). The row then shows the trade site's error, and you can still remove it. An error on one row does not affect the others.
 
 Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export leaves them out and an import keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
+
+## Campaign rewards
+
+Campaign rewards lists the permanent bonuses your character gained, as the game writes them to `Client.txt`. It needs **Allow reading of Client.txt file** in General settings, so it does not work through GeForce NOW.
+
+To show it, open the overlay and click the campaign rewards button (a scroll) in the overlay menu.
+
+- The list starts empty and fills as the lines arrive: a line "... has received ..." and the lines for passive and weapon set passive skill points. Atlas skill points are left out. A reward is ticked when it arrives, and shows the date and time.
+- The app has no list of all campaign rewards, so what you gained while the app was not running is not shown and cannot be added.
+- You can untick and tick an entry.
+- **Reset** clears the list, for a new character. It asks for a second click.
+- The list does not know which character a reward belongs to.
+- The lines are recognised as the English game writes them. With the game in another language the list stays empty.
+
+In the one full campaign log of game version 1.0 that the project has, the game wrote the skill point lines and no "has received" line. Other bonuses may therefore be missing from the list on version 1.0.

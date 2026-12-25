@@ -6,11 +6,16 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- A tip and a line in the price check guide: the copied item can be pasted into the Items tab of Path of Building with Ctrl + V (checked in its source, not tried in the program; not through GeForce NOW) (#309)
+- **Campaign rewards** widget: lists the permanent bonuses and campaign skill points that `Client.txt` reports, with a tick you can change and a Reset for a new character. Needs reading of `Client.txt`. It has not been seen to fill with game version 1.0: the one full campaign log of 1.0 in the repository has skill point lines only (#309)
 - **The game window is a console stream (PS5, Xbox)** in **Settings > General**, off by default, for a console's picture in a window on the computer (remote play, Xbox Cloud Gaming, a capture card). With it and the screen OCR option on, every press of the price-check hotkey reads the item from that window, and the app sends no keys to it. Not tested with a console; the new guide page "PlayStation 5 and Xbox" says how to set it up and what does not work (#306)
 - The map check starts with a summary: a colour bar and counts of your marks, and the totals of the waystone. Marked modifiers are listed first (#308)
 - The price line above the listings also shows the lowest and highest price, the number of sellers and a "few listings" mark under five sellers, and a button copies the price as a stash note such as `~b/o 12 exalted` (#308)
 - With advanced descriptions, a price check shows under each modifier how good its roll is within its tier, and how many prefixes and suffixes a rare item has open (#308)
 - **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#308)
+- **Review text** marks each line read from the screen: a check mark when it was read exactly as a text of the game, an orange question mark when it was corrected or not recognized. A click on the question mark of a line below the name and base type lists up to five of the closest known modifiers, and a click on one puts it in the place of the line (#309)
+- **Record splits from the game log**, an option of the stopwatch, off by default: the time of each new zone of a run, with the difference to your best time for it. It needs reading of `Client.txt` and does not work through GeForce NOW (#309)
+- **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#309)
 
 ### Security
 

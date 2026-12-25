@@ -445,6 +445,41 @@ test("Fix text corrects the reviewed text, and the search counts the lines it co
   await expect(page.getByText("Not recognized modifier")).toHaveCount(0);
 });
 
+test("the review marks the lines to check and offers the closest modifiers for them", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    OCR_WINDOW_TEXT.replace(
+      "Adds 9 to 13 Cold Damage",
+      "Adds 9 to 13 Cqld Domoge Qxz",
+    ).replace("+57 to Accuracy Rating", "+S7 TO ACCURACY RATlNG"),
+    { ocrDraft: true },
+  );
+  await page.getByRole("button", { name: "Review text" }).click();
+  const draft = page.getByLabel("Recognized text");
+  const suggest = (line: string) =>
+    page.getByRole("button", { name: `modifiers for: ${line}` });
+
+  // a line read as it is has no button, a corrected one and an unknown one do
+  await expect(draft).toHaveValue(/Adds 27 to 36 Fire Damage/);
+  await expect(suggest("Adds 27 to 36 Fire Damage")).toHaveCount(0);
+  await expect(suggest("+57 to Accuracy Rating")).toBeVisible();
+
+  const unknown = suggest("Adds 9 to 13 Cqld Domoge Qxz");
+  const requests = host.proxied.length;
+  await unknown.click();
+  await page
+    .getByRole("button", { name: "Adds 9 to 13 Cold Damage", exact: true })
+    .click();
+
+  await expect(draft).toHaveValue(/\nAdds 9 to 13 Cold Damage/);
+  await expect(draft).not.toHaveValue(/Cqld/);
+  await expect(unknown).toHaveCount(0);
+  await expect(suggest("Adds 9 to 13 Cold Damage")).toHaveCount(0);
+  expect(host.proxied).toHaveLength(requests);
+});
+
 test("recognized text with no known item is shown for review", async ({
   page,
   host,

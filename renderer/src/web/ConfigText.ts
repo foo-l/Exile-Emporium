@@ -259,6 +259,8 @@ export function configToText(config: Config): string {
     if (widget.wmType === "library") widget.libraryOutputPath = null;
     // what the player is buying, like priceCheckHistory: stays on this computer
     if (widget.wmType === "saved-searches") widget.searches = [];
+    // what this character did, of no use on another computer
+    if (widget.wmType === "campaign-rewards") widget.rewards = [];
   }
   return JSON.stringify(copy, null, 2);
 }

@@ -158,5 +158,6 @@ To show it, open the overlay and click the campaign rewards button (a scroll) in
 - You can untick and tick an entry.
 - **Reset** clears the list, for a new character. It asks for a second click.
 - The list does not know which character a reward belongs to.
+- The lines are recognised as the English game writes them. With the game in another language the list stays empty.
 
 In the one full campaign log of game version 1.0 that the project has, the game wrote the skill point lines and no "has received" line. Other bonuses may therefore be missing from the list on version 1.0.

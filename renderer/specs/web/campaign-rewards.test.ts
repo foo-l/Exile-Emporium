@@ -65,6 +65,8 @@ describe("validRewards", () => {
         { ts: 1, done: true },
         { ts: "1", done: true, bonus: "x" },
         { ts: 1, done: true, points: 2, pointType: "atlas" },
+        // a bonus that is no text would be shown as one
+        { ts: 1, done: true, bonus: 5, points: 2, pointType: "passive" },
         points,
       ]),
     ).toEqual([bonus, points]);

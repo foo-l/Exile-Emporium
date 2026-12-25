@@ -102,8 +102,13 @@ describe("best times", () => {
       a: 1,
       b: 2,
     });
-    expect(bestsAfterSettingsSave({ a: 1 }, {})).toEqual({});
+    // empty since the window opened is not cleared: a run since then counts
+    expect(bestsAfterSettingsSave({ a: 1 }, {})).toEqual({ a: 1 });
+    expect(bestsAfterSettingsSave({ a: 1 }, null)).toEqual({});
     expect(bestsAfterSettingsSave(undefined, { a: 1 })).toEqual({ a: 1 });
+    // an imported text can hold a stopwatch without its fields
+    expect(bestsAfterSettingsSave({ a: 1 }, undefined)).toEqual({ a: 1 });
+    expect(bestsAfterSettingsSave(undefined, undefined)).toEqual({});
   });
 });
 

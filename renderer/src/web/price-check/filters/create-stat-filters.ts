@@ -1048,9 +1048,12 @@ function itemBaseMaxModifiersOfType(
   }
   return base;
 }
-function itemMaxModifiersBySlot(
+export function itemMaxModifiersBySlot(
   item: ParsedItem,
-  statsAndRolls: Array<{ statRef: string; roll?: StatFilterRoll }>,
+  statsAndRolls: Array<{
+    statRef: string;
+    roll?: Pick<StatFilterRoll, "value">;
+  }>,
 ) {
   const base = itemBaseMaxModifiersOfType(item.category, item.rarity);
 

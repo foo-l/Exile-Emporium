@@ -57,6 +57,10 @@ test("an advanced copy shows the tier range and the affix of each stat", async (
   await expect(
     page.getByTitle("Suffix Modifier", { exact: true }).first(),
   ).toHaveText("S");
+  // 57 in 41–60, the only row with a range
+  await expect(page.getByTitle("Roll within its tier")).toHaveCount(1);
+  await expect(page.getByTitle("Roll within its tier: 84%")).toBeVisible();
+  await expect(page.getByText("Open: 0 prefixes, 2 suffixes")).toBeVisible();
 });
 
 test("a plain copy shows no tier detail", async ({ page, host }) => {
@@ -71,6 +75,8 @@ test("a plain copy shows no tier detail", async ({ page, host }) => {
   await expect(page.getByTitle("Suffix Modifier", { exact: true })).toHaveCount(
     0,
   );
+  await expect(page.getByTitle("Roll within its tier")).toHaveCount(0);
+  await expect(page.getByText("Open:")).toHaveCount(0);
 });
 
 test("the rarity chips pick which rarity the search asks for", async ({
@@ -120,6 +126,31 @@ test("Search is the primary button and reacts to the pointer", async ({
   const resting = await background();
   await search.hover();
   await expect.poll(background).not.toBe(resting);
+});
+
+test("the ticked modifiers are copied as a text for the stash search", async ({
+  page,
+  host,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  host.copyItem(RARE_BOW);
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  const copy = page.getByRole("button", { name: "Copy stash search text" });
+  const text = () => page.evaluate(() => navigator.clipboard.readText());
+
+  await copy.click();
+  await expect(copy.locator("i.fa-check")).toBeVisible();
+  expect(await text()).toContain('"to Accuracy Rating"');
+  // the damage per second is no line of the item
+  await expect(page.getByText(/^Left out: \d+$/)).toBeVisible();
+
+  await accuracy.click();
+  await copy.click();
+  await expect.poll(text).not.toContain("Accuracy Rating");
+  expect(
+    host.received.filter((event) => event.name === "CLIENT->MAIN::user-action"),
+  ).toEqual([]);
 });
 
 test("price check of a currency stack shows its price trend and the bulk listings", async ({
@@ -837,12 +868,15 @@ test("the same item keeps its chosen currency, another item has the default", as
   await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // the same item again: the choice stays
+  // a pointer that comes onto Search from the filters starts the search itself
+  await page.mouse.move(0, 0);
   host.copyItem(RARE_BOW);
   await expect(searchButton(page)).toBeVisible();
   await searchButton(page).click();
   await expect(header).toHaveAttribute("title", "Instant, Chaos Orb");
 
   // another item starts with the default
+  await page.mouse.move(0, 0);
   host.copyItem(MAGIC_MAUL);
   await expect(searchButton(page)).toBeVisible();
   await searchButton(page).click();

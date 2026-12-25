@@ -217,7 +217,9 @@ const row = (page: Page, name: RegExp) => page.getByRole("row", { name });
 test("the item listings show the typical asking price and dim the bait", async ({
   page,
   host,
+  context,
 }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   host.listings = [1, 2, 11, 12, 14, 15].map((amount) =>
     listing(`a${amount}`, amount, "exalted"),
   );
@@ -231,6 +233,17 @@ test("the item listings show the typical asking price and dim the bait", async (
     "The middle price of the first 6 sellers, each counted once at their lowest price. Offline sellers and your own listings are left out.",
   );
   await expect(line.locator("img")).toHaveAttribute("src", "/images/exa.png");
+
+  // the same line: the range, the sellers and the note to copy
+  await expect(page.getByText("1–15 · sellers: 6")).toBeVisible();
+  await expect(page.getByText("few listings")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: 'Copy the price note "~b/o 12 exalted"' })
+    .click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "~b/o 12 exalted",
+  );
 
   const mark = "Under half the typical asking price: likely price fixing";
   await expect(row(page, /^1 exalted/).getByTitle(mark)).toHaveText("low");

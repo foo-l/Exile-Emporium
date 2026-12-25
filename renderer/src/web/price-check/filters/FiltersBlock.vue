@@ -258,6 +258,17 @@
             </div>
           </div>
         </template>
+        <div
+          v-if="open"
+          class="border-b border-gray-700 py-2 leading-none text-gray-500"
+        >
+          {{
+            t("filters.open_affixes", [
+              t("filters.open_prefixes", open.prefixes),
+              t("filters.open_suffixes", open.suffixes),
+            ])
+          }}
+        </div>
         <input type="submit" class="hidden" />
       </form>
       <div class="flex gap-x-4">
@@ -280,6 +291,25 @@
           class="ml-auto pt-2 text-gray-400"
           :title="t('filters.mods_toggle_title')"
           >{{ t("filters.mods_toggle") }}</ui-toggle
+        >
+      </div>
+      <div
+        v-if="totalSelectedMods > 0"
+        class="flex items-baseline gap-x-2 pt-2 text-xs text-gray-400"
+      >
+        <button
+          class="rounded bg-gray-700 px-2 py-1 leading-none disabled:opacity-50"
+          :disabled="!stashText.text"
+          :title="stashText.text"
+          @click="copy(stashText.text)"
+        >
+          <i :class="copied ? 'fas fa-check' : 'fas fa-copy'" />
+          {{ t("filters.stash_text_copy") }}
+        </button>
+        <span
+          v-if="stashText.leftOut"
+          :title="t('filters.stash_text_left_out_title', [STASH_SEARCH_LIMIT])"
+          >{{ t("filters.stash_text_left_out", [stashText.leftOut]) }}</span
         >
       </div>
     </div>
@@ -316,6 +346,10 @@ import { getItemEditorType } from "../item-editor/item-editor.js";
 import { ItemEditorType } from "@/parser/meta.js";
 import { CATALYST_TYPES } from "@/assets/data/index.js";
 import { RARITY_CHOICES, chooseRarity } from "./create-item-filters";
+import { openAffixes } from "./open-affixes";
+import { stashTextOf } from "./stash-text";
+import { STASH_SEARCH_LIMIT } from "@/web/stash-search/defaults";
+import { useCopyFeedback } from "@/web/settings/copy-feedback";
 
 // keys of the app_i18n files, which spell these like the game
 const RARITY_TEXT = { normal: "Normal", magic: "Magic", rare: "Rare" };
@@ -390,12 +424,17 @@ export default defineComponent({
       return getItemEditorType(props.item);
     });
     const { t } = useI18n();
+    const { copied, copy } = useCopyFeedback();
 
     return {
       t,
       RARITY_CHOICES,
       RARITY_TEXT,
       chooseRarity,
+      STASH_SEARCH_LIMIT,
+      copied,
+      copy,
+      stashText: computed(() => stashTextOf(props.stats)),
       statsVisibility,
       showHidden,
       showFilterSources,
@@ -410,6 +449,7 @@ export default defineComponent({
         }
       }),
       showUnknownMods,
+      open: computed(() => openAffixes(props.item)),
       hasStats: computed(
         () =>
           props.stats.length ||

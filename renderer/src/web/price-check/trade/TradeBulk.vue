@@ -32,7 +32,7 @@
       <trade-links v-if="result" class="shrink-0" :get-link="makeTradeLink" />
     </div>
     <div
-      class="mb-1 flex items-center pl-2 text-gray-500"
+      class="mb-1 flex items-center gap-x-2 pl-2 text-gray-500"
       style="min-height: 1.375rem"
     >
       <span
@@ -52,6 +52,13 @@
           unitPriceElsewhere
         }}</span>
       </span>
+      <price-summary
+        v-if="unitPrice"
+        :key="priceNote"
+        :range="unitRange"
+        :sellers="unitPrice.sellers"
+        :note="priceNote"
+      />
     </div>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
@@ -196,7 +203,9 @@ import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi, type BulkCurrencyKey } from "./bulk-api";
-import { medianUnitPrice } from "./bulk-unit-price";
+import PriceSummary from "./PriceSummary.vue";
+import { asFraction, medianUnitPrice } from "./bulk-unit-price";
+import { priceRange } from "./listing-summary";
 import { useOtherPrices } from "./price-units";
 
 const CURRENCIES: Array<{
@@ -231,6 +240,7 @@ const currencyOf = (key: BulkCurrencyKey) =>
 export default defineComponent({
   components: {
     OnlineFilter,
+    PriceSummary,
     RateLimitWaitBox,
     TradeLinks,
     TradeSiteErrorText,
@@ -307,6 +317,22 @@ export default defineComponent({
     });
 
     const unitPrice = computed(() => medianUnitPrice(selectedResults.value));
+    const unitRange = computed(() => {
+      if (!unitPrice.value) return "";
+      const priceCurrency = currencyOf(selectedCurr.value).tag;
+      const { low, high } = unitPrice.value;
+      return priceRange(
+        { priceAmount: low, priceCurrency },
+        { priceAmount: high, priceCurrency },
+        priceCurrency,
+      );
+    });
+    const priceNote = computed(() => {
+      const amount = unitPrice.value && asFraction(unitPrice.value.exact);
+      return amount
+        ? `~b/o ${amount} ${currencyOf(selectedCurr.value).tag}`
+        : undefined;
+    });
     const currencyIcon = computed(() => currencyOf(selectedCurr.value).icon);
     const inOtherCurrencies = useOtherPrices();
     const unitPriceElsewhere = computed(
@@ -360,6 +386,8 @@ export default defineComponent({
       pickCurrency,
       unitPrice,
       unitPriceElsewhere,
+      unitRange,
+      priceNote,
       currencyIcon,
       execSearch: () => {
         search(props.item, props.filters);

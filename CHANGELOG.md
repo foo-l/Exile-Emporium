@@ -7,6 +7,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 ### Added
 
 - **The game window is a console stream (PS5, Xbox)** in **Settings > General**, off by default, for a console's picture in a window on the computer (remote play, Xbox Cloud Gaming, a capture card). With it and the screen OCR option on, every press of the price-check hotkey reads the item from that window, and the app sends no keys to it. Not tested with a console; the new guide page "PlayStation 5 and Xbox" says how to set it up and what does not work (#306)
+- The map check starts with a summary: a colour bar and counts of your marks, and the totals of the waystone. Marked modifiers are listed first (#308)
+- The price line above the listings also shows the lowest and highest price, the number of sellers and a "few listings" mark under five sellers, and a button copies the price as a stash note such as `~b/o 12 exalted` (#308)
+- With advanced descriptions, a price check shows under each modifier how good its roll is within its tier, and how many prefixes and suffixes a rare item has open (#308)
+- **Copy stash search text** under the stats of a price check copies a text for the game's stash search that finds items with all ticked modifiers, and the stash search settings count the characters of each search text (#308)
 
 ### Security
 

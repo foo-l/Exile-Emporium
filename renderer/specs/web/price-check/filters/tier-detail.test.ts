@@ -1,6 +1,10 @@
-import { parseClipboard } from "@/parser";
+import { ItemRarity, parseClipboard } from "@/parser";
 import { createPresets } from "@/web/price-check/filters/create-presets";
-import { affixOf, tierRange } from "@/web/price-check/filters/tier-detail";
+import {
+  affixOf,
+  tierPosition,
+  tierRange,
+} from "@/web/price-check/filters/tier-detail";
 import { createTestCreateOptions } from "@specs/helper";
 import {
   ArmourHighValueRareItem,
@@ -13,7 +17,7 @@ import {
 import { FilterTag } from "@/web/price-check/filters/interfaces";
 import { RARE_BOW, WAYSTONE } from "../../../../e2e/items";
 import { setupTests } from "@specs/vitest.setup";
-import { init } from "@/assets/data";
+import { init, StatBetter } from "@/assets/data";
 import { beforeEach, describe, expect, it } from "vitest";
 
 function filters(text: string) {
@@ -193,5 +197,82 @@ describe("tier detail of a stat row", () => {
 
     expect(tierRange(filter, item)).toBeUndefined();
     expect(affixOf(filter)).toBeUndefined();
+  });
+});
+
+describe("position of a roll in its tier", () => {
+  const ACCURACY = "# to Accuracy Rating";
+  const BLEEDING = "#% increased Duration of Bleeding on You";
+
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it.each([
+    [41, 0],
+    [57, 84],
+    [60, 100],
+  ])("a roll of %d in 41-60 is at %d%%", (value, percent) => {
+    const { item, filter } = find(
+      RARE_BOW.replace("+57(41-60)", `+${value}(41-60)`),
+      ACCURACY,
+    );
+
+    expect(tierPosition(filter, item)).toBe(percent);
+  });
+
+  it.each([
+    [46, 0],
+    [47, 25],
+    [50, 100],
+  ])("%d%% reduced in 50-46 is at %d%%, more is better", (value, percent) => {
+    const { item, filter } = find(
+      ArmourHighValueRareItem.rawText.replace(
+        /\d+\(\d+-\d+\)(% reduced Duration of Bleeding on You)/,
+        `${value}(50-46)$1`,
+      ),
+      BLEEDING,
+    );
+
+    expect(tierPosition(filter, item)).toBe(percent);
+  });
+
+  it("the lowest number is the best roll of a stat where less is better", () => {
+    const { item, filter } = find(
+      RARE_BOW.replace(
+        "+57(41-60) to Accuracy Rating",
+        "46(46-50)% increased Duration of Bleeding on You",
+      ),
+      BLEEDING,
+    );
+
+    expect(tierPosition(filter, item)).toBe(100);
+  });
+
+  it("a stat without a better side has no position", () => {
+    const { item, filter } = find(RARE_BOW, ACCURACY);
+    const [source] = filter.sources;
+    const stat = { ...source.stat.stat, better: StatBetter.NotComparable };
+    const sources = [{ ...source, stat: { ...source.stat, stat } }];
+
+    expect(tierPosition({ ...filter, sources }, item)).toBeUndefined();
+  });
+
+  it("uniques and rows without a tier range have no position", () => {
+    const { item, stats } = filters(RARE_BOW);
+    const accuracy = stats.find((f) => f.statRef === ACCURACY)!;
+    const ring = filters(
+      TwoImplicitItem.rawText +
+        '{ Prefix Modifier "Shocking" (Tier: 4) }\nAdds 5(1-5) to 82(62-89) Lightning Damage\n',
+    );
+    const twoValues = ring.stats.find((f) =>
+      f.statRef.startsWith("Adds # to # Lightning"),
+    )!;
+
+    expect(
+      tierPosition(accuracy, { ...item, rarity: ItemRarity.Unique }),
+    ).toBeUndefined();
+    expect(tierPosition(twoValues, ring.item)).toBeUndefined();
   });
 });

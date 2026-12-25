@@ -119,6 +119,8 @@ For a stackable item, such as a currency, the window lists the bulk listings of 
 
 A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
+Next to it are the lowest and the highest price of one unit in the table and the number of sellers. "few listings" means fewer than five sellers. The copy button copies the price of one unit as a price note, for example `~b/o 7/2 exalted` for 3.5: a price that is not a whole number is written as a fraction, rounded by at most half a percent. A price shown in a greater or perfect currency has no copy button. Whether the game takes a fraction in a note was not tried in Path of Exile 2. How much of the item was traded per hour on the Currency Exchange is shown with the price trend above.
+
 ## Item Editor
 
 ![The item editor with the augment list](/images/itemEditor.png)
@@ -187,6 +189,10 @@ A tag under each stat filter names the kind of modifier it comes from, such as e
 
 With advanced descriptions, the row also shows P or S for a prefix or suffix, and the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
 
+A thin line along the bottom of a row that has such a range shows how good the roll is within its tier: empty at the tier's worst roll, full at its best. Hover it for the percentage. Where a lower number is better, the lowest number fills the line. Rows with two values, such as "Adds 5 to 82 Lightning Damage", and uniques have no line.
+
+Below the stat filters of a rare item, a line such as "Open: 1 prefix, 2 suffixes" says how many modifiers the item can still get. It needs advanced descriptions, and shows for weapons, armour, jewellery, belts, quivers, jewels, relics and tablets that are not corrupted, mirrored or sanctified.
+
 ### Pseudos
 
 A pseudo filter adds up every modifier of the item that counts toward one pseudo stat of the trade site, such as total Elemental Resistance. Pseudos fit stats like resistances, where many items differ only in which resistance they have. The modifiers of the item keep their own filters, and the pseudo filters come after them as one more choice. A pseudo filter starts unticked, because its number is a sum and not a line of the item: tick the ones you want to search for. A sum of a single modifier that would show the same number is left out.
@@ -227,6 +233,9 @@ Below the stat filters:
 - **Collapse** hides the stat filters.
 - **Hidden** (or **Explicit**) appears when some filters are hidden and shows how many, for example **Hidden (2)**. Turned on, it lists only the hidden filters instead of the others; turn it off to go back.
 - **Mods** shows which modifiers of the item add to each filter.
+- **Copy stash search text** copies a text for the search box of the game's stash, made from the ticked modifiers. Paste it there to highlight the items that have all of them, with any values. A modifier that the game words differently for one value ("an additional Projectile", "2 additional Projectiles") is found only in the wording your item has. Hover the button to see the text.
+
+The text holds the words of each modifier in the language of the item, without the numbers. The game's search takes at most 250 characters, so modifiers are dropped from the end of the list when the text would be longer. Sums (pseudo filters) and properties such as Total DPS are never in it, because they are not modifier lines of an item. **Left out** next to the button counts the ticked filters that are not in the text.
 
 ## Online Filters
 
@@ -247,6 +256,8 @@ The "Trade" button opens the search on the trade site in your default browser. R
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
 A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is empty with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+
+Next to it are the lowest and the highest price of the same sellers, including listings marked "low", and the number of sellers, for example "1–15 · sellers: 6". "few listings" means the price rests on fewer than five sellers. The copy button copies the typical price as a price note, for example `~b/o 12 exalted`, to paste into the note of the item in your stash. It only fills the clipboard; nothing is sent to the game.
 
 When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
 

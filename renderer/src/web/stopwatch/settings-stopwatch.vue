@@ -14,8 +14,8 @@
     </div>
     <button
       class="btn self-start"
-      :disabled="!Object.keys(configWidget.splitBests).length"
-      @click="configWidget.splitBests = {}"
+      :disabled="!Object.keys(configWidget.splitBests ?? {}).length"
+      @click="clearBests"
     >
       {{ t("stopwatch.clear_bests") }}
     </button>
@@ -48,6 +48,11 @@ const showMapSession = configModelValue(
   () => props.configWidget,
   "showMapSession",
 );
+
+// null on this copy says "cleared" to the save, which else keeps the live times
+function clearBests() {
+  (props.configWidget as { splitBests: unknown }).splitBests = null;
+}
 
 const hotkeys = computed<HotkeySchema[]>(() => [
   {

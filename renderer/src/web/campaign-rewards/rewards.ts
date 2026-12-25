@@ -29,8 +29,9 @@ export function validRewards(list: unknown): Reward[] {
     (e): e is Reward =>
       typeof e?.ts === "number" &&
       typeof e.done === "boolean" &&
-      (typeof e.bonus === "string" ||
-        (typeof e.points === "number" &&
-          (e.pointType === "passive" || e.pointType === "weapon-set"))),
+      ("bonus" in e
+        ? typeof e.bonus === "string"
+        : typeof e.points === "number" &&
+          (e.pointType === "passive" || e.pointType === "weapon-set")),
   );
 }

@@ -80,12 +80,15 @@ export function validBests(value: unknown): BestTimes {
   );
 }
 
-/** Settings edit a copy: cleared there is cleared, otherwise the live times win. */
+/**
+ * Settings edit a copy: `null` there means cleared, otherwise the live times win.
+ * An empty copy is not a clear: the times of a run since the window opened count.
+ */
 export function bestsAfterSettingsSave(
   live: BestTimes | undefined,
-  edited: BestTimes,
+  edited: BestTimes | null | undefined,
 ): BestTimes {
-  return live && Object.keys(edited).length > 0 ? live : edited;
+  return edited === null ? {} : (live ?? edited ?? {});
 }
 
 export function formatDiff(seconds: number): string {

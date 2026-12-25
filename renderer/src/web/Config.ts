@@ -24,6 +24,7 @@ import {
 import { validTickRules } from "./price-check/filters/tick-rules";
 import { validSavedSearches } from "./saved-searches/saved-search";
 import { validBests } from "./stopwatch/splits";
+import { validGamepadButtons } from "./gamepad/buttons";
 import type { SavedSearchesWidget } from "./saved-searches/widget";
 import { validRewards } from "./campaign-rewards/rewards";
 import type { CampaignRewardsWidget } from "./campaign-rewards/widget";
@@ -248,10 +249,12 @@ export interface Config {
   readClientLog: boolean; // default to false, opt-in only
   priceCheckHistory: PriceCheckEntry[] | null; // null is off and keeps nothing
   wornItems: WornItems;
+  /** Buttons of the Gamepad API that stand for the price check hotkey; empty is off. */
+  gamepadPriceCheck: number[];
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 59,
+  configVersion: 61,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -332,6 +335,7 @@ export const defaultConfig = (): Config => ({
   readClientLog: false, // default to false, opt-in only
   priceCheckHistory: null,
   wornItems: {},
+  gamepadPriceCheck: [],
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -1034,9 +1038,17 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 59;
   }
 
+  if (config.configVersion < 61) {
+    // the controller button for the price check, off
+    config.gamepadPriceCheck = [];
+
+    config.configVersion = 61;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   config.wornItems = validWornItems(config.wornItems);
+  config.gamepadPriceCheck = validGamepadButtons(config.gamepadPriceCheck);
   for (const widget of config.widgets) {
     if (widget.wmType === "saved-searches") {
       const saved = widget as SavedSearchesWidget;

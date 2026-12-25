@@ -170,6 +170,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     readClientLog: false,
     priceCheckHistory: null,
     wornItems: {},
+    gamepadPriceCheck: [],
     hideOverlayOnBlur: false,
   };
 

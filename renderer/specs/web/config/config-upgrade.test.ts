@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 59;
+const LATEST = 61;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -202,6 +202,7 @@ describe("loading config.json", () => {
       priceCheckHistory: null,
       largeControls: false,
       wornItems: {},
+      gamepadPriceCheck: [],
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -561,6 +562,7 @@ describe("upgrading a saved config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      gamepadPriceCheck: [],
       itemCopyMode: "plain",
       screenOcrEnabled: false,
       screenOcrLanguage: "auto",
@@ -641,6 +643,7 @@ describe("upgrading a saved config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      gamepadPriceCheck: [],
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
     });
@@ -747,6 +750,7 @@ describe("upgrading an old config", () => {
       largeControls: false,
       priceCheckHistory: null,
       wornItems: {},
+      gamepadPriceCheck: [],
       clipboardReadDelay: 150,
       itemCopyMode: "plain",
       screenOcrEnabled: false,

@@ -94,6 +94,7 @@ export type IpcEvent =
   | IpcOverlayRenderState
   | IpcHideExclusiveWidget
   | IpcTrackArea
+  | IpcGamepadPriceCheck
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -159,6 +160,8 @@ type IpcTrackArea = Event<
     dpr: number;
   }
 >;
+
+type IpcGamepadPriceCheck = Event<"OVERLAY->MAIN::gamepad-price-check">;
 
 type IpcHostConfig = Event<"CLIENT->MAIN::update-host-config", HostConfig>;
 

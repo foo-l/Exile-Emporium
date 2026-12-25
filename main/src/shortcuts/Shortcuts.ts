@@ -119,6 +119,17 @@ export class Shortcuts {
       }
     });
 
+    // The overlay saw the chosen controller button go down: the price check
+    // hotkey's function, only while its hotkeys would be registered.
+    this.server.onEventAnyClient("OVERLAY->MAIN::gamepad-price-check", () => {
+      if (!this.poeWindow.isActive) return;
+      this.runAction({
+        type: "copy-item",
+        target: "price-check",
+        focusOverlay: false,
+      });
+    });
+
     const guard = <E>(listener: (e: E) => void) =>
       guardHookListener(this.logger, "Shortcuts", listener);
 
@@ -293,6 +304,176 @@ export class Shortcuts {
     );
   }
 
+  /**
+   * The one function of a press, from a registered hotkey or the controller.
+   * `heldModKeys` are the keys the player holds down, none for a controller.
+   */
+  private runAction(action: ShortcutAction["action"], heldModKeys?: string[]) {
+    // These would type into the stream, or wait for a copy that cannot
+    // come; without them the clipboard is not touched either.
+    if (
+      this.consoleStream &&
+      (action.type === "paste-in-chat" ||
+        action.type === "stash-search" ||
+        (action.type === "copy-item" && action.target !== "price-check"))
+    ) {
+      return;
+    }
+
+    if (action.type === "toggle-overlay") {
+      this.areaTracker.removeListeners();
+      this.overlay.toggleActiveState();
+    } else if (action.type === "paste-in-chat") {
+      typeInChat(
+        action.text,
+        action.send,
+        this.clipboard,
+        this.gameInput,
+        process.platform,
+        UiohookKey[this.chatKey as UiohookKeyT],
+      );
+    } else if (action.type === "trigger-event") {
+      this.server.sendEventTo("broadcast", {
+        name: "MAIN->CLIENT::widget-action",
+        payload: { target: action.target },
+      });
+    } else if (action.type === "stash-search") {
+      stashSearch(action.text, this.clipboard, this.overlay, this.gameInput);
+    } else if (action.type === "copy-item") {
+      const pressPosition = screen.getCursorScreenPoint();
+
+      const pressRead =
+        action.target === "price-check"
+          ? this.nextPressScreenRead.press(
+              Date.now(),
+              this.screenOcrEnabled,
+              this.consoleStream,
+            )
+          : "clipboard";
+      if (pressRead === "busy") return;
+      if (pressRead === "screen") {
+        // This press reads the screen only: no copy keys, no clipboard.
+        this.sendOcrNotice(
+          action.target,
+          pressPosition,
+          Boolean(action.focusOverlay),
+          "reading",
+        );
+        void this.captureAndSendItemText(
+          pressPosition,
+          action.target,
+          Boolean(action.focusOverlay),
+        ).then((ok) => {
+          this.nextPressScreenRead.screenRead(ok, Date.now());
+        });
+        return;
+      }
+      if (this.consoleStream) {
+        // OCR is off, and a console has no item text to copy.
+        this.sendOcrSuggestion(
+          action.target,
+          pressPosition,
+          Boolean(action.focusOverlay),
+        );
+        return;
+      }
+
+      if (this.logKeys) {
+        const modifiers = getItemCopyModifiers(
+          this.itemCopyMode,
+          this.gameConfig.showModsKey,
+        );
+        const copyChord = `${modifiers.join(" + ")} + C${
+          this.itemCopyMode === "plain" ? " (plain copy)" : ""
+        }`;
+        this.logger.write(`debug [Shortcuts] Item copy chord: ${copyChord}`);
+      }
+
+      this.itemTextSource
+        .readItemText(() => {
+          pressKeysToCopyItemText(
+            heldModKeys,
+            this.gameConfig.showModsKey,
+            this.itemCopyMode,
+            this.gameInput,
+            (key) => UiohookKey[key as UiohookKeyT],
+            process.platform === "darwin",
+          );
+        })
+        .then(
+          (clipboard) => {
+            this.nextPressScreenRead.clipboardRead(
+              true,
+              this.screenOcrEnabled,
+              Date.now(),
+            );
+            this.areaTracker.removeListeners();
+            this.server.sendEventTo("last-active", {
+              name: "MAIN->CLIENT::item-text",
+              payload: {
+                target: action.target,
+                clipboard,
+                position: pressPosition,
+                focusOverlay: Boolean(action.focusOverlay),
+              },
+            });
+            if (action.focusOverlay && this.overlay.wasUsedRecently) {
+              this.overlay.assertOverlayActive();
+            }
+          },
+          () => {
+            if (action.target !== "price-check") return;
+            this.nextPressScreenRead.clipboardRead(
+              false,
+              this.screenOcrEnabled,
+              Date.now(),
+            );
+            if (this.screenOcrEnabled) {
+              this.sendOcrNotice(
+                action.target,
+                pressPosition,
+                Boolean(action.focusOverlay),
+                "press-again",
+              );
+            } else {
+              void this.poeWindow
+                .detectHostEnvironment(
+                  this.screenOcrEnabled || process.platform !== "linux",
+                )
+                .then((hostEnvironment) => {
+                  this.sendOcrSuggestion(
+                    action.target,
+                    pressPosition,
+                    Boolean(action.focusOverlay),
+                    hostEnvironment,
+                  );
+                })
+                .catch(() => {
+                  this.sendOcrSuggestion(
+                    action.target,
+                    pressPosition,
+                    Boolean(action.focusOverlay),
+                  );
+                });
+            }
+          },
+        )
+        .catch((error: unknown) => {
+          this.logger.write(
+            `error [Shortcuts] Item hotkey failed: ${String(error)}`,
+          );
+        });
+    } else if (
+      action.type === "ocr-text" &&
+      action.target === "heist-gems" &&
+      // The renderer sends this hotkey only with OCR on; check again.
+      this.screenOcrEnabled
+    ) {
+      const pressTime = Date.now();
+      void this.captureAndRecognizeHeistGems(action.target, pressTime);
+    }
+  }
+
   private register() {
     for (const entry of this.actions) {
       const isOk = globalShortcut.register(
@@ -321,182 +502,12 @@ export class Shortcuts {
               });
           }
 
-          // These would type into the stream, or wait for a copy that cannot
-          // come; without them the clipboard is not touched either.
-          if (
-            this.consoleStream &&
-            (entry.action.type === "paste-in-chat" ||
-              entry.action.type === "stash-search" ||
-              (entry.action.type === "copy-item" &&
-                entry.action.target !== "price-check"))
-          ) {
-            return;
-          }
-
-          if (entry.action.type === "toggle-overlay") {
-            this.areaTracker.removeListeners();
-            this.overlay.toggleActiveState();
-          } else if (entry.action.type === "paste-in-chat") {
-            typeInChat(
-              entry.action.text,
-              entry.action.send,
-              this.clipboard,
-              this.gameInput,
-              process.platform,
-              UiohookKey[this.chatKey as UiohookKeyT],
-            );
-          } else if (entry.action.type === "trigger-event") {
-            this.server.sendEventTo("broadcast", {
-              name: "MAIN->CLIENT::widget-action",
-              payload: { target: entry.action.target },
-            });
-          } else if (entry.action.type === "stash-search") {
-            stashSearch(
-              entry.action.text,
-              this.clipboard,
-              this.overlay,
-              this.gameInput,
-            );
-          } else if (entry.action.type === "copy-item") {
-            const { action } = entry;
-
-            const pressPosition = screen.getCursorScreenPoint();
-
-            const pressRead =
-              action.target === "price-check"
-                ? this.nextPressScreenRead.press(
-                    Date.now(),
-                    this.screenOcrEnabled,
-                    this.consoleStream,
-                  )
-                : "clipboard";
-            if (pressRead === "busy") return;
-            if (pressRead === "screen") {
-              // This press reads the screen only: no copy keys, no clipboard.
-              this.sendOcrNotice(
-                action.target,
-                pressPosition,
-                Boolean(action.focusOverlay),
-                "reading",
-              );
-              void this.captureAndSendItemText(
-                pressPosition,
-                action.target,
-                Boolean(action.focusOverlay),
-              ).then((ok) => {
-                this.nextPressScreenRead.screenRead(ok, Date.now());
-              });
-              return;
-            }
-            if (this.consoleStream) {
-              // OCR is off, and a console has no item text to copy.
-              this.sendOcrSuggestion(
-                action.target,
-                pressPosition,
-                Boolean(action.focusOverlay),
-              );
-              return;
-            }
-
-            if (this.logKeys) {
-              const modifiers = getItemCopyModifiers(
-                this.itemCopyMode,
-                this.gameConfig.showModsKey,
-              );
-              const copyChord = `${modifiers.join(" + ")} + C${
-                this.itemCopyMode === "plain" ? " (plain copy)" : ""
-              }`;
-              this.logger.write(
-                `debug [Shortcuts] Item copy chord: ${copyChord}`,
-              );
-            }
-
-            this.itemTextSource
-              .readItemText(() => {
-                pressKeysToCopyItemText(
-                  entry.keepModKeys
-                    ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
-                    : undefined,
-                  this.gameConfig.showModsKey,
-                  this.itemCopyMode,
-                  this.gameInput,
-                  (key) => UiohookKey[key as UiohookKeyT],
-                  process.platform === "darwin",
-                );
-              })
-              .then(
-                (clipboard) => {
-                  this.nextPressScreenRead.clipboardRead(
-                    true,
-                    this.screenOcrEnabled,
-                    Date.now(),
-                  );
-                  this.areaTracker.removeListeners();
-                  this.server.sendEventTo("last-active", {
-                    name: "MAIN->CLIENT::item-text",
-                    payload: {
-                      target: action.target,
-                      clipboard,
-                      position: pressPosition,
-                      focusOverlay: Boolean(action.focusOverlay),
-                    },
-                  });
-                  if (action.focusOverlay && this.overlay.wasUsedRecently) {
-                    this.overlay.assertOverlayActive();
-                  }
-                },
-                () => {
-                  if (action.target !== "price-check") return;
-                  this.nextPressScreenRead.clipboardRead(
-                    false,
-                    this.screenOcrEnabled,
-                    Date.now(),
-                  );
-                  if (this.screenOcrEnabled) {
-                    this.sendOcrNotice(
-                      action.target,
-                      pressPosition,
-                      Boolean(action.focusOverlay),
-                      "press-again",
-                    );
-                  } else {
-                    void this.poeWindow
-                      .detectHostEnvironment(
-                        this.screenOcrEnabled || process.platform !== "linux",
-                      )
-                      .then((hostEnvironment) => {
-                        this.sendOcrSuggestion(
-                          action.target,
-                          pressPosition,
-                          Boolean(action.focusOverlay),
-                          hostEnvironment,
-                        );
-                      })
-                      .catch(() => {
-                        this.sendOcrSuggestion(
-                          action.target,
-                          pressPosition,
-                          Boolean(action.focusOverlay),
-                        );
-                      });
-                  }
-                },
-              )
-              .catch((error: unknown) => {
-                this.logger.write(
-                  `error [Shortcuts] Item hotkey failed: ${String(error)}`,
-                );
-              });
-          } else if (
-            entry.action.type === "ocr-text" &&
-            entry.action.target === "heist-gems" &&
-            // The renderer sends this hotkey only with OCR on; check again.
-            this.screenOcrEnabled
-          ) {
-            const { action } = entry;
-            const pressTime = Date.now();
-            void this.captureAndRecognizeHeistGems(action.target, pressTime);
-          }
+          this.runAction(
+            entry.action,
+            entry.keepModKeys
+              ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
+              : undefined,
+          );
         },
       );
 

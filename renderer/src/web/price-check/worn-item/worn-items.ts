@@ -98,6 +98,11 @@ export function importWorn(
       item ? keepWorn(all, slot, { ...item, imported: true }) : all,
     {},
   );
+  // a code with one ring leaves the newest kept ring in the other place
+  if (items.ring?.length === 1) {
+    const kept = worn.ring?.filter((e) => !e.removed && !e.imported);
+    items.ring = keepWorn({ ring: kept }, "ring", items.ring[0]).ring;
+  }
   return { ...worn, ...items };
 }
 
@@ -115,9 +120,8 @@ export function wornAfterSettingsSave(
   edited: WornItems,
 ): WornItems {
   return mapSlots((slot) => {
-    const imported = edited[slot]?.filter((e) => e.imported);
-    if (imported?.length) {
-      return imported
+    if (edited[slot]?.some((e) => e.imported)) {
+      return edited[slot]
         .filter((e) => !e.removed)
         .map(({ text, name, time }) => ({ text, name, time }));
     }

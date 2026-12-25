@@ -202,6 +202,61 @@ Grants Skill: Level 20 Discipline
     ).toEqual(["+2 to Strength", "+4 to Strength"]);
   });
 
+  it("refuses an item with more than 40 modifier lines", () => {
+    const item = (count: number) =>
+      `Rarity: RARE\nDoom Loop\nGold Ring\nImplicits: 0\n${"{enchant}ab\n".repeat(count)}`;
+    expect(toItemText(item(40)).isOk()).toBe(true);
+    expect(toItemText(item(41))._unsafeUnwrapErr()).toBe(
+      "worn_item.import_unreadable",
+    );
+  });
+
+  it("drops a line that already ends in a suffix of the parser", () => {
+    const suffixes = [
+      "scourge",
+      "rune",
+      "added rune",
+      "enchant",
+      "implicit",
+      "desecrated",
+      "crafted",
+      "fractured",
+    ];
+    const lines = suffixes.map((s) => `+7 to Strength (${s})`).join("\n");
+    expect(convert(lines).dropped).toBe(suffixes.length);
+    expect(mods(lines)).toEqual([]);
+  });
+
+  it("drops a number that is not finite", () => {
+    const specs = "Catalyst: Flesh\nCatalystQuality: x\n";
+    const lines =
+      "{tags:life}+59 to maximum Life\n{corruptedRange:x}+5 to Strength\n{range:1e999}+(10-20) to Strength";
+    expect(convert(lines, 0, specs).dropped).toBe(3);
+    expect(mods(lines, 0, specs)).toEqual([]);
+  });
+
+  it("drops a line that would split the item text", () => {
+    const lines = "+5 to Strength\n--------\n+5 to Dexterity";
+    expect(convert(lines).dropped).toBe(1);
+    expect(convert(lines).text).toContain("+5 to Strength\n+5 to Dexterity");
+  });
+
+  it("adds a Carapace catalyst to a modifier tagged defences", () => {
+    expect(
+      mods(
+        "{tags:defences}+50 to Armour",
+        0,
+        "Catalyst: Carapace\nCatalystQuality: 20\n",
+      ),
+    ).toEqual(["+60 to Armour"]);
+  });
+
+  it("does not count a class requirement among the implicits", () => {
+    expect(mods("Requires Class Witch\n+5 to Strength", 1)).toEqual([
+      "+5 to Strength (implicit)",
+    ]);
+  });
+
   it("keeps the defences, the sockets and the corruption", () => {
     const { text } = toItemText(
       "Rarity: MAGIC\nSturdy Felt Cap of the Fox\nArmour: 10\nEvasion: 45\nEnergy Shield: 7\nQuality: 12\nSockets: S S\nRune: None\nRune: None\nImplicits: 0\n+5 to Strength\nTwice Corrupted",
@@ -279,6 +334,16 @@ describe("importBuild", () => {
     );
     const found = (await importBuild(pobCode(xml), 7))._unsafeUnwrap();
     expect(found[8]).toMatchObject({ slot: "ring", unread: 2 });
+  });
+
+  it("reads a range with very many decimals", async () => {
+    const xml = POB_BUILD.replace(
+      "{fractured}",
+      `{range:0.5}+(1.${"0".repeat(120)}-2) to Strength\n{fractured}`,
+    );
+    const found = (await importBuild(pobCode(xml), 7))._unsafeUnwrap();
+    expect(found[2].item?.name).toBe("Goldrim");
+    expect(found[8].item?.text).toContain("+1.5 to Strength");
   });
 
   it("needs the English game data", async () => {

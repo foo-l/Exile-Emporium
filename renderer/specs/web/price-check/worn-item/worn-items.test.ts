@@ -140,6 +140,30 @@ describe("importWorn", () => {
   });
 });
 
+describe("importWorn with one ring", () => {
+  const live = { ring: [entry("a"), entry("b")] };
+  const found = [
+    { slot: "ring" as const, item: entry("new", 5) },
+    { slot: "ring" as const },
+  ];
+
+  it("keeps the newest kept ring in the other place", () => {
+    const edited = importWorn(live, found);
+    expect(wornAfterSettingsSave(live, edited).ring).toEqual([
+      entry("new", 5),
+      entry("a"),
+    ]);
+    // a second import does not keep the unsaved first one
+    const again = importWorn(edited, [
+      { slot: "ring", item: entry("newer", 6) },
+    ]);
+    expect(wornAfterSettingsSave(live, again).ring).toEqual([
+      entry("newer", 6),
+      entry("a"),
+    ]);
+  });
+});
+
 describe("validWornItems", () => {
   it.each([undefined, null, "oops", 7, []])("%j is no kept item", (value) => {
     expect(validWornItems(value)).toEqual({});

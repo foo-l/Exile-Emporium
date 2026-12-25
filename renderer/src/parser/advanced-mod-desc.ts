@@ -11,6 +11,17 @@ export const IMPLICIT_LINE = " (implicit)";
 const DESECRATED_LINE = " (desecrated)";
 const CRAFTED_LINE = " (crafted)";
 const FRACTURED_LINE = " (fractured)";
+/** Every suffix a copied modifier line can end in. */
+export const LINE_SUFFIXES = [
+  SCOURGE_LINE,
+  AUGMENT_LINE,
+  ADDED_AUGMENT_LINE,
+  ENCHANT_LINE,
+  IMPLICIT_LINE,
+  DESECRATED_LINE,
+  CRAFTED_LINE,
+  FRACTURED_LINE,
+];
 
 export interface ParsedModifier {
   info: ModifierInfo;

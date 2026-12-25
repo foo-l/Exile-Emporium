@@ -9,6 +9,7 @@ import {
   AUGMENT_LINE,
   ENCHANT_LINE,
   IMPLICIT_LINE,
+  LINE_SUFFIXES,
 } from "@/parser/advanced-mod-desc";
 import { magicBasetype } from "@/parser/magic-name";
 import { ModifierType } from "@/parser/modifiers";
@@ -25,6 +26,15 @@ const MAX_ITEM_LENGTH = 20_000;
 const MAX_LINE_LENGTH = 500;
 // the parser tries every combination of the rune lines
 const MAX_RUNE_LINES = 12;
+// every unknown line makes the parser try it with all the lines after it
+const MAX_MODIFIER_LINES = 40;
+// the game shows no more
+const MAX_DECIMALS = 2;
+const SECTION_BREAK = "--------";
+// tags of Path of Building that the game data does not list for a catalyst
+const EXTRA_CATALYST_TAGS: Record<string, string[]> = {
+  defences_catalyst: ["defences"],
+};
 
 const LINK = /^(\w+:\/\/|[\w-]+(\.[\w-]+)+\/)/;
 const CODE = /^[\w-]+={0,2}$/;
@@ -160,9 +170,12 @@ const OPPOSITE: Record<string, string> = {
 };
 
 const decimalsOf = (text: string) =>
-  Math.max(
-    0,
-    ...(text.match(NUMBER) ?? []).map((n) => n.split(".")[1]?.length ?? 0),
+  Math.min(
+    MAX_DECIMALS,
+    Math.max(
+      0,
+      ...(text.match(NUMBER) ?? []).map((n) => n.split(".")[1]?.length ?? 0),
+    ),
   );
 
 /** "+(10-20)" at half its range is "+15". */
@@ -194,6 +207,7 @@ function scaleLine(
   round: (value: number) => number,
 ): string | undefined {
   if (factor === 1) return line;
+  if (!Number.isFinite(factor)) return undefined;
   if (line.match(NUMBER)?.length !== 1 && !/^Adds \S+ to \S+ /.test(line)) {
     return undefined;
   }
@@ -253,9 +267,12 @@ function catalystFactor(specs: string[]): (marks: Marks) => number {
   const spec = (name: string) =>
     specs.find((line) => line.startsWith(`${name}: `))?.split(": ")[1];
   const kind = ITEM_BY_REF("ITEM", `${spec("Catalyst")} Catalyst`)?.[0].tags;
-  const tags = (kind?.flatMap((tag) => CATALYST_TO_TAG[tag] ?? []) ?? []).map(
-    (tag) => tag.toLowerCase().replaceAll(" ", "_"),
-  );
+  const tags = (
+    kind?.flatMap((tag) => [
+      ...(CATALYST_TO_TAG[tag] ?? []),
+      ...(EXTRA_CATALYST_TAGS[tag] ?? []),
+    ]) ?? []
+  ).map((tag) => tag.toLowerCase().replaceAll(" ", "_"));
   const factor = 1 + Number(spec("CatalystQuality") ?? 20) / 100;
   return (marks) =>
     !marks.has("unscalable") &&
@@ -289,12 +306,18 @@ function modifierSections(specs: string[], lines: string[], implicits: number) {
     if (marks.size) lastRange = undefined;
     if (marks.has("range")) lastRange = Number(marks.get("range"));
     if (!text || marks.has("disabled") || !isChosen(marks)) return;
-    if (text.startsWith("Requires Class ")) return;
+    if (
+      text === SECTION_BREAK ||
+      LINE_SUFFIXES.some((suffix) => text.endsWith(suffix))
+    ) {
+      dropped += 1;
+      return;
+    }
 
     const hasRoll = text.search(ROLL) >= 0;
     const rolled = !hasRoll
       ? text
-      : lastRange === undefined || Number.isNaN(lastRange)
+      : lastRange === undefined || !Number.isFinite(lastRange)
         ? undefined
         : rollLine(text, lastRange);
     const corrupted =
@@ -367,10 +390,18 @@ export function toItemText(
   const body = lines.slice(implicitsAt + 1);
   const { sections, dropped } = modifierSections(
     specs,
-    body.filter((line) => !states.includes(line)),
+    // a class requirement is not one of the counted implicits
+    body.filter(
+      (line) =>
+        !states.includes(line) &&
+        !readMarks(line).text.startsWith("Requires Class "),
+    ),
     Number(lines[implicitsAt].split(": ")[1]),
   );
-  if (sections.rune.length > MAX_RUNE_LINES) {
+  if (
+    sections.rune.length > MAX_RUNE_LINES ||
+    Object.values(sections).flat().length > MAX_MODIFIER_LINES
+  ) {
     return err("worn_item.import_unreadable");
   }
 
@@ -393,7 +424,7 @@ export function toItemText(
   ]
     .filter((section) => section.length)
     .map((section) => section.join("\n"))
-    .join("\n--------\n");
+    .join(`\n${SECTION_BREAK}\n`);
   return ok({ text, dropped });
 }
 

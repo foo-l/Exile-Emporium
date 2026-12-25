@@ -406,6 +406,8 @@ describe("upgrading a saved config", () => {
     const upgraded = await upgrade(saved);
     expect(upgraded.largeControls).toBe(false);
     expect(upgraded.configVersion).toBe(LATEST);
+  });
+
   it("v56 gets no kept items; damaged ones are dropped on load", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.configVersion = 56;

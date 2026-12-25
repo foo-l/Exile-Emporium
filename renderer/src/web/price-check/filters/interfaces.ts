@@ -167,6 +167,8 @@ export interface StatFilter {
   };
   editorAdded?: BaseType;
   not?: true;
+  // added from the stat search (stat-search.ts): the item does not have this stat
+  picked?: true;
 }
 
 const _INTERNAL_TRADE_IDS = [

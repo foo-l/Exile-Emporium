@@ -64,4 +64,8 @@ const emit = defineEmits<{
     }
   }
 }
+
+:global(.large-controls) .titlebar {
+  height: auto;
+}
 </style>

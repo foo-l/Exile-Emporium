@@ -2,6 +2,7 @@
   <ui-popover
     class="min-w-0"
     :delay="[80, null]"
+    :trigger="popoverTrigger"
     :disabled="loading"
     placement="bottom-start"
     boundary="#price-window"
@@ -34,6 +35,7 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
+import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import OnlineFilterCore from "./OnlineFilterCore.vue";
 import { maxPriceUnit, validMaxPrice } from "./max-price";
@@ -101,6 +103,9 @@ export default defineComponent({
 
     return {
       t,
+      popoverTrigger: computed(() =>
+        AppConfig().largeControls ? "click" : undefined,
+      ),
       tradeLeagues: leagues.list,
       // the button says this; the icons beside it show the currency, and the title adds the listed time
       shown: computed(() =>

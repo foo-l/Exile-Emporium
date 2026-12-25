@@ -2,7 +2,7 @@
 title: Widgets
 ---
 
-Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons. Not every widget has all four:
+Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons; with **Large controls** on (**Settings > General**, for a trackpad, a touch screen or a controller pointer) they stay shown without hovering. Not every widget has all four:
 
 | Widget                                           | Hide | Edit | Move | Delete |
 | ------------------------------------------------ | ---- | ---- | ---- | ------ |

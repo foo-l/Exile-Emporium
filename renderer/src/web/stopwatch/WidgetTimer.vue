@@ -308,12 +308,15 @@ export default defineComponent({
   @apply px-2 py-1;
   @apply rounded text-white;
   @apply bg-gray-300/30;
+}
 
-  &:not(:hover) {
-    .controls {
-      display: none;
-    }
-  }
+:global(html:not(.large-controls)) .wrapper:not(:hover) .controls {
+  display: none;
+}
+
+/* always shown, so below the time and not over it */
+:global(.large-controls) .controls {
+  position: static;
 }
 
 .splits {

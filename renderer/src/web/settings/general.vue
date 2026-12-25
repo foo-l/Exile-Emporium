@@ -48,6 +48,12 @@
         <span>px ({{ FONT_SIZE.min }} – {{ FONT_SIZE.max }})</span>
       </div>
     </div>
+    <div class="mb-4">
+      <ui-checkbox v-model="largeControls">{{
+        t(":large_controls")
+      }}</ui-checkbox>
+      <div class="italic text-gray-500">{{ t(":large_controls_hint") }}</div>
+    </div>
     <div class="mb-4 border-b border-gray-700" />
     <div class="mb-2 text-lg">{{ t(":section_item_reading") }}</div>
     <div class="mb-1">
@@ -324,6 +330,7 @@ export default defineComponent({
         }
       },
       FONT_SIZE,
+      largeControls: configModelValue(() => props.config, "largeControls"),
       fontSize: computed(() => props.config.fontSize),
       setFontSize(e: Event) {
         const input = e.target as HTMLInputElement;

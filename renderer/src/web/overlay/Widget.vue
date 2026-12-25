@@ -348,12 +348,10 @@ export default defineComponent({
 .widget {
   position: absolute;
   display: flex;
+}
 
-  &:not(:hover) {
-    .actionsPanel {
-      display: none;
-    }
-  }
+:global(html:not(.large-controls)) .widget:not(:hover) .actionsPanel {
+  display: none;
 }
 
 .actionsPanel {

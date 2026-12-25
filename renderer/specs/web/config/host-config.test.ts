@@ -17,7 +17,9 @@ beforeAll(async () => {
   await import("@/web/overlay/widget-registry");
   Config = await import("@/web/Config");
   // updateConfig sets the page font size. Stubbed after the imports: vue uses `document` when it loads.
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
 }, 60_000);
 
 afterAll(() => {
@@ -112,5 +114,13 @@ describe("updateConfig with a font size saved by an older version", () => {
     });
     expect(Config.AppConfig().fontSize).toBe(expected);
     expect(document.documentElement.style.fontSize).toBe(`${expected}px`);
+  });
+});
+
+describe("updateConfig with large controls", () => {
+  it.each([true, false])("sets the class on the page: %j", (largeControls) => {
+    const toggle = vi.spyOn(document.documentElement.classList, "toggle");
+    Config.updateConfig({ ...Config.defaultConfig(), largeControls });
+    expect(toggle).toHaveBeenLastCalledWith("large-controls", largeControls);
   });
 });

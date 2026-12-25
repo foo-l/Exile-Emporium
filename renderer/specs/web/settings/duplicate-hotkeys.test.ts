@@ -16,7 +16,9 @@ beforeAll(async () => {
   defaults = (await import("@/web/Config")).defaultConfig;
   duplicateHotkeys = (await import("@/web/settings/duplicate-hotkeys"))
     .duplicateHotkeys;
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
 }, 60_000);
 
 afterAll(() => {

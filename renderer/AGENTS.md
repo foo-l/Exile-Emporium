@@ -70,6 +70,10 @@ Run from the repo root.
 - Pages edit `props.config`, a copy made when the window opens; a widget's page also gets `configWidget`. Save applies the copy with `updateConfig`, `saveConfig` and `pushHostConfig`; Cancel drops it. A write to `AppConfig()` from a page bypasses Cancel.
 - Watches in `SettingsWindow.vue` put the XP tracker back in the menu when `readClientLog` is turned on (turning it off leaves the tracker alone: it works without the log) and hide the library widget while its alpha is off. Update them if a widget type changes.
 
+## Large controls
+
+`largeControls` puts the class `large-controls` on the root element (`updateConfig`); the hit targets are one block in `App.vue`. A control that shows only on hover also shows under that class, and a hover `ui-popover` gets `trigger="click"` from its caller. A row of a `VirtualScroll` has its height in two places (`settings-maps.vue`).
+
 ## Price check (`src/web/price-check`)
 
 - A new widget setting needs a field in `PriceCheckWidget`, a default in `initInstance` of `PriceCheckWindow.vue`, a control in `settings-price-check.vue`, and a migration.
@@ -143,7 +147,7 @@ Run from the repo root.
 - A proxy request that no handler answers fails the test. A new proxied URL in `src/` needs an answer: `host.onProxy(pattern, handler)`.
 - Act as the main process would: `host.copyItem(text, { target })`, with an item text from `items.ts`, and `host.emit(event)`. Check what the page sent in `host.received` and `host.proxied`. Set `host.config` and call `host.restart(page)` to start from a saved config. `await host.dropSocket()` loses the connection; the page connects again after one second of its clock (`reconnect.e2e.ts`).
 - In a plain page a focus change cannot close a widget: click its `hide` button, and dispatch `blur` on `window` for the config save. For what only the overlay window does (the delve grid hotkey, a focus change), use a `test.describe` with `test.use({ userAgent })` and `Electron` in the user agent, as in `widgets.e2e.ts`. That page starts as while the game has the focus: the menu and the other widgets flagged `invisible-on-blur` stay hidden until a `MAIN->OVERLAY::focus-change` with `overlay: true`.
-- A widget's `hide`, `edit`, `move` and `delete` buttons show only while the pointer is over the widget: hover it first.
+- A widget's `hide`, `edit`, `move` and `delete` buttons show only while the pointer is over the widget (hover it first), except while `largeControls` is on.
 - A button with a Font Awesome icon has the icon's glyph in its accessible name, so `getByRole("button", { name, exact: true })` does not find it: match its text without `exact`.
 - For a timer (the stopwatch, the one second press on `delete`) call `page.clock.install()` before the timer starts, then `pauseAt` and `runFor`. Pause only after the "add widget…" list has closed: with a paused clock it stays open.
 - A page opened with `window.open` is not covered by the fixture's routes and would reach the network: call `recordOpenedPages(page)` from `fake-host.ts`, which replaces `window.open` and returns a function that lists the addresses.

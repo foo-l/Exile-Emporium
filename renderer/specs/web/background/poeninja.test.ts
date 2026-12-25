@@ -90,7 +90,9 @@ async function start(saved: object = {}, coreCurrency = "exalted") {
   // The registry first: Config.ts and help/tips.ts import each other through it.
   await import("@/web/overlay/widget-registry");
   const config = await import("@/web/Config");
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
   config.updateConfig({
     ...config.defaultConfig(),
     leagueId: "Standard",

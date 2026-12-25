@@ -70,6 +70,12 @@ describe("keepWorn", () => {
     expect(worn.ring).toEqual([entry("c", 3), entry("b", 2)]);
   });
 
+  it("a ring kept again with a changed text replaces its older copy, not the other ring", () => {
+    const worn = { ring: [entry("a", 2), entry("b", 1)] };
+    const again = { ...entry("a ~b/o 1 exalted", 3), name: entry("a").name };
+    expect(keepWorn(worn, "ring", again).ring).toEqual([again, entry("b", 1)]);
+  });
+
   it("does not keep the same ring twice", () => {
     const worn = keepWorn({ ring: [entry("a", 1)] }, "ring", entry("a", 2));
     expect(worn.ring).toEqual([entry("a", 2)]);

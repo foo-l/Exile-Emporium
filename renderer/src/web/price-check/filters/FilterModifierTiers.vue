@@ -14,6 +14,7 @@
         :class="$style[tag.type]"
         :title="t('filters.tier_list', [tag.tier])"
         :aria-label="t('filters.tier_list', [tag.tier])"
+        @pointerenter="preload"
         @click="open"
       >
         <template #target>{{ t("filters.tier", [tag.tier]) }}</template>
@@ -139,6 +140,10 @@ export default defineComponent({
       }
     }
 
+    // the list is placed when it opens, so it should be there by then; a
+    // failed load is reported by the click
+    const preload = () => loadTiers().catch(() => undefined);
+
     const { t } = useI18n();
     const rangeTitle = computed(() =>
       range.value ? t("filters.tier", [range.value.tier]) : "",
@@ -153,6 +158,7 @@ export default defineComponent({
       failed,
       canOpen,
       open,
+      preload,
     };
   },
 });

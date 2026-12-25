@@ -299,7 +299,7 @@ With **Keep the item text of the last 5 price checks** on in the price check set
 
 ## What You Wear
 
-**I wear this** at the top of a price check keeps the item for its slot: helmet, body armour, gloves, boots, belt, amulet, ring, weapon or off-hand (shields, bucklers, foci and quivers). A new item replaces the kept one. For rings the app keeps two and replaces the older. Flasks, charms and jewels have no slot here, an unidentified item cannot be kept, and neither can an item read from the screen.
+**I wear this** at the top of a price check keeps the item for its slot: helmet, body armour, gloves, boots, belt, amulet, ring, weapon or off-hand (shields, bucklers, foci and quivers). A new item replaces the kept one. For rings the app keeps two and replaces the older; a ring of the same name as the new one goes first, so a ring you changed replaces its own earlier copy. Flasks, charms and jewels have no slot here, an unidentified item cannot be kept, and neither can an item read from the screen.
 
 When you check another item for the slot, **Against what you wear** lists what changes if you swap: the difference in each stat, green for better and red for worse, and in the damage per second, defences and other computed values both items have. "gained" and "lost" mark a stat only one of the items has. The same stat on several lines is added up, and a stat with two numbers, such as "Adds 5 to 82 Lightning Damage", is compared by its average. The defences and the physical damage are those at 20 % quality, as in the filters. The app does not know your build: it compares the two items, not your character. With two weapons, only one is kept.
 

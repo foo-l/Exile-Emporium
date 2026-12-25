@@ -408,9 +408,9 @@ describe("upgrading a saved config", () => {
     expect(upgraded.configVersion).toBe(LATEST);
   });
 
-  it("v56 gets no kept items; damaged ones are dropped on load", async () => {
+  it("v58 gets no kept items; damaged ones are dropped on load", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
-    saved.configVersion = 56;
+    saved.configVersion = 58;
     delete saved.wornItems;
     const upgraded = await upgrade(saved);
     expect(upgraded.wornItems).toEqual({});

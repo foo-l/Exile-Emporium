@@ -152,7 +152,7 @@ def main() -> None:
     parser.add_argument("mods", type=Path)
     parser.add_argument("base_items", type=Path)
     parser.add_argument("--version", required=True, help="game version of the export")
-    parser.add_argument("--data", type=Path, default=Path("../renderer/public/data"))
+    parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parents[2] / "renderer/public/data")
     args = parser.parse_args()
 
     stats = {

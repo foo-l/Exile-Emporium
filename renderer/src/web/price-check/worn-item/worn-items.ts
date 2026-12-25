@@ -63,7 +63,13 @@ export function keepWorn(
   item: WornItem,
 ): WornItems {
   const others = (worn[slot] ?? []).filter((e) => e.text !== item.text);
-  return { ...worn, [slot]: [item, ...others].slice(0, roomOf(slot)) };
+  // a price note or new quality changes the text: a full slot gives up the
+  // older copy of the same item before it gives up another item
+  const rest =
+    others.length < roomOf(slot)
+      ? others
+      : others.filter((e) => e.name !== item.name);
+  return { ...worn, [slot]: [item, ...rest].slice(0, roomOf(slot)) };
 }
 
 /** For the copy the settings edit: `wornAfterSettingsSave` deletes the item. */

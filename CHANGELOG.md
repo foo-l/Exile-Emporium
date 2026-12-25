@@ -26,7 +26,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - A controller button, or two held together, can do what the price-check hotkey does: **Settings > Hotkeys**, off by default. The game receives the same press. Experimental, not tried with a controller (#313)
 - With the screen OCR option on, a screenshot pasted into the menu's paste box, or a PNG or JPEG dropped on it, is read and price checked like a screen read; no screen is read. Not tried on a real system: only unit tests with made-up pictures, which are not decoded or read (#313)
 - **Item text as a QR code**, a page of the documentation site for GeForce NOW: paste an item copied in the game into it, in a browser inside the stream, and the screen read of the price-check hotkey takes the exact text from the code instead of recognizing it. Needs the screen OCR option. Not tried in a GeForce NOW session; a blurred or video-compressed code may not be found (#313)
-- **Worn gear from Path of Building** in **Settings > Price check** fills the items kept with **I wear this** from a pasted build code of Path of Building for Path of Exile 2. The code is read in the app without a request, and the app does not calculate the build's damage or defences. English game language only; tested with a hand-made code, not with one exported by the program (#PR)
+- **Worn gear from Path of Building** in **Settings > Price check** fills the items kept with **I wear this** from a pasted build code of Path of Building for Path of Exile 2. The code is read in the app without a request, and the app does not calculate the build's damage or defences. English game language only; tested with a hand-made code, not with one exported by the program (#314)
 
 ### Security
 

@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 55;
+const LATEST = 58;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -60,16 +60,15 @@ const upstreamV36 = savedAt(
   {},
   { "item-check": { filterBladeKey: "Alt + F" } },
 );
-const forkV41 = savedAt(
-  41,
-  {
-    itemCopyMode: "plain",
-    screenOcrEnabled: true,
-    screenOcrLanguage: "de",
-    windowTitle: "Path of Exile 2",
-  },
-  { "item-check": { filterBladeKey: "Alt + F" } },
-);
+const FORK_V41 = {
+  itemCopyMode: "plain",
+  screenOcrEnabled: true,
+  screenOcrLanguage: "de",
+  windowTitle: "Path of Exile 2",
+};
+const forkV41 = savedAt(41, FORK_V41, {
+  "item-check": { filterBladeKey: "Alt + F" },
+});
 
 /** Starts Config.ts afresh, as the app does, with `saved` as the text of config.json. */
 async function boot(saved: string | null) {
@@ -80,7 +79,9 @@ async function boot(saved: string | null) {
   await import("@/web/overlay/widget-registry");
   const config = await import("@/web/Config");
   // updateConfig sets the page font size. Stubbed after the imports: vue uses `document` when it loads.
-  vi.stubGlobal("document", { documentElement: { style: {} } });
+  vi.stubGlobal("document", {
+    documentElement: { style: {}, classList: { toggle: () => {} } },
+  });
   await config.initConfig();
   return config;
 }
@@ -98,7 +99,7 @@ function withoutClipboardOptions(config: Saved): Saved {
   };
 }
 
-/** `widgets`, the price check one with the fields steps 47, 49 and 50 set, and after them the widgets steps 45, 48 and 53 add. */
+/** `widgets`, the price check one with the fields steps 47, 49, 50 and 56 set, and after them the widgets steps 45, 48 and 53 add. */
 async function withRates(widgets: Saved[]): Promise<Saved[]> {
   const added = (type: string) =>
     defaults().then((d) => d.widgets.find((w) => w.wmType === type)!);
@@ -109,6 +110,7 @@ async function withRates(widgets: Saved[]): Promise<Saved[]> {
         ? {
             ...w,
             statRollChoices: {},
+            tickRules: [],
             showItemCheck: true,
             defaultAllSelected: true,
           }
@@ -191,11 +193,14 @@ describe("loading config.json", () => {
 
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {
-      ...withoutClipboardOptions(forkV41),
+      ...withoutClipboardOptions(
+        savedAt(41, FORK_V41, { "price-check": { tickRules: [] } }),
+      ),
       configVersion: LATEST,
       consoleStream: false,
       chatKey: "Enter",
       priceCheckHistory: null,
+      largeControls: false,
       futureFlag: 7,
     };
     const { AppConfig, saveConfig } = await boot(JSON.stringify(saved));
@@ -357,6 +362,25 @@ describe("upgrading a saved config", () => {
     }
   });
 
+  it("v52 gets an empty list of tick rules; damaged rules are dropped on load", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 52;
+    const priceCheck = saved.widgets.find(
+      (w: Saved) => w.wmType === "price-check",
+    )!;
+    delete priceCheck.tickRules;
+    const upgraded = await upgrade(saved);
+    expect(widget(upgraded, "price-check")).toMatchObject({ tickRules: [] });
+    expect(upgraded.configVersion).toBe(LATEST);
+
+    const good = { stat: "+# to Strength", action: "tick", category: "Wand" };
+    saved.configVersion = LATEST;
+    priceCheck.tickRules = [good, "oops", { ...good, action: "other" }];
+    expect(widget(await upgrade(saved), "price-check")).toMatchObject({
+      tickRules: [good],
+    });
+  });
+
   it("a damaged price check history is switched off or cut to five on load", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.priceCheckHistory = "oops";
@@ -372,6 +396,15 @@ describe("upgrading a saved config", () => {
     ];
     const kept = (await upgrade(saved)).priceCheckHistory;
     expect(kept?.map((e) => e.text)).toEqual(["t0", "t1", "t2", "t3", "t4"]);
+  });
+
+  it("v56 gets large controls, off", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 56;
+    delete saved.largeControls;
+    const upgraded = await upgrade(saved);
+    expect(upgraded.largeControls).toBe(false);
+    expect(upgraded.configVersion).toBe(LATEST);
   });
 
   it("v47 gains the saved searches widget, hidden and empty", async () => {
@@ -510,6 +543,7 @@ describe("upgrading a saved config", () => {
       ...upgraded,
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       itemCopyMode: "plain",
       screenOcrEnabled: false,
@@ -588,6 +622,7 @@ describe("upgrading a saved config", () => {
       ...withoutClipboardOptions(forkV41),
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       chatKey: "Enter",
       widgets: await withRates(withoutClipboardOptions(forkV41).widgets),
@@ -692,6 +727,7 @@ describe("upgrading an old config", () => {
     expect(config).toMatchObject({
       configVersion: LATEST,
       consoleStream: false,
+      largeControls: false,
       priceCheckHistory: null,
       clipboardReadDelay: 150,
       itemCopyMode: "plain",

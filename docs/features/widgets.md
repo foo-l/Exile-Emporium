@@ -2,7 +2,7 @@
 title: Widgets
 ---
 
-Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons. Not every widget has all four:
+Widgets are shown in the overlay, which opens with the overlay key (`Shift + Space` by default). Hover a widget to see its buttons; with **Large controls** on (**Settings > General**, for a trackpad, a touch screen or a controller pointer) they stay shown without hovering. Not every widget has all four:
 
 | Widget                                           | Hide | Edit | Move | Delete |
 | ------------------------------------------------ | ---- | ---- | ---- | ------ |
@@ -142,10 +142,15 @@ To show the widget, open the overlay and click the saved searches button (a star
 - **Check price** sends one search and asks for its first 10 listings, and nothing more. Nothing is checked by itself: no timer, no check when the app starts or the widget shows. A check waits for the trade site's limits like any other search, and a row says so when the limit is reached.
 - **Trade** opens the search on the trade site.
 - The cross removes the search.
+- **Folder** puts the search under a heading of that name, up to 30 characters; type a new name or pick one in use, and empty the box to take it out. Searches without a folder come first.
+
+The widget shows the searches of the league the app is set to. **All leagues** shows the others too, each with its league name.
+
+**Copy all** copies every saved search, of all leagues, to the clipboard as text. To add searches from such a text, paste it into the box and click **Import**. Searches you already have are skipped, the limit of 30 still holds, and an import asks the trade site nothing.
 
 A saved search can stop working: a league ends, the trade site changes a stat, or you change the app's language (a search by name keeps the name of the language it was saved in). The row then shows the trade site's error, and you can still remove it. An error on one row does not affect the others.
 
-Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export leaves them out and an import keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
+Saved searches are stored in `config.json` on this computer. They are not part of **Settings as text**: an export of the settings leaves them out and an import of the settings keeps the ones you have. See [What the app reads](/reference/what-the-app-reads).
 
 ## Campaign rewards
 

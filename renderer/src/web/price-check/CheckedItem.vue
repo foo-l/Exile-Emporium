@@ -19,6 +19,7 @@
       :filters="itemFilters"
       :stats="itemStats"
       :item="item"
+      @broaden="broadenSearch"
     />
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
@@ -102,6 +103,8 @@ import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import { applyRemembered } from "./filters/quick-rolls";
+import { broaden } from "./filters/broaden";
+import { applyTickRules } from "./filters/tick-rules";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -231,6 +234,7 @@ export default defineComponent({
           widget.value.statRollChoices,
           doSearch.value,
         );
+        applyTickRules(presets.value.presets, item, widget.value.tickRules);
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,
@@ -316,6 +320,18 @@ export default defineComponent({
       },
       { deep: false },
     );
+
+    // large controls: the listings start below the taller stats, out of view
+    watch(doSearch, async (searching) => {
+      if (!searching || !AppConfig().largeControls) return;
+      await nextTick();
+      const listing = (tradeService.value as { $el?: HTMLElement } | null)?.$el;
+      const column = listing?.parentElement;
+      if (!column || !listing.getBoundingClientRect) return;
+      column.scrollTop +=
+        listing.getBoundingClientRect().top -
+        column.getBoundingClientRect().top;
+    });
 
     const noUniqueSelection = computed(() => {
       return !(
@@ -406,6 +422,12 @@ export default defineComponent({
       ),
       selectPreset(id: string) {
         presets.value.active = id;
+      },
+      async broadenSearch(percent: number) {
+        broaden(itemStats.value, percent);
+        // the changed values end the search first, as an edit by hand does
+        await nextTick();
+        doSearch.value = true;
       },
       makeTradeLink() {
         return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;

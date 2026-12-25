@@ -6,8 +6,14 @@ import {
 } from "@/web/price-check/filters/interfaces";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
 import {
+  FOLDER_NAME_MAX,
   SAVED_SEARCHES_MAX,
   checkFrom,
+  folderName,
+  folderNames,
+  importSearches,
+  shownSearches,
+  withFolder,
   isSaved,
   previousPrice,
   shortStats,
@@ -221,5 +227,109 @@ describe("validSavedSearches", () => {
     ]);
     const many = Array.from({ length: 40 }, (_, i) => saved(`s${i}`, i));
     expect(validSavedSearches(many)).toHaveLength(SAVED_SEARCHES_MAX);
+  });
+});
+
+describe("folders", () => {
+  it("a name is trimmed and cut to the limit; blank or not text is none", () => {
+    expect(folderName("  Bows ")).toBe("Bows");
+    expect(folderName("x".repeat(99))).toHaveLength(FOLDER_NAME_MAX);
+    expect(folderName("   ")).toBeUndefined();
+    expect(folderName(3)).toBeUndefined();
+  });
+
+  it("is set and cleared on one search", () => {
+    const list = [saved("a", 1), saved("b", 2)];
+    const set = withFolder(list, 2, " Bows ");
+    expect(set[1].folder).toBe("Bows");
+    expect(set[0]).toBe(list[0]);
+    expect(withFolder(set, 2, "")[1]).not.toHaveProperty("folder");
+  });
+
+  it("lists the names in use once, sorted", () => {
+    const list = ["b", undefined, "a", "b"].map((folder, i) => ({
+      ...saved(`s${i}`, i),
+      folder,
+    }));
+    expect(folderNames(list)).toEqual(["a", "b"]);
+  });
+
+  it("is kept from the config only as a usable name", () => {
+    const result = validSavedSearches([
+      { ...saved("a"), folder: " Bows " },
+      { ...saved("b"), folder: 7 },
+    ]);
+    expect(result[0].folder).toBe("Bows");
+    expect(result[1]).not.toHaveProperty("folder");
+  });
+});
+
+describe("shownSearches", () => {
+  const list = [
+    { ...saved("z", 1), folder: "Z" },
+    saved("plain", 2),
+    { ...saved("a1", 3), folder: "A" },
+    saved("other", 4, "Hardcore"),
+    { ...saved("a2", 5), folder: "A" },
+  ];
+  const names = (league: string | undefined, all: boolean) =>
+    shownSearches(list, league, all).map((s) => s.name);
+
+  it("the league's searches: no folder first, then by folder name", () => {
+    expect(names("Standard", false)).toEqual(["plain", "a1", "a2", "z"]);
+  });
+
+  it("every league on request, or while no league is known", () => {
+    const all = ["plain", "other", "a1", "a2", "z"];
+    expect(names("Standard", true)).toEqual(all);
+    expect(names(undefined, false)).toEqual(all);
+  });
+});
+
+describe("importSearches", () => {
+  const text = (...entries: unknown[]) => JSON.stringify(entries);
+
+  it("adds what is new after the saved ones", () => {
+    const list = [saved("a", 1)];
+    expect(
+      importSearches(list, text(saved("a", 9), saved("b", 2), saved("b", 3))),
+    ).toEqual({ list: [saved("a", 1), saved("b", 2)], added: 1, left: 0 });
+  });
+
+  it("gives an entry a free key when its time is taken", () => {
+    const result = importSearches([saved("a", 1)], text(saved("b", 1)));
+    expect(result?.list.map((s) => s.time)).toEqual([1, 0]);
+  });
+
+  it("stops at the maximum and says how many were left out", () => {
+    const list = Array.from({ length: SAVED_SEARCHES_MAX - 1 }, (_, i) =>
+      saved(`s${i}`, i),
+    );
+    const result = importSearches(list, text(saved("x", 100), saved("y", 101)));
+    expect(result).toMatchObject({ added: 1, left: 1 });
+    expect(result?.list).toHaveLength(SAVED_SEARCHES_MAX);
+  });
+
+  it("refuses text without a saved search", () => {
+    for (const bad of ["", "nope", "{}", "[]", "[1,null]"]) {
+      expect(importSearches([], bad)).toBeNull();
+    }
+    expect(importSearches([], " ".repeat(2_000_000))).toBeNull();
+  });
+
+  it("refuses a request nested deeper than a trade request is", () => {
+    let deep: object = {};
+    for (let i = 0; i < 50; i++) deep = { deep };
+    const entry = { ...saved("a"), request: { query: deep } };
+    expect(importSearches([], JSON.stringify([entry]))).toBeNull();
+    expect(validSavedSearches([entry, saved("b")])).toHaveLength(1);
+  });
+
+  it("refuses a league that would change the address of the request", () => {
+    for (const league of ["..", ".", "../whisper", "a?b", "%2e%2e", ".\t."]) {
+      expect(importSearches([], text(saved("a", 1, league)))).toBeNull();
+    }
+    const own = saved("a", 1, "My League (PL123)");
+    expect(importSearches([], text(own))?.added).toBe(1);
   });
 });

@@ -203,10 +203,15 @@ for (const { lang, item } of WIDTH_CASES) {
       .locator(`select:has(option[value="${lang}"])`)
       .selectOption(lang);
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    host.copyItem(item);
-    await page
-      .getByRole("button", { name: /^(Search|Suchen|Поиск|ค้นหา)$/ })
-      .click();
+    const search = page.getByRole("button", {
+      name: /^(Search|Suchen|Поиск|ค้นหา)$/,
+    });
+    // the item data of the new language loads after Save: an item copied before that is unknown
+    await expect(async () => {
+      host.copyItem(item);
+      await expect(search).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await search.click();
     await expect(page.getByText("5 exalted")).toBeVisible();
 
     await openPopover(page);

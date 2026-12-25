@@ -330,9 +330,13 @@ test("the Trade button is shown in the app language", async ({
   await page.locator('select:has(option[value="de"])').selectOption("de");
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
-  host.copyItem(GERMAN_ITEM);
-
-  await expect(page.getByRole("button", { name: /^Handel/ })).toBeVisible();
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(GERMAN_ITEM);
+    await expect(page.getByRole("button", { name: /^Handel/ })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
   await expect(page.getByRole("button", { name: /^Trade/ })).toHaveCount(0);
 });
 
@@ -1112,4 +1116,44 @@ test("settings forget the remembered values", async ({ page, host }) => {
   await expect(
     statRow(page, ACCURACY_ROW).getByRole("spinbutton").first(),
   ).toHaveValue("51");
+});
+
+test("a rule made on a stat row decides whether it starts ticked, until it is deleted in the settings", async ({
+  page,
+  host,
+}) => {
+  const accuracy = page.getByRole("button", { name: "57 to Accuracy Rating" });
+  const ticked = accuracy.locator("i.fa-check-square");
+  const row = page.locator("form > div").filter({ has: accuracy });
+  const close = page.getByRole("button", { name: "Close", exact: true });
+
+  host.copyItem(RARE_BOW);
+  await expect(ticked).toBeVisible();
+  await row.hover();
+  await row.getByTitle("Rule for this stat").click();
+  await expect(
+    row.getByRole("button", { name: "Always tick for Bow" }),
+  ).toBeVisible();
+  await row.getByRole("button", { name: "Never tick" }).click();
+  await expect(ticked).toHaveCount(0);
+
+  await close.click();
+  host.copyItem(RARE_BOW);
+  await expect(
+    row.getByTitle("Rule: Never tick. Click to change."),
+  ).toBeVisible();
+  await expect(ticked).toHaveCount(0);
+
+  await close.click();
+  await page.locator("button:has(i.fa-cog)").first().click();
+  await page.getByRole("button", { name: "Price check", exact: true }).click();
+  // the row's menu, still open, has a button with the same text
+  const listed = page.locator('div:text-is("Never tick")');
+  await expect(listed).toBeVisible();
+  await page.getByTitle("Delete rule").click();
+  await expect(listed).toHaveCount(0);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  host.copyItem(RARE_BOW);
+  await expect(ticked).toBeVisible();
 });

@@ -17,6 +17,7 @@ import type { XpWidget } from "./leveling/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
+import { validTickRules } from "./price-check/filters/tick-rules";
 import { validSavedSearches } from "./saved-searches/saved-search";
 import { validBests } from "./stopwatch/splits";
 import type { SavedSearchesWidget } from "./saved-searches/widget";
@@ -52,6 +53,11 @@ export function updateConfig(updates: Config) {
   // a config saved before the clamp may hold 0 or an empty string
   _config.value!.fontSize = clampFontSize(_config.value!.fontSize);
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
+  document.documentElement.classList.toggle(
+    "large-controls",
+    // a value edited by hand that is no boolean would flip the class on every update
+    _config.value!.largeControls === true,
+  );
 }
 
 export function saveConfig(opts?: { isTemporary: boolean }) {
@@ -229,6 +235,7 @@ export interface Config {
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
   fontSize: number;
+  largeControls: boolean;
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
   enableAlphas: boolean;
@@ -239,7 +246,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 55,
+  configVersion: 58,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -294,6 +301,7 @@ export const defaultConfig = (): Config => ({
   preferredTradeSite: "default",
   realm: "pc-ggg",
   fontSize: 16,
+  largeControls: false,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
     (widgets, { widget }) => {
       const res: widget.Widget[] = [];
@@ -991,6 +999,28 @@ export function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 55;
   }
+
+  if (config.configVersion < 56) {
+    // the rules for which stats start ticked, none yet
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).tickRules ??= [];
+      }
+    }
+
+    config.configVersion = 56;
+  }
+
+  if (config.configVersion < 57) {
+    // saved searches can have a folder; none has one yet
+    config.configVersion = 57;
+  }
+
+  if (config.configVersion < 58) {
+    config.largeControls = false;
+    config.configVersion = 58;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   for (const widget of config.widgets) {
@@ -1004,6 +1034,10 @@ export function upgradeConfig(_config: Config): Config {
     if (widget.wmType === "campaign-rewards") {
       const saved = widget as CampaignRewardsWidget;
       saved.rewards = validRewards(saved.rewards);
+    }
+    if (widget.wmType === "price-check") {
+      const priceCheck = widget as widget.PriceCheckWidget;
+      priceCheck.tickRules = validTickRules(priceCheck.tickRules);
     }
   }
 

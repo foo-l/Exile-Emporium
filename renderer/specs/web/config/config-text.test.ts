@@ -730,3 +730,22 @@ describe("remembered stat values", () => {
     });
   });
 });
+
+describe("tick rules", () => {
+  it("go out with the export and come back with the import", () => {
+    const config = defaultConfig();
+    const tickRules = [
+      { stat: "+# to Strength", action: "tick", category: "Wand" },
+    ];
+    (config.widgets.find((w) => w.wmType === "price-check") as Json).tickRules =
+      tickRules;
+
+    const back = text.configFromText(
+      text.configToText(config),
+      defaultConfig(),
+    );
+    expect(back.widgets.find((w) => w.wmType === "price-check")).toMatchObject({
+      tickRules,
+    });
+  });
+});

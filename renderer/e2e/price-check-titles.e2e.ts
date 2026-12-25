@@ -63,8 +63,13 @@ test("the listing times follow the app language", async ({ page, host }) => {
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.locator('select:has(option[value="de"])').selectOption("de");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  host.copyItem(GERMAN_ITEM);
-  await page.getByRole("button", { name: /^(Search|Suchen)$/ }).click();
+  const search = page.getByRole("button", { name: /^(Search|Suchen)$/ });
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(GERMAN_ITEM);
+    await expect(search).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await search.click();
 
   // the fake listings are an hour old
   await expect(page.getByText(/^vor 1 Std\./).first()).toBeVisible();
@@ -193,14 +198,16 @@ test("a long item name does not wrap the single-unit line", async ({
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   fakeBulkListings(host, { exalted: [1 / 3], chaos: [1], divine: [1] }, held);
-  host.copyItem(`Класс предмета: Stackable Currency
+  const table = page.locator("table.table-stripped");
+  // the item data of the new language loads after Save: an item copied before that is unknown
+  await expect(async () => {
+    host.copyItem(`Класс предмета: Stackable Currency
 Редкость: Валюта
 Древнее концентрированное жидкое отчуждение
 --------
 `);
-
-  const table = page.locator("table.table-stripped");
-  await expect(table).toBeVisible();
+    await expect(table).toBeVisible({ timeout: 1000 });
+  }).toPass();
   const before = await table.boundingBox();
 
   release();

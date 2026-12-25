@@ -1,4 +1,5 @@
 import type { BestTimes } from "../stopwatch/splits";
+import type { TickRule } from "@/web/price-check/filters/tick-rules";
 
 export interface Widget {
   wmId: number;
@@ -65,6 +66,8 @@ export interface PriceCheckWidget extends Widget {
   };
   // the quick value picked per stat ref, oldest first
   statRollChoices: Record<string, "exact" | "tier">;
+  // which stat rows start ticked, set by the player, oldest first
+  tickRules: TickRule[];
   showItemCheck: boolean;
 }
 

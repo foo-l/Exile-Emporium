@@ -26,7 +26,7 @@
             <template v-if="widget.title">{{ widget.title }}</template>
           </button>
         </template>
-        <ui-popover>
+        <ui-popover :trigger="popoverTrigger">
           <template #target>
             <button
               class="rounded px-2 py-1 leading-none text-gray-600"
@@ -178,6 +178,9 @@ export default defineComponent({
     const { t } = useI18nNs("widget_menu");
     const { locale } = useI18n();
     const manualItemText = ref("");
+    const popoverTrigger = computed(() =>
+      AppConfig().largeControls ? "click" : undefined,
+    );
     const manualItemTextElement = ref<HTMLTextAreaElement | null>(null);
     const typeNameOf = (wmType: string) => {
       const key =
@@ -255,6 +258,7 @@ export default defineComponent({
     });
 
     return {
+      popoverTrigger,
       t,
       widgets,
       history,

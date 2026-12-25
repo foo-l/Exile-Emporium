@@ -121,6 +121,68 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
+/* hit targets for a trackpad, a touch screen or a controller pointer */
+.large-controls {
+  button,
+  select,
+  textarea,
+  input:not([type="checkbox"], [type="radio"], [type="range"]) {
+    min-height: 2.75rem;
+  }
+
+  button,
+  input[type="number"] {
+    min-width: 2.75rem;
+  }
+
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  button.items-baseline {
+    align-items: center;
+  }
+
+  [role="checkbox"] > i,
+  [role="radio"] > i,
+  [role="switch"] > i,
+  button > .fa-square,
+  button > .fa-check-square {
+    min-width: 1.75rem;
+    font-size: 1.5rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  label:has(input[type="checkbox"]) {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  span.cursor-pointer {
+    display: inline-block;
+    min-height: 2.75rem;
+  }
+
+  /* taller rows: the content of the price check scrolls, so nothing is cut off at the bottom */
+  #price-window .layout-column.p-4 {
+    overflow-y: auto;
+  }
+
+  #price-window .layout-column.p-4 > .layout-column {
+    flex-shrink: 0;
+  }
+
+  /* the marks of the OCR review stay beside their lines of text */
+  .font-mono button {
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
 .btn-icon {
   @apply text-xs text-gray-600;
 }

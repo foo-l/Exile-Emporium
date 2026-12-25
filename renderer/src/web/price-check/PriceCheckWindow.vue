@@ -324,6 +324,7 @@ export default defineComponent({
         listingType: "securable",
         savedAugments: {},
         statRollChoices: {},
+        tickRules: [],
         showItemCheck: true,
       };
     },

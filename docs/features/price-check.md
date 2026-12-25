@@ -26,6 +26,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
   - [Catalysts](#catalysts)
 - [Stat Filters](#stat-filters)
   - [Basic Structure](#basic-structure)
+  - [Rules for Ticked Stats](#rules-for-ticked-stats)
   - [Tags](#tags)
   - [Pseudos](#pseudos)
   - [Property Filters](#property-filters)
@@ -184,7 +185,18 @@ The min/max filters will usually be filled in with only 1 value to start, indica
 - You can right click a cell to empty it quickly.
 - When a cell has the number selected (highlighted) the scroll wheel can be used to increment or decrement the value, to allow not having to use the keyboard.
 - Under the boxes, when the pointer is over the row, small numbers offer this item's value and, with advanced descriptions, the worst roll of the modifier's tier. Click one to put it in the box. The app remembers that choice for the stat and shows it outlined next time, except on items it searches at once; click it again to go back to the fill.
+- The pin that shows next to the tags, when the pointer is over the row, makes a rule for the stat: **Always tick for** the item's category, **Always tick** or **Never tick**. See [Rules for Ticked Stats](#rules-for-ticked-stats).
 - Stats that add skill levels, such as "+3 to Level of all Spell Skills", always start at the item's value.
+
+### Rules for Ticked Stats
+
+A rule decides whether the row of a stat starts ticked, in place of the app's own choice. For example, "Always tick for Wand" on spell damage ticks that row on every wand you check, and "Never tick" on light radius leaves it unticked on every item.
+
+- Making a rule also ticks or unticks the row at once. You can still tick or untick it by hand for one search.
+- A row with a rule keeps its pin in view; hover the pin to see the rule. **Forget rule** in the same menu removes it.
+- A new rule replaces the rules of that stat that already hold for the item. Rules for other item categories stay. If both a "tick" and an "untick" rule hold for an item, the stat starts unticked.
+- Rules also change the first search of an item that the app searches at once.
+- Rules never apply to hidden filters. The app keeps the newest 100 rules, and **Settings > Price check** lists and deletes them.
 
 ### Tags
 
@@ -267,6 +279,8 @@ Next to it are the lowest and the highest price of the same sellers, including l
 When you search with ticked modifiers, the **Stats** column compares each listing with your item: a green arrow counts the modifiers that are better, a red one those that are worse, and "=" means all are equal. Only modifiers that can be read and compared count; damage per second, defences and pseudo stats do not.
 
 To see the item of a listing, hold Shift and hover its row (the price check settings can also show it without Shift, or never). Modifiers you searched for have a check mark and the difference to your item: green with a plus is better, red with a minus is worse. Searched modifiers the item does not have are listed below. For an instant buyout the last line is the gold fee.
+
+When a search finds fewer than five listings, a **Broaden the search** row appears above the table. **−10 %** lowers the minimum of every ticked stat by 10 %, **80 %** lowers it by 20 %; where lower is better, such as reload time, the maximum is raised instead. Whole numbers stay whole and are rounded to the looser side. **Exact** goes back to the values before the first click. Each click changes the filters and searches once, and the row says what was loosened. The app never loosens a search by itself. Bulk listings have no such row.
 
 - The round arrow next to the number of matches searches again. The app otherwise reuses an answer for five minutes.
 - **Load 10 more** under the list asks for the next listings, up to the 100 the trade site returns for a search. Each click is one request.

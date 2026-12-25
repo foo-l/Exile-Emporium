@@ -13,6 +13,11 @@ import { summarizeListings } from "@/web/price-check/trade/listing-summary";
 
 export const SAVED_SEARCHES_MAX = 30;
 const CHECKS_KEPT = 2;
+export const FOLDER_NAME_MAX = 30;
+/** 30 searches with their trade requests are far below this */
+const IMPORT_TEXT_MAX = 1_000_000;
+// The league is put into the request's address: nothing that could lead elsewhere on the site
+const LEAGUE_NAME = /^(?!\.{1,2}$)[^/\\?#%\p{Cc}]+$/u;
 
 export type TradeRequest = ReturnType<typeof createTradeRequest>;
 
@@ -39,6 +44,7 @@ export interface SavedSearch {
   name: string;
   rarity?: ItemRarity;
   stats: string[];
+  folder?: string;
   /** newest first */
   checks: SearchCheck[];
 }
@@ -81,6 +87,76 @@ export function withCheck(
       ? { ...s, checks: [check, ...s.checks].slice(0, CHECKS_KEPT) }
       : s,
   );
+}
+
+/** A folder name as kept, or none. */
+export function folderName(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value.trim().slice(0, FOLDER_NAME_MAX).trim() || undefined;
+}
+
+function inFolder(entry: SavedSearch, value: unknown): SavedSearch {
+  const result = { ...entry, folder: folderName(value) };
+  if (result.folder === undefined) delete result.folder;
+  return result;
+}
+
+export function withFolder(
+  list: SavedSearch[],
+  time: number,
+  folder: string,
+): SavedSearch[] {
+  return list.map((s) => (s.time === time ? inFolder(s, folder) : s));
+}
+
+export function folderNames(list: readonly SavedSearch[]): string[] {
+  return [...new Set(list.flatMap((s) => s.folder ?? []))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}
+
+/** The rows in the order shown: no folder first, then folder by folder. */
+export function shownSearches(
+  list: readonly SavedSearch[],
+  league: string | undefined,
+  allLeagues: boolean,
+): SavedSearch[] {
+  return list
+    .filter((s) => allLeagues || !league || s.league === league)
+    .sort((a, b) => (a.folder ?? "").localeCompare(b.folder ?? ""));
+}
+
+/** The searches of an exported text added to `list`; null when the text holds none. */
+export function importSearches(
+  list: readonly SavedSearch[],
+  text: string,
+): { list: SavedSearch[]; added: number; left: number } | null {
+  if (text.length > IMPORT_TEXT_MAX) return null;
+  let entries: SavedSearch[];
+  try {
+    entries = validSavedSearches(JSON.parse(text));
+  } catch {
+    return null;
+  }
+  if (!entries.length) return null;
+
+  let result = [...list];
+  let left = 0;
+  for (const entry of entries) {
+    if (isSaved(result, entry.request, entry.league)) continue;
+    if (result.length >= SAVED_SEARCHES_MAX) {
+      left++;
+      continue;
+    }
+    // `time` is also the row's key
+    let { time } = entry;
+    if (result.some((s) => s.time === time)) {
+      time = 0;
+      while (result.some((s) => s.time === time)) time++;
+    }
+    result = [...result, { ...entry, time }];
+  }
+  return { list: result, added: result.length - list.length, left };
 }
 
 export function checkFrom(
@@ -151,20 +227,32 @@ function isCheck(c: unknown): c is SearchCheck {
   );
 }
 
+// a trade request is some six levels deep; one far deeper could not be saved or compared
+const REQUEST_DEPTH = 12;
+
+function nestedWithin(value: unknown, depth: number): boolean {
+  if (typeof value !== "object" || value === null) return true;
+  return (
+    depth > 0 && Object.values(value).every((v) => nestedWithin(v, depth - 1))
+  );
+}
+
 /** A list edited by hand in config.json: unusable entries and checks go; at most SAVED_SEARCHES_MAX. */
 export function validSavedSearches(value: unknown): SavedSearch[] {
   if (!Array.isArray(value)) return [];
   return value
     .filter(
       (e): e is SavedSearch =>
-        typeof e?.time === "number" &&
+        Number.isFinite(e?.time) &&
         typeof e.league === "string" &&
+        LEAGUE_NAME.test(e.league) &&
         typeof e.name === "string" &&
         typeof e.request === "object" &&
-        e.request !== null,
+        e.request !== null &&
+        nestedWithin(e.request, REQUEST_DEPTH),
     )
     .map((e) => ({
-      ...e,
+      ...inFolder(e, e.folder),
       stats: Array.isArray(e.stats)
         ? e.stats.filter((s): s is string => typeof s === "string")
         : [],

@@ -183,6 +183,50 @@ test("unticking a stat and changing its minimum changes the search the trade sit
   });
 });
 
+test("a search that finds nothing can be broadened, one search per click", async ({
+  page,
+  host,
+}) => {
+  allowManySearches(host);
+  host.listings = [];
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+  const row = page.getByRole("group", { name: "Broaden the search:" });
+  const choice = (name: string) => row.getByRole("button", { name });
+  await expect(choice("Exact")).toHaveAttribute("aria-pressed", "true");
+  expect(posts(host)).toHaveLength(1);
+
+  await choice("−10 %").click();
+  await expect(choice("−10 %")).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByText(/^Minimums lowered by 10 % on \d stats$/),
+  ).toBeVisible();
+  await expect.poll(() => posts(host).length).toBe(2);
+  expect(statFilter(host, 1, ACCURACY_ID)).toMatchObject({
+    value: { min: 45 },
+  });
+
+  // from the exact values, not from the lowered ones
+  await choice("80 %").click();
+  await expect.poll(() => posts(host).length).toBe(3);
+  expect(statFilter(host, 2, ACCURACY_ID)).toMatchObject({
+    value: { min: 40 },
+  });
+
+  // the first search again: its answer is cached, so nothing is sent
+  await choice("Exact").click();
+  await expect(choice("Exact")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/^Minimums lowered/)).toBeHidden();
+  await expect(
+    page
+      .locator("form > div")
+      .filter({ has: page.getByRole("button", { name: "57 to Accuracy" }) })
+      .getByPlaceholder("min"),
+  ).toHaveValue("51");
+  await expect(page.getByText("No listings match.")).toBeVisible();
+  expect(posts(host)).toHaveLength(3);
+});
+
 // The filters group the n-th search sent for a trade filter section.
 const searchFilters = (host: FakeHost, nth: number, group: string) =>
   (

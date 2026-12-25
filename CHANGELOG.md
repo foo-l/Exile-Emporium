@@ -21,6 +21,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Record splits from the game log**, an option of the stopwatch, off by default: the time of each new zone of a run, with the difference to your best time for it. It needs reading of `Client.txt` and does not work through GeForce NOW (#309)
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#309)
 - **I wear this** in a price check keeps an item for its equipment slot. Later checks for that slot show the gain and loss against it, stat by stat, and the listings can be compared with it too. **Settings > Price check** lists and deletes the kept items (#PR)
+- A click on the tier tag of a modifier in the price check lists all its tiers for that base type, with their ranges and the item level each needs. The list comes from the game data of version 1.0.1.2.2 (#PR)
 
 ### Security
 

@@ -35,7 +35,7 @@ The page has five headings.
 - **Preferred trade site** (only for languages other than English): the trade site of your language, or `www.pathofexile.com`.
 - **Realm** (only for Traditional Chinese): the international trade site or the Garena one (`pathofexile.tw`).
 - **Font size**: the overlay's text size in pixels, 16 by default, 10 to 30. A value outside that range is brought back into it.
-- **Large controls**: off by default. Makes buttons, boxes, fields and list rows bigger. The buttons that show only under the pointer (those of a widget and of the stopwatch) stay shown, and the menus that open on hover open and close by a click. In the price check the second line of a stat row (its quick values and its rule pin) shows when you click or tap the row, the window's content scrolls when it does not fit, and a search scrolls to its listings.
+- **Large controls**: off by default. Makes buttons, boxes, fields and list rows bigger. The buttons that show only under the pointer (those of a widget and of the stopwatch) stay shown, and the menus that open on hover open and close by a click. In the price check the second line of a stat row (its quick values and its rule pin) shows when you click or tap the row, the window's content scrolls when it does not fit, and a search scrolls to its listings. In the widget menu the icon buttons also show their names, and the row of buttons wraps when it is wider than the window.
 
 ### Item reading
 

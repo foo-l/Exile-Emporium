@@ -23,6 +23,11 @@ test("large controls give bigger targets and need no hover", async ({
   expect(await height(setting)).toBeGreaterThanOrEqual(TARGET);
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
+  // the icon buttons of the menu say what they do
+  await expect(page.locator("button:has(i.fa-cog)").first()).toHaveText(
+    "Settings",
+  );
+
   // a widget's frame buttons, with the pointer away from every widget
   await page.mouse.move(0, 0);
   await expect(

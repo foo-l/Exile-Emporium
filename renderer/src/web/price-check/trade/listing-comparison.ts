@@ -1,5 +1,10 @@
 import { STAT_BY_REF_V2, StatBetter, type Stat } from "@/assets/data";
-import { EXPLICIT_MOD_TYPES, type ModifierType } from "@/parser/modifiers";
+import type { ParsedItem } from "@/parser";
+import {
+  EXPLICIT_MOD_TYPES,
+  ModifierType,
+  statSourcesTotal,
+} from "@/parser/modifiers";
 import { betterOf } from "../filters/common";
 import type { StatFilter } from "../filters/interfaces";
 import type { DisplayItem, DisplayItemLine } from "./pathofexile-trade";
@@ -20,6 +25,8 @@ export interface SearchedStat {
   rolls: number;
   /** the texts that print the value with the other sign, "increased" for a "reduced" one */
   opposite: string[];
+  /** the text prints the stat's value with the other sign */
+  negated: boolean;
   /** undefined: the stat has no direction, so a difference is not judged */
   higherBetter?: boolean;
   option: boolean;
@@ -119,10 +126,33 @@ export function snapshotSearchedStats(stats: StatFilter[]): SearchedStat[] {
           .flatMap((s) => s.matchers)
           .filter((m) => !!m.negate !== !!stat.roll?.isNegated)
           .map((m) => wording(m.string)),
+        negated: !!stat.roll?.isNegated,
         higherBetter: higherIsBetter(stat),
         option: stat.option != null,
       };
     });
+}
+
+/** The same stats with the values of the worn item, 0 where it lacks one. */
+export function searchedAgainst(
+  searched: SearchedStat[],
+  worn: ParsedItem,
+): SearchedStat[] {
+  return searched.map((stat) => {
+    if (stat.value === undefined) return stat;
+    const wanted = new Set(stat.ids.map(statFamily));
+    const total = worn.statsByType
+      .filter(({ stat: { trade }, type }) =>
+        trade.ids[
+          type === ModifierType.AddedAugment ? ModifierType.Augment : type
+        ]?.some((id) => wanted.has(statFamily(id))),
+      )
+      .reduce(
+        (sum, { sources }) => sum + (statSourcesTotal(sources)?.value ?? 0),
+        0,
+      );
+    return { ...stat, value: stat.negated ? -total : total };
+  });
 }
 
 function allLines(item: DisplayItem): DisplayItemLine[] {

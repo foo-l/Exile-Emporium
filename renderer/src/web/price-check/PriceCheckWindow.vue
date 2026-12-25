@@ -191,6 +191,7 @@
             v-if="isLeagueSelected"
             :item="item.value"
             :advanced-check="advancedCheck"
+            :own-text="ownText"
           />
         </template>
         <div v-if="isBrowserShown" class="truncate bg-gray-900 px-6 py-2">
@@ -387,6 +388,7 @@ export default defineComponent({
           : `app.ocr_enable_hint_${hostEnvironment.value?.platform ?? "other"}`,
     );
     const advancedCheck = shallowRef(false);
+    const ownText = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
 
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
@@ -437,6 +439,7 @@ export default defineComponent({
       wm.show(props.config.wmId);
       checkPosition.value = e.position;
       advancedCheck.value = e.focusOverlay;
+      ownText.value = keepsCheck(e);
       ocrNotice.value = e.ocrNotice ?? null;
       ocrReviewText.value = null;
       ocrLogId.value = e.ocrLogId ?? null;
@@ -713,6 +716,7 @@ export default defineComponent({
       checkPosition,
       item,
       advancedCheck,
+      ownText,
       handleIdentification,
       handleOcrDraft,
       fixOcrDraft,

@@ -66,6 +66,11 @@ describe("export", () => {
       priceCheckHistory: [
         { text: "Item Class: Bows\nHISTORY-MARKER", name: "Bow", time: 1 },
       ],
+      wornItems: {
+        belt: [
+          { text: "Item Class: Belts\nWORN-MARKER", name: "Belt", time: 1 },
+        ],
+      },
     };
     const library = config.widgets.find((w) => w.wmType === "library")!;
     Object.assign(library, { libraryOutputPath: "/Users/me/library" });
@@ -75,6 +80,7 @@ describe("export", () => {
       "me#1234",
       "My window",
       "HISTORY-MARKER",
+      "WORN-MARKER",
     ]) {
       expect(out).not.toContain(secret);
     }

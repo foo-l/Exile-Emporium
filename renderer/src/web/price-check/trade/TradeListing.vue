@@ -104,8 +104,25 @@
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
             <th v-if="showTally" class="trade-table-heading">
-              <div class="pl-4" :title="t(':tally_heading_title')">
+              <div
+                class="pl-4"
+                :title="
+                  t(
+                    againstWorn
+                      ? ':tally_heading_title_worn'
+                      : ':tally_heading_title',
+                  )
+                "
+              >
                 {{ t(":tally") }}
+                <button
+                  v-if="worn.length"
+                  class="rounded bg-gray-900 px-1 text-xs hover:text-gray-300"
+                  :title="t(':against_switch')"
+                  @click="switchAgainst"
+                >
+                  {{ againstLabel }}
+                </button>
               </div>
             </th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
@@ -141,7 +158,8 @@
               :item-level="filters.itemLevel"
               :quality="filters.quality"
               :outlier="summary?.outliers.has(result.id)"
-              :searched="searchedStats"
+              :searched="comparedStats"
+              :against-worn="againstWorn != null"
             />
           </template>
         </tbody>
@@ -199,7 +217,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed, PropType, inject } from "vue";
+import { defineComponent, computed, PropType, inject, shallowRef } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import TradeSiteErrorText from "./TradeSiteErrorText.vue";
@@ -218,7 +236,7 @@ import { checkFrom } from "@/web/saved-searches/saved-search";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
-import { isComparable } from "./listing-comparison";
+import { isComparable, searchedAgainst } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
@@ -236,6 +254,9 @@ const PRICE_ICONS: Record<string, string> = {
 };
 
 const SHOW_RESULTS = 20;
+
+// 0 is the checked item, 1 and 2 the worn ones; stays while the filters change
+const against = shallowRef(0);
 
 export default defineComponent({
   emits: { broaden: (percent: number) => typeof percent === "number" },
@@ -264,6 +285,11 @@ export default defineComponent({
     item: {
       type: Object as PropType<ParsedItem>,
       required: true,
+    },
+    /** The kept items of the item's slot. */
+    worn: {
+      type: Array as PropType<ParsedItem[]>,
+      default: () => [],
     },
   },
   setup(props) {
@@ -312,6 +338,10 @@ export default defineComponent({
         .join(", "),
     );
 
+    const againstWorn = computed<ParsedItem | undefined>(
+      () => props.worn[against.value - 1],
+    );
+
     const broadening = computed(() => broadeningOf(props.stats));
 
     return {
@@ -338,7 +368,21 @@ export default defineComponent({
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
       ),
       statusLegend,
-      searchedStats,
+      againstWorn,
+      comparedStats: computed(() =>
+        againstWorn.value
+          ? searchedAgainst(searchedStats.value, againstWorn.value)
+          : searchedStats.value,
+      ),
+      againstLabel: computed(() =>
+        againstWorn.value
+          ? t(":against_worn", [props.worn.length > 1 ? against.value : ""])
+          : t(":against_checked"),
+      ),
+      switchAgainst() {
+        const now = againstWorn.value ? against.value : 0;
+        against.value = (now + 1) % (props.worn.length + 1);
+      },
       showTally: computed(() => searchedStats.value.some(isComparable)),
       list: searchResult,
       groupedResults: computed(() => [

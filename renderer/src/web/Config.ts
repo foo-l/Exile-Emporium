@@ -17,6 +17,10 @@ import type { XpWidget } from "./leveling/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import { validHistory, type PriceCheckEntry } from "./price-check/history";
+import {
+  validWornItems,
+  type WornItems,
+} from "./price-check/worn-item/worn-items";
 import { validTickRules } from "./price-check/filters/tick-rules";
 import { validSavedSearches } from "./saved-searches/saved-search";
 import { validBests } from "./stopwatch/splits";
@@ -243,10 +247,11 @@ export interface Config {
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
   priceCheckHistory: PriceCheckEntry[] | null; // null is off and keeps nothing
+  wornItems: WornItems;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 58,
+  configVersion: 59,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -326,6 +331,7 @@ export const defaultConfig = (): Config => ({
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false, // default to false, opt-in only
   priceCheckHistory: null,
+  wornItems: {},
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -1021,8 +1027,16 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 58;
   }
 
+  if (config.configVersion < 59) {
+    // the items the player says they wear, none yet
+    config.wornItems = {};
+
+    config.configVersion = 59;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
+  config.wornItems = validWornItems(config.wornItems);
   for (const widget of config.widgets) {
     if (widget.wmType === "saved-searches") {
       const saved = widget as SavedSearchesWidget;

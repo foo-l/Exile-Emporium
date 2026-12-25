@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import fs from "fs";
 import path from "path";
 import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
 import {
   compareListing,
   formatGold,
   isComparable,
   listingStat,
+  searchedAgainst,
   tallyListing,
   snapshotSearchedStats,
   type SearchedStat,
@@ -17,6 +19,11 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import type { StatFilter } from "@/web/price-check/filters/interfaces";
 import { createTestStatFilter } from "@specs/helper";
+import {
+  ArmourHighValueRareItem,
+  NewExplicitTypeDefinitions,
+  RareItem,
+} from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
 
 type FetchResult = Parameters<typeof __testExports.parseFetchResult>[0];
@@ -187,6 +194,7 @@ describe("compareListing on a real listing", () => {
     value,
     rolls: ids[0] === LIGHT || ids[0] === ATTR ? 1 : 2,
     opposite: [],
+    negated: false,
     higherBetter: higherBetter === "unknown" ? undefined : higherBetter,
     option: false,
   });
@@ -334,6 +342,7 @@ describe("compareListing sums lines of one stat", () => {
           value: 12,
           rolls: 1,
           opposite: [],
+          negated: false,
           higherBetter: true,
           option: false,
         },
@@ -447,5 +456,51 @@ describe("formatGold", () => {
   it("groups digits by the app language", () => {
     expect(formatGold(1234, "en")).toBe("1,234");
     expect(formatGold(1234567, "de")).toBe("1.234.567");
+  });
+});
+
+describe("searchedAgainst puts the worn item in place of the checked one", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  const ACCURACY = "# to Accuracy Rating";
+  const BLEEDING = "#% increased Duration of Bleeding on You";
+  const worn = (text: string) => parseClipboard(text)._unsafeUnwrap();
+
+  it("takes the worn item's value, and 0 for a stat it lacks", () => {
+    const searched = snapshotSearchedStats([
+      filter(ACCURACY, "explicit.stat_691932474", 20),
+      filter(LIGHT_REF, LIGHT, 5),
+      filter("# to Strength", "explicit.stat_4080418644", 8),
+    ]);
+    const against = searchedAgainst(searched, worn(RareItem.rawText));
+    expect(against.map((s) => s.value)).toEqual([57, 15, 0]);
+    expect(searched.map((s) => s.value)).toEqual([20, 5, 8]);
+  });
+
+  it("keeps the sign the searched text prints", () => {
+    const reduced = filter(BLEEDING, "explicit.stat_1692879867", 40);
+    reduced.roll!.isNegated = true;
+    const [stat] = searchedAgainst(
+      snapshotSearchedStats([reduced]),
+      worn(ArmourHighValueRareItem.rawText),
+    );
+    expect(stat.value).toBe(48);
+  });
+
+  it("does not take an implicit for an explicit, and leaves a stat without a value", () => {
+    const text = NewExplicitTypeDefinitions.rawText;
+    const RARITY = "#% increased Rarity of Items found";
+    const against = searchedAgainst(
+      snapshotSearchedStats([
+        filter(RARITY, "explicit.stat_3917489142", 10),
+        filter(RARITY, "implicit.stat_3917489142", 10),
+        filter(RARITY, "implicit.stat_3917489142"),
+      ]),
+      worn(text),
+    );
+    expect(against.map((s) => s.value)).toEqual([0, 18, undefined]);
   });
 });

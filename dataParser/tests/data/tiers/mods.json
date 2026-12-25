@@ -1,0 +1,717 @@
+{
+ "Strength1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "suffix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "Strength"
+  ],
+  "implicit_tags": [
+   "attribute"
+  ],
+  "is_essence_only": null,
+  "name": "of the Brute",
+  "required_level": 1,
+  "spawn_weights": [
+   {
+    "tag": "ring",
+    "weight": 1
+   },
+   {
+    "tag": "amulet",
+    "weight": 1
+   },
+   {
+    "tag": "belt",
+    "weight": 1
+   },
+   {
+    "tag": "str_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_dex_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_int_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_dex_int_armour",
+    "weight": 1
+   },
+   {
+    "tag": "mace",
+    "weight": 1
+   },
+   {
+    "tag": "axe",
+    "weight": 1
+   },
+   {
+    "tag": "sword",
+    "weight": 1
+   },
+   {
+    "tag": "spear",
+    "weight": 1
+   },
+   {
+    "tag": "flail",
+    "weight": 1
+   },
+   {
+    "tag": "crossbow",
+    "weight": 1
+   },
+   {
+    "tag": "sceptre",
+    "weight": 1
+   },
+   {
+    "tag": "talisman",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "additional_strength",
+    "max": 8,
+    "min": 5
+   }
+  ],
+  "text": "+(5-8) to [Strength|Strength]",
+  "type": "Strength",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "Strength2": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "suffix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "Strength"
+  ],
+  "implicit_tags": [
+   "attribute"
+  ],
+  "is_essence_only": null,
+  "name": "of the Wrestler",
+  "required_level": 11,
+  "spawn_weights": [
+   {
+    "tag": "ring",
+    "weight": 1
+   },
+   {
+    "tag": "amulet",
+    "weight": 1
+   },
+   {
+    "tag": "belt",
+    "weight": 1
+   },
+   {
+    "tag": "str_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_dex_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_int_armour",
+    "weight": 1
+   },
+   {
+    "tag": "str_dex_int_armour",
+    "weight": 1
+   },
+   {
+    "tag": "mace",
+    "weight": 1
+   },
+   {
+    "tag": "axe",
+    "weight": 1
+   },
+   {
+    "tag": "sword",
+    "weight": 1
+   },
+   {
+    "tag": "spear",
+    "weight": 1
+   },
+   {
+    "tag": "flail",
+    "weight": 1
+   },
+   {
+    "tag": "crossbow",
+    "weight": 1
+   },
+   {
+    "tag": "sceptre",
+    "weight": 1
+   },
+   {
+    "tag": "talisman",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "additional_strength",
+    "max": 12,
+    "min": 9
+   }
+  ],
+  "text": "+(9-12) to [Strength|Strength]",
+  "type": "Strength",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "IncreasedLife8": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "IncreasedLife"
+  ],
+  "implicit_tags": [
+   "resource",
+   "life"
+  ],
+  "is_essence_only": null,
+  "name": "Virile",
+  "required_level": 54,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "shield",
+    "weight": 1
+   },
+   {
+    "tag": "helmet",
+    "weight": 1
+   },
+   {
+    "tag": "gloves",
+    "weight": 1
+   },
+   {
+    "tag": "boots",
+    "weight": 1
+   },
+   {
+    "tag": "belt",
+    "weight": 1
+   },
+   {
+    "tag": "amulet",
+    "weight": 1
+   },
+   {
+    "tag": "ring",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "base_maximum_life",
+    "max": 139,
+    "min": 120
+   }
+  ],
+  "text": "+(120-139) to maximum Life",
+  "type": "IncreasedLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "IncreasedLife9": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "IncreasedLife"
+  ],
+  "implicit_tags": [
+   "resource",
+   "life"
+  ],
+  "is_essence_only": null,
+  "name": "Athlete's",
+  "required_level": 60,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "shield",
+    "weight": 1
+   },
+   {
+    "tag": "helmet",
+    "weight": 1
+   },
+   {
+    "tag": "gloves",
+    "weight": 1
+   },
+   {
+    "tag": "boots",
+    "weight": 1
+   },
+   {
+    "tag": "belt",
+    "weight": 1
+   },
+   {
+    "tag": "amulet",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "base_maximum_life",
+    "max": 159,
+    "min": 140
+   }
+  ],
+  "text": "+(140-159) to maximum Life",
+  "type": "IncreasedLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "IncreasedLife10": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "IncreasedLife"
+  ],
+  "implicit_tags": [
+   "resource",
+   "life"
+  ],
+  "is_essence_only": null,
+  "name": "Fecund",
+  "required_level": 65,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "shield",
+    "weight": 1
+   },
+   {
+    "tag": "helmet",
+    "weight": 1
+   },
+   {
+    "tag": "belt",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "base_maximum_life",
+    "max": 179,
+    "min": 160
+   }
+  ],
+  "text": "+(160-179) to maximum Life",
+  "type": "IncreasedLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "IncreasedLife13": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "IncreasedLife"
+  ],
+  "implicit_tags": [
+   "resource",
+   "life"
+  ],
+  "is_essence_only": null,
+  "name": "Prime",
+  "required_level": 80,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "base_maximum_life",
+    "max": 250,
+    "min": 225
+   }
+  ],
+  "text": "+(225-250) to maximum Life",
+  "type": "IncreasedLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "LocalIncreasedArmourAndLife1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "BaseLocalDefencesAndLife"
+  ],
+  "implicit_tags": [
+   "defences",
+   "resource",
+   "life",
+   "armour"
+  ],
+  "is_essence_only": null,
+  "name": "Oyster's",
+  "required_level": 8,
+  "spawn_weights": [
+   {
+    "tag": "boots",
+    "weight": 0
+   },
+   {
+    "tag": "shield",
+    "weight": 0
+   },
+   {
+    "tag": "str_armour",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_physical_damage_reduction_rating_+%",
+    "max": 13,
+    "min": 6
+   },
+   {
+    "id": "base_maximum_life",
+    "max": 10,
+    "min": 7
+   }
+  ],
+  "text": "(6-13)% increased [Armour|Armour]\n+(7-10) to maximum Life",
+  "type": "LocalIncreasedArmourAndLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "LocalIncreasedArmourAndLife2": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "BaseLocalDefencesAndLife"
+  ],
+  "implicit_tags": [
+   "defences",
+   "resource",
+   "life",
+   "armour"
+  ],
+  "is_essence_only": null,
+  "name": "Lobster's",
+  "required_level": 16,
+  "spawn_weights": [
+   {
+    "tag": "boots",
+    "weight": 0
+   },
+   {
+    "tag": "shield",
+    "weight": 0
+   },
+   {
+    "tag": "str_armour",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_physical_damage_reduction_rating_+%",
+    "max": 20,
+    "min": 14
+   },
+   {
+    "id": "base_maximum_life",
+    "max": 19,
+    "min": 11
+   }
+  ],
+  "text": "(14-20)% increased [Armour|Armour]\n+(11-19) to maximum Life",
+  "type": "LocalIncreasedArmourAndLife",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "ReducedBleedDuration1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "suffix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "ReducedAilmentDuration"
+  ],
+  "implicit_tags": [
+   "bleed",
+   "physical",
+   "ailment"
+  ],
+  "is_essence_only": null,
+  "name": "of Sealing",
+  "required_level": 21,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "self_bleed_duration_+%",
+    "max": -36,
+    "min": -40
+   }
+  ],
+  "text": "(40-36)% reduced Duration of [Bleeding] on You",
+  "type": "ReducedBleedDuration",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "ReducedBleedDuration2": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "suffix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "ReducedAilmentDuration"
+  ],
+  "implicit_tags": [
+   "bleed",
+   "physical",
+   "ailment"
+  ],
+  "is_essence_only": null,
+  "name": "of Alleviation",
+  "required_level": 37,
+  "spawn_weights": [
+   {
+    "tag": "body_armour",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "self_bleed_duration_+%",
+    "max": -41,
+    "min": -45
+   }
+  ],
+  "text": "(45-41)% reduced Duration of [Bleeding] on You",
+  "type": "ReducedBleedDuration",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "UniqueManaLeechLocal1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "unique",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "ManaLeech"
+  ],
+  "implicit_tags": [
+   "resource",
+   "mana",
+   "physical",
+   "attack"
+  ],
+  "is_essence_only": null,
+  "name": "",
+  "required_level": 1,
+  "spawn_weights": [],
+  "stats": [
+   {
+    "id": "local_mana_leech_from_physical_damage_permyriad",
+    "max": 700,
+    "min": 400
+   }
+  ],
+  "text": "[ManaLeech|Leeches] (4-7)% of [Physical|Physical] Damage as Mana",
+  "type": "ManaLeechLocalPermyriad",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "LocalAddedPhysicalDamage1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "PhysicalDamage"
+  ],
+  "implicit_tags": [
+   "physical_damage",
+   "damage",
+   "physical",
+   "attack"
+  ],
+  "is_essence_only": null,
+  "name": "Glinting",
+  "required_level": 1,
+  "spawn_weights": [
+   {
+    "tag": "bow",
+    "weight": 1
+   },
+   {
+    "tag": "one_hand_weapon",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_minimum_added_physical_damage",
+    "max": 2,
+    "min": 1
+   },
+   {
+    "id": "local_maximum_added_physical_damage",
+    "max": 5,
+    "min": 4
+   }
+  ],
+  "text": "Adds (1-2) to (4-5) [Physical|Physical] Damage",
+  "type": "LocalPhysicalDamage",
+  "gold_value": null,
+  "grants_skill_gems": []
+ },
+ "LocalAddedPhysicalDamage2": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "PhysicalDamage"
+  ],
+  "implicit_tags": [
+   "physical_damage",
+   "damage",
+   "physical",
+   "attack"
+  ],
+  "is_essence_only": null,
+  "name": "Burnished",
+  "required_level": 8,
+  "spawn_weights": [
+   {
+    "tag": "bow",
+    "weight": 1
+   },
+   {
+    "tag": "one_hand_weapon",
+    "weight": 1
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_minimum_added_physical_damage",
+    "max": 6,
+    "min": 4
+   },
+   {
+    "id": "local_maximum_added_physical_damage",
+    "max": 11,
+    "min": 7
+   }
+  ],
+  "text": "Adds (4-6) to (7-11) [Physical|Physical] Damage",
+  "type": "LocalPhysicalDamage",
+  "gold_value": null,
+  "grants_skill_gems": []
+ }
+}

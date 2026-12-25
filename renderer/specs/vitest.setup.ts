@@ -169,6 +169,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
     priceCheckHistory: null,
+    wornItems: {},
     hideOverlayOnBlur: false,
   };
 

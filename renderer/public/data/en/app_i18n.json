@@ -272,6 +272,8 @@
     "stash_text_left_out_title": "Ticked stats that are not in the text. The game's search takes at most {0} characters, and it cannot find sums or computed values such as DPS.",
     "empty": "No relevant stats were found",
     "tier": "Tier {0}",
+    "tier_list": "Tier {0}: show all tiers",
+    "tier_list_unknown": "The tiers of this modifier are not known",
     "tier_position": "Roll within its tier: {0}% (0% is the worst roll, 100% the best)",
     "open_affixes": "Open: {0}, {1}",
     "open_prefixes": "{n} prefix | {n} prefixes",
@@ -509,6 +511,11 @@
     "tally": "Stats",
     "tally_heading_title": "The stats you searched for, against your item: better and worse. Hold Shift over a listing to see each one.",
     "tally_title": "Against your item: {0} better, {1} equal, {2} worse",
+    "tally_heading_title_worn": "The stats you searched for, against the item you wear: better and worse. Stats you did not search for are not counted. Hold Shift over a listing to see each one.",
+    "tally_title_worn": "Against what you wear: {0} better, {1} equal, {2} worse",
+    "against_checked": "vs. this item",
+    "against_worn": "vs. worn {0}",
+    "against_switch": "Change what the listings are compared with: the checked item or the item you wear",
     "not_on_listing": "Not on this listing",
     "fee_line": "Instant buyout fee: {0} gold",
     "no_price_note": "No price note",
@@ -650,6 +657,8 @@
     "tick_rules_delete_all": "Delete all",
     "cursor_pos": "Show memorized cursor position",
     "history": "Keep the item text of the last {0} price checks",
+    "worn_items": "Items kept with \"I wear this\"",
+    "worn_item_delete": "Delete kept item",
     "extra_delay": "Extra time to prevent spurious Rate limiting",
     "warn_expensive": "Settings below are a compromise between increasing load on PoE website and convenient price checking / more accurate search.",
     "accurate_collapsed": "Show indication on collapsed listings",
@@ -802,5 +811,17 @@
     "save": "Save",
     "confirm": "Confirm",
     "clear": "Clear Saved"
+  },
+  "worn_item": {
+    "keep": "I wear this",
+    "kept": "You wear this",
+    "keep_title": "Keep this item for its slot. Later price checks for the slot are compared with it.",
+    "against": "Against what you wear: {0}",
+    "gained": "gained",
+    "lost": "lost",
+    "same": "No difference in the stats.",
+    "unreadable": "The text of the kept item cannot be read. Was it copied in another game language?",
+    "slot_weapon": "Weapon",
+    "slot_offhand": "Off-hand"
   }
 }

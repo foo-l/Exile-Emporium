@@ -4,6 +4,13 @@
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
     <price-trend :item="item" :filters="itemFilters" />
+    <worn-item
+      :item="item"
+      :worn="worn"
+      :is-worn="isWorn"
+      :can-keep="ownText && slot !== undefined"
+      @keep="keepItem"
+    />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -19,6 +26,7 @@
       :filters="itemFilters"
       :stats="itemStats"
       :item="item"
+      :worn="wornItems"
       @broaden="broadenSearch"
     />
     <trade-bulk
@@ -92,7 +100,7 @@ import {
   Ref,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { ItemRarity, ItemCategory, ParsedItem } from "@/parser";
+import { ItemRarity, ItemCategory, ParsedItem, parseClipboard } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
 import TradeBulk from "./trade/TradeBulk.vue";
 import type { BulkCurrencyKey } from "./trade/bulk-api";
@@ -106,6 +114,8 @@ import { applyRemembered } from "./filters/quick-rolls";
 import { broaden } from "./filters/broaden";
 import { applyTickRules } from "./filters/tick-rules";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
+import WornItem from "./worn-item/WornItem.vue";
+import { keepWorn, slotOf } from "./worn-item/worn-items";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
 import Tip from "../help/Tip.vue";
@@ -138,6 +148,7 @@ export default defineComponent({
     FiltersBlock,
     FilterName,
     StackValue,
+    WornItem,
     Tip,
     ItemCheckLinks,
   },
@@ -147,6 +158,11 @@ export default defineComponent({
       required: true,
     },
     advancedCheck: {
+      type: Boolean,
+      required: true,
+    },
+    /** The item was copied or pasted: its text can be kept. */
+    ownText: {
       type: Boolean,
       required: true,
     },
@@ -399,6 +415,23 @@ export default defineComponent({
       { deep: true },
     );
 
+    const slot = computed(() => slotOf(props.item));
+    const kept = computed(() =>
+      slot.value ? (AppConfig().wornItems[slot.value] ?? []) : [],
+    );
+    const isWorn = computed(() =>
+      kept.value.some(({ text }) => text === props.item.rawText),
+    );
+    const worn = computed(() =>
+      // an item of the Item search has no stats to compare
+      isWorn.value || !(props.ownText || fromOcr.value)
+        ? []
+        : kept.value.map(({ name, text }) => ({
+            name,
+            item: parseClipboard(text).unwrapOr(null),
+          })),
+    );
+
     const { t } = useI18n();
 
     return {
@@ -433,6 +466,20 @@ export default defineComponent({
         return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
       },
       showItemCheck: computed(() => widget.value.showItemCheck),
+      slot,
+      isWorn,
+      worn,
+      wornItems: computed(() =>
+        worn.value.flatMap(({ item }) => (item ? [item] : [])),
+      ),
+      keepItem() {
+        const { rawText: text, info } = props.item;
+        AppConfig().wornItems = keepWorn(AppConfig().wornItems, slot.value!, {
+          text,
+          name: info.name,
+          time: Date.now(),
+        });
+      },
     };
   },
 });

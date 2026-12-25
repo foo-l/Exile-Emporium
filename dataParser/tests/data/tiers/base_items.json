@@ -1,0 +1,45 @@
+{
+ "Metadata/Items/Currency/CurrencyWeaponQuality": {
+  "name": "Blacksmith's Whetstone",
+  "domain": "undefined",
+  "item_class": "StackableCurrency",
+  "tags": [
+   "quality_currency",
+   "currency",
+   "default"
+  ]
+ },
+ "Metadata/Items/Rings/FourRing4": {
+  "name": "Sapphire Ring",
+  "domain": "item",
+  "item_class": "Ring",
+  "tags": [
+   "ring",
+   "default"
+  ]
+ },
+ "Metadata/Items/Armours/BodyArmours/FourBodyStr3Endgame": {
+  "name": "Soldier Cuirass",
+  "domain": "item",
+  "item_class": "Body Armour",
+  "tags": [
+   "str_armour",
+   "body_armour",
+   "armour",
+   "default"
+  ]
+ },
+ "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow8Endgame": {
+  "name": "Warmonger Bow",
+  "domain": "item",
+  "item_class": "Bow",
+  "tags": [
+   "bow",
+   "ranged",
+   "two_hand_weapon",
+   "twohand",
+   "weapon",
+   "default"
+  ]
+ }
+}

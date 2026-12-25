@@ -1,6 +1,6 @@
 # dataParser/
 
-Python pipeline that generates the per-language game data the renderer ships (`stats.ndjson`, `items.ndjson`, `client_strings.js`) and the trade-site user styles. It is not part of the app build. CI runs its tests, never the pipeline.
+Python pipeline that generates the per-language game data the renderer ships (`stats.ndjson`, `items.ndjson`, `client_strings.js`), the modifier tiers (`tiers.json`) and the trade-site user styles. It is not part of the app build. CI runs its tests, never the pipeline.
 
 ## Commands
 
@@ -36,6 +36,12 @@ Run everything from `dataParser/`: the scripts write `output/...` and the tests 
 - English is built first. Only the English run looks item icons up (`--image-mode`); the other languages run in `noLookup` mode and read the icon cache it saved.
 - `renderer/public/data/th/` exists, but this pipeline does not build Thai.
 - `src/output.ndjson` and `src/output_i.ndjson` are leftovers that no code reads or writes.
+
+## Modifier tiers
+
+- `src/build_tiers.py` writes `renderer/public/data/tiers.json` (one file for all languages) for the tier list of the price check. It is not part of `main.py`: its input is not our own export but `mods.json` and `base_items.json` of the RePoE fork's Path of Exile 2 export, <https://github.com/repoe-fork/poe2> (MIT; the data belongs to Grinding Gear Games). The shipped file is from commit `a81cb43314612d1f577f0ad08f413cc8a6f92f64`, game version 1.0.1.2.2.
+- To make it again: take the newest commit whose message starts with `[skip ci] Export`, read its `exported-version.txt`, download `data/mods.json` and `data/base_items.json` at that commit to a folder outside the repository (15 and 9 MB), then run `.venv/bin/python src/build_tiers.py <mods.json> <base_items.json> --version <version>`. Update the commit and version here, in `THIRD_PARTY_NOTICES.md` and in `docs/features/price-check.md`, and run `npm test --prefix renderer -- run specs/data specs/web/price-check/filters/tier-ladder.test.ts`. Run it also after a change of `en/stats.ndjson` or `en/items.ndjson`, which it reads.
+- A family is left out when the renderer could not tell it apart (two families with one stat id on a base), when two of its tiers need the same level, or when a text does not match the stat's matchers. Tier 1 is the highest level that the base can roll.
 
 ## Client strings
 

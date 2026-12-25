@@ -7,7 +7,18 @@
     </div>
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex items-baseline justify-between pb-px">
+        <stat-search
+          v-if="changing"
+          class="mr-1"
+          :taken="taken"
+          :first="tag"
+          :label="t('filters.stat_change')"
+          @pick="changeStat"
+          @cancel="stopChanging"
+        />
         <button
+          v-else
+          ref="nameBtn"
           class="flex min-w-0 items-baseline text-left"
           @click="toggleFilter"
           type="button"
@@ -26,10 +37,10 @@
             <span class="truncate"
               ><item-modifier-text
                 :text="showShortText ? shortText : text"
-                :roll="roll?.value"
+                :roll="rollValue"
             /></span>
             <span class="search-text-full whitespace-pre-wrap"
-              ><item-modifier-text :text="text" :roll="roll?.value"
+              ><item-modifier-text :text="text" :roll="rollValue"
             /></span>
           </div>
         </button>
@@ -165,6 +176,18 @@
                 </div>
               </template>
             </ui-popover>
+            <!-- a button of its own, on the line that shows with the pointer: a click on the stat's text still only ticks it -->
+            <button
+              v-if="canChange"
+              type="button"
+              class="px-0.5 text-xs leading-none text-gray-500 hover:text-gray-300"
+              :class="$style['quick']"
+              :title="t('filters.stat_change')"
+              :aria-label="t('filters.stat_change')"
+              @click="changing = true"
+            >
+              <i class="fas fa-exchange-alt"></i>
+            </button>
           </div>
           <filter-modifier-item-is-elemental
             :filter="filter"
@@ -257,6 +280,8 @@ import {
   type TickRule,
 } from "./tick-rules";
 import { useTickRuleText } from "./tick-rule-text";
+import StatSearch from "./StatSearch.vue";
+import { canChangeStat, type StatChoice } from "./stat-search";
 
 export default defineComponent({
   components: {
@@ -268,8 +293,9 @@ export default defineComponent({
     StatRollSlider,
     UiPopover,
     FilterModifierItemIsElemental,
+    StatSearch,
   },
-  emits: ["submit"],
+  emits: ["submit", "change-stat"],
   props: {
     filter: {
       type: Object as PropType<StatFilter>,
@@ -281,6 +307,11 @@ export default defineComponent({
     },
     showSources: {
       type: Boolean,
+      required: true,
+    },
+    // the trade ids of the rows in the list, for the stat search
+    taken: {
+      type: Object as PropType<ReadonlySet<string>>,
       required: true,
     },
   },
@@ -346,12 +377,10 @@ export default defineComponent({
 
     function inputFocus(e: FocusEvent, type: "min" | "max") {
       const target = e.target as HTMLInputElement;
-      if (target.value === "") {
-        if (type === "max") {
-          props.filter.roll!.max = props.filter.roll!.default.max;
-        } else if (type === "min") {
-          props.filter.roll!.min = props.filter.roll!.default.min;
-        }
+      const fill = props.filter.roll!.default[type];
+      // a stat from the search has no value of the item to start from
+      if (target.value === "" && !Number.isNaN(fill)) {
+        props.filter.roll![type] = fill;
         nextTick(() => {
           target.select();
         });
@@ -474,8 +503,27 @@ export default defineComponent({
       );
     }
 
+    const changing = ref(false);
+    const nameBtn = ref<HTMLButtonElement | null>(null);
+
     return {
       t,
+      changing,
+      nameBtn,
+      // after Escape the focus goes back into the row; the change button itself shows only with it
+      stopChanging(byKey: boolean) {
+        changing.value = false;
+        if (byKey) nextTick(() => nameBtn.value?.focus());
+      },
+      canChange: computed(() => canChangeStat(props.filter)),
+      changeStat(choice: StatChoice) {
+        ctx.emit("change-stat", choice);
+      },
+      // NaN: a stat from the search without a value of the item prints "#"
+      rollValue: computed(() => {
+        const value = props.filter.roll?.value;
+        return Number.isNaN(value) ? undefined : value;
+      }),
       rule,
       canHaveRule: computed(() => takesTickRule(props.filter)),
       ruleTitle: computed(() =>

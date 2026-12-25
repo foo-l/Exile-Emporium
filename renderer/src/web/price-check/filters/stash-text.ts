@@ -30,11 +30,15 @@ function joinTerms(lines: string[][]): string {
     .join(" ");
 }
 
+/** A row that stands for one modifier line the item has. */
+export const isItemLine = (stat: StatFilter): boolean =>
+  !NOT_A_LINE.includes(stat.tag) && !stat.picked;
+
 /** A text for the game's stash search that finds items with every ticked modifier. */
 export function stashTextOf(stats: readonly StatFilter[]) {
   const ticked = stats.filter((stat) => !stat.disabled);
   let lines = ticked
-    .filter((stat) => !NOT_A_LINE.includes(stat.tag))
+    .filter(isItemLine)
     .map((stat) => wordsOf(stat.text))
     .filter((words) => words.length);
   while (joinTerms(lines).length > STASH_SEARCH_LIMIT) {

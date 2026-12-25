@@ -211,12 +211,38 @@
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
           v-for="filter of filteredStats"
-          :key="filter.tag + '/' + filter.text"
+          :key="filter.tag + '/' + filter.text + '/' + filter.tradeId[0]"
           :filter="filter"
           :item="item"
           :show-sources="showFilterSources"
+          :taken="takenIds"
+          ref="rows"
           @submit="handleStatsSubmit"
+          @change-stat="changeStat(filter, $event)"
         />
+        <div
+          v-if="!showHidden"
+          class="flex items-baseline border-b border-gray-700 py-2"
+        >
+          <stat-search
+            v-if="adding"
+            class="ml-5"
+            :taken="takenIds"
+            :label="t('filters.stat_add')"
+            @pick="addStat"
+            @cancel="stopAdding"
+          />
+          <button
+            v-else
+            ref="addBtn"
+            type="button"
+            class="flex items-baseline leading-none text-gray-500 hover:text-gray-300"
+            @click="adding = true"
+          >
+            <i class="fas fa-plus w-5 text-left text-xs"></i
+            >{{ t("filters.stat_add") }}
+          </button>
+        </div>
         <div
           v-if="!filteredStats.length && !showUnknownMods"
           class="border-b border-gray-700 py-2"
@@ -323,6 +349,8 @@ import {
   shallowRef,
   shallowReactive,
   computed,
+  nextTick,
+  ref,
   PropType,
 } from "vue";
 import { useI18n } from "vue-i18n";
@@ -350,6 +378,8 @@ import { openAffixes } from "./open-affixes";
 import { stashTextOf } from "./stash-text";
 import { STASH_SEARCH_LIMIT } from "@/web/stash-search/defaults";
 import { useCopyFeedback } from "@/web/settings/copy-feedback";
+import StatSearch from "./StatSearch.vue";
+import { pickedFilter, type StatChoice } from "./stat-search";
 
 // keys of the app_i18n files, which spell these like the game
 const RARITY_TEXT = { normal: "Normal", magic: "Magic", rare: "Rare" };
@@ -366,6 +396,7 @@ export default defineComponent({
     UnknownModifier,
     Popover,
     UiToggle,
+    StatSearch,
   },
   props: {
     presets: {
@@ -395,11 +426,18 @@ export default defineComponent({
         props.item.category === ItemCategory.Waystone,
     );
 
+    const adding = ref(false);
+    const rows = ref<Array<InstanceType<typeof FilterModifier>>>([]);
+    const addBtn = ref<HTMLButtonElement | null>(null);
+    const rowOf = (filter: StatFilter) =>
+      rows.value.find((row) => row.filter.tradeId[0] === filter.tradeId[0]);
+
     watch(
       () => props.item,
       () => {
         showHidden.value = false;
         statsVisibility.disabled = false;
+        adding.value = false;
       },
     );
 
@@ -428,6 +466,32 @@ export default defineComponent({
 
     return {
       t,
+      adding,
+      rows,
+      addBtn,
+      stopAdding(byKey: boolean) {
+        adding.value = false;
+        if (byKey) nextTick(() => addBtn.value?.focus());
+      },
+      takenIds: computed(
+        () => new Set(props.stats.map((stat) => stat.tradeId[0])),
+      ),
+      // like a hand edit of min and max: the list changes, the search waits for the player
+      addStat(choice: StatChoice) {
+        const added = pickedFilter(choice);
+        props.stats.push(added);
+        adding.value = false;
+        // a stat without a number has no MIN: the focus stays on the button
+        nextTick(() => (rowOf(added)?.inputMinEl ?? addBtn.value)?.focus());
+      },
+      changeStat(filter: StatFilter, choice: StatChoice) {
+        const at = props.stats.indexOf(filter);
+        if (at === -1) return;
+        const changed = pickedFilter(choice, filter);
+        props.stats.splice(at, 1, changed);
+        // the row is drawn anew: keep the focus in it
+        nextTick(() => rowOf(changed)?.nameBtn?.focus());
+      },
       RARITY_CHOICES,
       RARITY_TEXT,
       chooseRarity,

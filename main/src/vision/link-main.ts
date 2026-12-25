@@ -88,6 +88,15 @@ export class OcrWorker {
     );
   }
 
+  /** The item text in a QR code of the documentation site's bridge page. */
+  async readItemCode(image: ImageData) {
+    const copy = transferableCopy(image);
+    return await this.call(
+      async (api) =>
+        await api.readItemCode(Comlink.transfer(copy, [copy.data.buffer])),
+    );
+  }
+
   async recognizeText(image: ImageData, lang: string) {
     const copy = transferableCopy(image);
     return await this.call(

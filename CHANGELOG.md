@@ -22,6 +22,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Show the map session line**, a second option of the stopwatch, off by default: the time in the current map, the maps you left, maps per hour and deaths, from the game log (#309)
 - **I wear this** in a price check keeps an item for its equipment slot. Later checks for that slot show the gain and loss against it, stat by stat, and the listings can be compared with it too. **Settings > Price check** lists and deletes the kept items (#PR)
 - A click on the tier tag of a modifier in the price check lists all its tiers for that base type, with their ranges and the item level each needs. The list comes from the game data of version 1.0.1.2.2 (#PR)
+- **Item text as a QR code**, a page of the documentation site for GeForce NOW: paste an item copied in the game into it, in a browser inside the stream, and the screen read of the price-check hotkey takes the exact text from the code instead of recognizing it. Needs the screen OCR option. Not tried in a GeForce NOW session; a blurred or video-compressed code may not be found (#PR)
 
 ### Security
 

@@ -20,7 +20,9 @@ The app never reads game memory or network traffic, and it never changes game fi
 - Every price-check press while **The game window is a console stream** is on. That press reads the screen and not the clipboard, and no keys are sent to the window.
 - Each press of the Item search widget's **Perform an OCR for a Skill Gem** key. The key is unbound by default, and the app does not register it while the OCR fallback is off.
 
-In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer. See the [OCR guide](/features/ocr).
+In the two price-check cases the app first looks in that image for a QR code made by the page [Item text as a QR code](/tools/qr-bridge). When it finds one, the text in the code is the item text, and no text recognition runs. Other QR codes are ignored. This is the same press and the same single read of the screen.
+
+In all three cases the app asks the operating system for images of the open windows and uses only the image of the game window. Text recognition runs on your computer. For a price check the app keeps only the text of the item tooltip when it can tell it apart from the rest of the window, and drops the other text. The images are not sent anywhere. They are not stored either, unless you turn on **Keep a record of screen reads** (off by default), which saves the image of each read on your computer, except when the item text came from a QR code. See the [OCR guide](/features/ocr).
 
 **Window titles** of the open windows, without their contents, to find the game window:
 

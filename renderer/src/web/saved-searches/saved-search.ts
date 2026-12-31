@@ -9,7 +9,10 @@ import type {
   SearchResult,
   createTradeRequest,
 } from "@/web/price-check/trade/pathofexile-trade";
-import { summarizeListings } from "@/web/price-check/trade/listing-summary";
+import {
+  type CurrencyWorth,
+  summarizeListings,
+} from "@/web/price-check/trade/listing-summary";
 
 export const SAVED_SEARCHES_MAX = 30;
 const CHECKS_KEPT = 2;
@@ -164,11 +167,13 @@ export function checkFrom(
   results: PricingResult[],
   rates: DivineRates,
   time: number,
+  worthOf?: CurrencyWorth,
 ): SearchCheck {
   // one fetch page: each listing is its own group
   const summary = summarizeListings(
     results.map((r) => ({ ...r, listedTimes: 1 })),
     rates,
+    worthOf,
   );
   const listing =
     summary?.typical ??

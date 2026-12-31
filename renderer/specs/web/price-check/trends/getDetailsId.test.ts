@@ -9,6 +9,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { createTestItem, makeCalcStat } from "@specs/helper";
 import { RareMap } from "@specs/Parser/items";
 import { init, ITEM_BY_REF } from "@/assets/data";
+import { CONVERT_CURRENCY } from "@/web/price-check/trade/common";
 import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import {
   getCurrencyDetailsId,
@@ -51,6 +52,18 @@ describe("getCurrencyDetailsId", () => {
         name: "nan item",
         variant: undefined,
       });
+    },
+  );
+
+  it.each(Object.entries(CONVERT_CURRENCY))(
+    "finds %s by its short name %s",
+    async (tradeId, short) => {
+      setupTests();
+      await init("en");
+      expect(getCurrencyDetailsId(short)).toEqual(
+        getCurrencyDetailsId(tradeId),
+      );
+      expect(getCurrencyDetailsId(short).ns).toBe("ITEM");
     },
   );
 

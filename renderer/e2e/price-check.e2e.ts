@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { test, expect, PRICE_OVERVIEW } from "./fake-host";
+import {
+  test,
+  expect,
+  PRICE_OVERVIEW,
+  turnBulkListingsOn,
+  recordOpenedPages,
+} from "./fake-host";
 import type { FakeHost, Page } from "./fake-host";
 import {
   ALCHEMY_STACK,
@@ -179,6 +185,7 @@ test("price check of a currency stack shows its price trend and the bulk listing
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   host.copyItem(ALCHEMY_STACK);
 
   // the price service lists it at 0.01 divine, with 300 exalted to a divine
@@ -199,6 +206,7 @@ test("the price trend appears when the prices arrive after the item is shown", a
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   let sendPrices = () => {};
   const itemIsShown = new Promise<void>((resolve) => (sendPrices = resolve));
   host.onProxy(/overviewData/, async (route) => {
@@ -308,6 +316,90 @@ test("a search the trade site finds too complex comes with advice that can be fo
   await expect(
     page.getByText("Use fewer filters or log in with builtin browser"),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "More info" })).toHaveAttribute(
+    "href",
+    "https://foo-l.github.io/Exile-Emporium/troubleshooting/complex-query",
+  );
+
+  // the built-in browser is off: the player's own browser
+  const opened = await recordOpenedPages(page);
+  await page.getByRole("button", { name: "Open in browser" }).click();
+  expect((await opened()).at(-1)).toMatch(
+    /^https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard/,
+  );
+  await expect(page.locator("webview")).toBeHidden();
+});
+
+test("an inexact result is marked, and its title gives the reason and the complexity", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: 2,
+        inexact: true,
+        complexity: 21,
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+
+  await expect(page.getByText("2+", { exact: true })).toHaveAttribute(
+    "title",
+    "Result list is inexact, lower-priced items may be missing\nSearch complexity: 21 (highest seen: 21)",
+  );
+});
+
+test("a result at the trade site's counting limit is marked as inexact", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: 100_000,
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+  await expect(page.getByText("100000+", { exact: true })).toHaveAttribute(
+    "title",
+    "Result list is inexact, lower-priced items may be missing",
+  );
+});
+
+test("Shift goes to the next ten in a filter's box, until it is released or the window loses the focus", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  await expect(searchButton(page)).toBeVisible();
+  const box = page
+    .locator('#price-window input[placeholder="min"]:not([min])')
+    .first();
+  await box.fill("37");
+  await page.keyboard.down("Shift");
+  await expect(box).toHaveAttribute("step", "10");
+  await page.keyboard.press("ArrowUp");
+  await expect(box).toHaveValue("40");
+  await page.keyboard.up("Shift");
+  await expect(box).toHaveAttribute("step", "1");
+
+  // the overlay key holds Shift too, and its release goes to the game
+  await page.keyboard.down("Shift");
+  await expect(box).toHaveAttribute("step", "10");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(box).toHaveAttribute("step", "1");
+  await page.keyboard.press("ArrowUp");
+  await expect(box).toHaveValue("41");
+  await page.keyboard.up("Shift");
 });
 
 test("an item copied in another game language names both languages and opens General", async ({
@@ -532,6 +624,51 @@ test("an item copied after a screen read offers no review", async ({
   await expect(page.getByRole("button", { name: "Review text" })).toHaveCount(
     0,
   );
+});
+
+test("the record of a screen read gets the text the player corrected and the filters they searched with", async ({
+  page,
+  host,
+}) => {
+  const sent = (name: string) =>
+    host.received.filter((event) => event.name === name);
+  allowManySearches(host);
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true, ocrLogId: "ocr-1" });
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(sent("CLIENT->MAIN::ocr-log-result")).toHaveLength(1);
+  // the search that started by itself changed nothing
+  expect(sent("CLIENT->MAIN::ocr-log-correction")).toEqual([]);
+
+  await page.getByRole("button", { name: "Review text" }).click();
+  const draft = page.getByLabel("Recognized text");
+  const text = (await draft.inputValue()).replace("+57 to", "+75 to");
+  await draft.fill(text);
+  await page.getByRole("button", { name: "Continue to price check" }).click();
+
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect
+    .poll(() => sent("CLIENT->MAIN::ocr-log-correction").length)
+    .toBe(2);
+  const [corrected, searched] = sent("CLIENT->MAIN::ocr-log-correction").map(
+    (event) => event.payload as Record<string, unknown>,
+  );
+  expect(corrected).toEqual({ id: "ocr-1", text });
+  expect(searched.id).toBe("ocr-1");
+  expect(JSON.stringify(searched.filters)).toContain('"value":75');
+
+  // a review left as it was adds nothing
+  await page.getByRole("button", { name: "Review text" }).click();
+  await page.getByRole("button", { name: "Continue to price check" }).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(sent("CLIENT->MAIN::ocr-log-correction")).toHaveLength(2);
+
+  // a number changed by hand is kept with the next search
+  await page.getByRole("spinbutton", { name: "min" }).first().fill("1");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect
+    .poll(() => sent("CLIENT->MAIN::ocr-log-correction").length)
+    .toBe(3);
 });
 
 test("the OCR review box fills the free height and keeps the button in view at a large font size", async ({

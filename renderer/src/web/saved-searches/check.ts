@@ -4,6 +4,7 @@ import {
   requestResults,
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { useCurrencyWorth } from "@/web/price-check/trade/price-units";
 import { checkFrom, type SavedSearch, type SearchCheck } from "./saved-search";
 
 /** One search and one fetch page, never from the cache: the player asked for today's price. */
@@ -27,5 +28,6 @@ export async function checkSavedSearch(
     results,
     usePoeninja().divineRates.value,
     Date.now(),
+    useCurrencyWorth(),
   );
 }

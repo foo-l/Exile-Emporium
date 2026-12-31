@@ -12,7 +12,7 @@
       poedb
     </button>
     <button class="btn flex-1" :title="titles.filter" @click="openFilterBlade">
-      filter
+      FilterBlade
     </button>
     <button
       v-if="showCoE"

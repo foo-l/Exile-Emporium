@@ -12,7 +12,7 @@ Searching a private league needs you to be signed in to the trade site. You sign
 
 2. On the same page, turn on **Enable builtin browser**. The settings then show the warning "I am aware that future releases can potentially contain malicious code that can steal my POESESSID." POESESSID is your trade site session, which the built-in browser keeps after you sign in.
 
-   ![The Price check settings with the option Enable builtin browser checked, and an orange warning about the POESESSID](/images/builtin-browser.png)
+   ![The Price check settings with the options Enable builtin browser and Use bulk exchange API, and an orange warning about the POESESSID](/images/builtin-browser.png)
 
 3. Price check an item and press the **Trade** part of the trade button. The trade site opens in the built-in browser. Sign in there.
 

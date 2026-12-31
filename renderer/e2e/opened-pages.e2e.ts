@@ -115,7 +115,7 @@ test("the filter, CoE and price buttons of the item check open the pages and sea
   });
 
   host.copyItem(RARE_BOW, { target: "item-check" });
-  await page.getByRole("button", { name: "filter", exact: true }).click();
+  await page.getByRole("button", { name: "FilterBlade", exact: true }).click();
   expect((await opened()).at(-1)).toBe(
     `https://filterblade.xyz/?game=Poe2&importItem=${encoded}`,
   );

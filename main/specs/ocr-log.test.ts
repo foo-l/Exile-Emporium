@@ -126,6 +126,47 @@ describe("the record of screen reads", () => {
     expect(await records()).toHaveLength(1);
   });
 
+  it("adds what the player corrected after a read it knows", async () => {
+    log.enabled = true;
+    const read = await log.record(capture(PNG), ["x"]);
+    fake.emit("CLIENT->MAIN::ocr-log-correction", {
+      id: read!.id,
+      text: "Item Class: Bows",
+    });
+    fake.emit("CLIENT->MAIN::ocr-log-correction", {
+      id: read!.id,
+      item: { name: "Item" },
+      filters: [{ ref: "a" }],
+      request: { query: {} },
+    });
+    fake.emit("CLIENT->MAIN::ocr-log-correction", {
+      id: "../../etc/passwd",
+      text: "x",
+    });
+    fake.emit("CLIENT->MAIN::ocr-log-correction", {
+      id: read!.id,
+      text: "x".repeat(300_000),
+    });
+    await log.idle();
+
+    expect((await records()).slice(1)).toEqual([
+      {
+        type: "correction",
+        id: read!.id,
+        time: expect.any(String),
+        text: "Item Class: Bows",
+      },
+      {
+        type: "correction",
+        id: read!.id,
+        time: expect.any(String),
+        item: { name: "Item" },
+        filters: [{ ref: "a" }],
+        request: { query: {} },
+      },
+    ]);
+  });
+
   it("keeps the newest 100 screenshots and no other file", async () => {
     log.enabled = true;
     const ids: string[] = [];

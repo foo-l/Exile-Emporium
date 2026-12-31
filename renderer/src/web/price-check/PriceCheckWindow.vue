@@ -241,6 +241,8 @@ import {
   nextTick,
   provide,
   ref,
+  onMounted,
+  onUnmounted,
 } from "vue";
 import { Result, ok, err } from "neverthrow";
 import { useI18n } from "vue-i18n";
@@ -282,6 +284,7 @@ import {
   WidgetSpec,
 } from "../overlay/interfaces";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
+import { IsShiftPressedKey } from "./provide-keys.js";
 
 type ParseError = {
   name: string;
@@ -328,6 +331,8 @@ export default defineComponent({
         statRollChoices: {},
         tickRules: [],
         showItemCheck: true,
+        bulkApi: false,
+        bulkApiHintShow: 10,
       };
     },
   } satisfies WidgetSpec,
@@ -378,6 +383,8 @@ export default defineComponent({
     const ocrMisread = shallowRef<ReadonlyMap<string, string>>(new Map());
     // names the record of the screen read the shown item comes from
     const ocrLogId = ref<string | null>(null);
+    // the text the review opened with
+    let reviewStart: string | null = null;
     const ocrItemFound = ref(false);
     const ocrItemRarity = ref<ItemRarity | undefined>(ItemRarity.Rare);
     const ocrError = ref<string | null>(null);
@@ -464,6 +471,7 @@ export default defineComponent({
           queuePricesFetch();
         } else {
           ocrDraft.value = ocr ? formatOcr(ocr.text) : e.clipboard;
+          reviewStart = ocrDraft.value;
         }
         return;
       }
@@ -593,6 +601,13 @@ export default defineComponent({
         ocrItemFound.value = false;
         return;
       }
+      // the record of the read gets the text only when the player changed it
+      if (ocrLogId.value !== null && ocrDraft.value !== reviewStart) {
+        MainProcess.sendEvent({
+          name: "CLIENT->MAIN::ocr-log-correction",
+          payload: { id: ocrLogId.value, text: ocrDraft.value },
+        });
+      }
       ocrReviewText.value = ocrDraft.value;
       ocrDraft.value = null;
       item.value = parsed;
@@ -602,6 +617,7 @@ export default defineComponent({
     function reviewOcrText() {
       if (ocrReviewText.value === null) return;
       ocrDraft.value = formatOcr(ocrReviewText.value);
+      reviewStart = ocrDraft.value;
       ocrItemFound.value = true;
     }
 
@@ -708,6 +724,39 @@ export default defineComponent({
       "ocr-log-id",
       computed(() => (ocrReviewText.value !== null ? ocrLogId.value : null)),
     );
+
+    // Shift Key Detection
+    const isShiftPressed = shallowRef(false);
+    provide(IsShiftPressedKey, isShiftPressed);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        isShiftPressed.value = true;
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        isShiftPressed.value = false;
+      }
+    };
+
+    // the key is released in the game after the overlay lost the focus
+    const handleBlur = () => {
+      isShiftPressed.value = false;
+    };
+
+    onMounted(() => {
+      window.addEventListener("keydown", handleKeyDown);
+      window.addEventListener("keyup", handleKeyUp);
+      window.addEventListener("blur", handleBlur);
+    });
+
+    onUnmounted(() => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleBlur);
+    });
 
     return {
       t,

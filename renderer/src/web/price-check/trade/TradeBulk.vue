@@ -1,5 +1,18 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-52" style="height: auto">
+  <div v-if="!useBulk" class="flex flex-col items-end gap-2">
+    <div
+      v-if="showNotice"
+      class="w-full rounded border border-gray-600 bg-gray-700 p-2"
+    >
+      <p>{{ t(":bulk_needs_login") }}</p>
+      <p>{{ t(":bulk_needs_login_how") }}</p>
+    </div>
+    <div v-else class="w-full text-gray-500">
+      {{ t(":bulk_needs_login") }}
+    </div>
+    <trade-links :get-link="makeTradeLink" />
+  </div>
+  <div v-else-if="!error" class="layout-column min-h-52" style="height: auto">
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
     <div
       class="mb-2 flex items-baseline justify-between pl-2"
@@ -202,7 +215,7 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
-import { useBulkApi, type BulkCurrencyKey } from "./bulk-api";
+import { bulkCurrencies, useBulkApi, type BulkCurrencyKey } from "./bulk-api";
 import PriceSummary from "./PriceSummary.vue";
 import { asFraction, medianUnitPrice } from "./bulk-unit-price";
 import { priceRange } from "./listing-summary";
@@ -255,6 +268,11 @@ export default defineComponent({
       type: Object as PropType<ParsedItem>,
       required: true,
     },
+    // how to turn the listings on; the parent counts these, once per item
+    showNotice: {
+      type: Boolean,
+      default: false,
+    },
     // the player's choice; the parent holds it, because a new search mounts this again
     picked: {
       type: String as PropType<BulkCurrencyKey | null>,
@@ -274,6 +292,8 @@ export default defineComponent({
       // only does this check on first load, otherwise will use last used currency
       widget.value.coreCurrency === "exalted" ? "xchgExalted" : "xchgChaos",
     );
+
+    const useBulk = computed(() => widget.value.bulkApi);
 
     const selectedResults = computed(() => {
       const arr = Array(8);
@@ -358,7 +378,12 @@ export default defineComponent({
     }
 
     function makeTradeLink(_have?: string[]) {
-      const have = _have ?? [currencyOf(selectedCurr.value).tag];
+      const have =
+        _have ??
+        // no currency is picked while there are no listings
+        (useBulk.value
+          ? [currencyOf(selectedCurr.value).tag]
+          : bulkCurrencies(props.item));
       const httpPostBody = createTradeRequest(props.filters, props.item, have);
       const httpGetQuery = { exchange: httpPostBody.query };
       return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
@@ -389,13 +414,18 @@ export default defineComponent({
       unitRange,
       priceNote,
       currencyIcon,
+      useBulk,
       execSearch: () => {
         search(props.item, props.filters);
       },
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink() {
-        if (widget.value.builtinBrowser && Host.isElectron) {
+        // a check of the trade site counts for the app only in its own browser
+        if (
+          siteError.value ||
+          (widget.value.builtinBrowser && Host.isElectron)
+        ) {
           showBrowser(makeTradeLink(["mirror"]));
         } else {
           window.open(makeTradeLink(["mirror"]));

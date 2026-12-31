@@ -1,9 +1,10 @@
 /**
  * What went wrong with an answer of the trade site that carries no error of
  * its own: a web page instead of data, a status that is not OK, or a 429
- * without a wait time (with one, it is a RateLimitWaitError).
+ * without a wait time (with one, it is a RateLimitWaitError). A 401 is "login"
+ * even with the site's own error, which only says "Unauthorized".
  */
-export type TradeSiteErrorKind = "page" | "status" | "limit";
+export type TradeSiteErrorKind = "page" | "status" | "limit" | "login";
 
 export class TradeSiteError extends Error {
   constructor(
@@ -21,6 +22,7 @@ export class TradeSiteError extends Error {
 
 /** The data of an answer; throws the message of the site's own error, or a TradeSiteError. */
 export async function readTradeJson<T>(response: Response): Promise<T> {
+  if (response.status === 401) throw new TradeSiteError("login", 401);
   let body: { error?: { message?: string } | null } | null;
   try {
     body = await response.json();

@@ -141,10 +141,12 @@
 import {
   computed,
   defineComponent,
+  inject,
   onBeforeUnmount,
   onMounted,
   PropType,
   ref,
+  watch,
 } from "vue";
 import { PricingResult } from "./pathofexile-trade";
 import { ParsedItem } from "@/parser/ParsedItem";
@@ -164,6 +166,7 @@ import { AppConfig } from "@/web/Config";
 import { ItemCategory } from "@/parser";
 import TooltipItem from "./TooltipItem.vue";
 import { useOtherPrices } from "./price-units";
+import { IsShiftPressedKey } from "../provide-keys";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 
 export default defineComponent({
@@ -226,36 +229,24 @@ export default defineComponent({
         isInstantBuyout ? ":instant_buyout" : `:status_${accountStatus}`,
       );
     });
-    let instance: Instance;
+    let instance: Instance | undefined;
 
-    // Shift Key Detection
-    const isShiftPressed = ref(false);
     const isHovered = ref(false); // Track hover state
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Shift") {
-        instance.enable();
-        if (isHovered.value) {
-          instance.show();
-        }
-        isShiftPressed.value = true;
+    const isShiftPressed = inject(IsShiftPressedKey)!;
+    watch(isShiftPressed, (pressed) => {
+      if (tooltipOption.value !== "keybind") return;
+      if (pressed) {
+        instance?.enable();
+        if (isHovered.value) instance?.show();
+      } else {
+        instance?.hide();
+        instance?.disable();
       }
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.key === "Shift") {
-        instance.hide();
-        instance.disable();
-        isShiftPressed.value = false;
-      }
-    };
+    });
 
     onMounted(() => {
       if (tooltipOption.value === "off") return;
-      if (tooltipOption.value === "keybind") {
-        window.addEventListener("keydown", handleKeyDown);
-        window.addEventListener("keyup", handleKeyUp);
-      }
 
       // tippy stuff
       instance = tippy(target.value, {
@@ -269,15 +260,12 @@ export default defineComponent({
         animation: false,
         maxWidth: "none",
       });
-      if (tooltipOption.value === "keybind") {
+      if (tooltipOption.value === "keybind" && !isShiftPressed.value) {
         instance.disable();
       }
     });
 
     onBeforeUnmount(() => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
-
       instance?.destroy();
     });
     return {
@@ -295,7 +283,6 @@ export default defineComponent({
       target,
       content,
       isHovered,
-      isShiftPressed,
       ItemCategory,
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),

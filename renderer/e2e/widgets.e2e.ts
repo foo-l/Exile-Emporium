@@ -5,6 +5,7 @@ import {
   type Locator,
   type Page,
   PRICE_OVERVIEW,
+  turnBulkListingsOn,
 } from "./fake-host";
 import { OCR_WINDOW_TEXT, RARE_BOW } from "./items";
 
@@ -342,7 +343,9 @@ test("the item search asks for three letters before it searches, and says too ma
 
 test("an item found by name in the item search shows its price and is price checked with a click", async ({
   page,
+  host,
 }) => {
+  await turnBulkListingsOn(page, host);
   await page.getByRole("button", { name: "Item search", exact: true }).click();
   const search = page.getByPlaceholder("Search by name…");
   await search.fill("nothing has this name");

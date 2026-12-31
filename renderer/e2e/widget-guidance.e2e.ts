@@ -42,7 +42,7 @@ test.describe("item info buttons", () => {
     for (const [text, title] of [
       ["wiki", "Open item on wiki"],
       ["poedb", "Open item on PoEDB"],
-      ["filter", "Open item on FilterBlade"],
+      ["FilterBlade", "Open item on FilterBlade"],
     ]) {
       await expect(
         page.getByRole("button", { name: text, exact: true }),

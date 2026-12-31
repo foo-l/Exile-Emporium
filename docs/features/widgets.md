@@ -14,7 +14,7 @@ Widgets are shown in the overlay, which opens with the overlay key (`Shift + Spa
 
 Only the widgets you add yourself, and the ones the app starts with of those kinds, can be deleted. The app has one of each other widget, so those can only be hidden. Currency rates, Saved searches and Campaign rewards have nothing to set, so they have no `Edit`. The Price check and Settings windows have none of these buttons: they close with their own buttons or with `Esc`.
 
-To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad.
+To add a widget, click the three dots in the overlay menu and choose Stopwatch, Stash search, Image strip or Notepad. The Counter is offered there too once its experimental option is on, and has all four buttons.
 
 ## Move
 
@@ -49,6 +49,16 @@ The widget will then be hidden(minimized) and can be shown again by clicking the
 To delete a widget, hover over it then click & hold the `Delete` button that appears. This will remove the widget **AND remove any associated keybinds or settings**. The button must be held for one second, and a deleted widget cannot be brought back: a new widget of that kind starts empty.
 
 ![A paused stopwatch widget with its menu open and the cursor on the red Delete button](/images/StopwatchDelete.png)
+
+## Counter
+
+Experimental and unfinished. Turn on **Enable experimental features** and then **Counter widget (counting by hand only)** in **Settings > General**, then add it from the three dots in the overlay menu.
+
+- **Works:** counting by hand. Press `Edit` and then **Add command** to add a counter with a name and a step. The plus and minus buttons of the widget change it by that step, and you can type a number.
+- **Does not work yet:** the hotkey of a counter, automatic counting by zone or map, and the **Auto** switch. They are shown and saved, and do nothing.
+- With two Counter widgets, `Edit` opens the settings of the first one.
+
+Turning the option off hides the Counter and keeps its numbers.
 
 ## Image Strip (Cheat Sheets)
 

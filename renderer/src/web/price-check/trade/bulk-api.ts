@@ -8,6 +8,21 @@ import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
 
 export type BulkCurrencyKey = "xchgExalted" | "xchgChaos" | "xchgStable";
 
+/** The currencies a bulk search of `item` offers: never the item itself. */
+export function bulkCurrencies(item: ParsedItem): string[] {
+  // override, because at league start many players set wrong price, and this breaks optimistic search
+  switch (item.info.refName) {
+    case "Exalted Orb":
+      return ["divine", "chaos"];
+    case "Chaos Orb":
+      return ["divine", "exalted"];
+    case "Divine Orb":
+      return ["exalted", "chaos"];
+    default:
+      return ["divine", "exalted", "chaos"];
+  }
+}
+
 export function useBulkApi() {
   type BulkSearchExtended = Record<
     BulkCurrencyKey,
@@ -37,22 +52,7 @@ export function useBulkApi() {
       siteError.value = null;
       result.value = null;
 
-      // override, because at league start many players set wrong price, and this breaks optimistic search
-      let have;
-      switch (item.info.refName) {
-        case "Exalted Orb":
-          have = ["divine", "chaos"];
-          break;
-        case "Chaos Orb":
-          have = ["divine", "exalted"];
-          break;
-        case "Divine Orb":
-          have = ["exalted", "chaos"];
-          break;
-        default:
-          have = ["divine", "exalted", "chaos"];
-          break;
-      }
+      const have = bulkCurrencies(item);
 
       const optimisticSearch = await execBulkSearch(item, filters, have, {
         accountName: AppConfig().accountName,

@@ -37,7 +37,7 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
 
-### Rows cut at the side (#?)
+### Rows cut at the side (#324)
 
 2026-12-31. Before is `master` at `133a93be`, after adds `withWholeRows` (`tooltip.ts`) and four parser repairs (`ocr-text.ts`).
 

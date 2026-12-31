@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { test, expect, type FakeHost, type Page } from "./fake-host";
+import {
+  test,
+  expect,
+  type FakeHost,
+  type Page,
+  turnBulkListingsOn,
+} from "./fake-host";
 import { ALCHEMY_STACK, GERMAN_ITEM, RARE_BOW } from "./items";
 
 // the button in the results header that names the listing type
@@ -120,6 +126,7 @@ test("the bulk header has the button while it loads, with the bulk listing types
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));
   host.onProxy(/\/api\/trade2\/exchange\//, async (route) => {

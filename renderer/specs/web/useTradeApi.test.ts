@@ -64,6 +64,7 @@ describe("useTradeApi", () => {
         result: Array.from({ length: resultCount }, (_, i) => `test-${i}`),
         total: resultCount,
         inexact: false,
+        complexity: 10,
       });
       vi.mocked(requestResults).mockResolvedValue([
         {} as unknown as PricingResult,

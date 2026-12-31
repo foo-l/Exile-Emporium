@@ -186,8 +186,7 @@
 
         <stat-roll-slider
           v-if="roll && roll.bounds"
-          class="mr-4"
-          style="width: 12.5rem"
+          class="mr-4 w-[12.5rem]"
           v-model="sliderValue"
           :roll="roll.value"
           :dp="roll.dp"
@@ -228,6 +227,7 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  inject,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import UiPopover from "@/web/ui/Popover.vue";
@@ -255,6 +255,7 @@ import { pickChoice, quickChoices, type QuickChoice } from "./quick-rolls";
 import { takesTickRule } from "./tick-rules";
 import StatSearch from "./StatSearch.vue";
 import { canChangeStat, type StatChoice } from "./stat-search";
+import { IsShiftPressedKey } from "@/web/price-check/provide-keys";
 
 export default defineComponent({
   components: {
@@ -408,6 +409,8 @@ export default defineComponent({
       },
     });
 
+    const isShiftPressed = inject(IsShiftPressedKey)!;
+
     const { t } = useI18n();
 
     // the picks live in the saved config, so Settings can clear them
@@ -507,7 +510,10 @@ export default defineComponent({
       inputMin,
       inputMax,
       tag: computed(() => props.filter.tag),
-      changeStep: computed(() => (props.filter.roll!.dp ? 0.01 : 1)),
+      changeStep: computed(
+        () =>
+          (props.filter.roll!.dp ? 0.01 : 1) * (isShiftPressed.value ? 10 : 1),
+      ),
       showInputs,
       fontSize: computed(() => AppConfig().fontSize),
       popoverTrigger: computed(() =>

@@ -296,7 +296,17 @@ The text holds the words of each modifier in the language of the item, without t
 
 ## Online Filters
 
-The number after **Matched** has a "+" when the trade site stopped counting, at 100,000 matches. The site then sorts only a part of the result, and cheaper listings can be missing from its top. The app notices this and searches once more with a price ceiling, the price of the first listing: that smaller result is sorted whole, so its listings are the cheapest of all and are shown first. It is at most three more searches, they count towards the trade site's limit like any other, and nothing extra is sent for a result the site sorted itself. The number is orange only when no ceiling gave a whole result, or when the second search could not be made: the list is then as the site gave it. Hover the number for the reason and for the complexity the trade site gave the search. **Trade** opens the search whose listings are shown, so after such a correction the page has the price ceiling in it. See [Query is too complex](/troubleshooting/complex-query#how-complexity-works).
+The number after **Matched** has a "+" when the trade site stopped counting, at 100,000 matches. The site then sorts only a part of the result, and cheaper listings can be missing from its top.
+
+The app notices this and searches again with a price ceiling, the lowest price among the first listings. A smaller result is sorted whole, so its listings are the cheapest of all; they are shown first, before the ones the site gave. While the result under the ceiling is still too large the ceiling is halved, three searches at most. They count towards the trade site's limit like any other search, and nothing extra is sent for a result the site sorted itself.
+
+The number stays orange when the app cannot say that the rows shown are the cheapest:
+
+- no ceiling gave a result the site sorted whole: the listings under the lowest ceiling are shown first;
+- fewer than 20 listings were under the ceiling: they come first, but the rows after them can still miss some;
+- the second search could not be made, for example at the trade site's limit: the list is the site's own.
+
+Hover the number for the reason and for the complexity the trade site gave the search. **Trade** opens the search whose listings are shown, so after such a correction the page has the price ceiling in it. See [Query is too complex](/troubleshooting/complex-query#how-complexity-works).
 
 As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), the price limit, and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 

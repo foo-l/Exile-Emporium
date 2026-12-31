@@ -52,7 +52,7 @@ export function otherPrices(
   });
 }
 
-/** A listing's price in one unit; undefined for a currency of unknown worth. */
+/** A listing's price in one unit, not rounded; undefined for a currency of unknown worth. */
 export function priceIn(
   unit: PriceUnit,
   amount: number,
@@ -60,10 +60,13 @@ export function priceIn(
   rates: DivineRates,
   worthOf: CurrencyWorth = () => undefined,
 ): number | undefined {
-  if (UNITS[currency] === unit) return amount;
-  return otherPrices(amount, currency, rates, worthOf).find(
-    (price) => price.unit === unit,
-  )?.amount;
+  const from: PriceUnit | undefined = UNITS[currency];
+  if (from) return convertPrice(amount, from, unit, rates) ?? undefined;
+  // the price data gives a currency's worth in Divine Orbs
+  const worth = worthOf(currency);
+  return worth
+    ? (convertPrice(amount * worth, "div", unit, rates) ?? undefined)
+    : undefined;
 }
 
 /** The worth of a listing's currency by the price data; also knows the short names, "G. regal". */

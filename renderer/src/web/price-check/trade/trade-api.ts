@@ -1,6 +1,12 @@
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
-import { shallowRef, computed, shallowReactive } from "vue";
+import {
+  shallowRef,
+  computed,
+  shallowReactive,
+  getCurrentScope,
+  onScopeDispose,
+} from "vue";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import {
   SearchResult,
@@ -13,25 +19,22 @@ import { snapshotSearchedStats, SearchedStat } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 import { MAX_COMPLEXITY_SEEN } from "./common";
-import { cheapestFirst, isInexact, lowestWorth } from "./cheapest-first";
-import { maxPriceUnit } from "./max-price";
-import type { PriceUnit } from "./price-units";
+import { searchCheapestFirst, type WorthIn } from "./cheapest-first";
 
 const API_FETCH_LIMIT = 100;
 const PAGE_SIZE = 10;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
 
-/** A listing's price in the unit of the price limit; undefined when its worth is not known. */
-export type WorthIn = (
-  unit: PriceUnit,
-  amount: number,
-  currency: string,
-) => number | undefined;
-
 export function useTradeApi(worthIn: WorthIn = () => undefined) {
   let searchId = 0;
   let controller = new AbortController();
+  // a listing that is closed sends nothing further: the limit is the next search's too
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      controller.abort();
+    });
+  }
   const error = shallowRef<string | null>(null);
   const rateLimitWait = shallowRef<RateLimitWaitError | null>(null);
   const siteError = shallowRef<TradeSiteError | null>(null);
@@ -112,33 +115,25 @@ export function useTradeApi(worthIn: WorthIn = () => undefined) {
       fetchResults.value = _fetchResults;
 
       const request = createTradeRequest(filters, stats, item);
-      const searchTrade = (body: typeof request) =>
-        requestTradeResultList(body, filters.trade.league, signal, fresh);
-      const found = await searchTrade(request);
+      // a very large result is searched again under a price ceiling (`cheapest-first.ts`)
+      const { search: sorted, listings: firstListings } =
+        await searchCheapestFirst(
+          request,
+          {
+            search: (body) =>
+              requestTradeResultList(body, filters.trade.league, signal, fresh),
+            listings: (id, ids) => requestResults(id, ids, pageOpts),
+            // the count shows while the cheapest listings are looked for
+            found: (result) => {
+              if (_searchId === searchId) searchResult.value = result;
+            },
+            stopped: () => signal.aborted,
+          },
+          worthIn,
+        );
       if (_searchId !== searchId) {
         return;
       }
-      // The site sorts a very large result only in part. Its first listings
-      // give the price under which the same search is small enough to be
-      // sorted whole; they stay the first page when nothing is cheaper.
-      const firstIds = found.result.slice(0, PAGE_SIZE);
-      let firstListings: PricingResult[] | undefined;
-      let _searchResult = found;
-      if (isInexact(found) && firstIds.length > 0) {
-        firstListings = await requestResults(found.id, firstIds, pageOpts);
-        if (_searchId !== searchId) return;
-        const unit = maxPriceUnit(filters.trade.currency);
-        _searchResult = await cheapestFirst(
-          request,
-          found,
-          lowestWorth(firstListings, (amount, currency) =>
-            worthIn(unit, amount, currency),
-          ),
-          searchTrade,
-        );
-        if (_searchId !== searchId) return;
-      }
-      const sorted = _searchResult;
       searchResult.value = sorted;
 
       MAX_COMPLEXITY_SEEN.value = Math.max(
@@ -150,7 +145,7 @@ export function useTradeApi(worthIn: WorthIn = () => undefined) {
       {
         const r1 =
           sorted.result.length > 0
-            ? (sorted === found && firstListings
+            ? (firstListings
                 ? // already asked for above
                   Promise.resolve(firstListings)
                 : requestResults(

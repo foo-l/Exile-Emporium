@@ -3,6 +3,7 @@ import {
   cheapestFirst,
   isInexact,
   lowestWorth,
+  searchCheapestFirst,
 } from "@/web/price-check/trade/cheapest-first";
 import type {
   PricingResult,
@@ -21,6 +22,13 @@ const INEXACT: SearchResult = {
   inexact: true,
 };
 
+/** A result the site sorted whole, with as many listings as a price check shows. */
+const whole = (id = "cap"): SearchResult => ({
+  id,
+  result: ids("c", 20),
+  total: 20,
+});
+
 const request = (price?: { max?: number; option?: string }): TradeRequest =>
   ({
     query: {
@@ -31,8 +39,14 @@ const request = (price?: { max?: number; option?: string }): TradeRequest =>
     sort: { price: "asc" },
   }) as TradeRequest;
 
-const ceilingOf = (sent: TradeRequest) =>
-  sent.query.filters.trade_filters?.filters.price?.max;
+const priceOf = (sent: TradeRequest) =>
+  sent.query.filters.trade_filters?.filters.price;
+const ceilingOf = (sent: TradeRequest) => priceOf(sent)?.max;
+
+/** A search that gives the answers in turn and keeps what was asked. */
+function answering(...answers: SearchResult[]) {
+  return vi.fn(async (_sent: TradeRequest) => answers.shift()!);
+}
 
 describe("isInexact", () => {
   it("is the site's own mark, or a total the site counts no further", () => {
@@ -44,8 +58,7 @@ describe("isInexact", () => {
 
 describe("cheapestFirst", () => {
   it("searches under the price of the first listing and puts the whole sorted result first", async () => {
-    const capped: SearchResult = { id: "cap", result: ids("c", 3), total: 3 };
-    const search = vi.fn(async (_sent: TradeRequest) => capped);
+    const search = answering(whole());
     const asked = request();
 
     const result = await cheapestFirst(asked, INEXACT, 0.4, search);
@@ -57,7 +70,7 @@ describe("cheapestFirst", () => {
     expect(result).toEqual({
       id: "cap",
       // the sorted listings, then the ones the site gave before
-      result: [...ids("c", 3), ...ids("a", 50)],
+      result: [...ids("c", 20), ...ids("a", 50)],
       // the count of the player's own search
       total: 100_000,
       inexact: true,
@@ -66,7 +79,7 @@ describe("cheapestFirst", () => {
   });
 
   it("leaves out of the rest what the sorted result already has", async () => {
-    const search = async (_sent: TradeRequest): Promise<SearchResult> => ({
+    const search = answering({
       id: "cap",
       result: ["a3", "c0", "a0"],
       total: 3,
@@ -76,6 +89,16 @@ describe("cheapestFirst", () => {
 
     expect(result.result.slice(0, 5)).toEqual(["a3", "c0", "a0", "a1", "a2"]);
     expect(result.result).toHaveLength(51);
+  });
+
+  it("keeps the mark when only a few listings were sorted: the rows after them can still miss some", async () => {
+    const search = answering({ id: "cap", result: ids("c", 19), total: 19 });
+
+    const result = await cheapestFirst(request(), INEXACT, 1, search);
+
+    expect(result.result.slice(0, 20)).toEqual([...ids("c", 19), "a0"]);
+    expect(result.cheapestFound).toBeUndefined();
+    expect(isInexact(result)).toBe(true);
   });
 
   it("halves the ceiling while the site still cannot sort the result, three searches at most", async () => {
@@ -98,11 +121,10 @@ describe("cheapestFirst", () => {
   });
 
   it("stops at the first ceiling the site can sort", async () => {
-    const answers: SearchResult[] = [
+    const search = answering(
       { id: "one", result: ids("x", 50), total: 100_000, inexact: true },
-      { id: "half", result: ids("c", 50), total: 4_141 },
-    ];
-    const search = vi.fn(async (_sent: TradeRequest) => answers.shift()!);
+      whole("half"),
+    );
 
     const result = await cheapestFirst(request(), INEXACT, 1, search);
 
@@ -112,24 +134,17 @@ describe("cheapestFirst", () => {
   });
 
   it("keeps the site's answer when nothing is listed under the ceiling", async () => {
-    const search = vi.fn(
-      async (_sent: TradeRequest): Promise<SearchResult> => ({
-        id: "cap",
-        result: [],
-        total: 0,
-      }),
-    );
+    const search = answering({ id: "cap", result: [], total: 0 });
 
     expect(await cheapestFirst(request(), INEXACT, 0.4, search)).toBe(INEXACT);
     expect(search).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the last result with listings when a lower ceiling has none", async () => {
-    const answers: SearchResult[] = [
+    const search = answering(
       { id: "one", result: ids("x", 50), total: 100_000, inexact: true },
       { id: "half", result: [], total: 0 },
-    ];
-    const search = vi.fn(async (_sent: TradeRequest) => answers.shift()!);
+    );
 
     const result = await cheapestFirst(request(), INEXACT, 1, search);
 
@@ -138,21 +153,30 @@ describe("cheapestFirst", () => {
   });
 
   it("keeps the site's answer when the second search fails, for example at the rate limit", async () => {
-    const search = vi.fn(async (_sent: TradeRequest) => {
+    const search = vi.fn(async (_sent: TradeRequest): Promise<SearchResult> => {
       throw new Error("rate limit");
     });
 
     expect(await cheapestFirst(request(), INEXACT, 0.4, search)).toBe(INEXACT);
   });
 
-  it("never goes above the player's own price limit, and keeps their currency", async () => {
-    const search = vi.fn(
-      async (_sent: TradeRequest): Promise<SearchResult> => ({
-        id: "cap",
-        result: ["c0"],
-        total: 1,
-      }),
+  it("sends nothing once nobody waits for the search", async () => {
+    const search = answering(whole());
+
+    const result = await cheapestFirst(
+      request(),
+      INEXACT,
+      0.4,
+      search,
+      () => true,
     );
+
+    expect(search).not.toHaveBeenCalled();
+    expect(result).toBe(INEXACT);
+  });
+
+  it("stays under the player's own price limit, in their currency, and does not repeat their search", async () => {
+    const search = answering(whole());
 
     await cheapestFirst(
       request({ max: 2, option: "chaos" }),
@@ -161,19 +185,23 @@ describe("cheapestFirst", () => {
       search,
     );
 
-    expect(
-      search.mock.calls[0][0].query.filters.trade_filters?.filters.price,
-    ).toEqual({ max: 2, option: "chaos" });
+    // at the limit itself the request would be the one already answered
+    expect(priceOf(search.mock.calls[0][0])).toEqual({
+      max: 1,
+      option: "chaos",
+    });
+  });
+
+  it("does not round the ceiling above the player's limit", async () => {
+    const search = answering(whole());
+
+    await cheapestFirst(request({ max: 1234 }), INEXACT, 1233.7, search);
+
+    expect(ceilingOf(search.mock.calls[0][0])).toBe(1234);
   });
 
   it("starts at 1 when the worth of the first listing is not known", async () => {
-    const search = vi.fn(
-      async (_sent: TradeRequest): Promise<SearchResult> => ({
-        id: "cap",
-        result: ["c0"],
-        total: 1,
-      }),
-    );
+    const search = answering(whole());
 
     await cheapestFirst(request(), INEXACT, undefined, search);
 
@@ -181,15 +209,9 @@ describe("cheapestFirst", () => {
   });
 
   it("rounds the ceiling up to three digits, so a listing at that worth stays under it", async () => {
-    const search = vi.fn(
-      async (_sent: TradeRequest): Promise<SearchResult> => ({
-        id: "cap",
-        result: ["c0"],
-        total: 1,
-      }),
-    );
+    const search = answering(whole());
 
-    await cheapestFirst(request(), INEXACT, 0.33333, search);
+    await cheapestFirst(request(), INEXACT, 0.33349, search);
 
     expect(ceilingOf(search.mock.calls[0][0])).toBe(0.334);
   });
@@ -214,8 +236,81 @@ describe("lowestWorth", () => {
     ).toBeCloseTo(0.6);
   });
 
-  it("is undefined when no listing has a known worth", () => {
+  it("is undefined when no listing has a known worth, or a price of nothing", () => {
     expect(lowestWorth([listing(1, "mystery")], worth)).toBeUndefined();
+    expect(lowestWorth([listing(0, "exalted")], worth)).toBeUndefined();
     expect(lowestWorth([], worth)).toBeUndefined();
+  });
+});
+
+describe("searchCheapestFirst", () => {
+  const priced = (id: string) =>
+    ({ id, priceAmount: 1, priceCurrency: "regal" }) as PricingResult;
+  const listings = vi.fn(async (_queryId: string, wanted: string[]) =>
+    wanted.map(priced),
+  );
+  const worthIn = vi.fn((_unit: string, amount: number) => amount * 0.3);
+
+  it("is one search and nothing more for a result the site sorted itself", async () => {
+    const exact: SearchResult = { id: "q", result: ids("r", 30), total: 30 };
+    const search = answering(exact);
+    listings.mockClear();
+
+    const answer = await searchCheapestFirst(
+      request(),
+      { search, listings },
+      worthIn,
+    );
+
+    expect(answer).toEqual({ search: exact });
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(listings).not.toHaveBeenCalled();
+  });
+
+  it("asks for the first listings of an inexact result and searches under their worth", async () => {
+    const search = answering(INEXACT, whole());
+    const found = vi.fn();
+    listings.mockClear();
+
+    const answer = await searchCheapestFirst(
+      request(),
+      { search, listings, found },
+      worthIn,
+    );
+
+    expect(found).toHaveBeenCalledWith(INEXACT);
+    expect(listings).toHaveBeenCalledWith("all", ids("a", 10));
+    // without a currency the site counts the limit in Exalted Orbs
+    expect(worthIn).toHaveBeenCalledWith("ex", 1, "regal");
+    expect(ceilingOf(search.mock.calls[1][0])).toBe(0.3);
+    expect(answer.search.id).toBe("cap");
+    // the first listings of the other search are not the ones of this result
+    expect(answer.listings).toBeUndefined();
+  });
+
+  it("hands back the first listings when the site's answer is kept", async () => {
+    const search = answering(INEXACT, { id: "cap", result: [], total: 0 });
+
+    const answer = await searchCheapestFirst(
+      request(),
+      { search, listings },
+      worthIn,
+    );
+
+    expect(answer.search).toBe(INEXACT);
+    expect(answer.listings?.map((listing) => listing.id)).toEqual(ids("a", 10));
+  });
+
+  it("takes the unit of the worth from the currency of the request", async () => {
+    const search = answering(INEXACT, whole());
+    worthIn.mockClear();
+
+    await searchCheapestFirst(
+      request({ option: "divine" }),
+      { search, listings },
+      worthIn,
+    );
+
+    expect(worthIn).toHaveBeenCalledWith("div", 1, "regal");
   });
 });

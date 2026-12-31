@@ -1,5 +1,6 @@
 import {
   CLIENT_STRINGS as _$,
+  GEM_NS_NAMES,
   ITEM_BY_REF,
   ITEM_BY_TRANSLATED,
   ITEM_NS_NAMES,
@@ -191,10 +192,13 @@ export function findItemInOcrText(
       whole || HAS_WORD.test(text) || statCaseIndex().has(statKey(text)),
   );
   const lines = source.map((line) => line.text);
-  // a name with misread letters counts only when no name was read exactly
+  // a name with misread letters counts only when no name was read exactly, and
+  // a gem without a level last: an item can name one, as the skill it grants
   const best =
     bestCandidate(lines, (name, names) => names.get(name), whole) ??
-    bestCandidate(lines, nearest, whole);
+    bestCandidate(lines, nearest, whole, findGemsWithLevel) ??
+    bestCandidate(lines, nearest, whole) ??
+    bestCandidate(lines, nearest, whole, findGems);
   if (!best) return undefined;
 
   const { header, body, bodyStart } = best;
@@ -219,7 +223,13 @@ type NameLookup = (
   names: Map<string, string>,
 ) => string | undefined;
 
-function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
+function bestCandidate(
+  lines: string[],
+  lookup: NameLookup,
+  whole: boolean,
+  find = findHeaders,
+) {
+  const isGem = find !== findHeaders;
   let best:
     | {
         header: Header;
@@ -228,7 +238,7 @@ function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
         recognized: number;
       }
     | undefined;
-  for (const header of findHeaders(lines, lookup)) {
+  for (const header of find(lines, lookup)) {
     const bodyStart =
       header.start + (header.withoutBaseLine ? 1 : header.lines.length);
     const body = classifyBody(
@@ -248,7 +258,7 @@ function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
     // item if a tooltip follows
     if (
       !recognized &&
-      (header.rarity === ItemRarity.Magic || header.withoutBaseLine)
+      (header.rarity === ItemRarity.Magic || header.withoutBaseLine || isGem)
     ) {
       continue;
     }
@@ -265,7 +275,8 @@ function bestCandidate(lines: string[], lookup: NameLookup, whole: boolean) {
       const kept = recognized ? end + KEPT_TRAILING_LINES : 0;
       best = {
         header,
-        body: whole ? body : body.slice(0, kept),
+        // "Corrupted" stands below the long description of a gem
+        body: whole || isGem ? body : body.slice(0, kept),
         bodyStart,
         recognized,
       };
@@ -351,6 +362,9 @@ export function createClipboardFromOcr(
 ): string | undefined {
   const { header, body } = readItemLines(itemText, rarity);
   if (!header) return undefined;
+  if (!rarity && nameIndex(GEM_NS_NAMES).has(fold(header[0]))) {
+    return gemClipboard(header[0], body);
+  }
 
   const rarityText = {
     [ItemRarity.Normal]: _$.RARITY_NORMAL,
@@ -375,6 +389,25 @@ export function createClipboardFromOcr(
     body
       .filter((line, i) => line.section === "modifiers" && i <= lastStat)
       .map((line) => line.text),
+  ]
+    .filter((section) => section.length)
+    .map((section) => section.join("\n"))
+    .join(`\n${SECTION_SEPARATOR}\n`);
+}
+
+/** A gem as the game copies it: below its tags stands its level. */
+function gemClipboard(name: string, body: BodyLine[]): string {
+  const known = body.filter((line) => line.recognized).map(({ text }) => text);
+  const level = known.find((text) => text.startsWith(_$.GEM_LEVEL));
+  const quality = known.find((text) => text.startsWith(_$.QUALITY));
+  return [
+    [
+      `${_$.ITEM_CLASS}${ITEM_CLASS_PLACEHOLDER}`,
+      _$.RARITY + _$.RARITY_GEM,
+      name,
+    ],
+    level ? [ITEM_CLASS_PLACEHOLDER, level, ...(quality ? [quality] : [])] : [],
+    known.includes(_$.CORRUPTED) ? [_$.CORRUPTED] : [],
   ]
     .filter((section) => section.length)
     .map((section) => section.join("\n"))
@@ -508,6 +541,7 @@ export function isKnownName(
   const key = fold(line);
   return (
     bases.has(key) ||
+    (!rarity && nameIndex(GEM_NS_NAMES).has(key)) ||
     nameIndex(UNIQUE_NS_NAMES).has(key) ||
     (rarity === ItemRarity.Magic && longestInside(key, bases) !== undefined)
   );
@@ -638,6 +672,34 @@ function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
           ? { start: i, lines: [base], rarity: ItemRarity.Normal }
           : { start: i, lines: [name], rarity: ItemRarity.Magic };
       }
+    }
+  }
+}
+
+/** The names of gems. The icon beside the name is read as a few words. */
+function* findGems(lines: string[], lookup: NameLookup): Generator<Header> {
+  const gems = nameIndex(GEM_NS_NAMES);
+  for (const [i, line] of lines.entries()) {
+    const words = withoutMarks(line).split(" ");
+    const names = words
+      .slice(0, MAX_STRIPPED_WORDS + 1)
+      .map((_, start) => fold(words.slice(start).join(" ")));
+    const gem = names.map((name) => lookup(name, gems)).find(Boolean);
+    if (gem) yield { start: i, lines: [gem] };
+  }
+}
+
+function* findGemsWithLevel(
+  lines: string[],
+  lookup: NameLookup,
+): Generator<Header> {
+  for (const gem of findGems(lines, lookup)) {
+    const below = lines.slice(
+      gem.start + 1,
+      gem.start + 1 + MAX_UNRECOGNIZED_RUN.properties,
+    );
+    if (below.some((line) => restoreCase(line).startsWith(_$.GEM_LEVEL))) {
+      yield gem;
     }
   }
 }

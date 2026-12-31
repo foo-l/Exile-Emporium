@@ -51,6 +51,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Runes and soul cores in an item with an increased effect of socketed augments are recognized. The filter for augment sockets counts only opened sockets, as upstream now does: one opened socket of two is 1, and with none open there is no such filter (#322)
 - The three currency buttons of the listings, between "Matched" and the listing type, were squeezed to half their width. They are whole again, each in a button of its own size (#319)
 - The screen read keeps the ends of wide lines, which it often cut off at the side ("Stance has 25% less Movement Speed Pena"). It also no longer takes a magic item "of the Leviathan" for the unique "The Leviathan", or the currency of the asking price for the item, and it reads "1T0 70" as "1 to 70" and "1,20" attacks per second as 1.20 (#324)
+- The screen read finds the tooltip among ground labels and chat more often, and reads the item name where it was missed; a gem is recognized with its level. In 200 saved screenshots of GeForce NOW sessions the tooltip was found in 198 instead of 166. Not tried in the game; the gem was tried on one screenshot (#?)
 
 ### Security
 

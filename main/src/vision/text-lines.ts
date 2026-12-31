@@ -2,7 +2,7 @@ import type { GrayscaleImage } from "./image";
 import type { OcrWord } from "./tooltip";
 
 // Light strokes on a dark ground: the text of a tooltip, and little else.
-const STROKE = { light: 105, dark: 60, reach: 3 };
+const STROKE = { dark: 60, reach: 3 };
 // Strokes this close on a pixel row belong to one line of text.
 const WORD_GAP = 14;
 const LINE_HEIGHT = { min: 7, max: 40 };
@@ -23,13 +23,13 @@ interface Part {
 
 /**
  * The places of the image that look like a line of text, as words without
- * their letters. It takes a hundredth of the time Tesseract needs to read it.
+ * their letters. `light` is the least brightness of a stroke. It takes a
+ * hundredth of the time Tesseract needs to read it.
  */
-export function findTextLines({
-  data,
-  width,
-  height,
-}: GrayscaleImage): OcrWord[] {
+export function findTextLines(
+  { data, width, height }: GrayscaleImage,
+  light: number,
+): OcrWord[] {
   const parts: Part[] = [];
   const root = (at: number): number => {
     while (parts[at].parent !== at) {
@@ -74,7 +74,7 @@ export function findTextLines({
     for (let x = STROKE.reach; x < width - STROKE.reach; x++) {
       const at = start + x;
       if (
-        data[at] < STROKE.light ||
+        data[at] < light ||
         (data[at - STROKE.reach] > STROKE.dark &&
           data[at + STROKE.reach] > STROKE.dark)
       )

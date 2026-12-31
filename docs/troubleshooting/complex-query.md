@@ -26,11 +26,11 @@ The trade site's message says that signing in raises the limit. You can also mak
 
 ## What the app does by itself
 
-Before it shows this error, the app sends the search once more without the trade site's "one listing per seller". That filter costs 10 points of complexity and does not change which items match: the app groups the listings of one seller itself. When the second search is accepted you see its listings, and the number after **Matched** says so when you hover it. The error shows only when the search is too complex without that filter too.
+Before it shows this error, the app sends the search once more without the trade site's "one listing per seller". That filter costs 10 points of complexity and does not change which items match: the app joins most listings of one seller itself, so a seller with several prices can fill more than one row. When the second search is accepted you see its listings, and the number after **Matched** says so when you hover it. The error shows only when the search is too complex without that filter too.
 
 ## How complexity works
 
-Measured on 2026-12-31 for a player who is not logged in: the trade site accepts a search up to a rating of 100. A search by category costs 35, and the filters the app adds to every search of a rare item (not corrupted, not mirrored, not sanctified, rarity, one listing per seller) cost 35 more. Each ticked stat costs 5; the first of the weapon or armour values (DPS, attacks per second, critical hit chance) costs 10 and each further one 5. So about six ticked rows fit. The site can change these numbers at any time.
+Measured on 2026-12-31 for a player who is not logged in: the trade site accepts a search up to a rating of 100. A search by category costs 35, and the filters the app adds by default to the search of a rare item (not corrupted, not mirrored, not sanctified, rarity, one listing per seller) cost 35 more. Each ticked stat costs 5; the first of the weapon or armour values (DPS, attacks per second, critical hit chance) costs 10 and each further one 5. So about six ticked rows fit, or eight after the app has left out "one listing per seller". The site can change these numbers at any time.
 
 The trade site rates how complicated each search is to run, and refuses one over its limit. Every ticked stat and every option adds to the rating, and some cost more than others: a weighted sum costs a lot, for example.
 

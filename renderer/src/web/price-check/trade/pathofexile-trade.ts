@@ -1335,8 +1335,8 @@ async function postSearch(
  * filters cost 70 of it, and this one costs 10 without changing which items
  * match.
  */
-function withoutGrouping(body: TradeRequest): TradeRequest | undefined {
-  if (!body.query.filters?.trade_filters?.filters.collapse) return undefined;
+export function withoutGrouping(body: TradeRequest): TradeRequest | undefined {
+  if (!body.query.filters?.trade_filters?.filters?.collapse) return undefined;
   // a saved search's request is part of the reactive config: copied as JSON
   const ungrouped = JSON.parse(JSON.stringify(body)) as TradeRequest;
   const trade = ungrouped.query.filters.trade_filters!;
@@ -1372,7 +1372,7 @@ export async function requestTradeResultList(
       if (!ungrouped) throw error;
       // at the limit the player is told how long to wait, as for any search
       preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.SEARCH }]);
-      // the same items match; the app groups the listings of one seller itself
+      // the same items match; the app joins most listings of one seller itself
       data = {
         ...(await postSearch(ungrouped, leagueId, signal)),
         ungrouped: true,

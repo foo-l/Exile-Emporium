@@ -46,6 +46,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- With **Fully hide overlay when it loses focus** on, the overlay window stayed shown after a price check was closed although no widget was to be seen: the game got the focus back, and the window was shown again with nothing to hide it. It is hidden again now. On Windows the shown window could keep variable refresh rate off (upstream pull request 1155; seen there, not measured here) (#325)
 - The typical asking price no longer disappears when one listing asks for regal orbs or another currency, and such a price shows its worth in Divine, Exalted and Chaos Orbs, when the price data has the currency (#322)
 - The search for a Mageblood with one known legacy and two duplicates (#322)
 - Runes and soul cores in an item with an increased effect of socketed augments are recognized. The filter for augment sockets counts only opened sockets, as upstream now does: one opened socket of two is 1, and with none open there is no such filter (#322)

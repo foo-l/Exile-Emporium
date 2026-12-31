@@ -130,4 +130,4 @@ Run them in `main/`, or from the repo root with `--prefix main`. The root `packa
 - Import the module under test by relative path (`../src/...`).
 - Shared helpers have no `.test` suffix. `raw-http.ts` sends a request path as written (fetch normalizes `..`) and holds the session cookie header. `fake-server.ts` is a `ServerEvents` that records what a service sends and lets a test send client events.
 - `npm run verify:ocr-models` loads every OCR language, each with English, in the built worker. CI runs it after the build.
-- `OverlayWindow.ts`, `OverlayVisibility.ts`, `WidgetAreaTracker.ts` and window behaviour on a real system have no automated test: check them in the running app.
+- `OverlayVisibility.ts`, `WidgetAreaTracker.ts` and window behaviour on a real system have no automated test: check them in the running app. Of `OverlayWindow.ts` only one rule is tested, with Electron and the overlay library mocked (`specs/overlay-window-focus.test.ts`): the library shows the window on every focus of the game, so `OverlayWindow` looks at the visibility again after that event.

@@ -34,7 +34,7 @@ export function setMaxPrice(trade: ItemFilters["trade"], text: string) {
 }
 
 /** To three digits, up: a listing at exactly the worth of the limit stays in it. */
-function roundLimit(amount: number): number {
+export function roundLimit(amount: number): number {
   const step = 10 ** (Math.floor(Math.log10(amount)) - 2);
   // the small number takes off the noise of the division
   return Number((Math.ceil(amount / step - 1e-9) * step).toPrecision(3));

@@ -1,0 +1,150 @@
+import { maxPriceUnit, roundLimit } from "./max-price";
+import type {
+  PricingResult,
+  SearchResult,
+  TradeRequest,
+} from "./pathofexile-trade";
+import type { PriceUnit } from "./price-units";
+
+// the trade site counts no further
+export const MAX_EXACT_TOTAL = 100_000;
+
+// each step is one more search of the player's rate limit
+const MAX_SEARCHES = 3;
+
+// in the unit of the price limit; a result this large always has listings under it
+const UNKNOWN_WORTH = 1;
+
+const PAGE_SIZE = 10;
+
+// the rows a price check shows before "more" is asked for
+const ROWS_SHOWN = 20;
+
+/** A listing's price in the unit of the price limit; undefined when its worth is not known. */
+export type WorthIn = (
+  unit: PriceUnit,
+  amount: number,
+  currency: string,
+) => number | undefined;
+
+/**
+ * The site sorts a result of 100,000 matches or more only in part: cheaper
+ * listings can be missing from its top (seen on 2026-12-31: rings at 1
+ * transmute were missing above rings at 1 regal).
+ */
+export function isInexact(
+  result: Pick<SearchResult, "inexact" | "total">,
+): boolean {
+  return result.inexact === true || result.total >= MAX_EXACT_TOTAL;
+}
+
+/** The lowest worth among the listings, in the unit `worthOf` answers in. */
+export function lowestWorth(
+  listings: readonly PricingResult[],
+  worthOf: (amount: number, currency: string) => number | undefined,
+): number | undefined {
+  const known = listings
+    .map((listing) => worthOf(listing.priceAmount, listing.priceCurrency))
+    .filter((worth): worth is number => worth != null && worth > 0);
+  return known.length ? Math.min(...known) : undefined;
+}
+
+function underCeiling(request: TradeRequest, ceiling: number): TradeRequest {
+  const capped = structuredClone(request);
+  const trade = (capped.query.filters.trade_filters ??= { filters: {} });
+  trade.filters.price = { ...trade.filters.price, max: ceiling };
+  return capped;
+}
+
+/**
+ * The same search under a price ceiling is small enough for the site to sort
+ * whole, so its first listings are the cheapest of all. They come first, then
+ * what the site gave before.
+ */
+export async function cheapestFirst(
+  request: TradeRequest,
+  found: SearchResult,
+  /** the worth of the first listings, in the unit of the price limit */
+  start: number | undefined,
+  search: (request: TradeRequest) => Promise<SearchResult>,
+  /** a search nobody waits for any more sends nothing further */
+  stopped: () => boolean = () => false,
+): Promise<SearchResult> {
+  const limit = request.query.filters.trade_filters?.filters.price?.max;
+  let ceiling = start ?? UNKNOWN_WORTH;
+  // at the player's own limit the request would be the one already answered
+  if (limit != null && ceiling >= limit) ceiling = limit / 2;
+  let best: SearchResult | undefined;
+
+  for (let searches = 0; searches < MAX_SEARCHES; searches += 1) {
+    if (stopped()) break;
+    let capped: SearchResult;
+    try {
+      // rounded up, so a listing at that worth stays under it, but never above the player's limit
+      const max = Math.min(roundLimit(ceiling), limit ?? Infinity);
+      capped = await search(underCeiling(request, max));
+    } catch {
+      // the rate limit or the network: what the site gave is still shown, with its mark
+      break;
+    }
+    // Nothing under the ceiling. The app's rates are not the site's, so this
+    // does not prove that the listings shown are the cheapest: the mark stays.
+    if (capped.total === 0) break;
+    best = capped;
+    if (!isInexact(capped)) break;
+    ceiling /= 2;
+  }
+  if (!best) return found;
+
+  const sorted = new Set(best.result);
+  // a few sorted listings say nothing about the rows after them
+  const whole = !isInexact(best) && best.result.length >= ROWS_SHOWN;
+  return {
+    ...best,
+    result: [...best.result, ...found.result.filter((id) => !sorted.has(id))],
+    // the count of the player's own search, not of the search under the ceiling
+    total: found.total,
+    inexact: isInexact(found),
+    ...(whole ? { cheapestFound: true } : {}),
+  };
+}
+
+/** The requests a search makes; the price check and a saved search give their own. */
+export interface TradeSearchPorts {
+  search: (request: TradeRequest) => Promise<SearchResult>;
+  listings: (queryId: string, ids: string[]) => Promise<PricingResult[]>;
+  /** the site's own answer, before it is corrected */
+  found?: (result: SearchResult) => void;
+  stopped?: () => boolean;
+}
+
+/**
+ * One search with its cheapest listings first. For a result the site sorted
+ * itself it is one search and nothing more, so the day the site sorts every
+ * result this adds nothing. `listings` are the first ones of `search`, when
+ * they were already asked for.
+ */
+export async function searchCheapestFirst(
+  request: TradeRequest,
+  ports: TradeSearchPorts,
+  worthIn: WorthIn,
+): Promise<{ search: SearchResult; listings?: PricingResult[] }> {
+  const found = await ports.search(request);
+  ports.found?.(found);
+  const firstIds = found.result.slice(0, PAGE_SIZE);
+  if (!isInexact(found) || firstIds.length === 0) return { search: found };
+
+  // the first listings give the price under which the search is sorted whole
+  const first = await ports.listings(found.id, firstIds);
+  const unit = maxPriceUnit(
+    request.query.filters.trade_filters?.filters.price?.option ?? null,
+  );
+  const search = await cheapestFirst(
+    request,
+    found,
+    lowestWorth(first, (amount, currency) => worthIn(unit, amount, currency)),
+    ports.search,
+    ports.stopped,
+  );
+  return search === found ? { search, listings: first } : { search };
+}

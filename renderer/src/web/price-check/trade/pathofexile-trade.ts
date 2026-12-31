@@ -274,7 +274,7 @@ interface TradeStatFilterGroup {
   disabled?: boolean;
 }
 
-interface TradeRequest {
+export interface TradeRequest {
   query: {
     status: { option: "available" | "securable" | "online" | "any" };
     name?: string | { discriminator: string; option: string };
@@ -382,6 +382,8 @@ export interface SearchResult {
   total: number;
   inexact?: boolean;
   complexity?: number;
+  /** An inexact result whose cheapest listings were found by a search under a price ceiling (`cheapest-first.ts`). */
+  cheapestFound?: boolean;
 }
 
 interface TradeModMetadata {

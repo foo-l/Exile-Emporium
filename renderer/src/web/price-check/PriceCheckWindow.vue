@@ -241,6 +241,8 @@ import {
   nextTick,
   provide,
   ref,
+  onMounted,
+  onUnmounted,
 } from "vue";
 import { Result, ok, err } from "neverthrow";
 import { useI18n } from "vue-i18n";
@@ -282,6 +284,7 @@ import {
   WidgetSpec,
 } from "../overlay/interfaces";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
+import { IsShiftPressedKey } from "./provide-keys.js";
 
 type ParseError = {
   name: string;
@@ -328,6 +331,8 @@ export default defineComponent({
         statRollChoices: {},
         tickRules: [],
         showItemCheck: true,
+        bulkApi: false,
+        bulkApiHintShow: 10,
       };
     },
   } satisfies WidgetSpec,
@@ -708,6 +713,39 @@ export default defineComponent({
       "ocr-log-id",
       computed(() => (ocrReviewText.value !== null ? ocrLogId.value : null)),
     );
+
+    // Shift Key Detection
+    const isShiftPressed = shallowRef(false);
+    provide(IsShiftPressedKey, isShiftPressed);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        isShiftPressed.value = true;
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        isShiftPressed.value = false;
+      }
+    };
+
+    // the key is released in the game after the overlay lost the focus
+    const handleBlur = () => {
+      isShiftPressed.value = false;
+    };
+
+    onMounted(() => {
+      window.addEventListener("keydown", handleKeyDown);
+      window.addEventListener("keyup", handleKeyUp);
+      window.addEventListener("blur", handleBlur);
+    });
+
+    onUnmounted(() => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleBlur);
+    });
 
     return {
       t,

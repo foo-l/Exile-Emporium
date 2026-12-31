@@ -245,7 +245,7 @@ export interface Config {
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
   enableAlphas: boolean;
-  alphas: Array<"library" | "beta-coe">;
+  alphas: Array<"library" | "beta-coe" | "counter">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean; // default to false, opt-in only
   priceCheckHistory: PriceCheckEntry[] | null; // null is off and keeps nothing
@@ -255,7 +255,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 61,
+  configVersion: 62,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -1050,6 +1050,17 @@ export function upgradeConfig(_config: Config): Config {
     config.gamepadPriceCheck = [];
 
     config.configVersion = 61;
+  }
+
+  if (config.configVersion < 62) {
+    // upstream's 38
+    const priceCheck = config.widgets.find(
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    priceCheck.bulkApi ??= false;
+    priceCheck.bulkApiHintShow ??= 10;
+
+    config.configVersion = 62;
   }
 
   // the menu and the price check need a list of whole entries, whatever the file holds

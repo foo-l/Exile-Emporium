@@ -1,5 +1,6 @@
 import type { Component } from "vue";
 import type { WidgetSpec } from "./interfaces";
+import { AppConfig } from "@/web/Config";
 import WidgetTimer from "../stopwatch/WidgetTimer.vue";
 import WidgetStashSearch from "../stash-search/WidgetStashSearch.vue";
 import WidgetMenu from "./WidgetMenu.vue";
@@ -15,8 +16,16 @@ import WidgetLibrary from "../library/WidgetLibrary.vue";
 import WidgetCurrencyRates from "../currency-rates/WidgetCurrencyRates.vue";
 import WidgetSavedSearches from "../saved-searches/WidgetSavedSearches.vue";
 import WidgetCampaignRewards from "../campaign-rewards/WidgetCampaignRewards.vue";
+import WidgetCounter from "../counter/WidgetCounter.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
+
+/** An experimental widget is offered and shown only while its option is on. */
+export function isWidgetEnabled(wmType: string): boolean {
+  if (wmType !== "counter") return true;
+  const { enableAlphas, alphas } = AppConfig();
+  return enableAlphas && alphas.includes("counter");
+}
 
 export const registry = {
   widgets: [] as WidgetComponent[],
@@ -43,3 +52,4 @@ registry.widgets.push(WidgetLibrary as unknown as WidgetComponent);
 registry.widgets.push(WidgetCurrencyRates as unknown as WidgetComponent);
 registry.widgets.push(WidgetSavedSearches as unknown as WidgetComponent);
 registry.widgets.push(WidgetCampaignRewards as unknown as WidgetComponent);
+registry.widgets.push(WidgetCounter as unknown as WidgetComponent);

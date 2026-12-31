@@ -75,6 +75,13 @@ describe("export", () => {
     };
     const library = config.widgets.find((w) => w.wmType === "library")!;
     Object.assign(library, { libraryOutputPath: "/Users/me/library" });
+    config.widgets.push({
+      ...structuredClone(library),
+      wmId: 99,
+      wmType: "counter",
+      libraryOutputPath: undefined,
+      txtPath: "/Users/me/counter.txt",
+    } as unknown as (typeof config.widgets)[number]);
     const out = text.configToText(config);
     for (const secret of [
       "/Users/me",
@@ -115,6 +122,29 @@ describe("import", () => {
     expect(text.configFromText(text.configToText(defaults), defaults)).toEqual(
       defaults,
     );
+  });
+
+  it("drops a counter's file path from another computer", () => {
+    const current = defaultConfig();
+    const shared = JSON.parse(text.configToText(current));
+    shared.widgets.push({
+      wmId: 99,
+      wmType: "counter",
+      wmTitle: "Counter",
+      wmWants: "show",
+      wmZorder: 1,
+      wmFlags: ["invisible-on-blur"],
+      anchor: { pos: "tr", x: 90, y: 5 },
+      formattableText: "",
+      txtPath: "/Users/other/counter.txt",
+      variables: [],
+      pauseAutoIncrements: false,
+    });
+    const imported = text.configFromText(JSON.stringify(shared), current);
+    expect(imported.widgets.find((w) => w.wmId === 99)).toMatchObject({
+      wmType: "counter",
+      txtPath: "",
+    });
   });
 
   it("takes the settings of the text and keeps the local fields of this computer", () => {

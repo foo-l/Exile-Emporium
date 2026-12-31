@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 61;
+const LATEST = 62;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -99,7 +99,7 @@ function withoutClipboardOptions(config: Saved): Saved {
   };
 }
 
-/** `widgets`, the price check one with the fields steps 47, 49, 50 and 56 set, and after them the widgets steps 45, 48 and 53 add. */
+/** `widgets`, the price check one with the fields steps 47, 49, 50, 56 and 62 set, and after them the widgets steps 45, 48 and 53 add. */
 async function withRates(widgets: Saved[]): Promise<Saved[]> {
   const added = (type: string) =>
     defaults().then((d) => d.widgets.find((w) => w.wmType === type)!);
@@ -113,6 +113,8 @@ async function withRates(widgets: Saved[]): Promise<Saved[]> {
             tickRules: [],
             showItemCheck: true,
             defaultAllSelected: true,
+            bulkApi: false,
+            bulkApiHintShow: 10,
           }
         : w,
     ),
@@ -399,6 +401,34 @@ describe("upgrading a saved config", () => {
     ];
     const kept = (await upgrade(saved)).priceCheckHistory;
     expect(kept?.map((e) => e.text)).toEqual(["t0", "t1", "t2", "t3", "t4"]);
+  });
+
+  it("v61 gets the bulk exchange option, off, with ten notices", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 61;
+    const priceCheck = saved.widgets.find(
+      (w: Saved) => w.wmType === "price-check",
+    )!;
+    delete priceCheck.bulkApi;
+    delete priceCheck.bulkApiHintShow;
+    const upgraded = await upgrade(saved);
+    expect(widget(upgraded, "price-check")).toMatchObject({
+      bulkApi: false,
+      bulkApiHintShow: 10,
+    });
+    expect(upgraded.configVersion).toBe(LATEST);
+  });
+
+  it("an upstream config that chose bulk listings keeps the choice and the used-up notices", async () => {
+    const upstreamV38 = savedAt(
+      38,
+      {},
+      { "price-check": { bulkApi: true, bulkApiHintShow: 0 } },
+    );
+    expect(widget(await upgrade(upstreamV38), "price-check")).toMatchObject({
+      bulkApi: true,
+      bulkApiHintShow: 0,
+    });
   });
 
   it("v56 gets large controls, off", async () => {

@@ -12,6 +12,7 @@ import { DateTime } from "luxon";
 import { Host } from "@/web/background/IPC";
 import {
   Account,
+  CONVERT_CURRENCY,
   getTradeEndpoint,
   adjustRateLimits,
   RATE_LIMIT_RULES,
@@ -113,19 +114,6 @@ const TOTAL_MODS_TEXT = {
 //   [ItemInfluence.Redeemer]: 'Has Redeemer Influence',
 //   [ItemInfluence.Warlord]: 'Has Warlord Influence'
 // }
-
-const CONVERT_CURRENCY: Record<string, string> = {
-  "greater-orb-of-transmutation": "G. transmute",
-  "perfect-orb-of-transmutation": "P. transmute",
-  "greater-orb-of-augmentation": "G. aug",
-  "perfect-orb-of-augmentation": "P. aug",
-  "greater-chaos-orb": "G. chaos",
-  "perfect-chaos-orb": "P. chaos",
-  "greater-regal-orb": "G. regal",
-  "perfect-regal-orb": "P. regal",
-  "greater-exalted-orb": "G. exalted",
-  "perfect-exalted-orb": "P. exalted",
-};
 
 enum TradePropType {
   Unused,
@@ -393,6 +381,7 @@ export interface SearchResult {
   result: string[];
   total: number;
   inexact?: boolean;
+  complexity?: number;
 }
 
 interface TradeModMetadata {
@@ -1988,6 +1977,9 @@ function buildFilterWithValue(
   return tradeIdToQuery(newFilter.tradeId[0], newFilter);
 }
 
+const INVALID_MAGEBLOOD =
+  "not valid Mageblood, reduce duplicates or unselect a Legacy";
+
 function buildMageBloodNotFilter(
   duplicateStat: StatFilter,
   legacyOfStats: StatFilter[],
@@ -2041,12 +2033,11 @@ function buildMageBloodNotFilter(
   // );
 
   const knownCount = legacyOfStats.filter((s) => !s.disabled).length;
-  const dupCount =
-    (duplicateStat.roll!.min as number) ?? duplicateStat.roll!.value;
+  // an emptied box holds ""
+  const { min } = duplicateStat.roll!;
+  const dupCount = typeof min === "number" ? min : 0;
   if (dupCount + knownCount > 4) {
-    throw new Error(
-      "not valid Mageblood, reduce duplicates or unselect a Legacy",
-    );
+    throw new Error(INVALID_MAGEBLOOD);
   }
   // let useMax: number | undefined;
 
@@ -2115,8 +2106,13 @@ function buildMageBloodNotFilter(
       return countFilter;
     }
   }
+
   // yuk, "hard cases", will be on edge of complexity possibly
   // KNOWN 1 DUP 1, KNOWN 2 DUP 1, KNOWN 1 DUP 2
+
+  if (dupCount !== 1 && dupCount !== 2) {
+    throw new Error(INVALID_MAGEBLOOD);
+  }
 
   // add existing
   qAnd.filters.push(
@@ -2130,10 +2126,10 @@ function buildMageBloodNotFilter(
     (m) => `${tradeId}|${m.value}`,
   );
 
-  countFilter.value = {
-    min: 1,
-  };
   if (dupCount === 1) {
+    countFilter.value = {
+      min: 1,
+    };
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
         id,
@@ -2142,14 +2138,18 @@ function buildMageBloodNotFilter(
     );
     return countFilter;
   }
-  if (dupCount === 2) {
-    countFilter.filters.push(
-      ...legacyTradeIds.map((id) => ({
-        id,
-        value: { min: 1 },
-      })),
-    );
-  }
+
+  // if (dupCount === 2)
+  countFilter.value = {
+    min: 2,
+    max: 2,
+  };
+  countFilter.filters.push(
+    ...legacyTradeIds.map((id) => ({
+      id,
+      value: { min: 1, max: 3 },
+    })),
+  );
 
   return countFilter;
 }

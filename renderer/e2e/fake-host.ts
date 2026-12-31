@@ -360,6 +360,25 @@ export const test = base.extend<{ host: FakeHost }>({
 
 export { expect, type Locator, type Page } from "@playwright/test";
 
+/** Starts the app again with the bulk listings switched on: off, a stack sends no search. */
+export async function turnBulkListingsOn(page: Page, host: FakeHost) {
+  // the overlay loses the focus to the game, which is when the config is saved
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  const saved = () =>
+    host.received.findLast(
+      (event) => event.name === "CLIENT->MAIN::save-config",
+    );
+  await base.expect.poll(saved).toBeTruthy();
+  const config = JSON.parse(
+    (saved()!.payload as { contents: string }).contents,
+  );
+  config.widgets.find(
+    (widget: { wmType: string }) => widget.wmType === "price-check",
+  ).bulkApi = true;
+  host.config = JSON.stringify(config);
+  await host.restart(page);
+}
+
 /** Records the addresses the page opens in the browser instead of opening them. */
 export async function recordOpenedPages(page: Page) {
   await page.evaluate(() => {

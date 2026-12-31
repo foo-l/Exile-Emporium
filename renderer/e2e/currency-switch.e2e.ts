@@ -1,4 +1,10 @@
-import { test, expect, type FakeHost, type Page } from "./fake-host";
+import {
+  test,
+  expect,
+  type FakeHost,
+  type Page,
+  turnBulkListingsOn,
+} from "./fake-host";
 import { ALCHEMY_STACK, RARE_BOW } from "./items";
 
 const MANY_SEARCHES = {
@@ -134,6 +140,7 @@ test("the picked currency of the bulk listings stays after another search", asyn
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   const statuses: string[] = [];
   host.onProxy(/\/api\/trade2\/exchange\//, (route) => {
     const { query } = route.request().postDataJSON();

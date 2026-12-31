@@ -28,15 +28,26 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Item text as a QR code**, a page of the documentation site for GeForce NOW: paste an item copied in the game into it, in a browser inside the stream, and the screen read of the price-check hotkey takes the exact text from the code instead of recognizing it. Needs the screen OCR option. Not tried in a GeForce NOW session; a blurred or video-compressed code may not be found (#313)
 - **Worn gear from Path of Building** in **Settings > Price check** fills the items kept with **I wear this** from a pasted build code of Path of Building for Path of Exile 2. The code is read in the app without a request, and the app does not calculate the build's damage or defences. English game language only; tested with a hand-made code, not with one exported by the program (#314)
 - **Add a stat** under the stats of a price check, and **Change this stat** on each stat row, with a search like the trade site's stat filters: words in any order, every kind of modifier (pseudo, explicit, implicit, …), and a kind's name as a word. A changed row keeps its number, its MIN and MAX and its tick; a click on a stat's name still only ticks it (#315)
+- **Counter** widget, unfinished and off by default: **Settings > General > Enable experimental features > Counter widget**. It counts by hand; its hotkeys and automatic counting do nothing yet (#322)
+- A search result the trade site did not count to the end is marked in orange, and the title of the number gives the reason and the complexity of the search (#322)
+- While Shift is held, the arrow keys in a number box of a price check go to the next ten, or the next tenth for a stat with decimals (#322)
 
 ### Changed
 
+- Bulk listings of currency and other stackable items are off by default, because the trade site now shows them only after a login. The price check says so and keeps the trade link and the price trend. To have them back: **Settings > Price check > Enable builtin browser**, then **Use bulk exchange API**, and sign in to the trade site in that browser. Not tried with an account (#322)
+- Upstream's game data of 2026-12-29, for game patch 1.0.1 (#322)
+- The button under an item check and a price check says "FilterBlade" instead of "filter" (#322)
+- The filter for duplicate legacies of a Mageblood starts unticked unless the built-in browser is on: the trade site refuses it as too complex without a login (#322)
+- "Open in browser" on "Query is too complex" opens your default browser unless the built-in browser is on, and the message links to the help page (#322)
 - After a search the price check shows its listings: they keep room for about five rows, the window scrolls when its content does not fit, and it scrolls to the listings in every mode, not only with **Large controls**. The row with **Search** stays at the bottom of the window. The **Search** button is as wide as the area that starts a search when the pointer reaches it (#316)
 - Stat rows of the price check: a row without tags takes one line; an added stat has a button that removes it; Space ticks a stat and Enter searches; the pin and the change button are easier to hit. With **Large controls** a row opens its second line by a click or a tap, so rows no longer move under the pointer (#316)
 - Clearer words in the price check: "Suffix" and "Prefix" instead of a letter, "Show hidden only", "4 not in the text" beside the stash search text, and "−20 %" instead of "80 %" in **Broaden the search**. Grey texts in the title bar, the settings menu and the widget menu are easier to read, the help texts of the settings are upright, the menu's paste box is as wide as the menu, and with **Large controls** the menu's icon buttons show their names (#316)
 
 ### Fixed
 
+- The typical asking price no longer disappears when one listing asks for regal orbs or another currency, and such a price shows its worth in Divine, Exalted and Chaos Orbs, when the price data has the currency (#322)
+- The search for a Mageblood with one known legacy and two duplicates (#322)
+- Runes and soul cores in an item with an increased effect of socketed augments are recognized. The filter for augment sockets counts only opened sockets, as upstream now does: one opened socket of two is 1, and with none open there is no such filter (#322)
 - The three currency buttons of the listings, between "Matched" and the listing type, were squeezed to half their width. They are whole again, each in a button of its own size (#319)
 
 ### Security

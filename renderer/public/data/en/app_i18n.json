@@ -482,6 +482,8 @@
     "site_page_next": "Press \"Open in browser\", complete any check shown there, then press \"Retry\".",
     "site_status": "The trade site answered with status {0}. It may be down, in maintenance, or asking for a check.",
     "site_status_next": "Try again later with \"Retry\". If it keeps failing, press \"Open in browser\" and complete any check shown there.",
+    "site_login": "The trade site asks for a login for this search (status {0}).",
+    "site_login_next": "Turn on \"Enable builtin browser\" in Settings > Price check, press \"Open in browser\", log in there, then press \"Retry\".",
     "site_limit": "The trade site refused the search because of too many requests (status 429).",
     "site_limit_next": "Wait a while before you search again, then press \"Retry\".",
     "wait_title": "Search limit reached",
@@ -560,7 +562,12 @@
     "fix_complex_query": "Use fewer filters or log in with builtin browser",
     "likely_price_fixed": "Mostly non-standard currency: ",
     "filter_exalt_divine": "Filter by Exalt/Divine",
-    "highest_volume": "Highest volume:"
+    "highest_volume": "Highest volume:",
+    "bulk_needs_login": "The trade site shows bulk listings only after a login.",
+    "bulk_needs_login_how": "To see them here: in Settings > Price check turn on \"Enable builtin browser\" and \"Use bulk exchange API (requires login)\", then press \"Trade\" and log in there.",
+    "inexact_warn": "Result list is inexact, lower-priced items may be missing",
+    "complexity": "Search complexity: {0} (highest seen: {1})",
+    "more_info": "More info"
   },
   "settings": {
     "title": "Settings - Exile Emporium",
@@ -660,7 +667,8 @@
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering.",
-    "alpha_beta_coe": "Use beta.craftofexile.com"
+    "alpha_beta_coe": "Use beta.craftofexile.com",
+    "alpha_counter": "Counter widget (counting by hand only)"
   },
   "price_check": {
     "name": "Price check",
@@ -712,7 +720,8 @@
     "show_volume": "Show Currency Exchange volume per hour:",
     "warn_advanced": "Advanced settings",
     "saved_augments": "Saved Augments, X to remove",
-    "show_item_check_links": "Show Item Check links"
+    "show_item_check_links": "Show Item Check links",
+    "use_bulk": "Use bulk exchange API (requires login)"
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",
@@ -877,5 +886,25 @@
     "import_no_build": "This code holds no build for Path of Exile 2.",
     "import_no_items": "This build has no item set.",
     "import_language": "This works only with English as the game language, because Path of Building writes the items in English."
+  },
+  "counter": {
+    "enable_read_client_logs": "Most auto-increment options require allowing reading of client logs",
+    "add_counter_var": "Add counter",
+    "name": "Counter",
+    "widget_name": "Widget name",
+    "display_name": "Name: ",
+    "remove": "Remove",
+    "auto_inc": "Auto: ",
+    "auto": "Auto",
+    "inc_by": "Increment By: ",
+    "auto_by": {
+      "off": "Off",
+      "any_zone": "Any Zone",
+      "hideout": "Hideout",
+      "map": "New Map",
+      "specific_zone": "Specific Zone",
+      "client_log_event": "Specific Log Event"
+    },
+    "wildcards_hint": "Supports simple wildcards (*)"
   }
 }

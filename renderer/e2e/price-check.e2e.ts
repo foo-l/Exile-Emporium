@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { test, expect, PRICE_OVERVIEW } from "./fake-host";
+import {
+  test,
+  expect,
+  PRICE_OVERVIEW,
+  turnBulkListingsOn,
+  recordOpenedPages,
+} from "./fake-host";
 import type { FakeHost, Page } from "./fake-host";
 import {
   ALCHEMY_STACK,
@@ -179,6 +185,7 @@ test("price check of a currency stack shows its price trend and the bulk listing
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   host.copyItem(ALCHEMY_STACK);
 
   // the price service lists it at 0.01 divine, with 300 exalted to a divine
@@ -199,6 +206,7 @@ test("the price trend appears when the prices arrive after the item is shown", a
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   let sendPrices = () => {};
   const itemIsShown = new Promise<void>((resolve) => (sendPrices = resolve));
   host.onProxy(/overviewData/, async (route) => {
@@ -308,6 +316,90 @@ test("a search the trade site finds too complex comes with advice that can be fo
   await expect(
     page.getByText("Use fewer filters or log in with builtin browser"),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "More info" })).toHaveAttribute(
+    "href",
+    "https://foo-l.github.io/Exile-Emporium/troubleshooting/complex-query",
+  );
+
+  // the built-in browser is off: the player's own browser
+  const opened = await recordOpenedPages(page);
+  await page.getByRole("button", { name: "Open in browser" }).click();
+  expect((await opened()).at(-1)).toMatch(
+    /^https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard/,
+  );
+  await expect(page.locator("webview")).toBeHidden();
+});
+
+test("an inexact result is marked, and its title gives the reason and the complexity", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: 2,
+        inexact: true,
+        complexity: 21,
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+
+  await expect(page.getByText("2+", { exact: true })).toHaveAttribute(
+    "title",
+    "Result list is inexact, lower-priced items may be missing\nSearch complexity: 21 (highest seen: 21)",
+  );
+});
+
+test("a result at the trade site's counting limit is marked as inexact", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: 100_000,
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+  await expect(page.getByText("100000+", { exact: true })).toHaveAttribute(
+    "title",
+    "Result list is inexact, lower-priced items may be missing",
+  );
+});
+
+test("Shift goes to the next ten in a filter's box, until it is released or the window loses the focus", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  await expect(searchButton(page)).toBeVisible();
+  const box = page
+    .locator('#price-window input[placeholder="min"]:not([min])')
+    .first();
+  await box.fill("37");
+  await page.keyboard.down("Shift");
+  await expect(box).toHaveAttribute("step", "10");
+  await page.keyboard.press("ArrowUp");
+  await expect(box).toHaveValue("40");
+  await page.keyboard.up("Shift");
+  await expect(box).toHaveAttribute("step", "1");
+
+  // the overlay key holds Shift too, and its release goes to the game
+  await page.keyboard.down("Shift");
+  await expect(box).toHaveAttribute("step", "10");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect(box).toHaveAttribute("step", "1");
+  await page.keyboard.press("ArrowUp");
+  await expect(box).toHaveValue("41");
+  await page.keyboard.up("Shift");
 });
 
 test("an item copied in another game language names both languages and opens General", async ({

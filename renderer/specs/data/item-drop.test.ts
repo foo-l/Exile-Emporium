@@ -11,15 +11,9 @@ const DATA = path.resolve(__dirname, "../../public/data");
 // Listed exactly, so a new one fails and a fixed one has to be removed.
 const UNKNOWN_NAMES = [
   // not in the item data: unknown
-  "ITEM::Legacy of A Worthy Foe",
-  // not in the item data: unknown
   "ITEM::Zarokh's Reliquary Key: Sandstorm Visage",
   // not in the item data: unknown
   "ITEM::Zarokh's Reliquary Key: Sekhema's Resolve",
-  // not in the item data: probably a nameless unique (base Rusted Greathelm)
-  "UNIQUE::Horns of Bynden",
-  // not in the item data: probably a nameless unique (base Full Plate)
-  "UNIQUE::Kingsguard",
   // not in the item data: probably a nameless unique (base Ring)
   "UNIQUE::Sekhema's Resolve",
 ];

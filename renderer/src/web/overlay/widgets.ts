@@ -69,6 +69,9 @@ export interface PriceCheckWidget extends Widget {
   // which stat rows start ticked, set by the player, oldest first
   tickRules: TickRule[];
   showItemCheck: boolean;
+  bulkApi: boolean;
+  // TODO: remove in 2 leagues (after 1.0)
+  bulkApiHintShow: number;
 }
 
 export interface StopwatchWidget extends Widget {

@@ -60,9 +60,10 @@ The page has five headings.
 - **Fully hide overlay when it loses focus instead of making it transparent.**: off by default. The hint says it may help performance on some systems but can cause flickering.
 - **PoE window title** (restart required): empty by default, which means the app detects a running Path of Exile 1, Path of Exile 2 or GeForce NOW window. Enter a title to choose the window yourself. Items are always read and priced as Path of Exile 2.
 - **The game window is a console stream (PS5, Xbox)**: off by default. For a console's picture in a window on this computer. Every press of the price-check hotkey then reads the screen (with **Experimental screen OCR fallback** on), and the app sends no keys to the window, so chat commands, the stash search and the other item hotkeys do nothing. Needs the window's title in **PoE window title**. See [PlayStation 5 and Xbox](/guide/consoles).
-- **Enable experimental features**: off by default. Shows two more switches:
+- **Enable experimental features**: off by default. Shows three more switches:
   - **Item Data Collection**: adds the Library widget, which records items to a file, to the widget menu. See [Item Data](/features/item-data).
   - **Use beta.craftofexile.com**: the Craft of Exile hotkey opens the beta site.
+  - **Counter widget (counting by hand only)**: offers the Counter in the widget menu. See [Counter](/features/widgets#counter).
 
 ### Settings as text
 
@@ -94,6 +95,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Always show tier**: off by default.
 - **Search by default with the following settings**: the default listing type and currency filters for searches.
 - **Enable builtin browser**: off by default. Opens trade site pages inside the overlay, where you can sign in. Turning it on shows a warning about your trade site session (POESESSID).
+  - **Use bulk exchange API (requires login)**, shown with the option above on: off by default. Lists the bulk listings of a currency or another stackable item; you must be signed in to the trade site in the built-in browser. See [Bulk Listings](/features/price-check#bulk-listings).
 - **Show indication on collapsed listings**: off by default. The app groups a seller's repeated listings itself and shows how many there are (× N), instead of letting the trade site collapse them.
 - **Perform an auto search, when pressing**: one switch for each price-check hotkey, both on by default. Searches the trade site as soon as the window opens.
 - **Extra time to prevent spurious Rate limiting**: 2 seconds by default, 0.5 to 10. Added to the trade site's rate-limit windows.

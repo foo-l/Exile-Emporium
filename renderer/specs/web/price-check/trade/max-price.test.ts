@@ -63,6 +63,14 @@ describe("otherPrices", () => {
     ]);
   });
 
+  it("gives another currency in divines first, when its worth is known", () => {
+    expect(otherPrices(5, "regal", RATES, () => 0.01)).toEqual([
+      { amount: 0.05, unit: "div" },
+      { amount: 15, unit: "ex" },
+      { amount: 2, unit: "chaos" },
+    ]);
+  });
+
   it("leaves out what has no rate", () => {
     expect(otherPrices(3, "exalted", {})).toEqual([]);
     expect(otherPrices(3, "alch", RATES)).toEqual([]);

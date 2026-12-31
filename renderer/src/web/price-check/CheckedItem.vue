@@ -41,6 +41,7 @@
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
       v-model:picked="bulkCurrency"
+      :show-notice="bulkNotice === true"
       ref="tradeService"
       :filters="itemFilters"
       :item="item"
@@ -70,33 +71,30 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
-    <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
-      <!-- <div class="mb-1">
-        {{ t("Support development on") }}
-        <a
-          href="https://patreon.com/awakened_poe_trade"
-          class="inline-flex align-middle animate__animated animate__fadeInRight"
-          target="_blank"
-          ><img class="inline h-5" src="/images/Patreon.svg"
-        /></a>
-      </div> -->
-      <i18n-t keypath="app.thanks_3rd_party" tag="div">
-        <a
-          href="https://poe.ninja/support"
-          target="_blank"
-          class="rounded bg-gray-900 px-1"
-          >poe.ninja</a
-        >
-      </i18n-t>
-    </div>
-    <tip v-else-if="showTip" :selected="showTip" />
 
-    <item-check-links
-      v-if="showItemCheck"
-      class="mt-auto"
-      :item="item"
-      :native="false"
-    />
+    <div class="mt-auto">
+      <div v-if="showSupportLinks" class="border border-dashed p-2">
+        <!-- <div class="mb-1">
+          {{ t("Support development on") }}
+          <a
+            href="https://patreon.com/awakened_poe_trade"
+            class="inline-flex align-middle animate__animated animate__fadeInRight"
+            target="_blank"
+            ><img class="inline h-5" src="/images/Patreon.svg"
+          /></a>
+        </div> -->
+        <i18n-t keypath="app.thanks_3rd_party" tag="div">
+          <a
+            href="https://poe.ninja/support"
+            target="_blank"
+            class="rounded bg-gray-900 px-1"
+            >poe.ninja</a
+          >
+        </i18n-t>
+      </div>
+      <tip v-else-if="showTip" :selected="showTip" />
+      <item-check-links v-if="showItemCheck" :item="item" :native="false" />
+    </div>
   </div>
 </template>
 
@@ -206,6 +204,8 @@ export default defineComponent({
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     const bulkCurrency = ref<BulkCurrencyKey | null>(null);
+    // null: not decided for this item yet
+    const bulkNotice = ref<boolean | null>(null);
 
     // TradeListing.vue OR TradeBulk.vue
     const tradeService = ref<{ execSearch(): void; $el: HTMLElement } | null>(
@@ -226,7 +226,10 @@ export default defineComponent({
           prevItem &&
           item.info.namespace === prevItem.info.namespace &&
           item.info.refName === prevItem.info.refName;
-        if (!sameItem) bulkCurrency.value = null;
+        if (!sameItem) {
+          bulkCurrency.value = null;
+          bulkNotice.value = null;
+        }
 
         presets.value = createPresets(item, {
           league: leagues.selectedId.value!,
@@ -241,6 +244,8 @@ export default defineComponent({
           listingType: widget.value.listingType,
           defaultAllSelected: widget.value.defaultAllSelected,
           defaultBaseItemOnMagic: widget.value.defaultBaseItemOnMagic,
+          // only attaching to disable more complex filters when not possible to be logged in
+          builtinBrowser: widget.value.builtinBrowser,
         });
 
         if (
@@ -314,10 +319,21 @@ export default defineComponent({
           itemFilters.value,
         );
 
+        if (
+          tradeAPI.value === "bulk" &&
+          !widget.value.bulkApi &&
+          bulkNotice.value === null
+        ) {
+          bulkNotice.value = widget.value.bulkApiHintShow > 0;
+          if (bulkNotice.value) widget.value.bulkApiHintShow -= 1;
+        }
+
         // NOTE: child `trade-xxx` component renders/receives props on nextTick
         nextTick(() => {
           if (tradeService.value) {
-            tradeService.value.execSearch();
+            if (tradeAPI.value === "trade" || widget.value.bulkApi) {
+              tradeService.value.execSearch();
+            }
             scrollToListings(tradeService.value.$el);
           }
         });
@@ -465,6 +481,7 @@ export default defineComponent({
       doSearch,
       tradeAPI,
       bulkCurrency,
+      bulkNotice,
       tradeService,
       column,
       rememberPointer,

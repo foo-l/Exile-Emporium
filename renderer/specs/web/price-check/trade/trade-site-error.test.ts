@@ -49,6 +49,16 @@ describe("readTradeJson", () => {
     }
   });
 
+  it("names a 401 as a missing login, with or without the site's own error", async () => {
+    const unauthorized = { error: { code: 8, message: "Unauthorized" } };
+    for (const response of [json(unauthorized, 401), html(401)]) {
+      expect(await failure(response)).toMatchObject({
+        kind: "login",
+        status: 401,
+      });
+    }
+  });
+
   it("names a 429 without a wait time", async () => {
     const err = (await failure(html(429))) as TradeSiteError;
     expect(err).toMatchObject({ kind: "limit", status: 429 });

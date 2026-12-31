@@ -155,6 +155,7 @@ import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
 import { DUPLICATE_HOTKEYS, duplicateHotkeys } from "./duplicate-hotkeys";
+import SettingsCounter from "../counter/settings-counter.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -246,8 +247,8 @@ export default defineComponent({
     );
 
     // What the page changes by itself is not an edit: the window's own watches
-    // run when the copy is made, and general.vue drops "library" and
-    // "beta-coe" from the alphas while experimental features are off. So the
+    // run when the copy is made, and general.vue empties the
+    // alphas while experimental features are off. So the
     // copy is compared with itself as it stood after those ran. Language and
     // trade site are written to the saved config at once, so they are left out.
     const comparable = (config: Config) => {
@@ -445,6 +446,8 @@ function menuByType(type?: string) {
       return [[SettingsItemSearch]];
     case "library":
       return [[SettingsLibrary]];
+    case "counter":
+      return [[SettingsCounter]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],

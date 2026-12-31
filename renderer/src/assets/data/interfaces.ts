@@ -46,6 +46,7 @@ export interface Stat {
     inverted?: true;
     option?: true;
     count?: true;
+    many?: true;
     ids: {
       [type: string]: string[];
     };

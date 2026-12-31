@@ -1,5 +1,11 @@
 import type { Page, Route } from "@playwright/test";
-import { test, expect, listing, PRICE_OVERVIEW } from "./fake-host";
+import {
+  test,
+  expect,
+  listing,
+  PRICE_OVERVIEW,
+  turnBulkListingsOn,
+} from "./fake-host";
 import { ALCHEMY_STACK, GERMAN_ITEM, RARE_BOW } from "./items";
 
 test("right-click on Trade copies the link and shows Copied for a moment", async ({
@@ -80,6 +86,7 @@ test("the bulk header titles the status marks, and the rate button names its pri
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   host.copyItem(ALCHEMY_STACK);
 
   await expect(
@@ -129,6 +136,7 @@ test("the bulk view gives the median price of one unit, follows the currency but
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   fakeBulkListings(host, {
     exalted: [10, 20, 40],
     chaos: [1, 9, 2, 4],
@@ -166,6 +174,7 @@ test("the single-unit line keeps the table where it is while the listings load",
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   fakeBulkListings(
@@ -190,6 +199,7 @@ test("a long item name does not wrap the single-unit line", async ({
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   host.copyItem(GERMAN_ITEM);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.locator('select:has(option[value="ru"])').selectOption("ru");

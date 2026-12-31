@@ -255,7 +255,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 62,
+  configVersion: 63,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -1061,6 +1061,18 @@ export function upgradeConfig(_config: Config): Config {
     priceCheck.bulkApiHintShow ??= 10;
 
     config.configVersion = 62;
+  }
+
+  if (config.configVersion < 63) {
+    // the tier of every modifier shows (owner, 2026-12-31); the setting stays,
+    // to show only tiers 1 and 2 again
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).alwaysShowTier = true;
+      }
+    }
+
+    config.configVersion = 63;
   }
 
   // the menu and the price check need a list of whole entries, whatever the file holds

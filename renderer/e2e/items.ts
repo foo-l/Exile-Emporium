@@ -49,6 +49,32 @@ Item Level: 79
 +15(11-15)% to Cold Resistance
 `;
 
+// A listed item of game version 1.0.1: its ranges are the ones in tiers.json.
+export const RARE_GLOVES = `Item Class: Gloves
+Rarity: Rare
+Eagle Caress
+Polished Bracers
+--------
+Evasion Rating: 291 (augmented)
+--------
+Requires: Level 80, 101 Dex
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Phantasm's" (Tier: 3) }
+71(68-79)% increased Evasion Rating
+{ Prefix Modifier "Arcing" (Tier: 4) }
+Adds 1(1-2) to 34(33-40) Lightning damage to Attacks
+{ Prefix Modifier "Amazon's" (Tier: 1) }
++481(451-550) to Accuracy Rating
+{ Suffix Modifier "of the Jaguar" (Tier: 3) }
++29(28-30) to Dexterity
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) }
++35(31-35)% to Cold Resistance
+{ Suffix Modifier "of Diversion" (Tier: 2) }
+Gain Deflection Rating equal to 18(18-20)% of Evasion Rating
+`;
+
 // A waystone made up for the map check: the last modifier is the one the default config marks.
 export const WAYSTONE = `Item Class: Waystones
 Rarity: Rare

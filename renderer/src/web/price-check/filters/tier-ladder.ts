@@ -11,8 +11,16 @@ export interface TierData {
   bases: Record<string, number>;
   groups: Array<Record<string, number>>;
   // best tier first: the item level it needs, the range of each value
-  ladders: Array<Array<[level: number, ranges: Array<[number, number]>]>>;
+  ladders: Ladder[];
+  // for tier-estimate.ts, by the index of the group: the keys whose stat more
+  // than one modifier can put on the base
+  unsure: string[][];
+  // for tier-estimate.ts: stats of a base's implicit modifiers that a rolled one has too
+  implicits: Record<string, string[]>;
 }
+
+export type Ranges = Array<[number, number]>;
+export type Ladder = Array<[level: number, ranges: Ranges]>;
 
 export interface LadderTier {
   tier: number;
@@ -22,15 +30,24 @@ export interface LadderTier {
   reachable: boolean;
 }
 
-// undefined until a player asks for the first ladder
+// undefined until a row needs its tiers
 export const tierData = shallowRef<TierData>();
+let loading: Promise<TierData> | undefined;
 
-export async function loadTiers(): Promise<TierData> {
-  if (!tierData.value) {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/tiers.json`);
-    if (!response.ok) throw new Error(`tiers.json: ${response.status}`);
-    tierData.value = (await response.json()) as TierData;
-  }
+// every row of an item asks at once: they share one request, and a failed one
+// is tried again by the next that asks
+export function loadTiers(): Promise<TierData> {
+  loading ??= fetchTiers().catch((e) => {
+    loading = undefined;
+    throw e;
+  });
+  return loading;
+}
+
+async function fetchTiers(): Promise<TierData> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/tiers.json`);
+  if (!response.ok) throw new Error(`tiers.json: ${response.status}`);
+  tierData.value = (await response.json()) as TierData;
   return tierData.value;
 }
 
@@ -69,7 +86,14 @@ export function tierLadder(
   // another range: the modifier is of another version of the game, or not of
   // the pool the ladder lists
   if (!own || !sameRange(own[1], stat.roll!)) return;
+  return listTiers(ladder, tier!, item);
+}
 
+export function listTiers(
+  ladder: Ladder,
+  tier: number,
+  item: ParsedItem,
+): LadderTier[] {
   return ladder.map(([level, ranges], idx) => ({
     tier: idx + 1,
     text: ranges
@@ -77,21 +101,32 @@ export function tierLadder(
       .join(" / "),
     level,
     own: idx + 1 === tier,
-    reachable: item.itemLevel == null || level <= item.itemLevel,
+    reachable: canRoll(level, item),
   }));
 }
 
+export function canRoll(level: number, item: ParsedItem): boolean {
+  return item.itemLevel == null || level <= item.itemLevel;
+}
+
+export const ROUNDING = 1e-6;
+
 // The parser keeps the average of a stat's values, and flips a "reduced" line.
-function sameRange(
-  ranges: Array<[number, number]>,
-  roll: { min: number; max: number },
-): boolean {
+export function averageRange(ranges: Ranges): [low: number, high: number] {
   const average = (side: 0 | 1) =>
     ranges.reduce((sum, range) => sum + range[side], 0) / ranges.length;
+  return [average(0), average(1)];
+}
+
+function sameRange(
+  ranges: Ranges,
+  roll: { min: number; max: number },
+): boolean {
+  const [tierLow, tierHigh] = averageRange(ranges);
   const [low, high] = [Math.abs(roll.min), Math.abs(roll.max)].sort(
     (a, b) => a - b,
   );
   return (
-    Math.abs(low - average(0)) < 1e-6 && Math.abs(high - average(1)) < 1e-6
+    Math.abs(low - tierLow) < ROUNDING && Math.abs(high - tierHigh) < ROUNDING
   );
 }

@@ -4,6 +4,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Added
+
+- A price check of a plain copy or a screen read shows tiers too: where the value fits only one tier of the modifier, the row says for example "≈ Tier 3" in a dashed frame, with the range, and a click lists all tiers. It is an estimate; rows where it could be wrong show none, which on armour, weapons and corrupted items read from the screen is many. **Always show tier** is now on by default, and is turned on once for saved settings. Not tried in the game or with a real screen read (#?)
+
 ### Fixed
 
 - "Query is too complex" on an item with many modifiers: with every row ticked, a weapon with six modifiers or an armour with two defences and six counted more than the trade site accepts without a login, also without its "one listing per seller". Such an item now starts with the rows that say the least about its price unticked (a weapon's attacks per second and critical hit chance, then implicit modifiers, then the lowest tiers), with room left for a currency or a price limit chosen afterwards, and a line under the stats says how many. Not while **Enable builtin browser** is on (#335)

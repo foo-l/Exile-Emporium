@@ -6,6 +6,12 @@ export (see "Modifier tiers" in AGENTS.md). Nothing is downloaded here.
 The renderer finds a ladder with what it knows of a row: the base item's name,
 then "<prefix or suffix> <id of the stat in stats.ndjson>". Where that names
 more than one family of modifiers, the ladder is left out.
+
+A text without tiers names neither the affix nor the modifier, so for a tier
+worked out from the value "unsure" lists, per group, the keys whose stat comes
+from more than one family that the base can have: a hybrid modifier, the other
+affix, a desecrated modifier. "implicits" lists the stats of a base's own
+implicit modifiers, which a screen read does not tell from the rolled ones.
 """
 
 import argparse
@@ -17,6 +23,7 @@ from pathlib import Path
 # equipment; flasks and charms. The modifiers of jewels ("misc") have one tier.
 DOMAINS = {"item", "flask"}
 GENERATIONS = {"prefix", "suffix"}
+DESECRATED = "desecrated"
 
 # "[Armour|Armour]" and "[Spell]" are links in the game's texts
 LINK = re.compile(r"\[(?:[^|\]]*\|)?([^\]]*)\]")
@@ -95,6 +102,24 @@ def _group(
     return out
 
 
+def _unsure(
+    domain: str, tags: set[str], mods: list[dict], ladders: dict[str, list]
+) -> set[str]:
+    """The keys whose stat more than one family of modifiers can put on the base."""
+    owners = defaultdict(set)
+    for mod in mods:
+        if mod["domain"] in (domain, DESECRATED) and _rolls_on(mod, tags):
+            for stat in mod["stats"]:
+                owners[stat["id"]].add(
+                    (mod["domain"], mod["generation_type"], mod["type"])
+                )
+    return {key for key in ladders if len(owners[_stat_of(key)]) > 1}
+
+
+def _stat_of(key: str) -> str:
+    return key.split(" ", 1)[1]
+
+
 def build_tiers(
     mods: dict[str, dict],
     bases: dict[str, dict],
@@ -108,18 +133,37 @@ def build_tiers(
         for mod in mods.values()
         if mod["domain"] in DOMAINS and mod["generation_type"] in GENERATIONS
     ]
+    untagged = rollable + [
+        mod
+        for mod in mods.values()
+        if mod["domain"] == DESECRATED and mod["generation_type"] in GENERATIONS
+    ]
     by_tags: dict[tuple, dict] = {}
     by_name = defaultdict(list)
+    unsure_by_tags: dict[tuple, set[str]] = {}
+    unsure_by_name = defaultdict(set)
+    implicits_by_name = defaultdict(set)
     for base in bases.values():
         if base["domain"] in DOMAINS and base["name"] in names:
             key = (base["domain"], frozenset(base["tags"]))
             if key not in by_tags:
                 by_tags[key] = _group(key[0], set(key[1]), rollable, stats)
+                unsure_by_tags[key] = _unsure(
+                    key[0], set(key[1]), untagged, by_tags[key]
+                )
+            unsure_by_name[base["name"]] |= unsure_by_tags[key]
+            implicits_by_name[base["name"]].update(
+                stat["id"]
+                for implicit in base.get("implicits", [])
+                for stat in mods[implicit]["stats"]
+            )
             if by_tags[key] not in by_name[base["name"]]:
                 by_name[base["name"]].append(by_tags[key])
 
     ladders: list = []
     groups: list = []
+    unsure = defaultdict(set)
+    implicits = {}
     out_bases = {}
     for name, found in sorted(by_name.items()):
         if len(found) != 1 or not found[0]:
@@ -128,11 +172,17 @@ def build_tiers(
             key: _index(ladders, tiers) for key, tiers in sorted(found[0].items())
         }
         out_bases[name] = _index(groups, group)
+        unsure[out_bases[name]] |= unsure_by_name[name]
+        own = implicits_by_name[name] & {_stat_of(key) for key in group}
+        if own:
+            implicits[name] = sorted(own)
     return {
         "version": version,
         "bases": out_bases,
         "groups": groups,
         "ladders": ladders,
+        "unsure": [sorted(unsure[index]) for index in range(len(groups))],
+        "implicits": implicits,
     }
 
 

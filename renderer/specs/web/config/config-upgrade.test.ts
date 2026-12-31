@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 62;
+const LATEST = 63;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -113,6 +113,7 @@ async function withRates(widgets: Saved[]): Promise<Saved[]> {
             tickRules: [],
             showItemCheck: true,
             defaultAllSelected: true,
+            alwaysShowTier: true,
             bulkApi: false,
             bulkApiHintShow: 10,
           }
@@ -511,6 +512,26 @@ describe("upgrading a saved config", () => {
     saved.configVersion = 50;
     expect(widget(await upgrade(saved), "price-check")).toMatchObject({
       defaultAllSelected: false,
+    });
+  });
+
+  it("v62 shows the tier of every modifier; a later choice is kept", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 62;
+    const priceCheck = saved.widgets.find(
+      (w: Saved) => w.wmType === "price-check",
+    )!;
+    expect(priceCheck.alwaysShowTier).toBe(true);
+    priceCheck.alwaysShowTier = false;
+    const upgraded = await upgrade(saved);
+    expect(widget(upgraded, "price-check")).toMatchObject({
+      alwaysShowTier: true,
+    });
+    expect(upgraded.configVersion).toBe(LATEST);
+
+    saved.configVersion = 63;
+    expect(widget(await upgrade(saved), "price-check")).toMatchObject({
+      alwaysShowTier: false,
     });
   });
 

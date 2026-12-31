@@ -12,12 +12,16 @@
         placement="bottom-start"
         boundary="#price-window"
         :class="$style[tag.type]"
-        :title="t('filters.tier_list', [tag.tier])"
-        :aria-label="t('filters.tier_list', [tag.tier])"
+        :title="listTitle(tag.tier)"
+        :aria-label="listTitle(tag.tier)"
         @pointerenter="preload"
         @click="open"
       >
-        <template #target>{{ t("filters.tier", [tag.tier]) }}</template>
+        <!-- the game's font draws nothing for this sign -->
+        <template #target
+          ><span v-if="estimate" class="font-sans">≈ </span
+          >{{ t("filters.tier", [tag.tier]) }}</template
+        >
         <template #content>
           <ul v-if="ladder" class="font-sans leading-tight">
             <li
@@ -51,13 +55,22 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, ref } from "vue";
+import {
+  defineComponent,
+  PropType,
+  Ref,
+  computed,
+  inject,
+  ref,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { ParsedItem } from "@/parser";
 import { StatFilter } from "./interfaces";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { tierRange, tierTags } from "./tier-detail";
+import { estimateTiers, mayEstimateTier } from "./tier-estimate";
 import { loadTiers, mayHaveLadder, tierData, tierLadder } from "./tier-ladder";
 import UiPopover from "@/web/ui/Popover.vue";
 
@@ -77,15 +90,39 @@ export default defineComponent({
     const alwaysShowTier = computed(
       () => AppConfig<PriceCheckWidget>("price-check")!.alwaysShowTier,
     );
-    const tags = computed(() =>
-      tierTags(props.filter, props.item, alwaysShowTier.value),
-    );
 
-    const range = computed(() => tierRange(props.filter, props.item));
+    // the item text has no tier for this row: the one its value fits
+    const fromOcr = inject<Ref<boolean>>("item-from-ocr", ref(false));
+    const estimated = computed(
+      () =>
+        tierData.value &&
+        estimateTiers(tierData.value, props.filter, props.item, fromOcr.value),
+    );
+    const estimate = computed(() => {
+      const own = estimated.value?.find((step) => step.own);
+      return own && (own.tier <= 2 || alwaysShowTier.value) ? own : undefined;
+    });
+
+    const tags = computed(() => {
+      if (!estimate.value) {
+        return tierTags(props.filter, props.item, alwaysShowTier.value);
+      }
+      const { tier } = estimate.value;
+      return [{ type: tier <= 2 ? "estimate-best" : "estimate", tier }];
+    });
+
+    const range = computed(() => {
+      if (!estimate.value) return tierRange(props.filter, props.item);
+      const { tier, text } = estimate.value;
+      // as for a certain tier, a single value is no range
+      return text.includes("–") ? { tier, text } : undefined;
+    });
 
     const ladder = computed(
       () =>
-        tierData.value && tierLadder(tierData.value, props.filter, props.item),
+        estimated.value ??
+        (tierData.value &&
+          tierLadder(tierData.value, props.filter, props.item)),
     );
     const asked = ref(false);
     const failed = ref(false);
@@ -93,8 +130,9 @@ export default defineComponent({
     // that loaded it stays a button, because its answer is open
     const canOpen = computed(
       () =>
-        mayHaveLadder(props.filter, props.item) &&
-        (!tierData.value || ladder.value != null || asked.value),
+        estimate.value != null ||
+        (mayHaveLadder(props.filter, props.item) &&
+          (!tierData.value || ladder.value != null || asked.value)),
     );
     async function open() {
       asked.value = true;
@@ -110,16 +148,32 @@ export default defineComponent({
     // the list is placed when it opens, so it should be there by then; a
     // failed load is reported by the click
     const preload = () => loadTiers().catch(() => undefined);
+    // an estimate has no tag to click before the data is there
+    watch(
+      () => mayEstimateTier(props.filter, props.item, fromOcr.value),
+      (needed) => {
+        if (needed) preload();
+      },
+      { immediate: true },
+    );
 
     const { t } = useI18n();
+    const listTitle = (tier: number) =>
+      t(estimate.value ? "filters.tier_estimate_list" : "filters.tier_list", [
+        tier,
+      ]);
     const rangeTitle = computed(() =>
-      range.value ? t("filters.tier", [range.value.tier]) : "",
+      range.value
+        ? `${estimate.value ? "≈ " : ""}${t("filters.tier", [range.value.tier])}`
+        : "",
     );
     return {
       t,
+      estimate,
       tags,
       range,
       rangeTitle,
+      listTitle,
       ladder,
       tierData,
       failed,
@@ -135,7 +189,9 @@ export default defineComponent({
 .tier-1,
 .tier-2,
 .not-tier-1,
-.tier-3-plus {
+.tier-3-plus,
+.estimate,
+.estimate-best {
   @apply rounded px-1;
 }
 
@@ -150,5 +206,15 @@ export default defineComponent({
 }
 .not-tier-1 {
   @apply -my-px border border-black bg-gray-700 text-black;
+}
+.estimate,
+.estimate-best {
+  @apply -my-px border border-dashed;
+}
+.estimate {
+  @apply border-gray-500 text-gray-400;
+}
+.estimate-best {
+  @apply border-yellow-500 text-yellow-500;
 }
 </style>

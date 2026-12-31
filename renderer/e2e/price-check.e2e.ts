@@ -13,6 +13,7 @@ import {
   MAGIC_MAUL,
   OCR_WINDOW_TEXT,
   RARE_BOW,
+  RARE_GLOVES,
   RARE_RING,
   UNREVEALED_JEWEL,
 } from "./items";
@@ -92,7 +93,7 @@ test("a click on the tier tag lists every tier of the modifier", async ({
   ).toContainText("Item Level: 82");
 });
 
-test("a plain copy shows no tier detail", async ({ page, host }) => {
+test("a plain copy shows no tier detail as certain", async ({ page, host }) => {
   host.copyItem(
     RARE_BOW.replace(/^\{.*\}\n/gm, "").replace(/\(\d+-\d+\)/g, ""),
   );
@@ -106,6 +107,58 @@ test("a plain copy shows no tier detail", async ({ page, host }) => {
   );
   await expect(page.getByTitle("Roll within its tier")).toHaveCount(0);
   await expect(page.getByText("Open:")).toHaveCount(0);
+});
+
+test("a plain copy shows the tier its value fits, marked as an estimate", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(
+    RARE_GLOVES.replace(/^\{.*\}\n/gm, "").replace(/\(\d+-\d+\)/g, ""),
+  );
+
+  const tag = page.getByRole("button", {
+    name: "Tier 1, worked out from the value",
+  });
+  await expect(tag).toHaveText("≈ Tier 1");
+  await expect(tag).toHaveCSS("border-top-style", "dashed");
+  await expect(page.getByTitle("≈ Tier 1", { exact: true })).toHaveText(
+    "451–550",
+  );
+
+  await tag.click();
+  const own = page.locator('li[aria-current="true"]');
+  await expect(own).toHaveCount(1);
+  await expect(own).toContainText("451–550");
+  await expect(own).toContainText("Tier 1");
+
+  // the advanced text of the same item names its tiers
+  host.copyItem(RARE_GLOVES);
+  await expect(
+    page.getByRole("button", { name: "Tier 1: show all tiers" }).first(),
+  ).toHaveText("Tier 1");
+  await expect(page.getByText("≈ Tier")).toHaveCount(0);
+});
+
+test("a screen read estimates no tier for a stat that a rune gives too", async ({
+  page,
+  host,
+}) => {
+  const text = RARE_GLOVES.replace(/^\{.*\}\n/gm, "").replace(
+    /\(\d+-\d+\)/g,
+    "",
+  );
+  const cold = page.locator(".stat-row").filter({ hasText: "Cold Resistance" });
+  const accuracy = page.locator(".stat-row").filter({ hasText: "Accuracy" });
+
+  host.copyItem(text);
+  await expect(cold.getByText("≈ Tier 3")).toBeVisible();
+
+  host.copyItem(text, { ocrDraft: true });
+  await expect(page.getByRole("button", { name: "Review text" })).toBeVisible();
+  await expect(accuracy.getByText("≈ Tier 1")).toBeVisible();
+  await expect(cold).toHaveCount(1);
+  await expect(cold.getByText("Tier")).toHaveCount(0);
 });
 
 test("the rarity chips pick which rarity the search asks for", async ({

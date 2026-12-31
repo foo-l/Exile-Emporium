@@ -4,7 +4,8 @@ import { betterOf } from "./common";
 import { FilterTag, type StatFilter } from "./interfaces";
 
 // What the copied text says about the modifier behind a row. Only an
-// advanced copy carries the tier and the generation; nothing is guessed.
+// advanced copy carries the tier and the generation; tier-estimate.ts works out
+// a tier for the others.
 
 // "prefix" or "suffix" when every source of the row is one; mixed rows and
 // property rows (whose value is an item property) have none.

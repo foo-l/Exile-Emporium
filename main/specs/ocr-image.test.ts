@@ -7,6 +7,7 @@ import {
   halveImage,
   invertImage,
   isSmallForOcr,
+  liftBlue,
   stretchContrast,
 } from "../src/vision/image";
 
@@ -65,6 +66,33 @@ describe("bgraToGrayscale", () => {
     const png = PNG.sync.write(colours);
 
     expect([...bgraToGrayscale(bgraOf(png)).data]).toEqual(greyFromPng(png));
+  });
+});
+
+describe("liftBlue", () => {
+  it.each([
+    ["cold damage", [54, 100, 146], 91, 131],
+    ["a magic item", [136, 136, 255], 150, 230],
+    ["Corrupted", [210, 0, 0], 147, 147],
+    ["a grey label", [127, 127, 127], 127, 127],
+    ["a rare name", [255, 255, 119], 239, 239],
+  ])(
+    "makes dark blue text bright and leaves other text as it is: %s",
+    (_, [red, green, blue], grey, lifted) => {
+      const pixel = { width: 1, height: 1 };
+      const data = Uint8Array.from([blue, green, red, 255]);
+
+      const image = bgraToGrayscale({ ...pixel, data });
+
+      expect([...image.data]).toEqual([grey]);
+      expect([...liftBlue(image).data]).toEqual([lifted]);
+    },
+  );
+
+  it("leaves an image without its blue channel as it is", () => {
+    const image = { width: 1, height: 1, data: Uint8Array.from([60]) };
+
+    expect(liftBlue(image)).toBe(image);
   });
 });
 

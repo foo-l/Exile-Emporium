@@ -56,6 +56,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - The screen read keeps the ends of wide lines, which it often cut off at the side ("Stance has 25% less Movement Speed Pena"). It also no longer takes a magic item "of the Leviathan" for the unique "The Leviathan", or the currency of the asking price for the item, and it reads "1T0 70" as "1 to 70" and "1,20" attacks per second as 1.20 (#324)
 - The screen read no longer adds or changes a digit in many numbers, such as "94%" read as 949%, "+1" as +17 or "15%" as 19%: a number it is not sure of is read a second time, alone (#330)
 - The screen read finds the tooltip among ground labels and chat more often, and reads the item name where it was missed; a gem is recognized with its level. In 200 saved screenshots of GeForce NOW sessions the tooltip was found in 198 instead of 166. Not tried in the game; the gem was tried on one screenshot (#331)
+- The screen read keeps the cold damage of a weapon ("Elemental Damage: 10-57, 103-172, 3-68"), whose dark blue it took for background, and the DPS counts it. A row that was cut in two at a gap is whole again ("Physical Damage: 46-107" was read as "Damage:"). Checked on saved screenshots, not in the game (#332)
 
 ### Security
 

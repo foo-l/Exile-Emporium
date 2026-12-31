@@ -3,6 +3,7 @@ import {
   enlargeImage,
   halveImage,
   isSmallForOcr,
+  liftBlue,
   stretchContrast,
   type Box,
   type GrayscaleImage,
@@ -131,6 +132,11 @@ const READ_STEP = 8;
 // two words. Beyond a wider gap stands a label of the modifier, "Prefix" or its
 // tier, and not the row.
 const SIDE = { near: 2, step: 12, space: 0.6, gap: 1 };
+// A pixel this light, with a dark one this close beside it, is part of a letter.
+// The words of one row are closer than `gap` word heights; a label of the
+// modifier ("Prefix", a tier) stands farther from a long row than that, but
+// nearer than SEGMENT_GAP.
+const INK = { light: 80, dark: 50, reach: 3, gap: 1.75 };
 // The header of a gem starts at the left side of the box and not on the centre
 // line: its rows start this near to the leftmost centred row. "Level: 20" is
 // wider than most marks of the background that are in line by chance, and the
@@ -157,6 +163,8 @@ const MAX_ENLARGED_PIXELS = 8_000_000;
 const CONTRAST = {
   find: { dark: 50, light: 160 },
   read: { dark: 50, light: 160 },
+  // one row holds little background, and at 50 the dash of "19-32" is lost
+  lost: { dark: 35, light: 160 },
   number: { dark: 30, light: 200 },
 };
 // A number that is less sure than this is read again, alone: beside other words
@@ -617,6 +625,93 @@ function withWholeRows(
     : tooltip;
 }
 
+/** Whether a letter crosses this column of the row. */
+function hasInk(image: GrayscaleImage, x: number, row: Row): boolean {
+  let pixels = 0;
+  for (let y = Math.ceil(row.top); y < row.bottom; y++) {
+    const at = y * image.width + x;
+    const beside = Math.min(
+      image.data[at - INK.reach],
+      image.data[at + INK.reach],
+    );
+    if (image.data[at] >= INK.light && beside < INK.dark) pixels++;
+  }
+  return pixels > 1;
+}
+
+/** Where the letters from the end of a row on stop: at a wide gap, or at `side`. */
+function inkEnd(
+  image: GrayscaleImage,
+  row: Row,
+  { from, side, gap }: { from: number; side: number; gap: number },
+): number {
+  const step = Math.sign(side - from);
+  let end = from;
+  for (
+    let x = from;
+    (side - x) * step > 0 && Math.abs(x - end) <= gap;
+    x += step
+  ) {
+    if (hasInk(image, x, row)) end = x;
+  }
+  return end;
+}
+
+/**
+ * The tooltip with the words its rows lost inside the area. The read takes the
+ * dark blue of cold damage for background, and the gap it leaves, or a word
+ * whose box is too short, cuts the row in two. A row with letters beside it is
+ * read again, alone, with blue lifted. It must be centred with them, so a label of
+ * the modifier ("Prefix") stays out, and the new read must have more letters.
+ */
+function withLostWords(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  { left, right }: Pick<Box, "left" | "right">,
+  unit: number,
+  read: ReadWords,
+): Tooltip {
+  const lifted = liftBlue(image);
+  const gap = INK.gap * unit;
+  const space = HALF_LINE_SPACE * unit;
+  const sides = {
+    left: Math.max(INK.reach, left),
+    right: Math.min(image.width - INK.reach, right),
+  };
+  const lettersOf = (row: Row) => letterCount(textOf(row.words));
+  const offCentre = (centre: number) => Math.abs(centre - tooltip.axis) / unit;
+  const rows = tooltip.rows.map((row) => {
+    const start = Math.round(row.centre - row.halfWidth);
+    const end = Math.round(row.centre + row.halfWidth);
+    const first = inkEnd(lifted, row, { from: start, side: sides.left, gap });
+    const last = inkEnd(lifted, row, { from: end, side: sides.right, gap });
+    const allowed = Math.max(CENTRE_TOLERANCE.free, offCentre(row.centre));
+    if (
+      (start - first < unit && last - end < unit) ||
+      offCentre((first + last) / 2) > allowed
+    )
+      return row;
+    const box = {
+      left: first - unit,
+      right: last + unit,
+      top: row.top - space,
+      bottom: row.bottom + space,
+    };
+    const words = readArea(lifted, box, unit, read, PAGE.line, {
+      height: READ_WORD_HEIGHT,
+      contrast: CONTRAST.lost,
+    });
+    const again = bestRow(words, unit, tooltip.axis);
+    const isWhole =
+      again &&
+      again.score > row.score &&
+      lettersOf(again) > lettersOf(row) &&
+      offCentre(again.centre) <= allowed;
+    return isWhole ? again : row;
+  });
+  return { ...tooltip, rows };
+}
+
 /** The tooltip with each unsure number read again alone, when that is surer. */
 function withSureNumbers(
   image: GrayscaleImage,
@@ -708,7 +803,8 @@ function readTooltip(
     } else {
       const whole = withWholeRows(image, tooltip, words, limit, unit, read);
       const all = withMissedRows(image, whole, found, read);
-      return withSureNumbers(image, all, unit, read);
+      const kept = withLostWords(image, all, limit, unit, read);
+      return withSureNumbers(image, kept, unit, read);
     }
     tooltip = findTooltip(words);
   }

@@ -57,6 +57,27 @@ describe("determineAugments", () => {
     expect(result.map((augment) => augment.refName)).toEqual(expectedRef);
   });
 
+  it("counts the increased effect of socketed augments, without changing the shared data", () => {
+    const find = (value: number, increased?: number) =>
+      __testExports
+        .determineAugments(
+          { info: { type: ModifierType.Augment } } as unknown as ParsedModifier,
+          [
+            makeCalcStat("#% increased Physical Damage", value, {
+              type: ModifierType.Augment,
+            }),
+          ],
+          increased,
+        )
+        .map((augment) => augment.refName);
+    const two = ["Greater Iron Rune", "Greater Iron Rune"];
+
+    // 18% each, 27% with half as much again
+    expect(find(54, 50)).toEqual(two);
+    expect(find(54, 50)).toEqual(two);
+    expect(find(36)).toEqual(two);
+  });
+
   it("Works for one item", () => {
     const expectedRef = ["Lesser Storm Rune"];
 

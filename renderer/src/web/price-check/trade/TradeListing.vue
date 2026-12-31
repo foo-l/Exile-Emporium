@@ -5,7 +5,11 @@
         <span class="mr-1">{{ t(":matched") }}</span>
         <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
         <template v-else>
-          <span>{{ list.total }}{{ list.inexact ? "+" : "" }}</span>
+          <span
+            :class="{ 'cursor-help text-orange-600': inexact }"
+            :title="matchedTitle"
+            >{{ list.total }}{{ inexact ? "+" : "" }}</span
+          >
           <button
             class="ml-1 px-1 hover:text-gray-300"
             :title="t(':search_again')"
@@ -217,7 +221,12 @@
     <template #name>{{ t(":error") }}</template>
     <trade-site-error-text v-if="siteError" :error="siteError" />
     <p v-else>{{ error }}</p>
-    <p v-if="error && errorFix">{{ errorFix }}</p>
+    <p v-if="error && errorFix">
+      {{ errorFix }}
+      <a :href="COMPLEX_QUERY_HELP" class="underline" target="_blank">{{
+        t(":more_info")
+      }}</a>
+    </p>
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">
@@ -233,7 +242,13 @@ import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import TradeSiteErrorText from "./TradeSiteErrorText.vue";
 import { createTradeRequest } from "./pathofexile-trade";
-import { getTradeEndpoint } from "./common";
+import {
+  CONVERT_CURRENCY_REV,
+  getTradeEndpoint,
+  MAX_COMPLEXITY_SEEN,
+} from "./common";
+import { useCurrencyWorth } from "./price-units";
+import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
@@ -265,6 +280,12 @@ const PRICE_ICONS: Record<string, string> = {
 };
 
 const SHOW_RESULTS = 20;
+
+// the trade site counts no further
+const MAX_EXACT_TOTAL = 100_000;
+
+const COMPLEX_QUERY_HELP =
+  "https://foo-l.github.io/Exile-Emporium/troubleshooting/complex-query";
 
 // 0 is the checked item, 1 and 2 the worn ones; stays while the filters change
 const against = shallowRef(0);
@@ -332,9 +353,10 @@ export default defineComponent({
         : t(":no_results");
     });
     const { divineRates } = usePoeninja();
+    const worthOf = useCurrencyWorth();
     // reads the rates too, so the line fills in when the price data arrives
     const summary = computed(() =>
-      summarizeListings(groupedResults.value, divineRates.value),
+      summarizeListings(groupedResults.value, divineRates.value, worthOf),
     );
 
     function makeTradeLink() {
@@ -353,11 +375,29 @@ export default defineComponent({
       () => props.worn[against.value - 1],
     );
 
+    const inexact = computed(
+      () =>
+        searchResult.value?.inexact === true ||
+        (searchResult.value?.total ?? 0) >= MAX_EXACT_TOTAL,
+    );
+
     const broadening = computed(() => broadeningOf(props.stats));
 
     return {
       t,
       noResults,
+      COMPLEX_QUERY_HELP,
+      inexact,
+      matchedTitle: computed(() => {
+        const complexity = searchResult.value?.complexity;
+        return [
+          inexact.value && t(":inexact_warn"),
+          complexity != null &&
+            t(":complexity", [complexity, MAX_COMPLEXITY_SEEN.value]),
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }),
       broadening,
       // stays after a broadening that found many, to go back
       showBroaden: computed(
@@ -378,9 +418,10 @@ export default defineComponent({
       priceRange,
       priceNote: computed(() => {
         const typical = summary.value?.typical;
+        if (!typical) return undefined;
         // a ranked currency is shown under a short name that is not its trade id
-        if (!typical || typical.priceCurrencyRank) return undefined;
-        return `~b/o ${typical.priceAmount} ${typical.priceCurrency}`;
+        const { priceAmount, priceCurrency } = typical;
+        return `~b/o ${priceAmount} ${CONVERT_CURRENCY_REV[priceCurrency] ?? priceCurrency}`;
       }),
       priceIcon: computed(
         () => PRICE_ICONS[summary.value?.typical.priceCurrency ?? ""],
@@ -437,7 +478,13 @@ export default defineComponent({
         const page = firstPage();
         return (
           page &&
-          checkFrom(page.search, page.results, divineRates.value, Date.now())
+          checkFrom(
+            page.search,
+            page.results,
+            divineRates.value,
+            Date.now(),
+            worthOf,
+          )
         );
       },
       execFilterExaltDivine: () => {
@@ -447,7 +494,7 @@ export default defineComponent({
       rateLimitWait,
       siteError,
       errorFix: computed(() => {
-        if (error.value?.startsWith("Query is too complex.")) {
+        if (error.value?.toLowerCase().includes("too complex")) {
           return t(":fix_complex_query");
         }
 
@@ -456,7 +503,15 @@ export default defineComponent({
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink() {
-        showBrowser(makeTradeLink());
+        // a check of the trade site counts for the app only in its own browser
+        if (
+          siteError.value ||
+          (widget.value.builtinBrowser && Host.isElectron)
+        ) {
+          showBrowser(makeTradeLink());
+        } else {
+          window.open(makeTradeLink());
+        }
       },
       ItemCategory,
       isGem: computed(

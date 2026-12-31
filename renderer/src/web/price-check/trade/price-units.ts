@@ -1,6 +1,8 @@
 import { useI18n } from "vue-i18n";
 import { usePoeninja } from "@/web/background/Prices";
 import type { DivineRates } from "@/web/currency-rates/rows";
+import { getCurrencyDetailsId } from "../trends/getDetailsId";
+import type { CurrencyWorth } from "./listing-summary";
 
 /** As in the texts `online_filter.unit_*`. */
 export type PriceUnit = "ex" | "chaos" | "div";
@@ -25,14 +27,22 @@ export function convertPrice(
   return Number.isFinite(worth) && worth > 0 ? worth : null;
 }
 
-/** The price in the other core currencies; empty for a currency without a rate. */
+/** The price in the other core currencies; empty for a currency of unknown worth. */
 export function otherPrices(
   amount: number,
   currency: string,
   rates: DivineRates,
+  worthOf: CurrencyWorth = () => undefined,
 ): Array<{ amount: number; unit: PriceUnit }> {
-  const from = UNITS[currency];
-  if (!from) return [];
+  const from: PriceUnit | undefined = UNITS[currency];
+  if (!from) {
+    const worth = worthOf(currency);
+    if (!worth) return [];
+    return [
+      { amount: Number((amount * worth).toPrecision(3)), unit: "div" },
+      ...otherPrices(amount * worth, "divine", rates),
+    ];
+  }
   return Object.values(UNITS).flatMap((unit) => {
     const other =
       unit === from ? null : convertPrice(amount, from, unit, rates);
@@ -42,12 +52,25 @@ export function otherPrices(
   });
 }
 
+/** The worth of a listing's currency by the price data; also knows the short names, "G. regal". */
+export function useCurrencyWorth(): CurrencyWorth {
+  const { findPriceByQuery } = usePoeninja();
+  return (currency) =>
+    findPriceByQuery(getCurrencyDetailsId(currency))?.primaryValue;
+}
+
 /** A price in the other core currencies as a text, "≈ 0.0333 div, 1.33 chaos". */
 export function useOtherPrices() {
   const { t } = useI18n();
   const { divineRates } = usePoeninja();
+  const worthOf = useCurrencyWorth();
   return (amount: number, currency: string): string | undefined => {
-    const prices = otherPrices(amount, currency, divineRates.value).map(
+    const prices = otherPrices(
+      amount,
+      currency,
+      divineRates.value,
+      worthOf,
+    ).map(
       (price) => `${price.amount} ${t(`online_filter.unit_${price.unit}`)}`,
     );
     return prices.length ? `≈ ${prices.join(", ")}` : undefined;

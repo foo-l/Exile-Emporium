@@ -31,8 +31,21 @@ function counted(group: Group): boolean {
   );
 }
 
+/** What one unit of a currency other than divine, exalted and chaos is worth in divines. */
+export type CurrencyWorth = (currency: string) => number | undefined;
+
+const RATED = new Set(["divine", "exalted", "chaos"]);
+
 /** The value in divines, or null when the currency or its rate is unknown. */
-function inDivines(group: Group, rates: DivineRates): number | null {
+function inDivines(
+  group: Group,
+  rates: DivineRates,
+  worthOf: CurrencyWorth,
+): number | null {
+  if (!RATED.has(group.priceCurrency)) {
+    const worth = worthOf(group.priceCurrency);
+    return worth ? group.priceAmount * worth : null;
+  }
   const per =
     group.priceCurrency === "divine"
       ? 1
@@ -49,11 +62,14 @@ function inDivines(group: Group, rates: DivineRates): number | null {
 /**
  * The typical asking price of one search: the upper middle of the first ten
  * sellers, each at their lowest price. Listings under half of it are outliers
- * (price fixing sits at the bottom). Null when no honest figure exists.
+ * (price fixing sits at the bottom). In a mix of currencies, a listing in a
+ * currency nobody knows the worth of is left out. Null when no honest figure
+ * exists.
  */
 export function summarizeListings(
   groups: ReadonlyArray<Group>,
   rates: DivineRates,
+  worthOf: CurrencyWorth = () => undefined,
 ): ListingSummary | null {
   const seen = new Set<string>();
   const sellers: Group[] = [];
@@ -68,20 +84,24 @@ export function summarizeListings(
   const sameCurrency = sellers.every(
     (s) => s.priceCurrency === sellers[0].priceCurrency,
   );
-  const values = sellers.map((s) =>
-    sameCurrency ? s.priceAmount : inDivines(s, rates),
-  );
-  if (values.some((v) => v === null)) return null;
+  const valued = sellers.map((group) => ({
+    group,
+    value: sameCurrency ? group.priceAmount : inDivines(group, rates, worthOf),
+  }));
+  // the rates are not loaded: leaving these out would drop most listings
+  if (valued.some((v) => v.value === null && RATED.has(v.group.priceCurrency)))
+    return null;
 
-  const ranked = sellers
-    .map((group, i) => ({ group, value: values[i]! }))
+  const ranked = valued
+    .flatMap(({ group, value }) => (value === null ? [] : [{ group, value }]))
     .sort((a, b) => a.value - b.value);
+  if (ranked.length < MIN_SELLERS) return null;
   const middle = ranked[ranked.length >> 1];
   return {
     typical: middle.group,
     low: ranked[0].group,
     high: ranked[ranked.length - 1].group,
-    sellers: sellers.length,
+    sellers: ranked.length,
     outliers: new Set(
       ranked.filter((r) => r.value < middle.value / 2).map((r) => r.group.id),
     ),

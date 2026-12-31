@@ -12,6 +12,7 @@ import {
 import { snapshotSearchedStats, SearchedStat } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
+import { MAX_COMPLEXITY_SEEN } from "./common";
 
 const API_FETCH_LIMIT = 100;
 const PAGE_SIZE = 10;
@@ -111,6 +112,11 @@ export function useTradeApi() {
         return;
       }
       searchResult.value = _searchResult;
+
+      MAX_COMPLEXITY_SEEN.value = Math.max(
+        MAX_COMPLEXITY_SEEN.value,
+        _searchResult.complexity ?? 0,
+      );
 
       // first two req are parallel, then sequential on demand
       {

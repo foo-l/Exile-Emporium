@@ -144,7 +144,7 @@ import {
   WidgetMenu,
   WidgetSpec,
 } from "./interfaces";
-import { registry } from "./widget-registry";
+import { isWidgetEnabled, registry } from "./widget-registry";
 import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
@@ -212,6 +212,7 @@ export default defineComponent({
         .filter(
           (widget) =>
             !widget.wmFlags.includes("menu::skip") &&
+            isWidgetEnabled(widget.wmType) &&
             (props.config.alwaysShow || widget.wmWants === "hide"),
         )
         .map((widget) => {
@@ -336,7 +337,10 @@ export default defineComponent({
       },
       instantiableWidgets: computed(() => {
         return registry.widgets
-          .filter(({ widget }) => widget.instances === "multi")
+          .filter(
+            ({ widget }) =>
+              widget.instances === "multi" && isWidgetEnabled(widget.type),
+          )
           .map(({ widget }) => widget);
       }),
       createOfType(type: string) {

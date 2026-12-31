@@ -133,7 +133,17 @@ Current filters, as labelled in the window:
 
 ## Bulk Listings
 
-For a stackable item, such as a currency, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in. Hover one to see what a unit costs when you pay in that currency, and what that is in the other two, so you can tell which way of paying is cheapest. Your choice stays for the next searches of the same item.
+Bulk listings are off by default, because the trade site now shows them only after a login. For a stackable item, such as a currency, the window then says so and offers the **Trade** button, which opens the search on the trade site. The price trend above does not need them.
+
+To turn them on:
+
+1. In **Settings > Price check**, turn on **Enable builtin browser** and, below it, **Use bulk exchange API (requires login)**, then press **Save**.
+2. Price check a currency and press **Trade**. Sign in in the browser that opens beside the window.
+3. Price check the item again.
+
+Without a login, the window shows [The trade site asks for a login](/troubleshooting/#the-trade-site-asks-for-a-login).
+
+With bulk listings on, the window lists the bulk listings of the trade site. The three buttons next to **Matched** choose the currency the listings are priced in. Hover one to see what a unit costs when you pay in that currency, and what that is in the other two, so you can tell which way of paying is cheapest. Your choice stays for the next searches of the same item.
 
 A grey line above the table gives the price of one unit, for example "1 × Orb of Alchemy = 3.5", with the icon of the selected currency. It is the median of the listings shown in the table, not the cheapest one: the cheapest listings can be price fixing. Hover the line to see how many listings the median comes from. The line follows the selected currency and is empty until listings have loaded.
 
@@ -189,7 +199,7 @@ Each stat filter corresponds to (usually) one stat filter line on the trade site
 
 ![One stat filter: 30% reduced Attribute Requirements, unchecked, with the Explicit and Tier 2 tags and the value 30](/images/singleStatFilter.png)
 
-As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used.
+As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used. The arrow keys change the number in a box by one step (0.01 for a stat with decimals), and by ten steps while Shift is held.
 
 The min/max filters will usually be filled in with only 1 value to start, indicating it will match any stats with that value or better. It does have some additional functionality for making it easier to interact with.
 
@@ -286,6 +296,8 @@ The text holds the words of each modifier in the language of the item, without t
 
 ## Online Filters
 
+The number after **Matched** is orange with a "+" when the trade site stopped counting: the list is then inexact, and cheaper listings may be missing. Hover it for the reason and for the complexity the trade site gave the search. See [Query is too complex](/troubleshooting/complex-query#how-complexity-works).
+
 As soon as you search, the button next to "Matched" shows the listing type (Instant, Online or Offline), the price limit, and the league when it differs from the selected one. Its tooltip lists everything that is set, including the listed-since time. While the list loads the button cannot be used. Hover it to change the listing type and the other options of the "online" section of the trade site.
 
 The three icons between "Matched" and that button are the Exalted Orb, the Chaos Orb and the Divine Orb. Click one to search only the listings priced in it, and click it again for any currency. Each change is one search; a search made in the last five minutes is shown again without asking the trade site.
@@ -302,7 +314,7 @@ The "Trade" button opens the search on the trade site in your default browser. R
 
 The results list shows the price and how long ago the item was listed, plus columns that depend on the item: stock, item level, gem level, gem sockets, quality, and the seller when "Show seller" is on in the settings.
 
-A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is left out with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded, in a league without price data, or with a currency other than exalted, chaos and divine. It uses only the listings the search returned.
+A grey line above the table gives the typical asking price, for example "Typical asking price: 12 exalted". It is the middle price of the first ten sellers, each counted once at their lowest price, without offline sellers and your own listings. A listing under half of it is dimmed and marked "low": it is likely price fixing. The line is left out with fewer than three sellers, for stacks, and when the listings are in different currencies that cannot be compared: before the price data has loaded or in a league without price data. A listing in a currency the price data has no price for is not counted then. It uses only the listings the search returned.
 
 Next to it are the lowest and the highest price of the same sellers, including listings marked "low", and the number of sellers, for example "1–15 · sellers: 6". "few listings" means the price rests on fewer than five sellers. The copy button copies the typical price as a price note, for example `~b/o 12 exalted`, to paste into the note of the item in your stash. It only fills the clipboard; nothing is sent to the game.
 

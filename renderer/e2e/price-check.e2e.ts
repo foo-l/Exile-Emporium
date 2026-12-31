@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test, expect, PRICE_OVERVIEW } from "./fake-host";
+import { test, expect, PRICE_OVERVIEW, turnBulkListingsOn } from "./fake-host";
 import type { FakeHost, Page } from "./fake-host";
 import {
   ALCHEMY_STACK,
@@ -179,6 +179,7 @@ test("price check of a currency stack shows its price trend and the bulk listing
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   host.copyItem(ALCHEMY_STACK);
 
   // the price service lists it at 0.01 divine, with 300 exalted to a divine
@@ -199,6 +200,7 @@ test("the price trend appears when the prices arrive after the item is shown", a
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   let sendPrices = () => {};
   const itemIsShown = new Promise<void>((resolve) => (sendPrices = resolve));
   host.onProxy(/overviewData/, async (route) => {
@@ -308,6 +310,52 @@ test("a search the trade site finds too complex comes with advice that can be fo
   await expect(
     page.getByText("Use fewer filters or log in with builtin browser"),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "More info" })).toHaveAttribute(
+    "href",
+    "https://foo-l.github.io/Exile-Emporium/troubleshooting/complex-query",
+  );
+});
+
+test("an inexact result is marked, and its title gives the reason and the complexity", async ({
+  page,
+  host,
+}) => {
+  host.onProxy(/\/api\/trade2\/search\//, (route) =>
+    route.fulfill({
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: 2,
+        inexact: true,
+        complexity: 21,
+      },
+    }),
+  );
+  host.copyItem(RARE_BOW);
+  await searchButton(page).click();
+
+  await expect(page.getByText("2+", { exact: true })).toHaveAttribute(
+    "title",
+    "Result list is inexact, lower-priced items may be missing\nSearch complexity: 21 (highest seen: 21)",
+  );
+});
+
+test("Shift makes the steps of a filter ten times larger", async ({
+  page,
+  host,
+}) => {
+  host.copyItem(RARE_BOW);
+  await expect(searchButton(page)).toBeVisible();
+  const input = page.locator('#price-window input[type="number"][step="1"]');
+  const count = await input.count();
+  expect(count).toBeGreaterThan(0);
+
+  await page.keyboard.down("Shift");
+  await expect(
+    page.locator('#price-window input[type="number"][step="10"]'),
+  ).toHaveCount(count);
+  await page.keyboard.up("Shift");
+  await expect(input).toHaveCount(count);
 });
 
 test("an item copied in another game language names both languages and opens General", async ({

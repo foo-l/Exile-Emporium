@@ -49,7 +49,7 @@ Run from the repo root.
 ## Config (`src/web/Config.ts`)
 
 - A new saved setting goes into `Config` or a widget's config type, gets a default in `defaultConfig()` or the widget's `initInstance`, and gets a step in `upgradeConfig()`. Raise `configVersion` in both the step and `defaultConfig()`.
-- Config versions from 36 on differ from upstream's. A migration taken from upstream gets the next fork number (upstream's 36 is the fork's 40). A config above 36 without `screenOcrEnabled` is read as upstream's and runs the fork's steps from 37, so every fork config keeps that key.
+- Config versions from 36 on differ from upstream's. A migration taken from upstream gets the next fork number (upstream's 36 is the fork's 40, its 38 the fork's 62). A config above 36 without `screenOcrEnabled` is read as upstream's and runs the fork's steps from 37, so every fork config keeps that key.
 - `screenOcrEnabled` defaults to `false`. The checkbox in `settings/general.vue` is the only control that turns it on.
 - `wmType` is saved in the user's config; renaming one needs a migration. The stopwatch's type is `timer`, the XP tracker's `experience-tracker` and the currency rates widget's `currency-rates`.
 - The config is not saved on each change. It is saved when the window loses focus, when a price check or item check closes, and on Save in the settings; `saveConfig()` does nothing while an exclusive widget is shown.
@@ -107,6 +107,9 @@ A controller button for the price check (`src/web/gamepad/`): only the overlay w
 
 - Every trade site request waits on `RateLimiter.waitMulti` with its `RATE_LIMIT_RULES` set, then passes the response headers to `adjustRateLimits`. Search and exchange call `preventQueueCreation` first; the search reserves one fetch too. A new endpoint follows the same pattern.
 - `adjustRateLimits` holds every slot of a limiter until an active restriction (third field of `X-Rate-Limit-<rule>-State`) or `Retry-After` ends. It skips a missing or malformed limit (logged once) and keeps the current limiters when no limit is usable.
+- Bulk listings are off by default (`PriceCheckWidget.bulkApi`): the exchange endpoint answers 401 without a login. While off, `CheckedItem.vue` never calls `execSearch` for a bulk item. An e2e test that needs them calls `turnBulkListingsOn`.
+- A 401 is a `TradeSiteError` of kind `login`, before the site's own error text is read.
+- The Shift key has one listener, in `PriceCheckWindow.vue`; components read it with `inject(IsShiftPressedKey)` (`price-check/provide-keys.ts`).
 - Result ids are fetched 10 at a time, up to `API_FETCH_LIMIT`. Search, fetch and exchange responses are cached for up to 300 s (`Cache.ts`).
 - A searchable `ItemCategory` needs its trade site id in `CATEGORY_TO_TRADE_ID`.
 
@@ -127,6 +130,7 @@ A controller button for the price check (`src/web/gamepad/`): only the overlay w
 - Client log (`client-log/`, read by the XP tracker in `leveling/` and the stopwatch): nothing here reads files. Main sends `MAIN->CLIENT::game-log` lines only while the opt-in `readClientLog` setting is on. The parsed events go back to main, which writes them to `client-log.ndjson` only while the library alpha is on; document new event types and fields in `docs/features/client-log.md`. Level-up and zone patterns come from `CLIENT_STRINGS`; the other patterns are hard-coded English.
 - A widget that needs the parsed events listens with `useClientLog().onEvent` (`campaign-rewards/`, `stopwatch/`). Its list is filled while the settings window may be open, so `save()` in `SettingsWindow.vue` keeps the live list.
 - Library (alpha): off unless `enableAlphas` is on and `alphas` includes `"library"`. Main writes its files only while `libraryAlpha` is on in the host config.
+- Counter (alpha, `counter/`): the folder holds upstream's files unchanged, so its later commits merge cleanly; it only counts by hand. `isWidgetEnabled` in `overlay/widget-registry.ts` offers and shows it only while `enableAlphas` is on and `alphas` includes `"counter"`.
 - Stash search: entry hotkeys become shortcuts only while `enableHotkeys` is on; toggling it calls `pushHostConfig()`. An entry without a search text is a heading that starts a new column (`columnsOf` in `stash-search/defaults.ts`); it gets no button and no shortcut. The two widgets the app starts with are `SHIPPED_SEARCHES` there, with the list each replaced for the upgrade step.
 - Stopwatch: its hotkeys are `trigger-event` shortcuts with targets `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>`; the widget matches the same strings on `MAIN->CLIENT::widget-action`. Its splits (`stopwatch/splits.ts`) and map session (`stopwatch/map-session.ts`) come from `useClientLog().onEvent`; `splitBests` goes through `validBests` in `upgradeConfig` on every load, and `SettingsWindow.vue` keeps the live times on Save (`bestsAfterSettingsSave`).
 - The tips shown are the numbers in `TIP_IDS` in `help/tips.ts`; number `n` is the key `tips.tip_<n>`. A new tip adds its key to `public/data/en/app_i18n.json` and its number to `TIP_IDS`. A removed tip loses both, in every language, and its number is not used again (`specs/web/tips.test.ts`).

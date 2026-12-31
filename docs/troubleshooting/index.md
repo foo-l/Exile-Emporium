@@ -34,6 +34,7 @@ On this page:
 - [Messages only in the log](#messages-only-in-the-log)
 - [Linux: reports on the upstream projects](#linux-reports-on-the-upstream-projects)
 - [The trade site sent a web page instead of data](#the-trade-site-sent-a-web-page-instead-of-data)
+- [The trade site asks for a login](#the-trade-site-asks-for-a-login)
 - [The trade site answered with status N](#the-trade-site-answered-with-status-n)
 - [The trade site refused the search because of too many requests](#the-trade-site-refused-the-search-because-of-too-many-requests)
 - [Exile Emporium could not start](#exile-emporium-could-not-start)
@@ -227,7 +228,17 @@ Nothing in this fork has been tried on Linux. These reports are from the upstrea
 
 **Cause:** the trade site answered a search with a web page. The app does not know why. The trade site may be down or in maintenance, or its bot protection may be asking for a check.
 
-**Fix:** press **Open in browser**, complete any check the page shows, then press **Retry**. The app never searches again by itself. If the trade site does not open in your normal browser either, wait until it works. The price check of an item that is traded in bulk (currency, for example) shows the same message.
+**Fix:** press **Open in browser**, complete any check the page shows, then press **Retry**. The app never searches again by itself. If the trade site does not open in your normal browser either, wait until it works. With bulk listings on, the price check of a currency shows the same message.
+
+## The trade site asks for a login
+
+> **Trade site request failed**\
+> The trade site asks for a login for this search (status 401).\
+> Turn on "Enable builtin browser" in Settings > Price check, press "Open in browser", log in there, then press "Retry".
+
+**Cause:** the trade site answers some searches only for a signed-in account. In December 2026 that is so for bulk listings, the ones of a currency or another stackable item.
+
+**Fix:** do what the message says. The app sends its trade requests with the cookies of its built-in browser, so signing in in your normal browser does not help. If you do not want to sign in, turn off **Use bulk exchange API (requires login)** in the same settings and use the **Trade** button, which opens the search on the trade site.
 
 ## The trade site answered with status N
 

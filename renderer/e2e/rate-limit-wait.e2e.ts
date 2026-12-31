@@ -1,4 +1,4 @@
-import { test, expect } from "./fake-host";
+import { test, expect, turnBulkListingsOn } from "./fake-host";
 import { ALCHEMY_STACK, RARE_BOW } from "./items";
 
 // one search allowed in 60 s, and one already used
@@ -71,6 +71,7 @@ test("a 429 with a Retry-After shows the same box in the bulk view", async ({
   page,
   host,
 }) => {
+  await turnBulkListingsOn(page, host);
   await page.clock.install();
   host.onProxy(/\/api\/trade2\/exchange\//, (route) =>
     route.fulfill({

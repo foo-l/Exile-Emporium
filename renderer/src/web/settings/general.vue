@@ -205,6 +205,9 @@
       <ui-checkbox v-model="betaCoeAlpha" v-if="enableAlphas">{{
         t(":alpha_beta_coe")
       }}</ui-checkbox>
+      <ui-checkbox v-model="counterAlpha" v-if="enableAlphas">{{
+        t(":alpha_counter")
+      }}</ui-checkbox>
     </div>
     <div class="mb-4 border-b border-gray-700" />
     <div class="mb-2 text-lg">{{ t(":section_settings_text") }}</div>
@@ -305,6 +308,24 @@ export default defineComponent({
       { immediate: true },
     );
 
+    const counterAlpha = ref(
+      AppConfig().enableAlphas && AppConfig().alphas.includes("counter"),
+    );
+    watch(
+      counterAlpha,
+      (value) => {
+        if (value) {
+          if (!props.config.alphas.includes("counter"))
+            props.config.alphas.push("counter");
+        } else {
+          props.config.alphas = props.config.alphas.filter(
+            (alpha) => alpha !== "counter",
+          );
+        }
+      },
+      { immediate: true },
+    );
+
     const settingsText = ref("");
     const settingsTextEl = ref<HTMLTextAreaElement | null>(null);
     // "loaded", or the reason of a refusal; the key of its line is settings_text_<status>
@@ -331,11 +352,13 @@ export default defineComponent({
           // only this window's copy changes: nothing is saved before Save
           const imported = configFromText(settingsText.value, props.config);
           Object.assign(props.config, imported);
-          // these two follow the alphas of the text, not the ones of the saved config
+          // these follow the alphas of the text, not the ones of the saved config
           libraryAlpha.value =
             imported.enableAlphas && imported.alphas.includes("library");
           betaCoeAlpha.value =
             imported.enableAlphas && imported.alphas.includes("beta-coe");
+          counterAlpha.value =
+            imported.enableAlphas && imported.alphas.includes("counter");
           importStatus.value = "loaded";
         } catch (error) {
           if (!(error instanceof ConfigTextError)) throw error;
@@ -450,6 +473,7 @@ export default defineComponent({
       readClientLog: configModelValue(() => props.config, "readClientLog"),
       libraryAlpha,
       betaCoeAlpha,
+      counterAlpha,
     };
   },
 });

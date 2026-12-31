@@ -232,6 +232,8 @@ function safeWidgets(widgets: Json[], current: Config): Json[] {
       safe.libraryOutputPath =
         (now(widget) as Json | undefined)?.libraryOutputPath ?? null;
     }
+    // a path from another computer; no version reads it yet
+    if (widget.wmType === "counter") safe.txtPath = "";
     if (widget.wmType === "saved-searches") {
       // one widget of this type: found by type, whatever its id in the text
       safe.searches =
@@ -260,6 +262,7 @@ export function configToText(config: Config): string {
     // what is shown is not a setting
     if (widget.wmZorder === "exclusive") widget.wmWants = "hide";
     if (widget.wmType === "library") widget.libraryOutputPath = null;
+    if (widget.wmType === "counter") widget.txtPath = "";
     // what the player is buying, like priceCheckHistory: stays on this computer
     if (widget.wmType === "saved-searches") widget.searches = [];
     // what this character did, of no use on another computer

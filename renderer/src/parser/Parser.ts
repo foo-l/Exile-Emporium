@@ -1348,6 +1348,20 @@ function applyAugmentSockets(item: ParsedItem) {
   performance.mark("applyAugmentSockets");
   // If we have any augment sockets
   if (item.augmentSockets) {
+    const incRoll = item.statsByType
+      .filter(
+        (calc) =>
+          calc.stat.ref === "#% increased effect of Socketed Augment Items" ||
+          calc.stat.ref === "#% increased effect of Socketed Runes" ||
+          calc.stat.ref === "#% increased effect of Socketed Soul Cores",
+      )
+      .reduce(
+        (prev, val) =>
+          prev +
+          val.sources.reduce((p, v) => p + (v.contributes?.value ?? 0), 0),
+        0,
+      );
+
     // Count current mods that are of type Augment
     const augmentMods = item.newMods.filter(
       (mod) => mod.info.type === ModifierType.Augment,
@@ -1362,7 +1376,11 @@ function applyAugmentSockets(item: ParsedItem) {
       .toSorted((a, b) => b.length - a.length);
     const augs: BaseType[][] = [];
     for (let i = 0; i < statCombinations.length;) {
-      const foundAugs = determineAugments(augmentMods[0], statCombinations[i]);
+      const foundAugs = determineAugments(
+        augmentMods[0],
+        statCombinations[i],
+        incRoll,
+      );
       if (foundAugs.length) {
         augs.push(foundAugs);
         for (const combStat of statCombinations[i]) {
@@ -1403,14 +1421,15 @@ function applyAugmentSockets(item: ParsedItem) {
     }
 
     // set all the stuff
-
+    // counts unopened sockets too: applySavedAugments compares it with `normal`
     item.augmentSockets.empty = augments.filter(
       (augment) => augment === null,
     ).length;
     item.augmentSockets.augments = augments;
-    item.augmentSockets.available = augments.filter(
-      (aug) => aug == null || !aug.socketBound,
-    ).length;
+    item.augmentSockets.available = Math.min(
+      augments.filter((aug) => aug == null || !aug.socketBound).length,
+      item.augmentSockets.current,
+    );
   }
 
   applySavedAugments(item);
@@ -2190,6 +2209,7 @@ function isBetterAugmentCombo(combo: number[], best: number[]): boolean {
 function determineAugments(
   mod: ParsedModifier,
   statCalcs: StatCalculated[],
+  rollIncr?: number,
 ): BaseType[] {
   if (mod.info.type !== ModifierType.Augment) return [];
   const augmentAppliedValue = statCalcs
@@ -2222,15 +2242,23 @@ function determineAugments(
     .find((f) => f.length);
 
   if (!possibleAugments) return [];
+  const augmentsWithIncr = possibleAugments.map((aug) => {
+    if (!rollIncr) return aug;
+    // a copy: the augment data is shared by every parsed item
+    return {
+      ...aug,
+      values: aug.values.map((v) => Math.floor(v * (1 + rollIncr / 100))),
+    };
+  });
 
   // something like "Raven-Touched"
   if (!augmentAppliedValue || !augmentAppliedValue.length) {
-    const singleAugment = possibleAugments[0];
+    const singleAugment = augmentsWithIncr[0];
     return [ITEM_BY_REF("ITEM", singleAugment.refName)![0]];
   }
 
   if (augmentAppliedValue.length > 1) {
-    const likelyAugment = possibleAugments.find(
+    const likelyAugment = augmentsWithIncr.find(
       (aug) =>
         new Set(aug.values).intersection(new Set(augmentAppliedValue)).size ===
         augmentAppliedValue.length,
@@ -2240,7 +2268,7 @@ function determineAugments(
   }
 
   // // Calculate how many of this augment are in the item
-  const availableAugmentValues = possibleAugments
+  const availableAugmentValues = augmentsWithIncr
     .map((augment) => {
       if (augment.values.length === 1) return augment.values[0];
 
@@ -2260,7 +2288,7 @@ function determineAugments(
     modifiedBfs(augmentAppliedValue[0], [], availableAugmentValues) ?? [];
 
   return likelyValues.map((v) => {
-    const augment = possibleAugments.find(
+    const augment = augmentsWithIncr.find(
       (aug) =>
         aug.values.some((augVal) => augVal === v) || avg(aug.values) === v,
     )!;

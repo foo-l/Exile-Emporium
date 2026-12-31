@@ -1,5 +1,18 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-52" style="height: auto">
+  <div v-if="!useBulk" class="flex flex-col items-end gap-2">
+    <div
+      v-if="showNotice"
+      class="w-full rounded border border-gray-600 bg-gray-700 p-2"
+    >
+      <p>{{ t(":bulk_needs_login") }}</p>
+      <p>{{ t(":bulk_needs_login_how") }}</p>
+    </div>
+    <div v-else class="w-full text-gray-500">
+      {{ t(":bulk_needs_login") }}
+    </div>
+    <trade-links :get-link="makeTradeLink" />
+  </div>
+  <div v-else-if="!error" class="layout-column min-h-52" style="height: auto">
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
     <div
       class="mb-2 flex items-baseline justify-between pl-2"
@@ -275,6 +288,17 @@ export default defineComponent({
       widget.value.coreCurrency === "exalted" ? "xchgExalted" : "xchgChaos",
     );
 
+    const useBulk = computed(() => widget.value.bulkApi);
+    const showNotice = shallowRef(false);
+    watch(
+      () => props.item.info.refName,
+      () => {
+        showNotice.value = !useBulk.value && widget.value.bulkApiHintShow > 0;
+        if (showNotice.value) widget.value.bulkApiHintShow -= 1;
+      },
+      { immediate: true },
+    );
+
     const selectedResults = computed(() => {
       const arr = Array(8);
       if (!result.value) return arr;
@@ -389,6 +413,8 @@ export default defineComponent({
       unitRange,
       priceNote,
       currencyIcon,
+      useBulk,
+      showNotice,
       execSearch: () => {
         search(props.item, props.filters);
       },

@@ -66,7 +66,7 @@ import {
 import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { Widget, WidgetManager } from "./interfaces";
-import { registry } from "./widget-registry.js";
+import { isWidgetEnabled, registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 // ---
@@ -258,15 +258,17 @@ export default defineComponent({
 
       return AppConfig().widgets.map((w) => ({
         wmId: w.wmId,
-        isVisible: hideUI.value
-          ? active.value &&
-            w.wmWants === "show" &&
-            w.wmFlags.includes("ignore-ui-visibility")
-          : !active.value && w.wmFlags.includes("invisible-on-blur")
-            ? false
-            : showExclusive
-              ? w === showExclusive
-              : w.wmWants === "show",
+        isVisible: !isWidgetEnabled(w.wmType)
+          ? false
+          : hideUI.value
+            ? active.value &&
+              w.wmWants === "show" &&
+              w.wmFlags.includes("ignore-ui-visibility")
+            : !active.value && w.wmFlags.includes("invisible-on-blur")
+              ? false
+              : showExclusive
+                ? w === showExclusive
+                : w.wmWants === "show",
       }));
     });
 

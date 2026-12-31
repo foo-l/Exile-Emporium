@@ -29,6 +29,10 @@ export async function checkSavedSearch(
       search: (request) =>
         requestTradeResultList(request, entry.league, undefined, true),
       listings: page,
+      // an uncorrected price would be shown as a change against the corrected one before
+      failed: (error) => {
+        throw error;
+      },
     },
     (unit, amount, currency) => priceIn(unit, amount, currency, rates, worthOf),
   );

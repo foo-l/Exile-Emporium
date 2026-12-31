@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import {
   requestResults,
   requestTradeResultList,
@@ -28,13 +29,14 @@ vi.mock("@/web/background/Prices", () => ({
 const ids = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, i) => `${prefix}${i}`);
 
-const entry = {
+// a saved search is part of the app's config, which is reactive
+const entry = reactive({
   league: "Standard",
   request: {
     query: { stats: [], filters: {} },
     sort: { price: "asc" },
   } as unknown as TradeRequest,
-} as SavedSearch;
+}) as SavedSearch;
 
 const priced = (id: string, priceAmount: number, priceCurrency: string) =>
   ({
@@ -55,7 +57,7 @@ const ceilings = () =>
 describe("checkSavedSearch", () => {
   beforeEach(() => {
     defaultConfigMock();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it("is one search and its first page, never from the cache", async () => {
@@ -112,5 +114,22 @@ describe("checkSavedSearch", () => {
       inexact: true,
       price: { amount: 1, currency: "transmute" },
     });
+  });
+  it("gives no price when the search under the ceiling could not be made: it would not compare with the last one", async () => {
+    vi.mocked(requestTradeResultList)
+      .mockResolvedValueOnce({
+        id: "all",
+        result: ids("a", 50),
+        total: 100_000,
+        inexact: true,
+      })
+      .mockRejectedValueOnce(new Error("Search limit reached"));
+    vi.mocked(requestResults).mockImplementation(async (_, wanted) =>
+      wanted.map((id) => priced(id, 1, "regal")),
+    );
+
+    await expect(checkSavedSearch(entry)).rejects.toThrow(
+      "Search limit reached",
+    );
   });
 });

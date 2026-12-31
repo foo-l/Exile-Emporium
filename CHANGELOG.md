@@ -6,6 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
+- **Keep a record of screen reads** also keeps your corrections: the review text as you left it, and the filters of a later search of the same read when you changed them. It shows which reads you found wrong and what the right text was. Like the rest of the record it stays on this computer and is written only while the option is on (#323)
 - A tip and a line in the price check guide: the copied item can be pasted into the Items tab of Path of Building with Ctrl + V (checked in its source, not tried in the program; not through GeForce NOW) (#309)
 - **Campaign rewards** widget: lists the permanent bonuses and campaign skill points that `Client.txt` reports, with a tick you can change and a Reset for a new character. Needs reading of `Client.txt`. It has not been seen to fill with game version 1.0: the one full campaign log of 1.0 in the repository has skill point lines only (#309)
 - **Large controls** in **Settings > General**, off by default, for a trackpad, a touch screen or a controller pointer: bigger buttons and boxes, the widget buttons stay shown, and hover menus open by a click. Not tried on a Steam Deck or with a controller (#310)

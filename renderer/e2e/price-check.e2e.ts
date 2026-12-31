@@ -626,6 +626,51 @@ test("an item copied after a screen read offers no review", async ({
   );
 });
 
+test("the record of a screen read gets the text the player corrected and the filters they searched with", async ({
+  page,
+  host,
+}) => {
+  const sent = (name: string) =>
+    host.received.filter((event) => event.name === name);
+  allowManySearches(host);
+  host.copyItem(OCR_WINDOW_TEXT, { ocrDraft: true, ocrLogId: "ocr-1" });
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(sent("CLIENT->MAIN::ocr-log-result")).toHaveLength(1);
+  // the search that started by itself changed nothing
+  expect(sent("CLIENT->MAIN::ocr-log-correction")).toEqual([]);
+
+  await page.getByRole("button", { name: "Review text" }).click();
+  const draft = page.getByLabel("Recognized text");
+  const text = (await draft.inputValue()).replace("+57 to", "+75 to");
+  await draft.fill(text);
+  await page.getByRole("button", { name: "Continue to price check" }).click();
+
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect
+    .poll(() => sent("CLIENT->MAIN::ocr-log-correction").length)
+    .toBe(2);
+  const [corrected, searched] = sent("CLIENT->MAIN::ocr-log-correction").map(
+    (event) => event.payload as Record<string, unknown>,
+  );
+  expect(corrected).toEqual({ id: "ocr-1", text });
+  expect(searched.id).toBe("ocr-1");
+  expect(JSON.stringify(searched.filters)).toContain('"value":75');
+
+  // a review left as it was adds nothing
+  await page.getByRole("button", { name: "Review text" }).click();
+  await page.getByRole("button", { name: "Continue to price check" }).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  expect(sent("CLIENT->MAIN::ocr-log-correction")).toHaveLength(2);
+
+  // a number changed by hand is kept with the next search
+  await page.getByRole("spinbutton", { name: "min" }).first().fill("1");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect
+    .poll(() => sent("CLIENT->MAIN::ocr-log-correction").length)
+    .toBe(3);
+});
+
 test("the OCR review box fills the free height and keeps the button in view at a large font size", async ({
   page,
   host,

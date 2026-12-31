@@ -114,6 +114,7 @@ export type IpcEvent =
   | IpcWriteToFile
   | IpcReparseLog
   | IpcOcrLogResult
+  | IpcOcrLogCorrection
   | IpcReadLootFilter
   | IpcLootFilter;
 
@@ -258,6 +259,13 @@ type IpcReparseLog = Event<"CLIENT->MAIN::re-parse-log">;
 type IpcOcrLogResult = Event<
   "CLIENT->MAIN::ocr-log-result",
   { id: string; item: unknown; filters: unknown; request: unknown }
+>;
+
+/** What the player changed after one screen read: the text of the review, or what a later search was made with. */
+type IpcOcrLogCorrection = Event<
+  "CLIENT->MAIN::ocr-log-correction",
+  | { id: string; text: string }
+  | { id: string; item: unknown; filters: unknown; request: unknown }
 >;
 
 /** `have` is the stamp of the text the client holds: an unchanged file is not sent again. */

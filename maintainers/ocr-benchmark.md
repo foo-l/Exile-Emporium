@@ -94,6 +94,21 @@ Left: in Chinese, Japanese and Korean the box of a number often reaches over the
 | `synth` dev, 200 drawn | 167 | 169 of 197 | 396 | 412 of 486 | 7 | 7 | 135 | 140 | 412 | 391 | 558 ms | 596 ms |
 | `synth` test, 200 drawn | 162 | 166 of 199 | 375 | 383 of 472 | 8 | 13 | 140 | 144 | 417 | 428 | 606 ms | 640 ms |
 
+Measured again by the lead after the merge with #330 (numbers read a second time), on the merged code; "before" is `master` at `95c49b91`:
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 98 of 100 | 388 | 403 of 415 | 0 | 0 | 92 | 98 |
+| `owner-1231`, 23 failing reads | 21 of 22 | 23 of 23 | 89 | 96 of 96 | 0 | 0 | 21 | 23 |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 |
+| `real2-dev`, 18 real | 9 | 10 of 12 | 28 | 30 of 42 | 2 | 3 | 7 | 8 |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 36 of 41 | 1 | 0 | 7 | 7 |
+| `synth` dev, 200 drawn | 163 of 188 | 169 of 197 | 401 | 415 of 486 | 3 | 5 | 136 | 143 |
+| `synth` test, 200 drawn | 155 of 189 | 166 of 199 | 383 | 389 of 472 | 4 | 8 | 136 | 146 |
+
+The second read of unsure numbers takes back most of the "%" read as "9" that this change showed alone in the owner's sets (2 and 1 wrong values there, 0 with both). Accepted losses: the four modifiers of `ee_681_2` in `real2-test`, a screenshot cut off at the screen edge, and 2 and 4 more wrong values in the drawn sets.
+
 The Mac was busy with other work during both runs, so a difference of some 40 ms says nothing.
 
 - **Cause.** A stroke counted from a brightness of 105. The orange, red and blue text of a tooltip has 95 to 150 in the grey picture, the names on the ground more. In 34 of the 200 screenshots of the owner's two logs the tooltip was not located, in 27 of them it was not even a candidate, and a ground label, chat or the whole window was read. In "Candlemaker" the title was seen and the rows below it were not: the gap kept the title out of the tooltip.

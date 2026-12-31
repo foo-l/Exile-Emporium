@@ -4,6 +4,8 @@ export interface GrayscaleImage {
   width: number;
   height: number;
   data: Uint8Array;
+  /** The blue channel of a whole capture, for `liftBlue`. */
+  blue?: Uint8Array;
 }
 
 // A window less tall than this has text too small to be read as it is.
@@ -15,6 +17,10 @@ const LUMA = { red: 0.299, green: 0.587, blue: 0.114 };
 // Pure red is dark by that brightness, so "Corrupted" and the fire damage of a
 // weapon disappeared into the tooltip's background: red counts at least this much.
 const RED_AT_LEAST = 0.7;
+// The cold damage of a weapon is a dark blue that is lost the same way. Blue
+// counts this much only in `liftBlue`: lifted for every read, or to find the
+// tooltip, it helped some captures and hurt others (maintainers/ocr-benchmark.md).
+const BLUE_AT_LEAST = 0.9;
 
 /** An area of an image, in its pixels. */
 export interface Box {
@@ -119,9 +125,11 @@ export function enlargeImage(
 export function bgraToGrayscale(image: ImageData): GrayscaleImage {
   const { data } = image;
   const grayscale = new Uint8Array(image.width * image.height);
+  const blue = new Uint8Array(grayscale.length);
   for (let pixel = 0; pixel < grayscale.length; pixel++) {
     const offset = pixel * 4;
     const red = data[offset + 2];
+    blue[pixel] = data[offset];
     grayscale[pixel] = Math.round(
       Math.max(
         red * LUMA.red +
@@ -131,5 +139,19 @@ export function bgraToGrayscale(image: ImageData): GrayscaleImage {
       ),
     );
   }
-  return { width: image.width, height: image.height, data: grayscale };
+  return { width: image.width, height: image.height, data: grayscale, blue };
+}
+
+/** The image with dark blue text made bright; without its blue channel, as it is. */
+export function liftBlue(image: GrayscaleImage): GrayscaleImage {
+  const { width, height, data, blue } = image;
+  if (!blue) return image;
+  const lifted = new Uint8Array(data.length);
+  for (let pixel = 0; pixel < lifted.length; pixel++) {
+    lifted[pixel] = Math.max(
+      data[pixel],
+      Math.round(blue[pixel] * BLUE_AT_LEAST),
+    );
+  }
+  return { width, height, data: lifted };
 }

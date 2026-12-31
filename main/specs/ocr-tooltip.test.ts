@@ -445,6 +445,113 @@ describe("readTooltipLines", () => {
     expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
   });
 
+  describe("a row that lost a part of its words", () => {
+    const y = 500;
+    const row = (from: number, to: number) => ({
+      y,
+      light: 190,
+      sides: [from, to] as [number, number],
+    });
+    // what the read sees, and what only the blue of the capture shows
+    const capture = (seen: [number, number], dark: [number, number]) => ({
+      ...drawn([...CENTRED, row(...seen)], 1, 1600),
+      blue: drawn([...CENTRED, row(...seen), row(...dark)], 1, 1600).data,
+    });
+    const LOST = "ELEMENTAL DAMAGE: 10-57";
+    const WHOLE = "ELEMENTAL DAMAGE: 10-57, 103-172";
+    const readRow = (alone: Partial<OcrWord> = {}) => {
+      const { calls, read } = readDrawn();
+      const answer = (image: GrayscaleImage, pageMode: string) =>
+        read(image, pageMode).map((word, i) => {
+          if (pageMode === "7") return { ...word, text: WHOLE, ...alone };
+          return i === CENTRED.length ? { ...word, text: LOST } : word;
+        });
+      return { calls, answer };
+    };
+
+    it("is read again with the dark blue value beside it", () => {
+      const { calls, answer } = readRow();
+
+      const lines = readTooltipLines(capture([700, 850], [860, 900]), answer);
+
+      expect(lines.at(-1)).toBe(WHOLE);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
+    });
+
+    it("is read again when the box of a word is too short", () => {
+      const { answer } = readRow({ text: "PHYSICAL DAMAGE: 46-107" });
+      const shortBox = (image: GrayscaleImage, pageMode: string) =>
+        answer(image, pageMode).flatMap((word) => {
+          if (word.text !== LOST) return [word];
+          const third = word.width / 3;
+          return [
+            { ...word, text: "PHYSICAL", width: third * 0.8 },
+            {
+              ...word,
+              text: "DAMAGE:",
+              x: word.x + third * 1.11,
+              width: third,
+            },
+          ];
+        });
+      const image = drawn([...CENTRED, row(600, 1000)], 1, 1600);
+
+      expect(readTooltipLines(image, shortBox).at(-1)).toBe(
+        "PHYSICAL DAMAGE: 46-107",
+      );
+    });
+
+    it("is not read again for a label of the modifier beside it", () => {
+      const { calls, answer } = readRow();
+
+      const lines = readTooltipLines(capture([720, 880], [580, 710]), answer);
+
+      expect(lines.at(-1)).toBe(LOST);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6"]);
+    });
+
+    it("keeps its first read when the second is not centred", () => {
+      const { calls, answer } = readRow();
+      const leftPart = (image: GrayscaleImage, pageMode: string) =>
+        answer(image, pageMode).map((word) =>
+          pageMode === "7" ? { ...word, width: word.width * 0.7 } : word,
+        );
+
+      const lines = readTooltipLines(capture([700, 850], [860, 900]), leftPart);
+
+      expect(lines.at(-1)).toBe(LOST);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
+    });
+
+    it("keeps its first read when the second has no more letters", () => {
+      const { answer } = readRow({ text: "&¥EMENTAL DAMAGE 10-57" });
+      const unsure = (image: GrayscaleImage, pageMode: string) =>
+        answer(image, pageMode).map((word) =>
+          pageMode === "6" ? { ...word, confidence: 80 } : word,
+        );
+
+      const lines = readTooltipLines(capture([700, 850], [860, 900]), unsure);
+
+      expect(lines.at(-1)).toBe(LOST);
+    });
+
+    it("keeps its first read when the second is less sure", () => {
+      const { answer } = readRow({ confidence: 40 });
+
+      const lines = readTooltipLines(capture([700, 850], [860, 900]), answer);
+
+      expect(lines.at(-1)).toBe(LOST);
+    });
+
+    it("is not read again for ink farther away than a gap in a row", () => {
+      const { calls, answer } = readRow();
+
+      readTooltipLines(capture([700, 850], [900, 940]), answer);
+
+      expect(calls.map((call) => call.pageMode)).toEqual(["6"]);
+    });
+  });
+
   it("reads a row alone that was seen by its shape and not read with the others", () => {
     const { calls, read } = readDrawn();
     // as beside ornaments: the second row is read with no confidence

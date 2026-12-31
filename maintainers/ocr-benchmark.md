@@ -25,7 +25,7 @@ Both scores of any set, and the CPU time of each read, come from one script, run
 sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test, owner, owner-1231
 ```
 
-It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `reparse-stored.sh` scores the lines of a stored result with the parser of the checkout, `cmp.py` compares two stored results and names the images that got worse, `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
+It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `reparse-stored.sh` scores the lines of a stored result with the parser of the checkout, `props.py` and `weapon.sh` count the property lines of the owner's sets, which the item score leaves out, `cmp.py` compares two stored results and names the images that got worse, `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
 
 The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` reads the images with the code of the checkout and writes the lines that both scores use. Run it once before a change and once after it, with two labels.
 
@@ -36,6 +36,68 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | after #269 | 137 of 181 | 123 | 1 of 6 | 25 of 37 | 68 of 175 (39 %) | 1 | 11 | 618 ms |
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
+
+### Coloured values lost in the grey picture (#?)
+
+2026-12-31. Before is `master` at `d5ac1825`, after adds `withLostWords` (`tooltip.ts`) and `liftBlue` (`image.ts`). Both sides were read on the same day with the same game data, so the numbers before differ a little from those of #324.
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Tesseract calls | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 92 of 100 | 384 | 384 of 415 | 4 | 4 | 88 | 88 | 351 | 365 | 665 ms | 643 ms |
+| `owner-1231`, 23 failing reads | 21 | 21 of 22 | 83 | 83 of 96 | 6 | 6 | 15 | 15 | 90 | 95 | 703 ms | 711 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 54 | 64 | 485 ms | 470 ms |
+| `real2-dev`, 18 real | 9 | 9 of 12 | 28 | 28 of 42 | 2 | 2 | 7 | 7 | 39 | 45 | 462 ms | 468 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 40 of 41 | 1 | 1 | 7 | 7 | 32 | 40 | 452 ms | 475 ms |
+| `synth` dev, 200 drawn | 163 | 163 of 188 | 396 | 396 of 486 | 7 | 7 | 131 | 131 | 412 | 517 | 574 ms | 642 ms |
+| `synth` test, 200 drawn | 155 | 155 of 189 | 375 | 376 of 472 | 8 | 8 | 133 | 133 | 417 | 518 | 610 ms | 670 ms |
+
+No image of any set has fewer right or more wrong modifiers. **These scores count modifiers only, and the fault is in the properties**, so two more counts were made on the typed lines of `owner` and `owner-1231`:
+
+| | before | after |
+| --- | --- | --- |
+| Damage lines of weapons read with the right numbers (`synth/tools/props.py`) | 31 of 44 | 39 of 44 |
+| All property lines read with the right numbers | 132 of 164 | 140 of 164 |
+| Damage, attack speed, critical hit chance and defences after the parser (`synth/tools/weapon.sh`): right / lost / wrong | 93 / 11 / 6 | 100 / 5 / 5 |
+
+- **Cause 1, cold damage.** All seven damage lines with a cold part in these two sets were read wrong. The brightest twelfth of the pixels of each kind of text, median, on a scale of 255 (the contrast floor is 50):
+
+  | Text | Colour in the stream | Grey | Grey with blue at 0.9 | Grey in captures that are not streamed (`gold`) |
+  | --- | --- | --- | --- | --- |
+  | Cold damage | 45, 69, 96 | 65 | 86 | not measured |
+  | Fire damage | 145, 53, 29 | 101 | 101 | |
+  | Grey labels | 104, 102, 102 | 103 | 103 | 127 |
+  | Unique names, lore | 131, 78, 41 | 92 | 92 | 122 |
+  | Modifiers, raised values | 111, 109, 188 | 118 | 170 | 149 |
+  | White values | 180, 178, 174 | 178 | 178 | 205 |
+  | Rare names, lightning damage | 221, 197, 100 | 193 | 193 | 217 |
+
+  The stream makes all text darker by about a fifth. Cold damage is the only one near the floor; after the stretch it is about 35 of 255. It is lost in the read, not in finding the tooltip, and the gap it leaves splits the row. No capture has chaos damage.
+- **Cause 2, "Physical Damage: 46-107".** Its colour is fine and Tesseract read all three words with a confidence of 95. But its boxes of "PHYSICAL" and "DAMAGE:" are too short: the gap between them is 9 px in the picture and about 30 px in the boxes, just over `SEGMENT_GAP` (2.5 word heights of 12 px). The row was cut there, and "DAMAGE:" was the part nearest to the axis.
+- **What is done.** A row with letters beside it, in the pixels with blue lifted, is read again alone, when it is centred together with them. The new read counts when it scores more, has more letters and is centred.
+
+Tried. "Damage" is the damage lines of the 30 screenshots with one, 31 of 44 before; the other columns are right modifiers. A single number moves by noise (below), so only steady differences count:
+
+| Candidate | Damage | `owner` 384 | `owner-1231` 83 | `gold` 175 | `real2-dev` 28 | `synth` dev 396 | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Brightest channel as the grey, everywhere | 34 | | | | | | dropped: breaks 12 property lines that were right |
+| Grey plus half the saturation, everywhere | 33 | | | | | | dropped |
+| Blue at 0.9 everywhere | 38 | 397 | 96 | 173 | 31 | | dropped: `gold` |
+| Blue at 0.75 everywhere | 33 | 397 | 95 | 175 | 27 | | dropped: `real2-dev` |
+| Blue at 0.75 everywhere, contrast floor 42 | 41 | 401 | 95 | 173 | 27 | | dropped: `gold`, `real2-dev` |
+| Contrast floor 35 instead of 50 for the read | 39 | 387 | 96 | 163 | 29 | | dropped: it lights up "Prefix" and "Suffix" |
+| Blue at 0.9 for the read only | 40 | 382 | 88 | 174 | 27 | | dropped |
+| Blue at 0.75 and floor 35 for the read only | 40 | 386 | 96 | 171 | 23 | | dropped |
+| Blue at 0.9 everywhere, with the second read of a row | 39 | 397 | 96 | 172 | 30 | 404 | dropped: `gold` |
+| Second read of a row, brightest channel, floor 50 | 36 | | | | | | dropped: "10-57" became 10-97, "4-25" became 425 |
+| Second read of a row, blue at 0.9, floor 50 | 39 | 384 | 83 | 175 | 28 | 404 | dropped: "19-32" became "19 32", which the parser takes for 1932 |
+| The same, floor 35, without asking for more letters | 39 | 384 | 83 | 173 | 28 | 398 | dropped: "+27" became "&¥27" |
+| **The same, with more letters asked for** | 39 | 384 | 83 | 175 | 28 | 396 | kept |
+| Kept, and blue at 0.75 to find the tooltip | 41 | 398 | 92 | 175 | 28 | 408 | not kept, see below |
+
+- **Open: blue lifted to find the tooltip.** The blue modifiers of a stream (118) are just over the 105 that `findTextLines` asks for, and most of the gain on `owner` of the lifts "everywhere" comes from there. No development set got worse. The held-out sets did not confirm it: `real2-test` 39 instead of 40, `synth` test 379 instead of 375 but 154 items instead of 155, 131 perfect instead of 133 and 9 wrong instead of 8; and four images of `owner` lost a modifier, three of them a `%` read as 9. It is worth another look once `%` is read right.
+- `owner-1231` holds only reads that failed. Any change that disturbs the picture makes some of them right by chance, so a gain there alone proves nothing.
+- Still wrong among the 44 damage lines: a 5 read as `§` and one read as 95, a misread "PhiySICAL DAMAGE.", and two rows that are not in the read at all.
 
 ### Rows cut at the side (#324)
 
@@ -175,4 +237,4 @@ Tried and rejected in #281: more unread lines in a row before the modifiers end 
 
 Left: Japanese, Chinese and Korean title lines and small text. Real captures of them decide whether the game's font has the same problem.
 
-Tried and rejected before, all on the 37 images: the brightest channel as the grey value (it lifts the blue background too); page modes 4 and 11 for the second read, and 4, 6, 11 and 12 for the first (worse, or within the noise: see the noise below); a second area of 15 word heights above and below instead of 25 (worse); contrast without the fixed text height (no steady gain).
+Tried and rejected before, all on the 37 images: the brightest channel as the grey value (it lifts the blue background too; tried again with streamed captures in the table of 2026-12-31 above); page modes 4 and 11 for the second read, and 4, 6, 11 and 12 for the first (worse, or within the noise: see the noise below); a second area of 15 word heights above and below instead of 25 (worse); contrast without the fixed text height (no steady gain).

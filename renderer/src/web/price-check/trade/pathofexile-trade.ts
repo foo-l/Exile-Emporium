@@ -19,7 +19,7 @@ import {
   preventQueueCreation,
   throwIfRefusedFor,
 } from "./common";
-import { readTradeJson } from "./TradeSiteError";
+import { isTooComplex, readTradeJson } from "./TradeSiteError";
 import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
@@ -382,6 +382,8 @@ export interface SearchResult {
   total: number;
   inexact?: boolean;
   complexity?: number;
+  /** The site found the search too complex, and answered it without "one listing per seller". */
+  ungrouped?: boolean;
   /** An inexact result whose cheapest listings were found by a search under a price ceiling (`cheapest-first.ts`). */
   cheapestFound?: boolean;
 }
@@ -1302,6 +1304,49 @@ export function createTradeRequest(
 
 const cache = new Cache();
 
+async function postSearch(
+  body: TradeRequest,
+  leagueId: string,
+  signal?: AbortSignal,
+): Promise<SearchResult> {
+  await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH, signal);
+
+  const response = await Host.proxy(
+    `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
+    {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
+  throwIfRefusedFor(response);
+
+  return await readTradeJson<SearchResult>(response);
+}
+
+/**
+ * The request without "one listing per seller", or undefined when it has no
+ * such filter. Measured on 2026-12-31: the site refuses a search above a
+ * complexity of 100 to a player who is not logged in, the app's own default
+ * filters cost 70 of it, and this one costs 10 without changing which items
+ * match.
+ */
+function withoutGrouping(body: TradeRequest): TradeRequest | undefined {
+  if (!body.query.filters?.trade_filters?.filters.collapse) return undefined;
+  // a saved search's request is part of the reactive config: copied as JSON
+  const ungrouped = JSON.parse(JSON.stringify(body)) as TradeRequest;
+  const trade = ungrouped.query.filters.trade_filters!;
+  delete trade.filters.collapse;
+  if (!Object.keys(trade.filters).length) {
+    delete ungrouped.query.filters.trade_filters;
+  }
+  return ungrouped;
+}
+
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
@@ -1317,23 +1362,22 @@ export async function requestTradeResultList(
       { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
     ]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH, signal);
-
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
-      {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      },
-    );
-    adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
-    throwIfRefusedFor(response);
-
-    data = await readTradeJson<SearchResult>(response);
+    try {
+      data = await postSearch(body, leagueId, signal);
+    } catch (error) {
+      const ungrouped =
+        error instanceof Error && isTooComplex(error.message)
+          ? withoutGrouping(body)
+          : undefined;
+      if (!ungrouped) throw error;
+      // at the limit the player is told how long to wait, as for any search
+      preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.SEARCH }]);
+      // the same items match; the app groups the listings of one seller itself
+      data = {
+        ...(await postSearch(ungrouped, leagueId, signal)),
+        ungrouped: true,
+      };
+    }
 
     cache.set<SearchResult>(
       [body, leagueId],

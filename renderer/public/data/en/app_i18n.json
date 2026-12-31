@@ -567,6 +567,7 @@
     "bulk_needs_login_how": "To see them here: in Settings > Price check turn on \"Enable builtin browser\" and \"Use bulk exchange API (requires login)\", then press \"Trade\" and log in there.",
     "inexact_warn": "Result list is inexact, lower-priced items may be missing",
     "inexact_fixed": "The trade site sorted only a part of this very large result. The cheapest listings were found with a second search under a price ceiling.",
+    "ungrouped": "The trade site found the full search too complex. It was sent again without the site's \"one listing per seller\"; the same items match.",
     "complexity": "Search complexity: {0} (highest seen: {1})",
     "more_info": "More info"
   },

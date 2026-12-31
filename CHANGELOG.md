@@ -4,6 +4,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.7] - 2026-12-31
+
 ### Added
 
 - **Keep a record of screen reads** also keeps your corrections: the review text as you left it, and the filters of a later search of the same read when you changed them. It shows which reads you found wrong and what the right text was. Like the rest of the record it stays on this computer and is written only while the option is on (#323)
@@ -375,7 +377,8 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.6...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.7...master
+[0.17.0-beta.7]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.7
 [0.17.0-beta.6]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.6
 [0.17.0-beta.5]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.5
 [0.17.0-beta.4]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.4

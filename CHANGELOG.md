@@ -41,7 +41,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Security
 
-- Newer versions of four packages with published security advisories: `ws`, which carries the connection between the app's windows (8.23.4), and `tar`, `minimatch` and `semver`, which are used to build and to check for updates (#320)
+- Newer versions of four packages with published security advisories: `ws`, which carries the connection between the app's windows (8.23.4), and `tar`, `minimatch` and `semver`, which are used to build and to check for updates (#321)
 - The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)
 
 ## [0.17.0-beta.6] - 2026-12-24

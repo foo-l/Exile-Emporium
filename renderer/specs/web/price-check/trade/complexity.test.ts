@@ -16,7 +16,7 @@ const measured = JSON.parse(
 describe("estimateComplexity", () => {
   it("gives the complexity the trade site answered", () => {
     const answered = measured.filter((search) => !search.refused);
-    expect(answered).toHaveLength(5);
+    expect(answered).toHaveLength(11);
     for (const search of answered) {
       expect(estimateComplexity(search.body)).toBe(search.complexity);
     }
@@ -40,6 +40,15 @@ describe("estimateComplexity", () => {
   it("counts a saved search that has no stat list", () => {
     expect(
       estimateComplexity({ query: {}, sort: { price: "asc" } } as TradeRequest),
+    ).toBe(0);
+  });
+
+  it("counts a saved search whose stat group has no list", () => {
+    expect(
+      estimateComplexity({
+        query: { stats: [{ type: "and" }] },
+        sort: { price: "asc" },
+      } as unknown as TradeRequest),
     ).toBe(0);
   });
 

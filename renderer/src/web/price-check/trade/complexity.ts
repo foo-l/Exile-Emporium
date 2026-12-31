@@ -7,33 +7,37 @@ import type { TradeRequest } from "./pathofexile-trade";
 export const COMPLEXITY_LIMIT = 100;
 
 // Measured the same day: the category costs 35; in each group of filters the
-// first value costs 10 and every further one 5; a ticked stat costs 5.
+// first value costs 10 and every further one 5. A ticked stat costs 5; in a
+// group of stats that is not "and" the first costs 10, and a "count" group 5
+// more.
 const CATEGORY = 35;
-const FIRST_OF_GROUP = 10;
+export const FIRST_OF_GROUP = 10;
 const FURTHER = 5;
 
 /**
- * What the site will count for a search of a non-unique item, to fit the
- * search before it is sent. A wrong guess costs one refused request at most:
- * `requestTradeResultList` still sends a refused search again.
+ * What the site will count for a search by category, to fit the search before
+ * it is sent. The name of a unique item is not counted (not measured), so the
+ * number is too low there. Too low costs one refused request, which
+ * `requestTradeResultList` sends again; too high sends the search without the
+ * grouping by seller, or leaves a row unticked, without need.
  */
 export function estimateComplexity(body: TradeRequest): number {
   let total = 0;
   for (const group of Object.values(body.query.filters ?? {})) {
-    let rest = FIRST_OF_GROUP;
+    let next = FIRST_OF_GROUP;
     for (const [name, value] of Object.entries(group?.filters ?? {})) {
       if (value == null) continue;
-      if (name === "category") {
-        total += CATEGORY;
-      } else {
-        total += rest;
-      }
-      rest = FURTHER;
+      total += name === "category" ? CATEGORY : next;
+      next = FURTHER;
     }
   }
   // a saved search may be older than a field of the request
   for (const group of body.query.stats ?? []) {
-    total += FURTHER * group.filters.filter((stat) => !stat.disabled).length;
+    const ticked = (group.filters ?? []).filter((stat) => !stat.disabled);
+    if (!ticked.length) continue;
+    total += FURTHER * ticked.length;
+    if (group.type !== "and") total += FIRST_OF_GROUP - FURTHER;
+    if (group.type === "count") total += FURTHER;
   }
   return total;
 }

@@ -139,29 +139,37 @@ describe("fitToLimit", () => {
     expect(complexity(helmet.item, helmet.preset)).toBe(105);
   });
 
-  it("unticks the rows that repeat the damage of a weapon first", () => {
+  it("unticks the rows that repeat the damage of a weapon first, then the implicit modifiers", () => {
     const { item, preset } = presetOf(BOW);
     const before = ticked(preset);
 
     fitToLimit([preset], item);
 
-    expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT);
+    // room is kept for the one filter a click in the listings adds
+    expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT - 10);
     expect(leftOut(preset)).toEqual([
       "Attacks per Second: #",
       "Critical Hit Chance: #%",
+      "#% to Maximum Quality",
+      "#% reduced Projectile Range",
     ]);
     expect(ticked(preset)).toEqual(
       before.filter((text) => !leftOut(preset).includes(text)),
     );
   });
 
-  it("then unticks the modifier of the lowest tier", () => {
+  it("then unticks the modifiers of the lowest tiers", () => {
     const { item, preset } = presetOf(HELMET);
 
     fitToLimit([preset], item);
 
-    expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT);
-    expect(leftOut(preset)).toEqual(["# to Stun Threshold"]);
+    expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT - 10);
+    // tiers 5, 3 and 10, in the order of the list
+    expect(leftOut(preset)).toEqual([
+      "#% to Cold Resistance",
+      "#% to Lightning Resistance",
+      "# to Stun Threshold",
+    ]);
   });
 
   it("keeps a row the player's own rule ticks, and takes the next one", () => {
@@ -169,9 +177,19 @@ describe("fitToLimit", () => {
 
     fitToLimit([preset], item, (row) => row.text === "# to Stun Threshold");
 
+    expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT - 10);
+    expect(leftOut(preset)).not.toContain("# to Stun Threshold");
+    expect(leftOut(preset)).toHaveLength(3);
+  });
+
+  it("fills the room it kept when the search already has a currency", () => {
+    const { item, preset } = presetOf(HELMET);
+    preset.filters.trade.currency = "exalted";
+
+    fitToLimit([preset], item);
+
     expect(complexity(item, preset)).toBe(COMPLEXITY_LIMIT);
-    // the next weakest modifier
-    expect(leftOut(preset)).toEqual(["#% to Cold Resistance"]);
+    expect(leftOut(preset)).toHaveLength(3);
   });
 
   it("changes nothing in a search the site accepts", () => {

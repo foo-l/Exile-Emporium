@@ -1,5 +1,9 @@
 import { ItemRarity, type ParsedItem } from "@/parser";
-import { COMPLEXITY_LIMIT, estimateComplexity } from "../trade/complexity";
+import {
+  COMPLEXITY_LIMIT,
+  FIRST_OF_GROUP,
+  estimateComplexity,
+} from "../trade/complexity";
 import {
   createTradeRequest,
   withoutGrouping,
@@ -44,9 +48,11 @@ export function fitToLimit(
 function isOverLimit(preset: FilterPreset, item: ParsedItem): boolean {
   const request = createTradeRequest(preset.filters, preset.stats, item);
   // the search is sent without the grouping by seller when that makes it fit
-  return (
-    estimateComplexity(withoutGrouping(request) ?? request) > COMPLEXITY_LIMIT
-  );
+  const sent = withoutGrouping(request) ?? request;
+  // room for the one filter a click in the listings adds (a currency, a price
+  // limit, a listing time): without it that click would bring the error back
+  const room = sent.query.filters.trade_filters ? 0 : FIRST_OF_GROUP;
+  return estimateComplexity(sent) + room > COMPLEXITY_LIMIT;
 }
 
 function canGo(row: StatFilter): boolean {

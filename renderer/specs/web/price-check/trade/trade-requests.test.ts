@@ -252,17 +252,42 @@ describe("requestTradeResultList", () => {
         expect(proxy()).toHaveBeenCalledTimes(1);
       });
 
+      it("is answered from the cache afterwards, and asked again when the player wants a fresh answer", async () => {
+        // the site's limits: five searches in ten seconds
+        proxy().mockImplementation(async () =>
+          jsonResponse(found, 200, {
+            "x-rate-limit-rules": "Ip",
+            "x-rate-limit-ip": "5:10:60",
+            "x-rate-limit-ip-state": "1:10:0",
+          }),
+        );
+
+        await requestTradeResultList(over, "Standard");
+        await expect(requestTradeResultList(over, "Standard")).resolves.toEqual(
+          { ...found, ungrouped: true },
+        );
+        expect(proxy()).toHaveBeenCalledTimes(1);
+
+        await expect(
+          requestTradeResultList(over, "Standard", undefined, true),
+        ).resolves.toEqual({ ...found, ungrouped: true });
+        expect(proxy()).toHaveBeenCalledTimes(2);
+      });
+
       it("is sent as it is while the player may be logged in to the trade site", async () => {
         priceCheck().builtinBrowser = true;
-        proxy().mockResolvedValueOnce(jsonResponse(found));
+        try {
+          proxy().mockResolvedValueOnce(jsonResponse(found));
 
-        await expect(requestTradeResultList(over, "Standard")).resolves.toEqual(
-          found,
-        );
-        expect(
-          sentBodies()[0].query.filters.trade_filters.filters.collapse,
-        ).toBeDefined();
-        priceCheck().builtinBrowser = false;
+          await expect(
+            requestTradeResultList(over, "Standard"),
+          ).resolves.toEqual(found);
+          expect(
+            sentBodies()[0].query.filters.trade_filters.filters.collapse,
+          ).toBeDefined();
+        } finally {
+          priceCheck().builtinBrowser = false;
+        }
       });
     });
 

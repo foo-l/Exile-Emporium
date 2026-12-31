@@ -221,7 +221,7 @@ test("an added stat can be removed again, and only an added one", async ({
   await expect(life).toBeHidden();
   await expect(add).toBeFocused();
   await expect(
-    page.getByRole("button", { name: "6 of 8 stats" }),
+    page.getByRole("button", { name: "5 of 8 stats" }),
   ).toBeVisible();
   expect(host.proxied.some((request) => request.method === "POST")).toBe(false);
 });

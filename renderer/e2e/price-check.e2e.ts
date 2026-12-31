@@ -419,7 +419,7 @@ Grants 5 Life per Enemy Hit
 Adds 19(16-24) to 33(28-42) Physical Damage
 `;
 
-test("an item with more rows than the trade site accepts is searched once, with the least telling rows unticked", async ({
+test("an item with more rows than the trade site accepts starts with the least telling rows unticked, and is searched once", async ({
   page,
   host,
 }) => {
@@ -436,28 +436,36 @@ test("an item with more rows than the trade site accepts is searched once, with 
       },
     });
   });
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) =>
+    route.fulfill({ headers: ROOMY_LIMITS, json: { result: host.listings } }),
+  );
   host.copyItem(RICH_BOW);
 
   await expect(
-    page.getByText("Left unticked to fit the trade site's limit: 2"),
+    page.getByText("Left unticked to fit the trade site's limit: 4"),
   ).toBeVisible();
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText("5 exalted")).toBeVisible();
 
-  // one request, without the grouping, the speed and the critical hit chance
+  // one request, without the speed and the critical hit chance
   expect(sent).toHaveLength(1);
-  const { filters } = sent[0].query;
-  expect(filters.trade_filters?.filters?.collapse).toBeUndefined();
-  expect(Object.keys(filters.equipment_filters.filters).sort()).toEqual([
-    "dps",
-    "edps",
-  ]);
-  await expect(
-    page
-      .locator("span", { hasText: /^Matched/ })
-      .first()
-      .locator("xpath=following-sibling::span[1]"),
-  ).toHaveAttribute("title", /It was sent without/);
+  expect(
+    Object.keys(sent[0].query.filters.equipment_filters.filters).sort(),
+  ).toEqual(["dps", "edps"]);
+  expect(
+    sent[0].query.stats[0].filters.filter(
+      (stat: { disabled?: boolean }) => !stat.disabled,
+    ),
+  ).toHaveLength(3);
+
+  // the room that was kept: a currency picked in the listings is not refused,
+  // and that search goes without the site's grouping at once
+  await page.getByRole("button", { name: "Divine Orb", exact: true }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  const { trade_filters: trade } = sent[1].query.filters;
+  expect(trade.filters.collapse).toBeUndefined();
+  expect(trade.filters.price.option).toBe("divine");
+  await expect(page.getByText("Query is too complex.")).toBeHidden();
 });
 
 test("an inexact result is marked, and its title gives the reason and the complexity", async ({

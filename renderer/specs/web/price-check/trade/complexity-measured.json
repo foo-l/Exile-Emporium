@@ -1,0 +1,689 @@
+[
+  {
+    "complexity": 100,
+    "refused": false,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 80
+                }
+              },
+              {
+                "id": "explicit.stat_3981240776",
+                "value": {
+                  "min": 51
+                }
+              },
+              {
+                "id": "explicit.stat_3639275092",
+                "value": {
+                  "max": -35
+                }
+              },
+              {
+                "id": "explicit.stat_4220027924",
+                "value": {
+                  "min": 11
+                }
+              }
+            ]
+          },
+          {
+            "type": "count",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_number_of_empty_affix_mods",
+                "disabled": true,
+                "value": {
+                  "min": 2
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.chest"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "equipment_filters": {
+            "filters": {
+              "es": {
+                "min": 205
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": 95,
+    "refused": false,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_cold_resistance",
+                "disabled": true,
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_chaos_resistance",
+                "value": {
+                  "min": 24
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_mana",
+                "disabled": true,
+                "value": {
+                  "min": 105
+                }
+              },
+              {
+                "id": "pseudo.pseudo_increased_movement_speed",
+                "value": {
+                  "min": 20
+                }
+              }
+            ]
+          },
+          {
+            "type": "count",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_number_of_empty_affix_mods",
+                "disabled": true,
+                "value": {
+                  "min": 2
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.boots"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "equipment_filters": {
+            "filters": {
+              "es": {
+                "min": 93
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": 75,
+    "refused": false,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_dexterity",
+                "disabled": true,
+                "value": {
+                  "min": 10
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 102
+                }
+              },
+              {
+                "id": "implicit.stat_958696139",
+                "disabled": true,
+                "value": {
+                  "min": 1
+                }
+              },
+              {
+                "id": "explicit.stat_1754445556",
+                "disabled": true,
+                "value": {
+                  "min": 8
+                }
+              },
+              {
+                "id": "explicit.stat_2231156303",
+                "disabled": true,
+                "value": {
+                  "min": 24
+                }
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "disabled": true,
+                "value": {
+                  "min": 19
+                }
+              },
+              {
+                "id": "explicit.stat_3695891184",
+                "disabled": true,
+                "value": {
+                  "min": 4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": 95,
+    "refused": false,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "implicit.stat_3981240776",
+                "value": {
+                  "min": 10
+                }
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 140
+                }
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "value": {
+                  "min": 15
+                }
+              },
+              {
+                "id": "explicit.stat_4220027924",
+                "value": {
+                  "min": 36
+                }
+              },
+              {
+                "id": "explicit.stat_472520716",
+                "value": {
+                  "min": 19
+                }
+              }
+            ]
+          },
+          {
+            "type": "count",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_number_of_empty_prefix_mods",
+                "disabled": true,
+                "value": {
+                  "min": 2
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.amulet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": 95,
+    "refused": false,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "pseudo.pseudo_total_all_elemental_resistances",
+                "disabled": true,
+                "value": {
+                  "min": 21
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_elemental_resistance",
+                "value": {
+                  "min": 93
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_fire_resistance",
+                "disabled": true,
+                "value": {
+                  "min": 41
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_life",
+                "value": {
+                  "min": 140
+                }
+              },
+              {
+                "id": "explicit.stat_3917489142",
+                "disabled": true,
+                "value": {
+                  "min": 16
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.helmet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "equipment_filters": {
+            "filters": {
+              "ar": {
+                "min": 337
+              },
+              "ev": {
+                "min": 307
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": null,
+    "refused": true,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 160
+                }
+              },
+              {
+                "id": "explicit.stat_3261801346",
+                "value": {
+                  "min": 21
+                }
+              },
+              {
+                "id": "explicit.stat_328541901",
+                "value": {
+                  "min": 31
+                }
+              },
+              {
+                "id": "explicit.stat_3325883026",
+                "value": {
+                  "min": 18
+                }
+              },
+              {
+                "id": "explicit.stat_1050105434",
+                "value": {
+                  "min": 22
+                }
+              },
+              {
+                "id": "pseudo.pseudo_total_mana",
+                "disabled": true,
+                "value": {
+                  "min": 83
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "armour.helmet"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          },
+          "equipment_filters": {
+            "filters": {
+              "ev": {
+                "min": 437
+              },
+              "es": {
+                "min": 133
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  },
+  {
+    "complexity": null,
+    "refused": true,
+    "body": {
+      "query": {
+        "status": {
+          "option": "securable"
+        },
+        "stats": [
+          {
+            "type": "and",
+            "filters": [
+              {
+                "id": "implicit.stat_958696139",
+                "value": {
+                  "min": 1
+                }
+              },
+              {
+                "id": "explicit.stat_1754445556",
+                "value": {
+                  "min": 8
+                }
+              },
+              {
+                "id": "explicit.stat_2231156303",
+                "value": {
+                  "min": 24
+                }
+              },
+              {
+                "id": "explicit.stat_3299347043",
+                "value": {
+                  "min": 102
+                }
+              },
+              {
+                "id": "explicit.stat_2891184298",
+                "value": {
+                  "min": 19
+                }
+              },
+              {
+                "id": "explicit.stat_3261801346",
+                "value": {
+                  "min": 10
+                }
+              },
+              {
+                "id": "explicit.stat_3695891184",
+                "value": {
+                  "min": 4
+                }
+              }
+            ]
+          }
+        ],
+        "filters": {
+          "trade_filters": {
+            "filters": {
+              "collapse": {
+                "option": "true"
+              }
+            }
+          },
+          "type_filters": {
+            "filters": {
+              "category": {
+                "option": "accessory.ring"
+              },
+              "rarity": {
+                "option": "nonunique"
+              }
+            }
+          },
+          "misc_filters": {
+            "filters": {
+              "corrupted": {
+                "option": "false"
+              },
+              "mirrored": {
+                "option": "false"
+              },
+              "sanctified": {
+                "option": "false"
+              }
+            }
+          }
+        }
+      },
+      "sort": {
+        "price": "asc"
+      }
+    }
+  }
+]

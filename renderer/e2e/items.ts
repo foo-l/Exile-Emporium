@@ -24,6 +24,31 @@ Adds 9(6-9) to 13(10-15) Cold Damage
 15% increased Light Radius
 `;
 
+// With every row ticked its search counts 100 for the trade site, the most it
+// accepts without a login: the app sends it as it is.
+export const RARE_RING = `Item Class: Rings
+Rarity: Rare
+Rune Loop
+Prismatic Ring
+--------
+Requires: Level 45
+--------
+Item Level: 79
+--------
+{ Implicit Modifier — Elemental, Fire, Cold, Lightning, Resistance }
++8(7-10)% to all Elemental Resistances
+--------
+{ Prefix Modifier "Vaporous" (Tier: 3) — Defences }
++143(124-151) to Evasion Rating
+{ Suffix Modifier "of the Wrestler" (Tier: 7) — Attribute }
++12(9-12) to Strength
+{ Suffix Modifier "of Warmth" (Tier: 3) — Mana }
+8(8-12)% increased Mana Regeneration Rate
+5% increased Light Radius
+{ Suffix Modifier "of the Penguin" (Tier: 7) — Elemental, Cold, Resistance }
++15(11-15)% to Cold Resistance
+`;
+
 // A waystone made up for the map check: the last modifier is the one the default config marks.
 export const WAYSTONE = `Item Class: Waystones
 Rarity: Rare

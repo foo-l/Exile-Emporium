@@ -322,6 +322,14 @@
         >
       </div>
       <div
+        v-if="overLimit"
+        class="pt-2 text-xs text-gray-400"
+        :title="t('filters.over_limit_title')"
+      >
+        <i class="fas fa-info-circle" />
+        {{ t("filters.over_limit", [overLimit]) }}
+      </div>
+      <div
         v-if="totalSelectedMods > 0"
         class="flex items-baseline gap-x-2 pt-2 text-xs text-gray-400"
       >
@@ -507,6 +515,11 @@ export default defineComponent({
       copied,
       copy,
       stashText: computed(() => stashTextOf(props.stats)),
+      // rows fit-limit.ts unticked and the player has not ticked again
+      overLimit: computed(
+        () =>
+          props.stats.filter((stat) => stat.overLimit && stat.disabled).length,
+      ),
       statsVisibility,
       showHidden,
       showFilterSources,

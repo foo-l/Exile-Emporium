@@ -26,11 +26,17 @@ The trade site's message says that signing in raises the limit. You can also mak
 
 ## What the app does by itself
 
-Before it shows this error, the app sends the search once more without the trade site's "one listing per seller". That filter costs 10 points of complexity and does not change which items match: the app joins most listings of one seller itself, so a seller with several prices can fill more than one row. When the second search is accepted you see its listings, and the number after **Matched** says so when you hover it. The error shows only when the search is too complex without that filter too.
+While **Enable builtin browser** is off, the app counts what the trade site will count before it sends a search of a rare or magic item, with the numbers under "How complexity works".
+
+- **A search over the limit goes without the trade site's "one listing per seller".** That filter costs 10 points of complexity and does not change which items match: the app joins most listings of one seller itself, so a seller with several prices can fill more than one row. The number after **Matched** says so when you hover it. No request is refused first.
+- **An item with more rows than fit starts with some rows unticked.** The app starts with every modifier of the item ticked, and a weapon with six modifiers, or an armour with two defences and six, counts more than the site accepts even without "one listing per seller". Then the rows that say the least about the price start unticked: first the attacks per second and the critical hit chance of a weapon (its DPS rows stay), then implicit modifiers, then the modifiers of the lowest tier, or the last lines when the item text has no tiers. A line under the stats says how many: "Left unticked to fit the trade site's limit: 2". To search for one of them, tick it and untick another. A stat you gave the rule **Always tick** stays ticked.
+- **A search the site refuses all the same is sent once more** without "one listing per seller", if it still had that filter. The error shows only when the search is too complex without it too.
+
+With **Enable builtin browser** on you may be logged in, where the limit is higher, so the app counts nothing: it sends the search as it is, and only the last step applies.
 
 ## How complexity works
 
-Measured on 2026-12-31 for a player who is not logged in: the trade site accepts a search up to a rating of 100. A search by category costs 35, and the filters the app adds by default to the search of a rare item (not corrupted, not mirrored, not sanctified, rarity, one listing per seller) cost 35 more. Each ticked stat costs 5; the first of the weapon or armour values (DPS, attacks per second, critical hit chance) costs 10 and each further one 5. So about six ticked rows fit, or eight after the app has left out "one listing per seller". The site can change these numbers at any time.
+Measured on 2026-12-31 for a player who is not logged in: the trade site accepts a search up to a rating of 100. A search by category costs 35, and the filters the app adds by default to the search of a rare item (not corrupted, not mirrored, not sanctified, rarity, one listing per seller) cost 35 more. Each ticked stat costs 5; the first of the weapon or armour values (DPS, attacks per second, critical hit chance) costs 10 and each further one 5. So about six ticked rows fit, or eight after the app has left out "one listing per seller". On 2026-12-31 this count gave the rating the site answered for 13 of 13 searches, and was above 100 for the 4 it refused. The site can change these numbers at any time; when it does, a search can be refused again, or a row can start unticked without need, until the app's numbers are updated.
 
 The trade site rates how complicated each search is to run, and refuses one over its limit. Every ticked stat and every option adds to the rating, and some cost more than others: a weighted sum costs a lot, for example.
 

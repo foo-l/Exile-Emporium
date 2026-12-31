@@ -537,6 +537,87 @@ describe("readTooltipLines", () => {
     expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
   });
 
+  describe("reads an unsure number a second time, alone", () => {
+    // a number at the start of the second row, and what is read of it alone
+    const readNumber = (
+      first: [text: string, confidence: number],
+      ...second: Array<[text: string, confidence: number]>
+    ) => {
+      const { calls, read } = readDrawn();
+      const withNumber = (image: GrayscaleImage, pageMode: string) => {
+        const words = read(image, pageMode);
+        if (pageMode === "7")
+          return second.map(([text, confidence], i) => ({
+            ...words[0],
+            text,
+            confidence,
+            x: words[0].x + i * words[0].width,
+          }));
+        return words.flatMap((word, i) => {
+          if (i !== 1) return [word];
+          const width = word.width / 8;
+          return [
+            { ...word, text: first[0], confidence: first[1], width },
+            { ...word, x: word.x + 1.5 * width, width: 6.5 * width },
+          ];
+        });
+      };
+      const lines = readTooltipLines(drawn(ROWS), withNumber);
+      return { calls, number: lines[1].split(" ")[0] };
+    };
+
+    it.each([
+      ["949%", 77, "94%", 97],
+      ["149", 89, "14%", 96],
+      ["+17", 75, "+1", 94],
+      ["19%", 82, "15%", 95],
+      ["1591", 64, "151", 94],
+      ["\u00a71", 89, "51", 97],
+      ["1.1\u00a7", 53, "1.15", 92],
+      ["821%", 82, "8.21%", 94],
+      ["-189%", 70, "-18%", 95],
+      ["595-83", 72, "55-83", 96],
+      ["27(26-30)%o0", 31, "27(26-30)%", 93],
+    ])("takes the surer read: %s (%i) as %s", (text, sure, alone, surer) => {
+      const { calls, number } = readNumber([text, sure], [alone, surer]);
+
+      expect(number).toBe(alone);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
+    });
+
+    it.each(["109%", "149%", "190%", "+17", "1.15", "5.00%", "10-57"])(
+      "keeps %s when both reads agree",
+      (text) => {
+        expect(readNumber([text, 80], [text, 96]).number).toBe(text);
+      },
+    );
+
+    it("does not read a sure number again", () => {
+      const { calls, number } = readNumber(["149%", 95], ["14%", 97]);
+
+      expect(number).toBe("149%");
+      expect(calls).toHaveLength(1);
+    });
+
+    it.each([
+      ["is less sure", ["94%", 76]],
+      ["lost the percent sign", ["949", 96]],
+      ["is no number", ["(%", 96]],
+      ["is a word", ["AT%", 96]],
+      ["lost its first digit", ["4%", 96]],
+    ] as Array<[string, [string, number]]>)(
+      "keeps the first read when the second %s",
+      (_, second) => {
+        expect(readNumber(["94%", 78], second).number).toBe("94%");
+      },
+    );
+
+    it("keeps the first read when the second is empty or more than one word", () => {
+      expect(readNumber(["94%", 78]).number).toBe("94%");
+      expect(readNumber(["94%", 78], ["9", 96], ["4%", 96]).number).toBe("94%");
+    });
+  });
+
   it("looks for the tooltip by its words when little is read at the place found", () => {
     const { calls, read } = reader([[], GAME_WINDOW_WORDS, []]);
 

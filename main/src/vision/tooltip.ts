@@ -157,10 +157,23 @@ const MAX_ENLARGED_PIXELS = 8_000_000;
 const CONTRAST = {
   find: { dark: 50, light: 160 },
   read: { dark: 50, light: 160 },
+  number: { dark: 30, light: 200 },
 };
+// A number that is less sure than this is read again, alone: beside other words
+// Tesseract reads a part of the "%" or of a digit as one more digit. Every
+// number read wrong in the owner's screenshots was below it, and about two
+// numbers of an item are, most of them right.
+const SURE_NUMBER = 94;
+// The height of such a number, and how much is read with it: no other word.
+const NUMBER_LOOK = { height: 30, side: 0.8, above: 0.4 };
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
 // keeps the rows under a separator that the column mode drops.
 const PAGE = { automatic: "3", block: "6", line: "7" };
+
+// A digit, or the mark that a "5" is read as.
+const HAS_DIGIT = /[\d§]/;
+// A value as the game writes it: "+12", "5.00%", "10-57", "14(10-15)%".
+const VALUE = /^[+-]?\d[\d.,%()+/:-]*$/;
 
 const LETTER = /[\p{L}\p{N}]/gu;
 const letterCount = (text: string) => text.match(LETTER)?.length ?? 0;
@@ -457,6 +470,10 @@ function readArea(
   unit: number,
   read: ReadWords,
   pageMode = PAGE.block,
+  { height, contrast } = {
+    height: READ_WORD_HEIGHT,
+    contrast: CONTRAST.read,
+  },
 ): OcrWord[] {
   // too low for a line of text
   if (box.bottom - box.top < unit) return [];
@@ -464,14 +481,14 @@ function readArea(
   const factor = Math.max(
     1,
     Math.min(
-      READ_WORD_HEIGHT / unit,
+      height / unit,
       Math.sqrt(MAX_ENLARGED_PIXELS / (area.width * area.height)),
     ),
   );
   const left = Math.max(0, Math.floor(box.left));
   const top = Math.max(0, Math.floor(box.top));
   const words = read(
-    stretchContrast(enlargeImage(area, factor), CONTRAST.read),
+    stretchContrast(enlargeImage(area, factor), contrast),
     pageMode,
   );
   return scaleWords(words, 1 / factor).map((word) => ({
@@ -600,6 +617,52 @@ function withWholeRows(
     : tooltip;
 }
 
+/** The tooltip with each unsure number read again alone, when that is surer. */
+function withSureNumbers(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  unit: number,
+  read: ReadWords,
+): Tooltip {
+  const side = NUMBER_LOOK.side * unit;
+  const above = NUMBER_LOOK.above * unit;
+  // as far as the middle of the space to the next word
+  const reach = (space: number) => Math.min(side, Math.max(0, space / 2));
+  const readAgain = (word: OcrWord, i: number, words: OcrWord[]): OcrWord => {
+    if (word.confidence >= SURE_NUMBER || !HAS_DIGIT.test(word.text))
+      return word;
+    const [before, after] = [words[i - 1], words[i + 1]];
+    const end = word.x + word.width;
+    const box = {
+      left:
+        word.x - reach(before ? word.x - before.x - before.width : Infinity),
+      right: end + reach(after ? after.x - end : Infinity),
+      top: word.y - above,
+      bottom: word.y + word.height + above,
+    };
+    const again = readArea(image, box, unit, read, PAGE.line, {
+      height: NUMBER_LOOK.height,
+      contrast: CONTRAST.number,
+    });
+    const [{ text, confidence }] = again.length === 1 ? again : [word];
+    // a "%" is read as a digit, but nothing else is read as a "%"; and a value
+    // without its start was cut: the box of a word can be off in Chinese
+    const isBetter =
+      confidence > word.confidence &&
+      VALUE.test(text) &&
+      !word.text.endsWith(text) &&
+      (text.includes("%") || !word.text.includes("%"));
+    return isBetter ? { ...word, text, confidence } : word;
+  };
+  return {
+    ...tooltip,
+    rows: tooltip.rows.map((row) => ({
+      ...row,
+      words: row.words.map(readAgain),
+    })),
+  };
+}
+
 /**
  * The tooltip at a place where one was found. The area that is read is close
  * around the rows found, and grows while a row is so near to its edge that
@@ -644,7 +707,8 @@ function readTooltip(
       ];
     } else {
       const whole = withWholeRows(image, tooltip, words, limit, unit, read);
-      return withMissedRows(image, whole, found, read);
+      const all = withMissedRows(image, whole, found, read);
+      return withSureNumbers(image, all, unit, read);
     }
     tooltip = findTooltip(words);
   }

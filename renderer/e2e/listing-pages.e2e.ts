@@ -1,4 +1,4 @@
-import { test, expect, listing } from "./fake-host";
+import { test, expect, listing, recordOpenedPages } from "./fake-host";
 import type { FakeHost } from "./fake-host";
 import { RARE_BOW } from "./items";
 
@@ -149,4 +149,98 @@ test("scrolling the Search button under the pointer searches nothing", async ({
   await page.mouse.move(x + 20, y - 80);
   await page.mouse.move(x + 20, y - 30);
   await expect(page.getByText("5 exalted")).toBeInViewport({ ratio: 1 });
+});
+
+/** A search of 100,000 matches without the cheapest listings; under a price ceiling the site gives `sorted`. */
+async function answerInPart(host: FakeHost, sorted: string[]) {
+  const ROOMY = {
+    "x-rate-limit-rules": "Ip",
+    "x-rate-limit-ip": "100:60:60",
+    "x-rate-limit-ip-state": "1:60:0",
+  };
+  const ceilings: unknown[] = [];
+  host.onProxy(/\/api\/trade2\/search\//, (route) => {
+    const { query } = route.request().postDataJSON();
+    const ceiling = query.filters?.trade_filters?.filters?.price?.max;
+    ceilings.push(ceiling);
+    return route.fulfill({
+      headers: ROOMY,
+      json:
+        ceiling == null
+          ? { id: "all", result: ["r1", "r2"], total: 100_000, inexact: true }
+          : { id: "under", result: sorted, total: sorted.length },
+    });
+  });
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) => {
+    const ids = new URL(route.request().url()).pathname
+      .split("/")
+      .pop()!
+      .split(",");
+    return route.fulfill({
+      headers: ROOMY,
+      json: {
+        result: ids.map(
+          (id) =>
+            host.listings.find((l) => l.id === id) ?? listing(id, 1, "exalted"),
+        ),
+      },
+    });
+  });
+  return ceilings;
+}
+
+test("a result the site sorted only in part shows the cheapest listings, found by a second search", async ({
+  page,
+  host,
+}) => {
+  const cheap = Array.from({ length: 20 }, (_, i) => `cheap${i}`);
+  const ceilings = await answerInPart(host, cheap);
+  const opened = await recordOpenedPages(page);
+
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  // the rows shown are all from the search the site sorted whole
+  const prices = page.locator("tbody tr td:first-child");
+  await expect(prices.filter({ hasText: "1 exalted" })).toHaveCount(20);
+  await expect(prices.filter({ hasText: "5 exalted" })).toHaveCount(0);
+  // the first listing was at 5 exalted, so the second search asked for at most that
+  expect(ceilings).toEqual([undefined, 5]);
+
+  // the count is the one of the player's search, and the mark says what was done
+  const count = page.getByText("100000+");
+  await expect(count).toHaveAttribute(
+    "title",
+    /The cheapest listings were found with a second search/,
+  );
+  await expect(count).not.toHaveClass(/text-orange-600/);
+
+  // the trade site opens on the search whose listings are shown
+  await page.getByRole("button", { name: "Trade" }).first().click();
+  expect((await opened()).at(-1)).toMatch(/\/under$/);
+});
+
+test("a few listings under the ceiling come first, and the result stays marked as inexact", async ({
+  page,
+  host,
+}) => {
+  await answerInPart(host, ["cheap", "r1"]);
+
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  // the cheapest first, then what the site gave, each once
+  const prices = page.locator("tbody tr td:first-child");
+  await expect(prices.nth(0)).toContainText("1 exalted");
+  await expect(prices.nth(1)).toContainText("5 exalted");
+  await expect(prices.nth(2)).toContainText("1 divine");
+  await expect(prices.filter({ hasText: "5 exalted" })).toHaveCount(1);
+
+  // the rows after the two sorted ones can still miss cheaper listings
+  const count = page.getByText("100000+");
+  await expect(count).toHaveAttribute(
+    "title",
+    /lower-priced items may be missing/,
+  );
+  await expect(count).toHaveClass(/text-orange-600/);
 });

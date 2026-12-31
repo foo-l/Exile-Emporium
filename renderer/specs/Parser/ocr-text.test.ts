@@ -650,6 +650,51 @@ RUBY RNG
     expect(item.info.refName).toBe("Ruby Ring");
   });
 
+  it("does not take a unique's name out of the name of a magic item", () => {
+    const { item, stats } = read(`PERFORATING EMERALD OF THE LEVIATHAN
+JEWEL
++1% TO MAXIMUM LIGHTNING RESISTANCE
+10% INCREASED DAMAGE WITH BOWS
+PLACE INTO AN ALLOCATED JEWEL SOCKET ON THE
+PASSIVE SKILL TREE. RIGHT CLICK TO REMOVE
+FROM THE SOCKET`);
+
+    expect(item.rarity).toBe(ItemRarity.Magic);
+    expect(item.info.refName).toBe("Emerald");
+    expect(stats).toEqual([
+      ["#% to Maximum Lightning Resistance", 1],
+      ["#% increased Damage with Bows", 10],
+    ]);
+  });
+
+  it("finds a unique whose own base type was read on the line of its name", () => {
+    const { item } = read(`CALL OF THE BROTHERHOOD TOPAZ RING
++20 TO INTELLIGENCE`);
+
+    expect(item.rarity).toBe(ItemRarity.Unique);
+    expect(item.info.refName).toBe("Call of the Brotherhood");
+  });
+
+  it.each(["4x@ DIVINE ORB", "2x 3 CHAOS ORB", "sox & DIVINE ORB"])(
+    "does not take the asking price %s for the item",
+    (price) => {
+      const { item } = read(`PALE SOVEREIGN § DEMAND
+DIAMOND
+JEWEL
+LIMITED TO. 1
+GRANTS LESSER LEADERSHIP AFFINITY
+GRANTS MODERATE SATIETY AFFINITY
+HER ENDEAVOURS TO HALT THE WAKING DECAY DEMANDED BLOOD
+PLACE INTO AN ALLOCATED JEWEL SOCKET ON THE PASSIVE SAILL TREE
+RIGHT CLICK TO REMOVE FROM THE SOCKET
+ASKING PRICE
+${price}`);
+
+      expect(item.rarity).toBe(ItemRarity.Unique);
+      expect(item.info.refName).toBe("Pale Sovereign's Demand");
+    },
+  );
+
   it("does not take chat lines below a name for an item", () => {
     const { item } = read(`SILVER CHARM
 REQUIRES: LEVEL 10
@@ -706,6 +751,22 @@ ADDS 22 TO 35 PHYSICAL DAMAGE
     ]);
   });
 
+  it.each([
+    ["ATTACKS PER SECOND: 1,20", "Attacks per Second: 1.20"],
+    ["ATTACKS PER SECOND. 1,20", "Attacks per Second: 1.20"],
+    ["CRITICAL HIT CHANCE: 8,00%", "Critical Hit Chance: 8.00%"],
+    // a separator of thousands, and one between two values
+    ["PHYSICAL DAMAGE: 1,200-1,350", "Physical Damage: 1,200-1,350"],
+    ["ARMOUR: 1,200", "Armour: 1,200"],
+    ["ELEMENTAL DAMAGE: 9-12,23-44", "Elemental Damage: 9-12,23-44"],
+  ])("reads the decimal point of %s", (line, expected) => {
+    const { draft } = read(
+      `WRATH LEASH\nMAJI TALISMAN\nTALISMAN\n${line}\n+8 TO MAXIMUM RAGE`,
+    );
+
+    expect(draft.text.split("\n")).toContain(expected);
+  });
+
   it("leaves out a stray number after a modifier that has its own value", () => {
     const { stats } = read(`OBLIVION TURN
 RUBY RING
@@ -736,6 +797,9 @@ PHYSICAL DAMAGE. 13S-317
     ["+44 I0 SPIRIT", "+44 to Spirit"],
     ["ADDS 64 10 107 PHYSICAL DAMAGE", "Adds 64 to 107 Physical Damage"],
     ["ADDS 10 10 23 PHYSICAL DAMAGE", "Adds 10 to 23 Physical Damage"],
+    ["ADDS 1T0 70 LIGHTNING DAMAGE", "Adds 1 to 70 Lightning Damage"],
+    ["ADDS 1TO 70 LIGHTNING DAMAGE", "Adds 1 to 70 Lightning Damage"],
+    ["ADDS 12 T070 LIGHTNING DAMAGE", "Adds 12 to 70 Lightning Damage"],
     // the number 10 stays one
     ["ADDS 10 TO 23 PHYSICAL DAMAGE", "Adds 10 to 23 Physical Damage"],
     ["7 TO 10 PHYSICAL THORNS DAMAGE", "7 to 10 Physical Thorns damage"],

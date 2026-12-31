@@ -285,18 +285,22 @@ describe("readTooltipLines", () => {
   };
 
   // rows of strokes as tall as text, centred in a window 900 px tall, or, as
-  // chat lines are, from one left side
+  // chat lines are, from one left side, or between two given sides
   const drawn = (
-    rows: Array<{ y: number; light: number; chat?: boolean }>,
+    rows: Array<{
+      y: number;
+      light: number;
+      chat?: boolean;
+      sides?: [number, number];
+    }>,
     scale = 1,
     columns = 600,
   ) => {
     const [width, height] = [columns * scale, 900 * scale];
     const data = new Uint8Array(width * height).fill(20);
-    for (const [row, { y, light, chat }] of rows.entries()) {
+    for (const [row, { y, light, chat, sides }] of rows.entries()) {
       const inset = 12 * (row % 4);
-      const from = chat ? 100 : 150 + inset;
-      const to = 450 - inset;
+      const [from, to] = sides ?? [chat ? 100 : 150 + inset, 450 - inset];
       for (let dy = 0; dy < 14 * scale; dy++)
         for (let x = from * scale; x < to * scale; x += 6 * scale)
           data
@@ -391,6 +395,54 @@ describe("readTooltipLines", () => {
     expect(readTooltipLines(drawn(rows), read)).toHaveLength(21);
     expect(calls.length).toBeGreaterThan(1);
     expect(calls.every((call) => call.pageMode === "6")).toBe(true);
+  });
+
+  const CENTRED = ROWS.map((row, i) => ({
+    ...row,
+    sides: [650 + 10 * i, 950 - 10 * i] as [number, number],
+  }));
+
+  it.each([
+    ["once", [500, 1100], ["6", "7"]],
+    ["until it is whole", [250, 1350], ["6", "7", "7"]],
+  ] as Array<[string, [number, number], string[]]>)(
+    "reads a row again in a wider area when a side cuts it: %s",
+    (_, sides, pageModes) => {
+      const { calls, read } = readDrawn();
+      const readCut = (image: GrayscaleImage, pageMode: string) =>
+        read(image, pageMode).map((word) =>
+          word.x === 0 || word.x + word.width === image.width
+            ? { ...word, text: word.text.slice(pageMode === "6" ? 9 : 2) }
+            : word,
+        );
+      // too dim to be seen by its shape, so the area is not made for it
+      const wide = { y: 500, light: 95, sides };
+
+      expect(
+        readTooltipLines(drawn([...CENTRED, wide], 1, 1600), readCut),
+      ).toEqual(Array(6).fill("INCREASED RARITY OF ITEMS FOUND"));
+      expect(calls.map((call) => call.pageMode)).toEqual(pageModes);
+    },
+  );
+
+  it("keeps the first read of a row with a label of the modifier beside it", () => {
+    const { calls, read } = readDrawn();
+    // the game draws "Prefix" one word height before the row
+    const withLabel = (image: GrayscaleImage, pageMode: string) =>
+      read(image, pageMode).flatMap((word) =>
+        pageMode === "7"
+          ? [
+              { ...word, text: "PREFIX", x: word.x - 236, width: 200 },
+              { ...word, text: "READ AGAIN" },
+            ]
+          : [word],
+      );
+    const wide = { y: 500, light: 95, sides: [560, 1040] as [number, number] };
+
+    expect(
+      readTooltipLines(drawn([...CENTRED, wide], 1, 1600), withLabel),
+    ).toEqual(Array(6).fill("INCREASED RARITY OF ITEMS FOUND"));
+    expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
   });
 
   it("reads a row alone that was seen by its shape and not read with the others", () => {

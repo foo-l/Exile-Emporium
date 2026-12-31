@@ -162,6 +162,8 @@ When an upstream file is moved, split, or removed in this fork, add a row, so th
 | `docs/reference-images/*.pdn` | removed | 2026-12-11 |
 | `docs/reference-images/` (unused images) | removed: `DefaultMapRollSearch`, `DumpSortSettings`, `StashSearch1` to `StashSearch4`, `StashSearchSettings1`, `Stopwatch`, `XpWidget2`, `anoint`, `axeWeapon`, `bulk`, `cheatSheetSynd`, `eleRes`, `example-item`, `example-item-window`, `example-item-2`, `example-item-2-window`, `map`, `minCheatSheet`, `toolbar-config` (all `.png`) | 2026-12-11 |
 | `docs/reference-images/HoverImageStrip.png` | removed (it showed the PoE1 Syndicate sheet; `docs/images/SecondImageStrip.png` shows the same hover) | 2026-12-11 |
+| `renderer/src/web/overlay/DevWidget.vue` | removed (dead code, no widget used it) | 2026-12-31 |
+| `renderer/public/data/tr/` | left out (Turkish: 3 MB of data with an empty interface file, and no language option loads it; every file under `public/` ships) | 2026-12-31 |
 
 ## Not covered
 

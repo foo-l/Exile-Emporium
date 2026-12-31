@@ -1,8 +1,9 @@
 import { maxPriceUnit, roundLimit } from "./max-price";
-import type {
-  PricingResult,
-  SearchResult,
-  TradeRequest,
+import {
+  withoutGrouping,
+  type PricingResult,
+  type SearchResult,
+  type TradeRequest,
 } from "./pathofexile-trade";
 import type { PriceUnit } from "./price-units";
 
@@ -119,6 +120,8 @@ export async function cheapestFirst(
     // the count of the player's own search, not of the search under the ceiling
     total: found.total,
     inexact: isInexact(found),
+    // what was done to the player's own search, not to the one under the ceiling
+    ungrouped: found.ungrouped,
     ...(whole ? { cheapestFound: true } : {}),
   };
 }
@@ -155,7 +158,8 @@ export async function searchCheapestFirst(
   const first = await ports.listings(found.id, firstIds);
   const unit = maxPriceUnit(priceOf(request)?.option ?? null);
   const search = await cheapestFirst(
-    request,
+    // a search the site refused with its seller grouping would be refused again under each ceiling
+    (found.ungrouped && withoutGrouping(request)) || request,
     found,
     lowestWorth(first, (amount, currency) => worthIn(unit, amount, currency)),
     ports,

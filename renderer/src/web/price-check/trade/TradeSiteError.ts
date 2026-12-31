@@ -39,3 +39,8 @@ export async function readTradeJson<T>(response: Response): Promise<T> {
   }
   return body as T;
 }
+
+/** The site's own words for a search above its complexity limit; they are English on every trade host seen. */
+export function isTooComplex(message: string): boolean {
+  return message.toLowerCase().includes("too complex");
+}

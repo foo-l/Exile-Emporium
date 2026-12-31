@@ -268,7 +268,7 @@ import { useTradeApi } from "./trade-api";
 import { isInexact } from "./cheapest-first";
 import { isComparable, searchedAgainst } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
-import { TradeSiteError } from "./TradeSiteError";
+import { TradeSiteError, isTooComplex } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import { usePoeninja } from "@/web/background/Prices";
@@ -398,6 +398,7 @@ export default defineComponent({
                 ? ":inexact_fixed"
                 : ":inexact_warn",
             ),
+          searchResult.value?.ungrouped && t(":ungrouped"),
           complexity != null &&
             t(":complexity", [complexity, MAX_COMPLEXITY_SEEN.value]),
         ]
@@ -500,7 +501,7 @@ export default defineComponent({
       rateLimitWait,
       siteError,
       errorFix: computed(() => {
-        if (error.value?.toLowerCase().includes("too complex")) {
+        if (error.value && isTooComplex(error.value)) {
           return t(":fix_complex_query");
         }
 

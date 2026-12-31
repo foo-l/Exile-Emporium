@@ -301,6 +301,8 @@ test("a search the trade site finds too complex comes with advice that can be fo
 }) => {
   host.onProxy(/\/api\/trade2\/search\//, (route) =>
     route.fulfill({
+      status: 400,
+      headers: ROOMY_LIMITS,
       json: {
         error: {
           code: 2,
@@ -328,6 +330,55 @@ test("a search the trade site finds too complex comes with advice that can be fo
     /^https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard/,
   );
   await expect(page.locator("webview")).toBeHidden();
+});
+
+test("a search that is too complex only with the site's grouping by seller is answered without it", async ({
+  page,
+  host,
+}) => {
+  const grouping: unknown[] = [];
+  host.onProxy(/\/api\/trade2\/search\//, (route) => {
+    const { query } = route.request().postDataJSON();
+    const collapse = query.filters?.trade_filters?.filters?.collapse;
+    grouping.push(collapse?.option);
+    return collapse
+      ? route.fulfill({
+          status: 400,
+          headers: ROOMY_LIMITS,
+          json: {
+            error: {
+              code: 2,
+              message:
+                "Query is too complex. Please reduce the amount of filters used.",
+            },
+          },
+        })
+      : route.fulfill({
+          headers: ROOMY_LIMITS,
+          json: {
+            id: "query1",
+            result: host.listings.map(({ id }) => id),
+            total: host.listings.length,
+            complexity: 100,
+          },
+        });
+  });
+  host.copyItem(RARE_BOW);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  // the listings are shown, not the error
+  await expect(page.getByText("5 exalted")).toBeVisible();
+  await expect(page.getByText("Query is too complex.")).toBeHidden();
+  expect(grouping).toEqual(["true", undefined]);
+  await expect(
+    page
+      .locator("span", { hasText: /^Matched/ })
+      .first()
+      .locator("xpath=following-sibling::span[1]"),
+  ).toHaveAttribute(
+    "title",
+    /The trade site found the full search too complex\. It was sent again without/,
+  );
 });
 
 test("an inexact result is marked, and its title gives the reason and the complexity", async ({

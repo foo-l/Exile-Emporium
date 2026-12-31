@@ -362,4 +362,34 @@ describe("searchCheapestFirst", () => {
 
     expect(worthIn).toHaveBeenCalledWith("div", 1, "regal");
   });
+
+  it("searches under the ceiling without the seller grouping when the site refused the search with it", async () => {
+    const grouped = request({ max: 9 });
+    grouped.query.filters.trade_filters!.filters.collapse = { option: "true" };
+    const search = answering({ ...INEXACT, ungrouped: true }, whole());
+
+    const answer = await searchCheapestFirst(
+      grouped,
+      { search, listings },
+      worthIn,
+    );
+
+    expect(
+      search.mock.calls[1][0].query.filters.trade_filters?.filters,
+    ).toEqual({ price: { max: 0.3 } });
+    expect(answer.search.ungrouped).toBe(true);
+  });
+
+  it("does not say the player's search was too complex when only the one under the ceiling was", async () => {
+    const search = answering(INEXACT, { ...whole(), ungrouped: true });
+
+    const answer = await searchCheapestFirst(
+      request(),
+      { search, listings },
+      worthIn,
+    );
+
+    expect(answer.search.id).toBe("cap");
+    expect(answer.search.ungrouped).toBeUndefined();
+  });
 });

@@ -69,6 +69,27 @@ test("a currency beside the listing type searches only it, and a second click an
   expect(prices).toHaveLength(3);
 });
 
+test("the currency icons keep their shape inside their buttons", async ({
+  page,
+  host,
+}) => {
+  recordPrices(host);
+  await search(page, host);
+  for (const name of ["Exalted Orbs", "Chaos Orb", "Divine Orb"]) {
+    const button = (await currency(page, name).boundingBox())!;
+    const icon = (await currency(page, name).locator("img").boundingBox())!;
+    expect(icon.width, name).toBeCloseTo(icon.height, 1);
+    expect(icon.x, name).toBeGreaterThanOrEqual(button.x);
+    expect(icon.y, name).toBeGreaterThanOrEqual(button.y);
+    expect(icon.x + icon.width, name).toBeLessThanOrEqual(
+      button.x + button.width,
+    );
+    expect(icon.y + icon.height, name).toBeLessThanOrEqual(
+      button.y + button.height,
+    );
+  }
+});
+
 test("the price limit keeps its worth in another currency", async ({
   page,
   host,

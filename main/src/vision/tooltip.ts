@@ -120,6 +120,12 @@ const READ_AREA = { above: 25, below: 25, side: 4, minHalfWidth: 18 };
 // It starts this far above and below them, and grows by as much: every row of
 // the window that is read and not needed takes time.
 const READ_STEP = 8;
+// A row that ends this near to a side of the area can go on beyond it: it is read
+// again in an area that reaches farther by the step. It goes on when a word
+// stands across the side, or when the side is no farther than the space between
+// two words. Beyond a wider gap stands a label of the modifier, "Prefix" or its
+// tier, and not the row.
+const SIDE = { near: 2, step: 12, space: 0.6, gap: 1 };
 // A place found by its shape is a tooltip when this part of its score is read.
 const MIN_READ_SHARE = 0.4;
 // With less than this part of its score as weight, it does not look like one.
@@ -168,17 +174,24 @@ function byLine(words: OcrWord[]): OcrWord[][] {
   return [...lines.values()].map((line) => line.sort((a, b) => a.x - b.x));
 }
 
+/** From the start of the first word to the end of the last. */
+function widthOf(words: OcrWord[]): number {
+  const last = words.at(-1);
+  return last ? last.x + last.width - words[0].x : 0;
+}
+
 /** The lines, cut where a wide gap separates text of two parts of the window. */
-function toSegments(words: OcrWord[], unit: number): OcrWord[][] {
+function toSegments(
+  words: OcrWord[],
+  unit: number,
+  gap = SEGMENT_GAP,
+): OcrWord[][] {
   return byLine(words).flatMap((line) => {
     const segments: OcrWord[][] = [];
     for (const word of line) {
       const segment = segments.at(-1);
       const previous = segment?.at(-1);
-      if (
-        previous &&
-        word.x - (previous.x + previous.width) <= SEGMENT_GAP * unit
-      ) {
+      if (previous && word.x - (previous.x + previous.width) <= gap * unit) {
         segment!.push(word);
       } else {
         segments.push([word]);
@@ -457,6 +470,59 @@ function withMissedRows(
 }
 
 /**
+ * The tooltip with its rows whole. The shapes it was found by can miss its
+ * widest rows, or be centred beside it, and the area then cuts rows at a side:
+ * each row that ends near a side is read again, alone, in a wider area.
+ */
+function withWholeRows(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  words: OcrWord[],
+  { left, right }: Pick<Box, "left" | "right">,
+  unit: number,
+  read: ReadWords,
+): Tooltip {
+  const space = HALF_LINE_SPACE * unit;
+  const wider = {
+    left: left - SIDE.step * unit,
+    right: right + SIDE.step * unit,
+  };
+  const reaches = ({ centre, halfWidth }: Row, near: number) =>
+    (left > 0 && centre - halfWidth - left < near * unit) ||
+    (right < image.width && right - centre - halfWidth < near * unit);
+  let all = words;
+  for (const row of tooltip.rows.filter((row) => reaches(row, SIDE.near))) {
+    const box = { ...wider, top: row.top - space, bottom: row.bottom + space };
+    const again = readArea(image, box, unit, read, PAGE.line);
+    const widest = toSegments(again, unit, SIDE.gap).reduce<OcrWord[]>(
+      (a, b) => (widthOf(b) > widthOf(a) ? b : a),
+      [],
+    );
+    // a row that ends beside the side was whole: its first read stays
+    const isBetweenWords = reaches(row, SIDE.space);
+    const goesOn = widest.some((word) => {
+      const end = word.x + word.width;
+      const isAcross = word.x < right && end > left;
+      return (
+        wordScore(word) > 0 &&
+        (word.x < left || end > right) &&
+        (isAcross || isBetweenWords)
+      );
+    });
+    if (!goesOn) continue;
+    const isOther = (word: OcrWord) => {
+      const middle = word.y + word.height / 2;
+      return middle < row.top || middle > row.bottom;
+    };
+    all = [...all.filter(isOther), ...widest];
+  }
+  const whole = all === words ? undefined : findTooltip(all);
+  return whole && whole.score > tooltip.score
+    ? withWholeRows(image, whole, all, wider, unit, read)
+    : tooltip;
+}
+
+/**
  * The tooltip at a place where one was found. The area that is read is close
  * around the rows found, and grows while a row is so near to its edge that
  * another one could follow.
@@ -499,7 +565,8 @@ function readTooltip(
         ...readRows(last + space, bottom),
       ];
     } else {
-      return withMissedRows(image, tooltip, found, read);
+      const whole = withWholeRows(image, tooltip, words, limit, unit, read);
+      return withMissedRows(image, whole, found, read);
     }
     tooltip = findTooltip(words);
   }

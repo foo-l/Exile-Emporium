@@ -76,6 +76,8 @@ const PERCENT_AS_DIGITS = /(?<=^[+-]?\d{2,})9\d$/;
 const DEGREE_AS_PERCENT = /(?<=[\d)])\s?°[^\s(]{0,2}(?=\s|$)/g;
 // The word "to" after a value, read as a number: "+248 10 Stun Threshold".
 const TO_AS_NUMBER = /(?<=\d.*\s)1[09](?=\s)/g;
+// The same word stuck to a value: "1T0 70", "12 T070".
+const GLUED_TO = /(?<=\d)\s*T[0O]\s*(?=\d)/gi;
 // Its letters, for the modifier data to correct. In a language without the
 // word, no modifier is near them.
 const MISREAD_TO = "io";
@@ -120,6 +122,11 @@ const LABEL_END = /: $|：$/;
 // The value of a property whose colon was read as another mark, or not at all:
 // "Physical Damage. 135-317". With a sign it is the value of a modifier.
 const VALUE_WITHOUT_COLON = / (?=\d[\d.,%/-]*$)/;
+// The decimal point of a property read as a comma: "1,20", "8,00%". Three
+// digits follow a comma between thousands, and a range one between two values.
+const COMMA_AS_POINT = /^(\d+),(?=\d{2}(?![\d-]))/;
+// The number of an asking price, "4x Divine Orb": no item name starts with it.
+const PRICE_COUNT = /^(?:\d[\dOolISB]*|[\dOolISBs]{2,})[xX](?!\p{L})/u;
 // A property name of a few characters has others that differ in one of them.
 const MIN_MISREAD_LABEL = 4;
 // Letters that OCR reads as digits inside a word.
@@ -451,10 +458,33 @@ function uniqueAmongWords(
   for (let length = words.length - 1; length >= MIN_NAME_WORDS; length -= 1) {
     for (let start = 0; start + length <= words.length; start += 1) {
       const name = uniques.get(words.slice(start, start + length).join(""));
-      if (name) return name;
+      if (!name) continue;
+      // "Perforating Emerald of the Leviathan" is magic, not "The Leviathan"
+      const base =
+        baseAmongWords(words.slice(0, start)) ??
+        baseAmongWords(words.slice(start + length));
+      if (!base || basesOfUnique(name).includes(base)) return name;
     }
   }
   return undefined;
+}
+
+/** The longest base type with a rarity that is a run of the folded words. */
+function baseAmongWords(words: string[]): string | undefined {
+  const bases = nameIndex(ITEM_NS_NAMES);
+  for (let length = words.length; length > 0; length -= 1) {
+    for (let start = 0; start + length <= words.length; start += 1) {
+      const base = bases.get(words.slice(start, start + length).join(""));
+      if (base && hasRarity(base)) return base;
+    }
+  }
+  return undefined;
+}
+
+/** Whether the game copies the items of a base type with a rarity. */
+function hasRarity(base: string): boolean {
+  const category = ITEM_BY_TRANSLATED("ITEM", base)?.[0].craftable?.category;
+  return category != null && HAS_RARITY.has(category);
 }
 
 /** The longest base type that is a part of the folded text. */
@@ -530,15 +560,11 @@ const isQualityName = (name: string, base: string) =>
 function* findHeaders(lines: string[], lookup: NameLookup): Generator<Header> {
   const bases = nameIndex(ITEM_NS_NAMES);
   const uniques = nameIndex(UNIQUE_NS_NAMES);
-  const hasRarity = (base: string) => {
-    const category = ITEM_BY_TRANSLATED("ITEM", base)?.[0].craftable?.category;
-    return category != null && HAS_RARITY.has(category);
-  };
 
   for (const [i, line] of lines.entries()) {
     const base =
       bases.get(fold(line)) ?? lookup(fold(withoutMarks(line)), bases);
-    if (!base) continue;
+    if (!base || PRICE_COUNT.test(line)) continue;
     if (!hasRarity(base)) {
       yield { start: i, lines: [base] };
       continue;
@@ -695,7 +721,7 @@ function propertyLine(label: string, value: string): string {
     !HAS_WORD.test(words.at(-1)!)
   )
     words.pop();
-  return label + words.join(" ");
+  return label + words.join(" ").replace(COMMA_AS_POINT, "$1.");
 }
 
 /** The property whose misread name is a known one. */
@@ -804,6 +830,7 @@ function restoreLineCase(line: string, marks: boolean): string {
     digitsAsLetters(line),
     digitsAsLetters(line.replace(MISREAD_DIGITS, lettersAsDigits)),
     line.replace(MISREAD_PERCENT, "%"),
+    line.replace(GLUED_TO, " to "),
   ]);
   for (const lookup of [exact, misread]) {
     for (const reading of readings) {

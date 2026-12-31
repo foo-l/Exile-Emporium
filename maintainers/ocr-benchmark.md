@@ -12,6 +12,7 @@ How the screen read is measured, what the measurements say, and what was tried a
   - `real2/`: 36 more screenshots from public reports (18 and 18) in English, Japanese, Traditional Chinese, Russian and French, with typed answers.
   - `synth/`: 400 drawn game windows (200 and 200, 20 per language in each half) in the ten app languages, 720p to 4K, with backgrounds, chat and lists around the tooltip. Their answers come from the game data. The font is not the game's, so they show what breaks by size, place and language, not how well the game's own text is read.
 - Since 2026-12-24 there is the owner's set, `owner`: the 100 newest screenshots of the owner's own OCR log, whole windows of the English game streamed through GeForce NOW, 80 at 1920x1080 and 20 at 1368x770. They are in `owner-log-2026-12-24/` with the lines typed from each image (`truth.ndjson`); `tools/set.py` there writes `synth/owner.json` from them. They are the owner's play and stay out of the repository like the rest. Several items are in it two or three times, and the rarity of an item is the one the app gives the typed lines.
+- Since 2026-12-31 there is `owner-1231`: the 23 reads of the owner's log of 2026-12-27 to 2026-12-29 that had a fault and a screenshot, typed by hand (`owner-log-2026-12-31/truth/`; `tools/set.py` there writes `synth/owner-1231.json`). It holds failing reads only, so its score says what is left of them, not how often a read is right: 97 of the 123 reads of that log were fully right.
 
 ## The scores
 
@@ -21,7 +22,7 @@ How the screen read is measured, what the measurements say, and what was tried a
 Both scores of any set, and the CPU time of each read, come from one script, run from the root of the checkout to measure:
 
 ```sh
-sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test, owner
+sh ocr-test-data/synth/tools/score.sh <label> gold        # or real2-dev, real2-test, dev, test, owner, owner-1231
 ```
 
 It writes `ocr-test-data/synth/results/<label>-<set>.txt`, with tables by language, size and background, and every loss in the `.json` beside it. In `synth/tools/`, `readset.sh` and `reparse.sh` do its two halves alone (a change in the parser needs only the second), `reparse-stored.sh` scores the lines of a stored result with the parser of the checkout, `cmp.py` compares two stored results and names the images that got worse, `loss.py` prints the lines of the items that lost something, `locator/run.sh` scores the search for the tooltip without Tesseract, and `gen.mjs --set <name> --seed <n>` draws new images. `synth/BASELINE.md` has the details. CPU time is used because the Mac is often busy.
@@ -35,6 +36,38 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | after #269 | 137 of 181 | 123 | 1 of 6 | 25 of 37 | 68 of 175 (39 %) | 1 | 11 | 618 ms |
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
+
+### Rows cut at the side (#?)
+
+2026-12-31. Before is `master` at `133a93be`, after adds `withWholeRows` (`tooltip.ts`) and four parser repairs (`ocr-text.ts`).
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 93 | 93 of 100 | 382 | 389 of 414 | 5 | 4 | 82 | 89 | 617 ms | 614 ms |
+| `owner-1231`, 23 failing reads | 19 | 21 of 22 | 73 | 79 of 92 | 6 | 6 | 9 | 15 | 686 ms | 677 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 467 ms | 452 ms |
+| `real2-dev`, 18 real | 9 | 9 of 12 | 28 | 28 of 42 | 2 | 2 | 7 | 7 | 465 ms | 445 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 40 of 41 | 1 | 1 | 7 | 7 | 432 ms | 440 ms |
+| `synth` dev, 200 drawn | 163 | 164 of 189 | 400 | 403 of 494 | 8 | 7 | 128 | 132 | 569 ms | 559 ms |
+| `synth` test, 200 drawn | 154 | 155 of 189 | 373 | 375 of 472 | 7 | 8 | 132 | 133 | 557 ms | 597 ms |
+
+The area that is read, measured on all 200 screenshots of the owner's two logs (`sh ocr-test-data/synth/tools/clip/clip.sh <folder>`, then `clip/report.py <folder> <label>`). A row is cut when its ink runs on to the side of the area:
+
+| Screenshots | | 1920x1080, 176 | 1368x770, 24 | All 200 | Of them with a wrong or missing item, modifier or number |
+| --- | --- | --- | --- | --- | --- |
+| A row cut at the side | before | 33 | 7 | 40 | 15 |
+| | after | 1 | 0 | 1 | 0 |
+| A row of the item cut at the side | before | 28 | 5 | 33 | 13 |
+| | after | 1 | 0 | 1 | 0 |
+| Typed rows above or below the area | before and after | 3 | 1 | 4 | 3, and a gem that is not scored |
+| Area off centre by a quarter of its half-width | before and after | 2 | 2 | 4 | 1 |
+
+- **Cause.** The area is made for the rows seen by their shape. The widest row is often not among them, and grey labels are too dim to be seen, so only the values at the right of a property line count and the area is centred beside the tooltip (by 86 px in one read). Of the ten reads that found their item and lost a modifier, nine were cut at the side; the tenth is "1T0 70".
+- The three wrong reads with rows above or below the area are not cut: the area is at another place, on ground labels or chat. The gem has a header aligned on the left, which is not centred like the rest.
+- The one row still cut is a ground label behind the tooltip.
+- A row is replaced only when a word stands across the side. Without that rule the label "Prefix" beside a modifier was joined to it, and `gold` lost a modifier.
+- Tried: keeping every word less than 1 word height from the next (`gold` 174), and 0.75 (`owner` 387: a real space was 0.8, the gap before "Prefix" 0.88). No single gap tells the two apart.
 
 ### The contrast of the read (#296)
 

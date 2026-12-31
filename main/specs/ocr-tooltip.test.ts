@@ -623,6 +623,15 @@ describe("readTooltipLines", () => {
       expect(lines.at(-1)).toBe(LOST);
     });
 
+    it("is not read again for ink as far away as the label of a long modifier", () => {
+      const { calls, answer } = readRow();
+
+      // nearer than what separates the tooltip from other text, farther than a word
+      readTooltipLines(capture([700, 850], [876, 916]), answer);
+
+      expect(calls.map((call) => call.pageMode)).toEqual(["6"]);
+    });
+
     it("is not read again for ink farther away than a gap in a row", () => {
       const { calls, answer } = readRow();
 

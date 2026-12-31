@@ -133,7 +133,10 @@ const READ_STEP = 8;
 // tier, and not the row.
 const SIDE = { near: 2, step: 12, space: 0.6, gap: 1 };
 // A pixel this light, with a dark one this close beside it, is part of a letter.
-const INK = { light: 80, dark: 50, reach: 3 };
+// The words of one row are closer than `gap` word heights; a label of the
+// modifier ("Prefix", a tier) stands farther from a long row than that, but
+// nearer than SEGMENT_GAP.
+const INK = { light: 80, dark: 50, reach: 3, gap: 1.75 };
 // The header of a gem starts at the left side of the box and not on the centre
 // line: its rows start this near to the leftmost centred row. "Level: 20" is
 // wider than most marks of the background that are in line by chance, and the
@@ -669,7 +672,7 @@ function withLostWords(
   read: ReadWords,
 ): Tooltip {
   const lifted = liftBlue(image);
-  const gap = SEGMENT_GAP * unit;
+  const gap = INK.gap * unit;
   const space = HALF_LINE_SPACE * unit;
   const sides = {
     left: Math.max(INK.reach, left),

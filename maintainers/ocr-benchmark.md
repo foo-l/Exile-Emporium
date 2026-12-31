@@ -151,6 +151,17 @@ A harder test: nine ground labels pasted into 173 of the owner's windows. The to
 | `synth` dev, 200 drawn | 163 | 163 of 188 | 396 | 396 of 486 | 7 | 7 | 131 | 131 | 412 | 517 | 574 ms | 642 ms |
 | `synth` test, 200 drawn | 155 | 155 of 189 | 375 | 376 of 472 | 8 | 8 | 133 | 133 | 417 | 518 | 610 ms | 670 ms |
 
+Measured again by the lead on the code merged with #330 and #331; "before" is `master` at `1ecf0cef`. The modifier scores do not show this change, the weapon and defence values of `owner` and `owner-1231` do (`weapon.sh`):
+
+| Reach of the look beside a row, in word heights | Weapon and defence values right / lost / wrong | `gold` modifiers |
+| --- | --- | --- |
+| before | 101 / 7 / 2 | 175 of 175 |
+| 2.5 (`SEGMENT_GAP`, as the change was written) | 107 / 2 / 1 | 174: "PREFIX ADDS 2(2-3) TO 5(4-6) PHYSICAL DAMAGE TO ATTACKS T8", the labels of a long modifier read into its row |
+| 1 | 102 / 6 / 2 | 175 |
+| **1.75** (`INK.gap`) | **107 / 2 / 1** | **175** |
+
+With 1.75 the modifiers of `owner` (403 of 415), `owner-1231` (96 of 96), `gold`, `real2-dev` (30 of 42), `real2-test` (36 of 41) and `synth` dev (415 of 486) are as before, image by image. `synth` test keeps 389 of 472 with one Chinese window worse and one better, and has one perfect item less (145).
+
 No image of any set has fewer right or more wrong modifiers. **These scores count modifiers only, and the fault is in the properties**, so two more counts were made on the typed lines of `owner` and `owner-1231`:
 
 | | before | after |

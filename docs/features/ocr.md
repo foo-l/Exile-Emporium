@@ -106,6 +106,7 @@ This was tried only with the unit tests' made-up pictures, which are not decoded
 - the image of the game window, as `ocr-<time>-<number>.png`;
 - a line in `ocr-log.ndjson` with the time, the path of that image and the lines the app recognized;
 - a second line in the same file with the item the text was matched to, the filters the price check made and the trade search it built. It is written when the price-check window shows the item, so it is missing when no item was found.
+- a line for each correction you make afterwards: the text of **Review text** as you left it, when you changed it, and the item, filters and trade search of a later search of the same read, when they differ from the ones before. A number you change, a tick you remove and a stat you add or change are in it. Nothing is written for a review you leave as it was.
 
 The newest 100 images are kept and older ones are deleted. `ocr-log.ndjson` is not trimmed. An image can show private information such as chat, so turn the option off and delete the folder when you no longer need it. The setting stays on this computer: a **Settings as text** export does not carry it, and importing someone else's text does not switch it on.
 

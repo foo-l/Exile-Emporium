@@ -29,8 +29,9 @@ export function pngSize(
 /**
  * The record of screen reads the user asked for: one folder with the
  * screenshot of each read and `ocr-log.ndjson`, one JSON line for what the
- * screen read recognized and one for what the price check made of it. It only
- * stores the capture the read already made, and writes nothing while off.
+ * screen read recognized, one for what the price check made of it, and one
+ * for each correction of the player. It only stores the capture the read
+ * already made, and writes nothing while off.
  */
 export class OcrLog {
   enabled = false;
@@ -45,7 +46,12 @@ export class OcrLog {
   ) {
     server.onEventAnyClient("CLIENT->MAIN::ocr-log-result", (e) => {
       this.writes = this.writes.then(async () => {
-        await this.result(e);
+        await this.keep("result", e);
+      });
+    });
+    server.onEventAnyClient("CLIENT->MAIN::ocr-log-correction", (e) => {
+      this.writes = this.writes.then(async () => {
+        await this.keep("correction", e);
       });
     });
   }
@@ -91,27 +97,24 @@ export class OcrLog {
     }
   }
 
-  private async result(e: IpcEventPayload<"CLIENT->MAIN::ocr-log-result">) {
+  /** One line for what the price check made of a read, or for what the player corrected. */
+  private async keep(
+    type: "result" | "correction",
+    {
+      id,
+      ...kept
+    }: IpcEventPayload<
+      "CLIENT->MAIN::ocr-log-result" | "CLIENT->MAIN::ocr-log-correction"
+    >,
+  ) {
     // an id this process made, and a size a price check can reach
-    if (!this.known.includes(e.id)) return;
-    const body = JSON.stringify({
-      item: e.item,
-      filters: e.filters,
-      request: e.request,
-    });
-    if (body.length > MAX_RESULT_CHARS) return;
+    if (!this.known.includes(id)) return;
+    if (JSON.stringify(kept).length > MAX_RESULT_CHARS) return;
     try {
-      await this.append({
-        type: "result",
-        id: e.id,
-        time: new Date().toISOString(),
-        item: e.item,
-        filters: e.filters,
-        request: e.request,
-      });
+      await this.append({ type, id, time: new Date().toISOString(), ...kept });
     } catch (error) {
       this.logger.write(
-        `warn [OcrLog] Could not keep the search of a screen read: ${String(error)}`,
+        `warn [OcrLog] Could not keep the ${type} of a screen read: ${String(error)}`,
       );
     }
   }

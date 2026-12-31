@@ -60,6 +60,15 @@ export class OverlayWindow {
       },
     });
 
+    // The library shows the window on every focus of the game, also on one
+    // that follows a state the overlay already has: nothing then hid it again.
+    // Look once more after the library's own listener has run.
+    OverlayController.events.on("focus", () => {
+      queueMicrotask(() => {
+        this.syncWindowVisibility();
+      });
+    });
+
     this.window.setMenu(
       Menu.buildFromTemplate([
         { role: "editMenu" },

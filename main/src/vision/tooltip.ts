@@ -78,6 +78,11 @@ export interface Tooltip {
   weight: number;
 }
 
+/** A tooltip found by its shape, with the rows of a gem's header above it. */
+interface Located extends Tooltip {
+  header: Row[];
+}
+
 // The numbers below were measured on 37 captures of the game with a complete
 // tooltip, 181 modifiers in all, each compared with the text in the image:
 // maintainers/ocr-benchmark.md. Measure again before changing one.
@@ -129,10 +134,15 @@ const READ_STEP = 8;
 const SIDE = { near: 2, step: 12, space: 0.6, gap: 1 };
 // A pixel this light, with a dark one this close beside it, is part of a letter.
 const INK = { light: 80, dark: 50, reach: 3 };
+// The header of a gem starts at the left side of the box and not on the centre
+// line: its rows start this near to the leftmost centred row. "Level: 20" is
+// wider than most marks of the background that are in line by chance, and the
+// last row is about one word height above the description.
+const HEADER = { side: 4, minWidth: 5, gap: 2.5 };
 // A place found by its shape is a tooltip when this part of its score is read.
 const MIN_READ_SHARE = 0.4;
 // With less than this part of its score as weight, it does not look like one.
-const MIN_WEIGHT_SHARE = 0.1;
+const MIN_WEIGHT_SHARE = 0.05;
 // Tesseract reads text of this height best; it varied from 26 to 64 px when
 // every small window was doubled.
 const READ_WORD_HEIGHT = 36;
@@ -140,6 +150,10 @@ const WHOLE_WINDOW_FACTOR = 2;
 // A large window is halved to find the tooltip: its text is then as tall as in
 // a window of 1080 px, and the read takes a quarter of the time.
 const FIND_LARGE_SCALE = 2;
+// The least brightness of a stroke. At 105 the orange, red and blue text of a
+// tooltip was not seen. Some windows need 70, where others show too much of
+// their background: the place that looks most like a tooltip counts.
+const STROKE_LIGHT = [85, 70];
 // An enlarged area never has more pixels than this: a stray wide row can make
 // it as large as the window, and Tesseract needs time and memory by the pixel.
 const MAX_ENLARGED_PIXELS = 8_000_000;
@@ -148,10 +162,23 @@ const CONTRAST = {
   read: { dark: 50, light: 160 },
   // one row holds little background, and at 50 the dash of "19-32" is lost
   lost: { dark: 35, light: 160 },
+  number: { dark: 30, light: 200 },
 };
+// A number that is less sure than this is read again, alone: beside other words
+// Tesseract reads a part of the "%" or of a digit as one more digit. Every
+// number read wrong in the owner's screenshots was below it, and about two
+// numbers of an item are, most of them right.
+const SURE_NUMBER = 94;
+// The height of such a number, and how much is read with it: no other word.
+const NUMBER_LOOK = { height: 30, side: 0.8, above: 0.4 };
 // Tesseract page segmentation modes. Reading a tooltip's area as one block
 // keeps the rows under a separator that the column mode drops.
 const PAGE = { automatic: "3", block: "6", line: "7" };
+
+// A digit, or the mark that a "5" is read as.
+const HAS_DIGIT = /[\d§]/;
+// A value as the game writes it: "+12", "5.00%", "10-57", "14(10-15)%".
+const VALUE = /^[+-]?\d[\d.,%()+/:-]*$/;
 
 const LETTER = /[\p{L}\p{N}]/gu;
 const letterCount = (text: string) => text.match(LETTER)?.length ?? 0;
@@ -379,16 +406,52 @@ const scaleWords = (words: OcrWord[], scale: number): OcrWord[] =>
     height: word.height * scale,
   }));
 
+const startOf = (row: Row) => row.centre - row.halfWidth;
+
+/**
+ * The rows of a gem's header: right above the centred rows, at least three of
+ * them from one left side. No other tooltip has such rows.
+ */
+function headerRows(words: OcrWord[], { rows, axis, unit }: Tooltip): Row[] {
+  const side = Math.min(...rows.map(startOf));
+  const above = toSegments(words, unit)
+    .map((segment) => bestRow(segment, unit))
+    .filter((row) => row !== undefined)
+    .filter(
+      (row) =>
+        row.bottom <= rows[0].top &&
+        row.centre < axis &&
+        Math.abs(startOf(row) - side) < HEADER.side * unit,
+    );
+  const header = groupRows([...above, rows[0]], unit)
+    .at(-1)!
+    .slice(0, -1);
+  if (!header.length || rows[0].top - header.at(-1)!.bottom > HEADER.gap * unit)
+    return [];
+  const start = median(header.map(startOf));
+  const together = header.filter(
+    (row) =>
+      Math.abs(startOf(row) - start) < CENTRE_TOLERANCE.free * unit &&
+      2 * row.halfWidth > HEADER.minWidth * unit,
+  );
+  return together.length < MIN_ROWS ? [] : header;
+}
+
 /** The tooltip by the shape of its lines alone, in the pixels of the image. */
-function locateTooltip(image: GrayscaleImage): Tooltip | undefined {
+function locateTooltip(image: GrayscaleImage): Located | undefined {
   const scale = isSmallForOcr(image) ? 1 : FIND_LARGE_SCALE;
   const full = scale === 1 ? image : halveImage(image);
   // text that is tall for its window has strokes too wide to be seen as such
-  const [found, foundTall] = [
-    scaleWords(findTextLines(full), scale),
-    scaleWords(findTextLines(halveImage(full)), scale * 2),
-  ].map((words) => findTooltip(words, image));
-  return (foundTall?.weight ?? 0) > (found?.weight ?? 0) ? foundTall : found;
+  const half = halveImage(full);
+  return STROKE_LIGHT.flatMap((light) => [
+    scaleWords(findTextLines(full, light), scale),
+    scaleWords(findTextLines(half, light), scale * 2),
+  ]).reduce<Located | undefined>((best, words) => {
+    const tooltip = findTooltip(words, image);
+    return tooltip && tooltip.weight > (best?.weight ?? 0)
+      ? { ...tooltip, header: headerRows(words, tooltip) }
+      : best;
+  }, undefined);
 }
 
 /** The tooltip as the first read finds it, in the pixels of the image. */
@@ -412,7 +475,10 @@ function readArea(
   unit: number,
   read: ReadWords,
   pageMode = PAGE.block,
-  contrast = CONTRAST.read,
+  { height, contrast } = {
+    height: READ_WORD_HEIGHT,
+    contrast: CONTRAST.read,
+  },
 ): OcrWord[] {
   // too low for a line of text
   if (box.bottom - box.top < unit) return [];
@@ -420,7 +486,7 @@ function readArea(
   const factor = Math.max(
     1,
     Math.min(
-      READ_WORD_HEIGHT / unit,
+      height / unit,
       Math.sqrt(MAX_ENLARGED_PIXELS / (area.width * area.height)),
     ),
   );
@@ -472,6 +538,34 @@ function withMissedRows(
   return {
     ...tooltip,
     rows: [...tooltip.rows, ...rows].sort((a, b) => a.top - b.top),
+  };
+}
+
+/** The tooltip with the header of a gem, which is read as an area of its own. */
+function withHeader(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  { header, rows: [first], unit }: Located,
+  read: ReadWords,
+): Tooltip {
+  if (!header.length) return tooltip;
+  const box = {
+    left: Math.min(...header.map(startOf)) - unit,
+    right: tooltip.axis,
+    // the name beside the icon is not among the rows found
+    top: header[0].top - READ_STEP * unit,
+    bottom: first.top - HALF_LINE_SPACE * unit,
+  };
+  const rows = toSegments(readArea(image, box, unit, read), unit)
+    .map((segment) => bestRow(segment, unit))
+    .filter((row) => row !== undefined)
+    .filter((row) => row.score > MIN_ROW_SCORE.axis);
+  return {
+    ...tooltip,
+    rows: [
+      ...rows,
+      ...tooltip.rows.filter((row) => row.top + row.bottom > 2 * box.bottom),
+    ],
   };
 }
 
@@ -600,7 +694,10 @@ function withLostWords(
       top: row.top - space,
       bottom: row.bottom + space,
     };
-    const words = readArea(lifted, box, unit, read, PAGE.line, CONTRAST.lost);
+    const words = readArea(lifted, box, unit, read, PAGE.line, {
+      height: READ_WORD_HEIGHT,
+      contrast: CONTRAST.lost,
+    });
     const again = bestRow(words, unit, tooltip.axis);
     const isWhole =
       again &&
@@ -610,6 +707,52 @@ function withLostWords(
     return isWhole ? again : row;
   });
   return { ...tooltip, rows };
+}
+
+/** The tooltip with each unsure number read again alone, when that is surer. */
+function withSureNumbers(
+  image: GrayscaleImage,
+  tooltip: Tooltip,
+  unit: number,
+  read: ReadWords,
+): Tooltip {
+  const side = NUMBER_LOOK.side * unit;
+  const above = NUMBER_LOOK.above * unit;
+  // as far as the middle of the space to the next word
+  const reach = (space: number) => Math.min(side, Math.max(0, space / 2));
+  const readAgain = (word: OcrWord, i: number, words: OcrWord[]): OcrWord => {
+    if (word.confidence >= SURE_NUMBER || !HAS_DIGIT.test(word.text))
+      return word;
+    const [before, after] = [words[i - 1], words[i + 1]];
+    const end = word.x + word.width;
+    const box = {
+      left:
+        word.x - reach(before ? word.x - before.x - before.width : Infinity),
+      right: end + reach(after ? after.x - end : Infinity),
+      top: word.y - above,
+      bottom: word.y + word.height + above,
+    };
+    const again = readArea(image, box, unit, read, PAGE.line, {
+      height: NUMBER_LOOK.height,
+      contrast: CONTRAST.number,
+    });
+    const [{ text, confidence }] = again.length === 1 ? again : [word];
+    // a "%" is read as a digit, but nothing else is read as a "%"; and a value
+    // without its start was cut: the box of a word can be off in Chinese
+    const isBetter =
+      confidence > word.confidence &&
+      VALUE.test(text) &&
+      !word.text.endsWith(text) &&
+      (text.includes("%") || !word.text.includes("%"));
+    return isBetter ? { ...word, text, confidence } : word;
+  };
+  return {
+    ...tooltip,
+    rows: tooltip.rows.map((row) => ({
+      ...row,
+      words: row.words.map(readAgain),
+    })),
+  };
 }
 
 /**
@@ -657,7 +800,8 @@ function readTooltip(
     } else {
       const whole = withWholeRows(image, tooltip, words, limit, unit, read);
       const all = withMissedRows(image, whole, found, read);
-      return withLostWords(image, all, limit, unit, read);
+      const kept = withLostWords(image, all, limit, unit, read);
+      return withSureNumbers(image, kept, unit, read);
     }
     tooltip = findTooltip(words);
   }
@@ -683,7 +827,7 @@ export function readTooltipLines(
     located.weight > MIN_WEIGHT_SHARE * located.score &&
     readTooltip(image, located, read);
   if (direct && direct.score > MIN_READ_SHARE * located.score) {
-    return tooltipLines(direct);
+    return tooltipLines(withHeader(image, direct, located, read));
   }
   const found = findInWindow(image, read);
   if (found) {

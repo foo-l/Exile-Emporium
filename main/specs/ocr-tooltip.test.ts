@@ -285,7 +285,7 @@ describe("readTooltipLines", () => {
   };
 
   // rows of strokes as tall as text, centred in a window 900 px tall, or, as
-  // chat lines are, from one left side, or between two given sides
+  // chat lines are, from one left side, or between two given sides; from the top
   const drawn = (
     rows: Array<{
       y: number;
@@ -334,6 +334,8 @@ describe("readTooltipLines", () => {
     };
     return { calls, read };
   };
+  // read by Tesseract, and too dim to be seen by its shape
+  const UNSEEN = 68;
   const ROWS = [400, 420, 440, 460, 480].map((y) => ({ y, light: 190 }));
 
   it.each([1, 2])(
@@ -348,6 +350,80 @@ describe("readTooltipLines", () => {
       expect(calls[0].height / (36 / 14)).toBeCloseTo(94 + 2 * 8 * 14, -1);
     },
   );
+
+  // the brightness of the orange name of a unique, and of the dimmest text of a
+  // stream; the labels on the ground are brighter than both
+  it.each([95, 75])(
+    "finds a tooltip of dim text, brightness %i, beside brighter labels",
+    (light) => {
+      const image = drawn([
+        ...[100, 125, 150].map((y) => ({ y, light: 200 })),
+        ...ROWS.map((row) => ({ ...row, light })),
+      ]);
+      const scene = image.data.map((value, i) =>
+        i < 200 * image.width && value === 20 ? 55 : value,
+      );
+      const { calls, read } = readDrawn();
+
+      expect(readTooltipLines({ ...image, data: scene }, read)).toHaveLength(5);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6"]);
+    },
+  );
+
+  it("reads a tooltip directly when a part of its ground is not dark", () => {
+    const image = drawn(ROWS);
+    const lit = image.data.map((value, i) =>
+      value === 20 && i % image.width < 190 ? 55 : value,
+    );
+    const { calls, read } = reader([[]]);
+
+    readTooltipLines({ ...image, data: lit }, read);
+
+    expect(calls[0].pageMode).toBe("6");
+  });
+
+  describe("the header of a gem", () => {
+    // from the left side of the box: the name and tag beside the icon, then
+    // the level, the cost and the requirements
+    const HEADER = [
+      { y: 296, light: UNSEEN, sides: [170, 260] },
+      { y: 316, light: UNSEEN, sides: [170, 200] },
+      { y: 340, light: 190, sides: [130, 230] },
+      { y: 360, light: 190, sides: [130, 210] },
+      { y: 380, light: 190, sides: [130, 250] },
+    ] as Array<{ y: number; light: number; sides: [number, number] }>;
+
+    it("is read as an area of its own, above the centred rows", () => {
+      const { calls, read } = readDrawn();
+
+      expect(readTooltipLines(drawn([...HEADER, ...ROWS]), read)).toHaveLength(
+        10,
+      );
+      expect(calls.at(-1)!.pageMode).toBe("6");
+    });
+
+    it.each([
+      ["far above the tooltip", { y: -50, width: 1, x: 0 }],
+      ["as narrow as marks of the background", { y: 0, width: 0.3, x: 0 }],
+      ["at the other side of the window", { y: 0, width: 1, x: 330 }],
+    ])("is not taken from rows %s", (_, { y, width, x }) => {
+      const other = HEADER.map((row) => ({
+        ...row,
+        y: row.y + y,
+        sides: [
+          row.sides[0] + x,
+          row.sides[0] + x + (row.sides[1] - row.sides[0]) * width,
+        ] as [number, number],
+      }));
+      const { calls, read } = readDrawn();
+      readTooltipLines(drawn(ROWS), read);
+      const alone = calls.length;
+
+      readTooltipLines(drawn([...other, ...ROWS]), read);
+
+      expect(calls.length - alone).toBe(alone);
+    });
+  });
 
   it("prefers the rows on a dark box to more rows on a lighter ground", () => {
     const image = drawn([
@@ -390,7 +466,7 @@ describe("readTooltipLines", () => {
   it("reads on while rows follow that were not seen by their shape", () => {
     const { calls, read } = readDrawn();
     const dim = Array.from({ length: 16 }, (_, i) => 500 + 20 * i);
-    const rows = [...ROWS, ...dim.map((y) => ({ y, light: 95 }))];
+    const rows = [...ROWS, ...dim.map((y) => ({ y, light: UNSEEN }))];
 
     expect(readTooltipLines(drawn(rows), read)).toHaveLength(21);
     expect(calls.length).toBeGreaterThan(1);
@@ -416,7 +492,7 @@ describe("readTooltipLines", () => {
             : word,
         );
       // too dim to be seen by its shape, so the area is not made for it
-      const wide = { y: 500, light: 95, sides };
+      const wide = { y: 500, light: UNSEEN, sides };
 
       expect(
         readTooltipLines(drawn([...CENTRED, wide], 1, 1600), readCut),
@@ -437,7 +513,11 @@ describe("readTooltipLines", () => {
             ]
           : [word],
       );
-    const wide = { y: 500, light: 95, sides: [560, 1040] as [number, number] };
+    const wide = {
+      y: 500,
+      light: UNSEEN,
+      sides: [560, 1040] as [number, number],
+    };
 
     expect(
       readTooltipLines(drawn([...CENTRED, wide], 1, 1600), withLabel),
@@ -562,6 +642,87 @@ describe("readTooltipLines", () => {
 
     expect(readTooltipLines(drawn(ROWS), unsure)).toHaveLength(5);
     expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
+  });
+
+  describe("reads an unsure number a second time, alone", () => {
+    // a number at the start of the second row, and what is read of it alone
+    const readNumber = (
+      first: [text: string, confidence: number],
+      ...second: Array<[text: string, confidence: number]>
+    ) => {
+      const { calls, read } = readDrawn();
+      const withNumber = (image: GrayscaleImage, pageMode: string) => {
+        const words = read(image, pageMode);
+        if (pageMode === "7")
+          return second.map(([text, confidence], i) => ({
+            ...words[0],
+            text,
+            confidence,
+            x: words[0].x + i * words[0].width,
+          }));
+        return words.flatMap((word, i) => {
+          if (i !== 1) return [word];
+          const width = word.width / 8;
+          return [
+            { ...word, text: first[0], confidence: first[1], width },
+            { ...word, x: word.x + 1.5 * width, width: 6.5 * width },
+          ];
+        });
+      };
+      const lines = readTooltipLines(drawn(ROWS), withNumber);
+      return { calls, number: lines[1].split(" ")[0] };
+    };
+
+    it.each([
+      ["949%", 77, "94%", 97],
+      ["149", 89, "14%", 96],
+      ["+17", 75, "+1", 94],
+      ["19%", 82, "15%", 95],
+      ["1591", 64, "151", 94],
+      ["\u00a71", 89, "51", 97],
+      ["1.1\u00a7", 53, "1.15", 92],
+      ["821%", 82, "8.21%", 94],
+      ["-189%", 70, "-18%", 95],
+      ["595-83", 72, "55-83", 96],
+      ["27(26-30)%o0", 31, "27(26-30)%", 93],
+    ])("takes the surer read: %s (%i) as %s", (text, sure, alone, surer) => {
+      const { calls, number } = readNumber([text, sure], [alone, surer]);
+
+      expect(number).toBe(alone);
+      expect(calls.map((call) => call.pageMode)).toEqual(["6", "7"]);
+    });
+
+    it.each(["109%", "149%", "190%", "+17", "1.15", "5.00%", "10-57"])(
+      "keeps %s when both reads agree",
+      (text) => {
+        expect(readNumber([text, 80], [text, 96]).number).toBe(text);
+      },
+    );
+
+    it("does not read a sure number again", () => {
+      const { calls, number } = readNumber(["149%", 95], ["14%", 97]);
+
+      expect(number).toBe("149%");
+      expect(calls).toHaveLength(1);
+    });
+
+    it.each([
+      ["is less sure", ["94%", 76]],
+      ["lost the percent sign", ["949", 96]],
+      ["is no number", ["(%", 96]],
+      ["is a word", ["AT%", 96]],
+      ["lost its first digit", ["4%", 96]],
+    ] as Array<[string, [string, number]]>)(
+      "keeps the first read when the second %s",
+      (_, second) => {
+        expect(readNumber(["94%", 78], second).number).toBe("94%");
+      },
+    );
+
+    it("keeps the first read when the second is empty or more than one word", () => {
+      expect(readNumber(["94%", 78]).number).toBe("94%");
+      expect(readNumber(["94%", 78], ["9", 96], ["4%", 96]).number).toBe("94%");
+    });
   });
 
   it("looks for the tooltip by its words when little is read at the place found", () => {

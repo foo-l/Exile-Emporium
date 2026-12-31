@@ -880,6 +880,78 @@ PHYSICAL DAMAGE: 41-76`);
   );
 });
 
+// The header of a gem, read as its own area, and the rows below it. The icon
+// beside the name is read as marks.
+const GEM_TOOLTIP = `j dh ANIMUS SPLINTERS
+Meta
+LEVEL: 20 (MAX)
+Cost: 0 WARD
+COOLDOWN TIME: 8.005
+REQUIRES: LEVEL 90
+Expend a large amount of Runic Ward to instantly create a short-lived
+copy of yourself that uses a Socketed Skill once, then vanishes.
+THIS SKILLS BASE COST IS EQUAL TO 153% OF THE BASE
+COSTS OF SOCKETED SKILLS`;
+
+describe("gems", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  const parse = (text: string) => {
+    const draft = findItemInOcrText(text)!;
+    return parseClipboard(
+      createClipboardFromOcr(draft.text, draft.rarity)!,
+    )._unsafeUnwrap();
+  };
+
+  it("finds a gem by its name beside the icon, with its level", () => {
+    const item = parse(GEM_TOOLTIP);
+
+    expect(item.info.refName).toBe("Animus Splinters");
+    expect(item.category).toBe(ItemCategory.Gem);
+    expect(item.gemLevel).toBe(20);
+    expect(item.isCorrupted).toBeFalsy();
+  });
+
+  it("keeps the quality and the corruption of a gem", () => {
+    const item = parse(`${GEM_TOOLTIP.replace("Cost: 0 WARD", "QUALITY: +12%")}
+CORRUPTED`);
+
+    expect(item).toMatchObject({ gemLevel: 20, quality: 12 });
+    expect(item.isCorrupted).toBeTruthy();
+  });
+
+  it("finds a gem without a level by its requirements", () => {
+    const item = parse(`CHAIN III
+Support
+REQUIRES: LEVEL 65
+Supports Projectile Skills and any other Skills that Chain`);
+
+    expect(item.info.refName).toBe("Chain III");
+    expect(item.gemLevel).toBeUndefined();
+  });
+
+  it("does not take the skill an item grants for a gem when the item's name is misread", () => {
+    expect(
+      findItemInOcrText(`Dusk Roar
+Ashen Staft
+Quality: +12%
+Requires: Level 9
+Grants Skill: Level 11 Fireball
++20 to maximum Mana`)?.text,
+    ).toContain("Ashen Staff");
+  });
+
+  it("does not take the name of a gem alone for an item, nor for the item that grants it", () => {
+    expect(findItemInOcrText("Animus Splinters\nWaypoint")).toBeUndefined();
+    expect(
+      findItemInOcrText(`ANIMUS SPLINTERS\n${RARE_BOW_TOOLTIP}`)?.text,
+    ).toContain("Rider Bow");
+  });
+});
+
 describe("item names of every app language", () => {
   beforeEach(setupTests);
 

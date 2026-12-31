@@ -6,7 +6,10 @@
         <i v-if="!list" class="fas fa-dna fa-spin self-center text-gray-600" />
         <template v-else>
           <span
-            :class="{ 'cursor-help text-orange-600': inexact }"
+            :class="{
+              'cursor-help': matchedTitle,
+              'text-orange-600': inexact && !list.cheapestFound,
+            }"
             :title="matchedTitle"
             >{{ list.total }}{{ inexact ? "+" : "" }}</span
           >
@@ -247,7 +250,7 @@ import {
   getTradeEndpoint,
   MAX_COMPLEXITY_SEEN,
 } from "./common";
-import { useCurrencyWorth } from "./price-units";
+import { priceIn, useCurrencyWorth } from "./price-units";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
@@ -262,9 +265,10 @@ import { checkFrom } from "@/web/saved-searches/saved-search";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import TradeItem from "./TradeItem.vue";
 import { useTradeApi } from "./trade-api";
+import { isInexact } from "./cheapest-first";
 import { isComparable, searchedAgainst } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
-import { TradeSiteError } from "./TradeSiteError";
+import { TradeSiteError, isTooComplex } from "./TradeSiteError";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import { usePoeninja } from "@/web/background/Prices";
@@ -280,9 +284,6 @@ const PRICE_ICONS: Record<string, string> = {
 };
 
 const SHOW_RESULTS = 20;
-
-// the trade site counts no further
-const MAX_EXACT_TOTAL = 100_000;
 
 const COMPLEX_QUERY_HELP =
   "https://foo-l.github.io/Exile-Emporium/troubleshooting/complex-query";
@@ -326,6 +327,8 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
+    const { divineRates } = usePoeninja();
+    const worthOf = useCurrencyWorth();
     const {
       error,
       rateLimitWait,
@@ -339,7 +342,9 @@ export default defineComponent({
       firstPage,
       search,
       showMore,
-    } = useTradeApi();
+    } = useTradeApi((unit, amount, currency) =>
+      priceIn(unit, amount, currency, divineRates.value, worthOf),
+    );
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -352,8 +357,6 @@ export default defineComponent({
           ])
         : t(":no_results");
     });
-    const { divineRates } = usePoeninja();
-    const worthOf = useCurrencyWorth();
     // reads the rates too, so the line fills in when the price data arrives
     const summary = computed(() =>
       summarizeListings(groupedResults.value, divineRates.value, worthOf),
@@ -376,9 +379,7 @@ export default defineComponent({
     );
 
     const inexact = computed(
-      () =>
-        searchResult.value?.inexact === true ||
-        (searchResult.value?.total ?? 0) >= MAX_EXACT_TOTAL,
+      () => searchResult.value != null && isInexact(searchResult.value),
     );
 
     const broadening = computed(() => broadeningOf(props.stats));
@@ -391,7 +392,13 @@ export default defineComponent({
       matchedTitle: computed(() => {
         const complexity = searchResult.value?.complexity;
         return [
-          inexact.value && t(":inexact_warn"),
+          inexact.value &&
+            t(
+              searchResult.value?.cheapestFound
+                ? ":inexact_fixed"
+                : ":inexact_warn",
+            ),
+          searchResult.value?.ungrouped && t(":ungrouped"),
           complexity != null &&
             t(":complexity", [complexity, MAX_COMPLEXITY_SEEN.value]),
         ]
@@ -494,7 +501,7 @@ export default defineComponent({
       rateLimitWait,
       siteError,
       errorFix: computed(() => {
-        if (error.value?.toLowerCase().includes("too complex")) {
+        if (error.value && isTooComplex(error.value)) {
           return t(":fix_complex_query");
         }
 

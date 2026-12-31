@@ -37,7 +37,106 @@ The older scripts still work for the 37 images: `ocr-test-data/gold.sh <label>` 
 | 2026-12-17 | confidence, centring and text height (`tooltip.ts`) | 179 of 181 | 176 | 5 of 6 | 31 of 37 | 136 of 175 (78 %) | 1 | 26 | 765 ms |
 | 2026-12-17 | item names and modifiers (`ocr-text.ts`, #271) | same read | | | 37 of 37 | 171 of 175 (98 %) | 0 | 36 | 765 ms |
 
-### Coloured values lost in the grey picture (#?)
+### Numbers read wrong (#330)
+
+2026-12-31. Before is `master` at `d5ac1825`, with the game data of #322, so its numbers differ a little from those after #324. After adds `withSureNumbers` (`tooltip.ts`).
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 92 of 100 | 384 | 388 of 415 | 4 | 0 | 88 | 92 | 640 ms | 676 ms |
+| `owner-1231`, 23 failing reads | 21 | 21 of 22 | 83 | 89 of 96 | 6 | 0 | 15 | 21 | 689 ms | 745 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 497 ms | 529 ms |
+| `real2-dev`, 18 real | 9 | 9 of 12 | 28 | 28 of 42 | 2 | 2 | 7 | 7 | 476 ms | 465 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 40 of 41 | 1 | 1 | 7 | 7 | 447 ms | 506 ms |
+| `synth` dev, 200 drawn | 163 | 163 of 188 | 396 | 401 of 486 | 7 | 3 | 131 | 136 | 568 ms | 634 ms |
+| `synth` test, 200 drawn | 155 | 155 of 189 | 375 | 383 of 472 | 8 | 4 | 133 | 136 | 606 ms | 664 ms |
+
+No image of any set got worse. The times are of a loaded Mac; the second reads alone take 9 ms of CPU for an item of the owner's sets (median, 35 ms at most), about 4 ms each, 2 or 3 for an item. On the drawn windows of `dev` they take 19 ms (median) and in one window 335 ms.
+
+- **Cause.** The picture is clear. Tesseract reads a whole line at once, and beside other words it takes a part of a wide or thin character for one more digit: the first ring of the `%` ("94%" as 949%), a stroke of a "1" or "5" ("+1" as +17, "151" as 1591), or it takes a "5" for a "9" or a `§`. The same row read again at 28 to 50 px gives now one answer, now the other. The word alone is read right in 70 of 72 tries: the eight reads at three heights and three contrasts.
+- Tesseract is less sure of such a word: all wrong numbers of the owner's sets were under 94 of 100, most right ones over it.
+- A second read counts only when it is surer, is a value, and lost neither the `%` nor its start. The `%` rule stops "12%" from becoming 129. The rule for the start was added after the `synth` test set, held out until then, showed "54%" as 4% in a Chinese window, where the box of the word cut its first digit; so `test` is no longer fully unseen for it.
+- Values that can be mistaken for the fault, in the words of the development sets with a typed answer: 69 with three digits and a `%`, 65 right before and 67 after; the 7 of them that end in 9 (as in "109%"), the 24 without `%` that end in 7 or 9 and the 2 real "+17" all stay right. Decimals 85 to 89 of 92, negative values 16 to 17 of 17, "10-57" 40 to 43 of 44, rolls with their range 107 to 111 of 115. The two UHD captures do not change.
+
+Tried, on the number words of `owner`, `owner-1231`, `gold` and `real2-dev` (32 wrong, 1,095 right) and of `synth` dev (31 wrong), or with the whole score where sets are named:
+
+| Candidate | Result | Verdict |
+| --- | --- | --- |
+| The unsure number read again alone, 30 px tall, contrast 30/200, when surer | real sets 25 of 32 wrong numbers fixed, drawn 11 of 31, no right one broken | kept |
+| The same with the contrast and height of the area (50/160, 36 px) | 23 and 5 | dropped, fixes less |
+| The same at 0/255, 30 to 44 px (counted without the `%` rule) | 21 real, 2 to 6 right ones broken | dropped |
+| The same as a single word or a raw line (modes 8 and 13) | 3 of 27 in the owner's two sets | dropped |
+| The same with only digits and signs allowed, or with a black border | the same numbers as without | dropped, no gain |
+| Only below a confidence of 90 instead of 94 | 23 real instead of 25, 1.0 instead of 2.4 reads an item | dropped, "115%" as 15% and "26-49" as 20-49 stay wrong |
+| Two other reads that agree, whatever the confidence | 22 to 24 fixed, 2 to 5 right ones broken, every number read twice more | dropped |
+| A digit whose own box is narrow | under 0.2 of the height: 2 fixed; under 0.3: 5 fixed, 11 broken | dropped |
+| The width of the word for its characters | "949%" 0.91, "189%" 1.05, "149" 1.53; right numbers 0.89 to 1.58 | dropped, no line between them |
+| The whole area at contrast 30/200, without a second read | `owner` 391, `owner-1231` 96 of 96, `gold` 163, `synth` dev items 158 | dropped, `gold` loses 12 |
+| The whole area at 30/200, 40/180 or 50/200, with the second read | `owner` 392, 391, 384; `gold` 165, 174, 175; `owner-1231` 96, 89, 96 | dropped, each loses in one set |
+| The whole area with words 30 or 42 px tall | 671 and 664 of 727 typed lines of the owner with the right numbers, 672 at 36 px | dropped |
+| The range a value can have (`tiers.json`) | knows the range of 1 of the 8 reads: no uniques, jewels, tablets, implicits or properties | dropped |
+
+Left: in Chinese, Japanese and Korean the box of a number often reaches over the words after it, so its second read is not a value and does not count.
+
+### The tooltip not found, or without its head (#331)
+
+2026-12-31. Before is `master` at `d5ac1825`, after adds the two brightness levels and the header of a gem (`text-lines.ts`, `tooltip.ts`) and the names of gems (`findGems`, `ocr-text.ts`). A gem counts as an item since then, so the lines read before are scored with the new parser too: both sides count the same items. The new parser alone changes `synth` only (4 items more in dev, 7 in test).
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Tesseract reads | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 98 of 100 | 384 | 401 of 415 | 4 | 2 | 88 | 96 | 351 | 174 | 653 ms | 556 ms |
+| `owner-1231`, 23 failing reads | 21 | 23 of 23 | 83 | 95 of 96 | 6 | 1 | 15 | 22 | 90 | 32 | 829 ms | 656 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 54 | 54 | 477 ms | 482 ms |
+| `real2-dev`, 18 real | 9 | 10 of 12 | 28 | 29 of 42 | 2 | 4 | 7 | 7 | 39 | 36 | 468 ms | 470 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 36 of 41 | 1 | 0 | 7 | 7 | 32 | 41 | 444 ms | 497 ms |
+| `synth` dev, 200 drawn | 167 | 169 of 197 | 396 | 412 of 486 | 7 | 7 | 135 | 140 | 412 | 391 | 558 ms | 596 ms |
+| `synth` test, 200 drawn | 162 | 166 of 199 | 375 | 383 of 472 | 8 | 13 | 140 | 144 | 417 | 428 | 606 ms | 640 ms |
+
+Measured again by the lead after the merge with #330 (numbers read a second time), on the merged code; "before" is `master` at `95c49b91`:
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 98 of 100 | 388 | 403 of 415 | 0 | 0 | 92 | 98 |
+| `owner-1231`, 23 failing reads | 21 of 22 | 23 of 23 | 89 | 96 of 96 | 0 | 0 | 21 | 23 |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 |
+| `real2-dev`, 18 real | 9 | 10 of 12 | 28 | 30 of 42 | 2 | 3 | 7 | 8 |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 36 of 41 | 1 | 0 | 7 | 7 |
+| `synth` dev, 200 drawn | 163 of 188 | 169 of 197 | 401 | 415 of 486 | 3 | 5 | 136 | 143 |
+| `synth` test, 200 drawn | 155 of 189 | 166 of 199 | 383 | 389 of 472 | 4 | 8 | 136 | 146 |
+
+The second read of unsure numbers takes back most of the "%" read as "9" that this change showed alone in the owner's sets (2 and 1 wrong values there, 0 with both). Accepted losses: the four modifiers of `ee_681_2` in `real2-test`, a screenshot cut off at the screen edge, and 2 and 4 more wrong values in the drawn sets.
+
+The Mac was busy with other work during both runs, so a difference of some 40 ms says nothing.
+
+- **Cause.** A stroke counted from a brightness of 105. The orange, red and blue text of a tooltip has 95 to 150 in the grey picture, the names on the ground more. In 34 of the 200 screenshots of the owner's two logs the tooltip was not located, in 27 of them it was not even a candidate, and a ground label, chat or the whole window was read. In "Candlemaker" the title was seen and the rows below it were not: the gap kept the title out of the tooltip.
+- **Gems.** Name, tags and level stand on the left beside the icon, so they are on no centre line. They are now read as an area of their own, one more read, only when at least three such rows are found: in 1 of 452 images, the gem.
+- **Worse.** `real2-test` loses the four modifiers of `ee_681_2`, the screenshot cut off at its left edge (see #281 below): its rows have no common centre, and the numbers at their left are left out. `real2-dev`: "+34%" as 340 in an item that was not found before, and "62" as 2. `owner`: "12%" as 129 and "18" with its percent sign as 189, both at 1368x770. `synth`: 9 images of dev and 13 of test lose a modifier and 17 and 14 gain; most of the lost are a `%` read as `9` or a title in small Chinese, Japanese, Korean or Thai text. The area is another by a few pixels, and such text reads differently for less (see the noise below).
+
+Located, of the 200 screenshots of the owner, 52 other real ones and the 200 of `synth` dev (place typed or checked by hand):
+
+| Least brightness | 105 | 90 | 85 | 80 | 70 | 95 and 70 | 90 and 70 | 85 and 70 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `owner` logs | 166 | 199 | 198 | 198 | 199 | 199 | 199 | 198 |
+| other real | 52 | 52 | 52 | 51 | 51 | 52 | 52 | 52 |
+| `synth` dev | 186 | 196 | 196 | 195 | 199 | 199 | 199 | 199 |
+
+85 and 70 is used because it is the only pair with which `gold` keeps 175 of 175 (174 with 90 and 70, 173 with 95 and 70).
+
+Tried and rejected:
+
+- A darker ground for the box (20 to 35 instead of the present level, power 3 and 6): 164 to 166 of the owner's 200 with the old brightness; with the new one `synth` dev falls from 199 to 194 to 196.
+- More weight for a wide band at the top of the box: nothing gained on real screenshots.
+- Less weight for rows with uneven gaps: `synth` dev 192 to 195.
+- Reading the two best places: in 27 of the 34 lost windows the tooltip was not among them. With the new brightness only 1 of 252 real screenshots has a second place within a factor of 1.5, and it is the same tooltip.
+- For a row found and not read, another scale, a lower confidence or cutting the ornaments: of the 97 such rows left in 255 real screenshots none is a name or a modifier. "Candlemaker" alone reads with a confidence of 55 at one text height and 92 at others.
+- For the gem, reading the header over the whole width of the box: the art beside it adds marks.
+
+A harder test: nine ground labels pasted into 173 of the owner's windows. The tooltip was found in 125 before and in 166 after. The seven left are tooltips of four or five rows among eight labels on a dark floor. Open.
+
+### Coloured values lost in the grey picture (#332)
 
 2026-12-31. Before is `master` at `d5ac1825`, after adds `withLostWords` (`tooltip.ts`) and `liftBlue` (`image.ts`). Both sides were read on the same day with the same game data, so the numbers before differ a little from those of #324.
 

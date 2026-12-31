@@ -123,7 +123,8 @@ import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import { applyRemembered } from "./filters/quick-rolls";
 import { broaden } from "./filters/broaden";
-import { applyTickRules } from "./filters/tick-rules";
+import { applyTickRules, tickRuleOf } from "./filters/tick-rules";
+import { fitToLimit } from "./filters/fit-limit";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import LootFilterRule from "./loot-filter/LootFilterRule.vue";
 import WornItem from "./worn-item/WornItem.vue";
@@ -306,6 +307,16 @@ export default defineComponent({
           doSearch.value,
         );
         applyTickRules(presets.value.presets, item, widget.value.tickRules);
+        // with the built-in browser the player may be logged in, and the limit higher
+        if (!widget.value.builtinBrowser) {
+          fitToLimit(
+            presets.value.presets,
+            item,
+            (row) =>
+              tickRuleOf(widget.value.tickRules, row.statRef, item.category)
+                ?.action === "tick",
+          );
+        }
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,

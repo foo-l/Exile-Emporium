@@ -20,6 +20,9 @@ import {
   throwIfRefusedFor,
 } from "./common";
 import { isTooComplex, readTradeJson } from "./TradeSiteError";
+import { COMPLEXITY_LIMIT, estimateComplexity } from "./complexity";
+import { AppConfig } from "@/web/Config";
+import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
@@ -1347,6 +1350,15 @@ export function withoutGrouping(body: TradeRequest): TradeRequest | undefined {
   return ungrouped;
 }
 
+/** Whether the site would refuse the search to a player who is not logged in. */
+export function isOverLimit(body: TradeRequest): boolean {
+  return (
+    // with the built-in browser the player may be logged in, and the limit higher
+    !AppConfig<PriceCheckWidget>("price-check")?.builtinBrowser &&
+    estimateComplexity(body) > COMPLEXITY_LIMIT
+  );
+}
+
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
@@ -1362,22 +1374,24 @@ export async function requestTradeResultList(
       { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
     ]);
 
+    // the same items match without the grouping; the app joins most listings
+    // of one seller itself. A search the site would refuse goes without it at
+    // once, which saves the refused request.
+    const fitted = isOverLimit(body) ? withoutGrouping(body) : undefined;
     try {
-      data = await postSearch(body, leagueId, signal);
+      data = await postSearch(fitted ?? body, leagueId, signal);
     } catch (error) {
       const ungrouped =
-        error instanceof Error && isTooComplex(error.message)
+        !fitted && error instanceof Error && isTooComplex(error.message)
           ? withoutGrouping(body)
           : undefined;
       if (!ungrouped) throw error;
       // at the limit the player is told how long to wait, as for any search
       preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.SEARCH }]);
-      // the same items match; the app joins most listings of one seller itself
-      data = {
-        ...(await postSearch(ungrouped, leagueId, signal)),
-        ungrouped: true,
-      };
+      data = await postSearch(ungrouped, leagueId, signal);
+      data = { ...data, ungrouped: true };
     }
+    if (fitted) data = { ...data, ungrouped: true };
 
     cache.set<SearchResult>(
       [body, leagueId],

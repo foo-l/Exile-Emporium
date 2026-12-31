@@ -13,6 +13,7 @@ import {
   MAGIC_MAUL,
   OCR_WINDOW_TEXT,
   RARE_BOW,
+  RARE_RING,
   UNREVEALED_JEWEL,
 } from "./items";
 
@@ -363,7 +364,7 @@ test("a search that is too complex only with the site's grouping by seller is an
           },
         });
   });
-  host.copyItem(RARE_BOW);
+  host.copyItem(RARE_RING);
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   // the listings are shown, not the error
@@ -377,8 +378,94 @@ test("a search that is too complex only with the site's grouping by seller is an
       .locator("xpath=following-sibling::span[1]"),
   ).toHaveAttribute(
     "title",
-    /The trade site found the full search too complex\. It was sent again without/,
+    /The full search is too complex for the trade site without a login\. It was sent without/,
   );
+});
+
+// Listed on the trade site on 2026-12-31: with every row ticked the site
+// refused its search, also without the grouping by seller.
+const RICH_BOW = `Item Class: Bows
+Rarity: Rare
+Corpse Volley
+Warbow
+--------
+Physical Damage: 65-110 (augmented)
+Lightning Damage: 9-234
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.31 (augmented)
+--------
+Requires: Level 75, 41 Str, 153 Dex
+--------
+Sockets: S S
+--------
+Item Level: 81
+--------
+{ Implicit Modifier \u2014 Attack }
++20% to Maximum Quality (implicit)
+{ Implicit Modifier \u2014 Attack }
+50% reduced Projectile Range (implicit)
+--------
+{ Prefix Modifier "Ranger's" (Tier: 3) \u2014 Attack }
++401(347-450) to Accuracy Rating
+{ Prefix Modifier "Vapourising" (Tier: 1) \u2014 Damage, Elemental, Lightning, Attack }
+Adds 9(1-12) to 234(202-234) Lightning Damage
+{ Suffix Modifier "of Acclaim" (Tier: 1) \u2014 Attack, Speed }
+19(17-19)% increased Attack Speed
+{ Suffix Modifier "of the Lamprey" (Tier: 2) \u2014 Life, Physical, Attack }
+Leeches 8.76(8-8.9)% of Physical Damage as Life
+{ Suffix Modifier "of Nourishment" (Tier: 1) \u2014 Life, Attack }
+Grants 5 Life per Enemy Hit
+{ Prefix Modifier "Razor-sharp" (Tier: 3) \u2014 Damage, Physical, Attack }
+Adds 19(16-24) to 33(28-42) Physical Damage
+`;
+
+test("an item with more rows than the trade site accepts starts with the least telling rows unticked, and is searched once", async ({
+  page,
+  host,
+}) => {
+  const sent: Array<{ query: Record<string, any> }> = [];
+  host.onProxy(/\/api\/trade2\/search\//, (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({
+      headers: ROOMY_LIMITS,
+      json: {
+        id: "query1",
+        result: host.listings.map(({ id }) => id),
+        total: host.listings.length,
+        complexity: 100,
+      },
+    });
+  });
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) =>
+    route.fulfill({ headers: ROOMY_LIMITS, json: { result: host.listings } }),
+  );
+  host.copyItem(RICH_BOW);
+
+  await expect(
+    page.getByText("Left unticked to fit the trade site's limit: 4"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("5 exalted")).toBeVisible();
+
+  // one request, without the speed and the critical hit chance
+  expect(sent).toHaveLength(1);
+  expect(
+    Object.keys(sent[0].query.filters.equipment_filters.filters).sort(),
+  ).toEqual(["dps", "edps"]);
+  expect(
+    sent[0].query.stats[0].filters.filter(
+      (stat: { disabled?: boolean }) => !stat.disabled,
+    ),
+  ).toHaveLength(3);
+
+  // the room that was kept: a currency picked in the listings is not refused,
+  // and that search goes without the site's grouping at once
+  await page.getByRole("button", { name: "Divine Orb", exact: true }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  const { trade_filters: trade } = sent[1].query.filters;
+  expect(trade.filters.collapse).toBeUndefined();
+  expect(trade.filters.price.option).toBe("divine");
+  await expect(page.getByText("Query is too complex.")).toBeHidden();
 });
 
 test("an inexact result is marked, and its title gives the reason and the complexity", async ({
@@ -396,7 +483,7 @@ test("an inexact result is marked, and its title gives the reason and the comple
       },
     }),
   );
-  host.copyItem(RARE_BOW);
+  host.copyItem(RARE_RING);
   await searchButton(page).click();
 
   await expect(page.getByText("2+", { exact: true })).toHaveAttribute(
@@ -418,7 +505,7 @@ test("a result at the trade site's counting limit is marked as inexact", async (
       },
     }),
   );
-  host.copyItem(RARE_BOW);
+  host.copyItem(RARE_RING);
   await searchButton(page).click();
   await expect(page.getByText("100000+", { exact: true })).toHaveAttribute(
     "title",

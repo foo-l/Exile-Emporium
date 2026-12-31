@@ -278,6 +278,8 @@
     "stat_search_placeholder": "Type words of the stat",
     "stat_search_none": "No stat has these words",
     "stat_local": "local",
+    "over_limit": "Left unticked to fit the trade site's limit: {0}",
+    "over_limit_title": "Without a login the trade site refuses a search with more filters than this. The stats that say the least about the price start unticked: the speed and critical hit rows of a weapon, then implicit modifiers, then the modifiers of the lowest tier. To search for one of them, tick it and untick another.",
     "stash_text_left_out": "{0} not in the text",
     "stash_text_left_out_title": "Ticked stats that are not in the text. The game's search takes at most {0} characters, and it cannot find sums or computed values such as DPS.",
     "empty": "No relevant stats were found",
@@ -567,7 +569,7 @@
     "bulk_needs_login_how": "To see them here: in Settings > Price check turn on \"Enable builtin browser\" and \"Use bulk exchange API (requires login)\", then press \"Trade\" and log in there.",
     "inexact_warn": "Result list is inexact, lower-priced items may be missing",
     "inexact_fixed": "The trade site sorted only a part of this very large result. The cheapest listings were found with a second search under a price ceiling.",
-    "ungrouped": "The trade site found the full search too complex. It was sent again without the site's \"one listing per seller\"; the same items match.",
+    "ungrouped": "The full search is too complex for the trade site without a login. It was sent without the site's \"one listing per seller\"; the same items match.",
     "complexity": "Search complexity: {0} (highest seen: {1})",
     "more_info": "More info"
   },

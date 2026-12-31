@@ -4,6 +4,11 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+### Fixed
+
+- "Query is too complex" on an item with many modifiers: with every row ticked, a weapon with six modifiers or an armour with two defences and six counted more than the trade site accepts without a login, also without its "one listing per seller". Such an item now starts with the rows that say the least about its price unticked (a weapon's attacks per second and critical hit chance, then implicit modifiers, then the lowest tiers), with room left for a currency or a price limit chosen afterwards, and a line under the stats says how many. Not while **Enable builtin browser** is on (#335)
+- A search over the trade site's limit is sent without "one listing per seller" at once, instead of being refused first and sent again: of nine ordinary rare items tried on 2026-12-31, four cost two requests of the site's limit (#335)
+
 ## [0.17.0-beta.7] - 2026-12-31
 
 ### Added

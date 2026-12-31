@@ -234,6 +234,7 @@ A rule decides whether the row of a stat starts ticked, in place of the app's ow
 - A row with a rule keeps its pin in view; hover the pin to see the rule. **Forget rule** in the same menu removes it.
 - A new rule replaces the rules of that stat that already hold for the item. Rules for other item categories stay. If both a "tick" and an "untick" rule hold for an item, the stat starts unticked.
 - Rules also change the first search of an item that the app searches at once.
+- A stat with an **Always tick** rule stays ticked when the app leaves rows unticked to fit the trade site's limit ([Query is too complex](/troubleshooting/complex-query#what-the-app-does-by-itself)).
 - Rules never apply to hidden filters. The app keeps the newest 100 rules, and **Settings > Price check** lists and deletes them.
 
 ### Tags

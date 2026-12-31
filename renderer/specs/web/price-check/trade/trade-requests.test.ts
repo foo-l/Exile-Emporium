@@ -1,6 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { init } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
+import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
@@ -211,6 +214,81 @@ describe("requestTradeResultList", () => {
         "Query is too complex",
       );
       expect(proxy()).toHaveBeenCalledTimes(1);
+    });
+
+    describe("by the app's own estimate", () => {
+      // refused by the site on 2026-12-31: complexity 110, 100 without the grouping
+      const over = (
+        JSON.parse(
+          fs.readFileSync(
+            path.join(__dirname, "complexity-measured.json"),
+            "utf8",
+          ),
+        ) as Array<{ refused: boolean; body: typeof grouped }>
+      ).find((search) => search.refused)!.body;
+      const priceCheck = () =>
+        AppConfig<PriceCheckWidget>("price-check") as PriceCheckWidget;
+
+      it("is sent without the grouping at once, so no request is refused first", async () => {
+        proxy().mockResolvedValueOnce(jsonResponse(found));
+
+        await expect(requestTradeResultList(over, "Standard")).resolves.toEqual(
+          { ...found, ungrouped: true },
+        );
+        expect(sentBodies().map((b) => b.query.filters.trade_filters)).toEqual([
+          undefined,
+        ]);
+        expect(
+          over.query.filters.trade_filters?.filters.collapse,
+        ).toBeDefined();
+      });
+
+      it("is not sent a second time when the site refuses it all the same", async () => {
+        proxy().mockImplementation(async () => refusal());
+
+        await expect(requestTradeResultList(over, "Standard")).rejects.toThrow(
+          "Query is too complex",
+        );
+        expect(proxy()).toHaveBeenCalledTimes(1);
+      });
+
+      it("is answered from the cache afterwards, and asked again when the player wants a fresh answer", async () => {
+        // the site's limits: five searches in ten seconds
+        proxy().mockImplementation(async () =>
+          jsonResponse(found, 200, {
+            "x-rate-limit-rules": "Ip",
+            "x-rate-limit-ip": "5:10:60",
+            "x-rate-limit-ip-state": "1:10:0",
+          }),
+        );
+
+        await requestTradeResultList(over, "Standard");
+        await expect(requestTradeResultList(over, "Standard")).resolves.toEqual(
+          { ...found, ungrouped: true },
+        );
+        expect(proxy()).toHaveBeenCalledTimes(1);
+
+        await expect(
+          requestTradeResultList(over, "Standard", undefined, true),
+        ).resolves.toEqual({ ...found, ungrouped: true });
+        expect(proxy()).toHaveBeenCalledTimes(2);
+      });
+
+      it("is sent as it is while the player may be logged in to the trade site", async () => {
+        priceCheck().builtinBrowser = true;
+        try {
+          proxy().mockResolvedValueOnce(jsonResponse(found));
+
+          await expect(
+            requestTradeResultList(over, "Standard"),
+          ).resolves.toEqual(found);
+          expect(
+            sentBodies()[0].query.filters.trade_filters.filters.collapse,
+          ).toBeDefined();
+        } finally {
+          priceCheck().builtinBrowser = false;
+        }
+      });
     });
 
     it("says how long to wait when the second search would be over the limit", async () => {

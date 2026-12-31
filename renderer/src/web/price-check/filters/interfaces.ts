@@ -169,6 +169,8 @@ export interface StatFilter {
   not?: true;
   // added from the stat search (stat-search.ts): the item does not have this stat
   picked?: true;
+  // starts unticked to keep the search under the trade site's limit (fit-limit.ts)
+  overLimit?: true;
 }
 
 const _INTERNAL_TRADE_IDS = [

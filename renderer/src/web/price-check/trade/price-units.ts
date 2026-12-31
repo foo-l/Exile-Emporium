@@ -52,6 +52,20 @@ export function otherPrices(
   });
 }
 
+/** A listing's price in one unit; undefined for a currency of unknown worth. */
+export function priceIn(
+  unit: PriceUnit,
+  amount: number,
+  currency: string,
+  rates: DivineRates,
+  worthOf: CurrencyWorth = () => undefined,
+): number | undefined {
+  if (UNITS[currency] === unit) return amount;
+  return otherPrices(amount, currency, rates, worthOf).find(
+    (price) => price.unit === unit,
+  )?.amount;
+}
+
 /** The worth of a listing's currency by the price data; also knows the short names, "G. regal". */
 export function useCurrencyWorth(): CurrencyWorth {
   const { findPriceByQuery } = usePoeninja();

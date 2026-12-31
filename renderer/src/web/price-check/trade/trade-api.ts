@@ -13,13 +13,23 @@ import { snapshotSearchedStats, SearchedStat } from "./listing-comparison";
 import { RateLimitWaitError } from "./RateLimitWaitError";
 import { TradeSiteError } from "./TradeSiteError";
 import { MAX_COMPLEXITY_SEEN } from "./common";
+import { cheapestFirst, isInexact, lowestWorth } from "./cheapest-first";
+import { maxPriceUnit } from "./max-price";
+import type { PriceUnit } from "./price-units";
 
 const API_FETCH_LIMIT = 100;
 const PAGE_SIZE = 10;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
 
-export function useTradeApi() {
+/** A listing's price in the unit of the price limit; undefined when its worth is not known. */
+export type WorthIn = (
+  unit: PriceUnit,
+  amount: number,
+  currency: string,
+) => number | undefined;
+
+export function useTradeApi(worthIn: WorthIn = () => undefined) {
   let searchId = 0;
   let controller = new AbortController();
   const error = shallowRef<string | null>(null);
@@ -102,39 +112,61 @@ export function useTradeApi() {
       fetchResults.value = _fetchResults;
 
       const request = createTradeRequest(filters, stats, item);
-      const _searchResult = await requestTradeResultList(
-        request,
-        filters.trade.league,
-        signal,
-        fresh,
-      );
+      const searchTrade = (body: typeof request) =>
+        requestTradeResultList(body, filters.trade.league, signal, fresh);
+      const found = await searchTrade(request);
       if (_searchId !== searchId) {
         return;
       }
-      searchResult.value = _searchResult;
+      // The site sorts a very large result only in part. Its first listings
+      // give the price under which the same search is small enough to be
+      // sorted whole; they stay the first page when nothing is cheaper.
+      const firstIds = found.result.slice(0, PAGE_SIZE);
+      let firstListings: PricingResult[] | undefined;
+      let _searchResult = found;
+      if (isInexact(found) && firstIds.length > 0) {
+        firstListings = await requestResults(found.id, firstIds, pageOpts);
+        if (_searchId !== searchId) return;
+        const unit = maxPriceUnit(filters.trade.currency);
+        _searchResult = await cheapestFirst(
+          request,
+          found,
+          lowestWorth(firstListings, (amount, currency) =>
+            worthIn(unit, amount, currency),
+          ),
+          searchTrade,
+        );
+        if (_searchId !== searchId) return;
+      }
+      const sorted = _searchResult;
+      searchResult.value = sorted;
 
       MAX_COMPLEXITY_SEEN.value = Math.max(
         MAX_COMPLEXITY_SEEN.value,
-        _searchResult.complexity ?? 0,
+        sorted.complexity ?? 0,
       );
 
       // first two req are parallel, then sequential on demand
       {
         const r1 =
-          _searchResult.result.length > 0
-            ? requestResults(
-                _searchResult.id,
-                _searchResult.result.slice(0, 10),
-                pageOpts,
+          sorted.result.length > 0
+            ? (sorted === found && firstListings
+                ? // already asked for above
+                  Promise.resolve(firstListings)
+                : requestResults(
+                    sorted.id,
+                    sorted.result.slice(0, 10),
+                    pageOpts,
+                  )
               ).then((results) => {
                 _fetchResults.push(...results);
               })
             : Promise.resolve();
         const r2 =
-          _searchResult.result.length > 10
+          sorted.result.length > 10
             ? requestResults(
-                _searchResult.id,
-                _searchResult.result.slice(10, 20),
+                sorted.id,
+                sorted.result.slice(10, 20),
                 pageOpts,
               ).then(async (results) => {
                 await r1.then(() => {
@@ -155,12 +187,12 @@ export function useTradeApi() {
         );
         if (
           (totalNotGrouped < MIN_NOT_GROUPED || totalGrouped < MIN_GROUPED) &&
-          fetched < _searchResult.result.length &&
+          fetched < sorted.result.length &&
           fetched < API_FETCH_LIMIT
         ) {
           await requestResults(
-            _searchResult.id,
-            _searchResult.result.slice(fetched, fetched + 10),
+            sorted.id,
+            sorted.result.slice(fetched, fetched + 10),
             pageOpts,
           ).then((results) => {
             _fetchResults.push(...results);

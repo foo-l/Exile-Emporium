@@ -125,6 +125,108 @@ describe("useTradeApi", () => {
       expect(fetched.flat()).toEqual(found(100).result);
     });
 
+    describe("a result the site sorted only in part", () => {
+      const asked = {
+        query: { stats: [], filters: {} },
+        sort: { price: "asc" },
+      } as unknown as ReturnType<typeof createTradeRequest>;
+      const inexact: SearchResult = {
+        id: "all",
+        result: found(50).result,
+        total: 100_000,
+        inexact: true,
+      };
+      const ceilings = () =>
+        vi
+          .mocked(requestTradeResultList)
+          .mock.calls.map(
+            ([sent]) => sent.query.filters.trade_filters?.filters.price?.max,
+          );
+      const fetched = () =>
+        vi.mocked(requestResults).mock.calls.map(([id, ids]) => [id, ids[0]]);
+
+      beforeEach(() => {
+        vi.mocked(createTradeRequest).mockReturnValue(asked);
+        vi.mocked(requestResults).mockImplementation(async (_, ids) =>
+          ids.map((id) =>
+            priced(id, { accountName: id, priceCurrency: "regal" }),
+          ),
+        );
+        // a regal is worth 0.3 of the unit the price limit is in
+        composableResult = useTradeApi((_unit, amount, currency) =>
+          currency === "regal" ? amount * 0.3 : undefined,
+        );
+      });
+
+      it("searches again under the price of the first listing and shows those listings first", async () => {
+        vi.mocked(requestTradeResultList)
+          .mockResolvedValueOnce(inexact)
+          .mockResolvedValueOnce({
+            id: "cap",
+            result: ["cap-0", "cap-1"],
+            total: 2,
+          });
+
+        await composableResult.search(filters, [], item);
+
+        expect(ceilings()).toEqual([undefined, 0.3]);
+        expect(composableResult.searchResult.value).toMatchObject({
+          id: "cap",
+          total: 100_000,
+          cheapestFound: true,
+        });
+        expect(
+          composableResult.groupedResults.value.slice(0, 3).map((r) => r.id),
+        ).toEqual(["cap-0", "cap-1", "test-0"]);
+        // the first listings of the site's own answer, then the pages of the sorted one
+        expect(fetched()).toEqual([
+          ["all", "test-0"],
+          ["cap", "cap-0"],
+          ["cap", "test-8"],
+        ]);
+      });
+
+      it("does not ask twice for the first listings when the site's answer is kept", async () => {
+        vi.mocked(requestTradeResultList)
+          .mockResolvedValueOnce(inexact)
+          .mockResolvedValueOnce({ id: "cap", result: [], total: 0 });
+
+        await composableResult.search(filters, [], item);
+
+        expect(composableResult.searchResult.value).toBe(inexact);
+        expect(fetched()).toEqual([
+          ["all", "test-0"],
+          ["all", "test-10"],
+        ]);
+        expect(composableResult.groupedResults.value[0].id).toBe("test-0");
+      });
+
+      it("asks for the worth in the unit of the chosen currency", async () => {
+        const worthIn = vi.fn(() => 5);
+        composableResult = useTradeApi(worthIn);
+        vi.mocked(requestTradeResultList)
+          .mockResolvedValueOnce(inexact)
+          .mockResolvedValueOnce({ id: "cap", result: ["cap-0"], total: 1 });
+
+        await composableResult.search(
+          { trade: { league: "test", currency: "chaos" } } as ItemFilters,
+          [],
+          item,
+        );
+
+        expect(worthIn).toHaveBeenCalledWith("chaos", 1, "regal");
+        expect(ceilings()).toEqual([undefined, 5]);
+      });
+
+      it("searches once when the site sorted the whole result", async () => {
+        vi.mocked(requestTradeResultList).mockResolvedValue(found(30));
+
+        await composableResult.search(filters, [], item);
+
+        expect(requestTradeResultList).toHaveBeenCalledTimes(1);
+      });
+    });
+
     const bySeller = async (_: string, ids: string[]) =>
       ids.map((id) => priced(id, { accountName: id }));
 

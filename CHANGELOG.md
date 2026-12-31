@@ -6,7 +6,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Added
 
-- A price check of a plain copy or a screen read shows tiers too: where the value fits only one tier of the modifier, the row says for example "≈ Tier 3" in a dashed frame, with the range, and a click lists all tiers. It is an estimate; rows where it could be wrong show none, which on armour, weapons and corrupted items read from the screen is many. **Always show tier** is now on by default, and is turned on once for saved settings. Not tried in the game or with a real screen read (#?)
+- A price check of a plain copy or a screen read shows tiers too: where the value fits only one tier of the modifier, the row says for example "≈ Tier 3" in a dashed frame, with the range, and a click lists all tiers. It is an estimate; rows where it could be wrong show none, which on armour, weapons and corrupted items read from the screen is many. **Always show tier** is now on by default, and is turned on once for saved settings. Not tried in the game or with a real screen read (#337)
 
 ### Fixed
 

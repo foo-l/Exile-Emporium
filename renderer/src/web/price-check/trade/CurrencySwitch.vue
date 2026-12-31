@@ -1,21 +1,24 @@
 <template>
-  <div class="mr-1 flex shrink-0 items-center" role="group">
+  <div class="mr-1 flex shrink-0 items-center gap-x-0.5" role="group">
+    <!-- the padding is set here: .btn's own wins over a utility class -->
     <button
       v-for="{ id, icon, name } of CURRENCIES"
       :key="id"
-      class="btn flex items-center px-1.5"
-      :style="{ background: isOn(id) ? undefined : 'transparent' }"
+      class="btn flex w-7 items-center justify-center"
+      :style="{
+        padding: 0,
+        // the height of the buttons at the other end of the row
+        height: '1.375rem',
+        background: isOn(id) ? undefined : 'transparent',
+      }"
       :title="t(name)"
       :aria-label="t(name)"
       :aria-pressed="isOn(id)"
       :disabled="loading"
       @click="toggle(id)"
     >
-      <img
-        :src="icon"
-        class="trade-bulk-currency-icon"
-        style="margin-right: -0.4375rem"
-      />
+      <!-- max-w-none: the base style would squeeze the picture into a narrower button -->
+      <img :src="icon" class="h-5 w-5 max-w-none shrink-0 grayscale" />
     </button>
   </div>
 </template>

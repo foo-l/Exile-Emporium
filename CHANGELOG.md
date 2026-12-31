@@ -35,6 +35,10 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - Stat rows of the price check: a row without tags takes one line; an added stat has a button that removes it; Space ticks a stat and Enter searches; the pin and the change button are easier to hit. With **Large controls** a row opens its second line by a click or a tap, so rows no longer move under the pointer (#316)
 - Clearer words in the price check: "Suffix" and "Prefix" instead of a letter, "Show hidden only", "4 not in the text" beside the stash search text, and "−20 %" instead of "80 %" in **Broaden the search**. Grey texts in the title bar, the settings menu and the widget menu are easier to read, the help texts of the settings are upright, the menu's paste box is as wide as the menu, and with **Large controls** the menu's icon buttons show their names (#316)
 
+### Fixed
+
+- The three currency buttons of the listings, between "Matched" and the listing type, were squeezed to half their width. They are whole again, each in a button of its own size (#319)
+
 ### Security
 
 - The app no longer forwards requests to `www.poeprices.info`. The price prediction that used it was already switched off, and the site's address was put up for sale (#305)

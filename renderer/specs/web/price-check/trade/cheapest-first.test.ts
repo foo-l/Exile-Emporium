@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import {
   cheapestFirst,
   isInexact,
@@ -61,7 +62,7 @@ describe("cheapestFirst", () => {
     const search = answering(whole());
     const asked = request();
 
-    const result = await cheapestFirst(asked, INEXACT, 0.4, search);
+    const result = await cheapestFirst(asked, INEXACT, 0.4, { search });
 
     expect(search).toHaveBeenCalledTimes(1);
     expect(ceilingOf(search.mock.calls[0][0])).toBe(0.4);
@@ -85,7 +86,7 @@ describe("cheapestFirst", () => {
       total: 3,
     });
 
-    const result = await cheapestFirst(request(), INEXACT, 1, search);
+    const result = await cheapestFirst(request(), INEXACT, 1, { search });
 
     expect(result.result.slice(0, 5)).toEqual(["a3", "c0", "a0", "a1", "a2"]);
     expect(result.result).toHaveLength(51);
@@ -94,7 +95,7 @@ describe("cheapestFirst", () => {
   it("keeps the mark when only a few listings were sorted: the rows after them can still miss some", async () => {
     const search = answering({ id: "cap", result: ids("c", 19), total: 19 });
 
-    const result = await cheapestFirst(request(), INEXACT, 1, search);
+    const result = await cheapestFirst(request(), INEXACT, 1, { search });
 
     expect(result.result.slice(0, 20)).toEqual([...ids("c", 19), "a0"]);
     expect(result.cheapestFound).toBeUndefined();
@@ -109,7 +110,7 @@ describe("cheapestFirst", () => {
       inexact: true,
     }));
 
-    const result = await cheapestFirst(request(), INEXACT, 1, search);
+    const result = await cheapestFirst(request(), INEXACT, 1, { search });
 
     expect(search.mock.calls.map(([sent]) => ceilingOf(sent))).toEqual([
       1, 0.5, 0.25,
@@ -126,7 +127,7 @@ describe("cheapestFirst", () => {
       whole("half"),
     );
 
-    const result = await cheapestFirst(request(), INEXACT, 1, search);
+    const result = await cheapestFirst(request(), INEXACT, 1, { search });
 
     expect(search).toHaveBeenCalledTimes(2);
     expect(result.id).toBe("half");
@@ -136,7 +137,9 @@ describe("cheapestFirst", () => {
   it("keeps the site's answer when nothing is listed under the ceiling", async () => {
     const search = answering({ id: "cap", result: [], total: 0 });
 
-    expect(await cheapestFirst(request(), INEXACT, 0.4, search)).toBe(INEXACT);
+    expect(await cheapestFirst(request(), INEXACT, 0.4, { search })).toBe(
+      INEXACT,
+    );
     expect(search).toHaveBeenCalledTimes(1);
   });
 
@@ -146,7 +149,7 @@ describe("cheapestFirst", () => {
       { id: "half", result: [], total: 0 },
     );
 
-    const result = await cheapestFirst(request(), INEXACT, 1, search);
+    const result = await cheapestFirst(request(), INEXACT, 1, { search });
 
     expect(result.id).toBe("one");
     expect(result.cheapestFound).toBeUndefined();
@@ -157,19 +160,52 @@ describe("cheapestFirst", () => {
       throw new Error("rate limit");
     });
 
-    expect(await cheapestFirst(request(), INEXACT, 0.4, search)).toBe(INEXACT);
+    expect(await cheapestFirst(request(), INEXACT, 0.4, { search })).toBe(
+      INEXACT,
+    );
+  });
+
+  it("tells the caller that the search failed, who may refuse the site's answer", async () => {
+    const limit = new Error("rate limit");
+    const search = vi.fn(async (_sent: TradeRequest): Promise<SearchResult> => {
+      throw limit;
+    });
+    const failed = vi.fn();
+
+    await cheapestFirst(request(), INEXACT, 0.4, { search, failed });
+    expect(failed).toHaveBeenCalledWith(limit);
+
+    await expect(
+      cheapestFirst(request(), INEXACT, 0.4, {
+        search,
+        failed: (error) => {
+          throw error;
+        },
+      }),
+    ).rejects.toBe(limit);
+  });
+
+  it("searches under a ceiling with a request kept in the reactive config, as a saved search's is", async () => {
+    const search = answering(whole());
+    const kept = reactive(request({ option: "chaos" }));
+
+    const result = await cheapestFirst(kept, INEXACT, 0.4, { search });
+
+    expect(priceOf(search.mock.calls[0][0])).toEqual({
+      max: 0.4,
+      option: "chaos",
+    });
+    expect(result.cheapestFound).toBe(true);
+    expect(ceilingOf(kept)).toBeUndefined();
   });
 
   it("sends nothing once nobody waits for the search", async () => {
     const search = answering(whole());
 
-    const result = await cheapestFirst(
-      request(),
-      INEXACT,
-      0.4,
+    const result = await cheapestFirst(request(), INEXACT, 0.4, {
       search,
-      () => true,
-    );
+      stopped: () => true,
+    });
 
     expect(search).not.toHaveBeenCalled();
     expect(result).toBe(INEXACT);
@@ -178,12 +214,9 @@ describe("cheapestFirst", () => {
   it("stays under the player's own price limit, in their currency, and does not repeat their search", async () => {
     const search = answering(whole());
 
-    await cheapestFirst(
-      request({ max: 2, option: "chaos" }),
-      INEXACT,
-      30,
+    await cheapestFirst(request({ max: 2, option: "chaos" }), INEXACT, 30, {
       search,
-    );
+    });
 
     // at the limit itself the request would be the one already answered
     expect(priceOf(search.mock.calls[0][0])).toEqual({
@@ -195,7 +228,7 @@ describe("cheapestFirst", () => {
   it("does not round the ceiling above the player's limit", async () => {
     const search = answering(whole());
 
-    await cheapestFirst(request({ max: 1234 }), INEXACT, 1233.7, search);
+    await cheapestFirst(request({ max: 1234 }), INEXACT, 1233.7, { search });
 
     expect(ceilingOf(search.mock.calls[0][0])).toBe(1234);
   });
@@ -203,7 +236,7 @@ describe("cheapestFirst", () => {
   it("starts at 1 when the worth of the first listing is not known", async () => {
     const search = answering(whole());
 
-    await cheapestFirst(request(), INEXACT, undefined, search);
+    await cheapestFirst(request(), INEXACT, undefined, { search });
 
     expect(ceilingOf(search.mock.calls[0][0])).toBe(1);
   });
@@ -211,9 +244,25 @@ describe("cheapestFirst", () => {
   it("rounds the ceiling up to three digits, so a listing at that worth stays under it", async () => {
     const search = answering(whole());
 
-    await cheapestFirst(request(), INEXACT, 0.33349, search);
+    await cheapestFirst(request(), INEXACT, 0.33349, { search });
 
     expect(ceilingOf(search.mock.calls[0][0])).toBe(0.334);
+  });
+  it("searches under a ceiling with a request that has no filters, as a search pasted in by hand can be", async () => {
+    const search = answering(INEXACT, whole());
+    const bare = {
+      query: { name: "Adonia's Ego" },
+      sort: { price: "asc" },
+    } as unknown as TradeRequest;
+
+    const answer = await searchCheapestFirst(
+      bare,
+      { search, listings: async () => [] },
+      () => undefined,
+    );
+
+    expect(ceilingOf(search.mock.calls[1][0])).toBe(1);
+    expect(answer.search.cheapestFound).toBe(true);
   });
 });
 

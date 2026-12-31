@@ -49,9 +49,19 @@ export function lowestWorth(
   return known.length ? Math.min(...known) : undefined;
 }
 
+/** The price filter of a request. A saved search can be pasted in by hand: its request may have no filters. */
+function priceOf(request: TradeRequest) {
+  const filters: TradeRequest["query"]["filters"] | undefined =
+    request.query.filters;
+  return filters?.trade_filters?.filters.price;
+}
+
 function underCeiling(request: TradeRequest, ceiling: number): TradeRequest {
-  const capped = structuredClone(request);
-  const trade = (capped.query.filters.trade_filters ??= { filters: {} });
+  // a saved search's request is part of the reactive config, which
+  // structuredClone refuses; a request is sent as JSON anyway
+  const capped = JSON.parse(JSON.stringify(request)) as TradeRequest;
+  const filters = (capped.query.filters ??= {});
+  const trade = (filters.trade_filters ??= { filters: {} });
   trade.filters.price = { ...trade.filters.price, max: ceiling };
   return capped;
 }
@@ -66,25 +76,29 @@ export async function cheapestFirst(
   found: SearchResult,
   /** the worth of the first listings, in the unit of the price limit */
   start: number | undefined,
-  search: (request: TradeRequest) => Promise<SearchResult>,
-  /** a search nobody waits for any more sends nothing further */
-  stopped: () => boolean = () => false,
+  {
+    search,
+    stopped,
+    failed,
+  }: Pick<TradeSearchPorts, "search" | "stopped" | "failed">,
 ): Promise<SearchResult> {
-  const limit = request.query.filters.trade_filters?.filters.price?.max;
+  const limit = priceOf(request)?.max;
   let ceiling = start ?? UNKNOWN_WORTH;
   // at the player's own limit the request would be the one already answered
   if (limit != null && ceiling >= limit) ceiling = limit / 2;
   let best: SearchResult | undefined;
 
   for (let searches = 0; searches < MAX_SEARCHES; searches += 1) {
-    if (stopped()) break;
+    if (stopped?.()) break;
+    // rounded up, so a listing at that worth stays under it, but never above the player's limit
+    const max = Math.min(roundLimit(ceiling), limit ?? Infinity);
+    const body = underCeiling(request, max);
     let capped: SearchResult;
     try {
-      // rounded up, so a listing at that worth stays under it, but never above the player's limit
-      const max = Math.min(roundLimit(ceiling), limit ?? Infinity);
-      capped = await search(underCeiling(request, max));
-    } catch {
+      capped = await search(body);
+    } catch (error) {
       // the rate limit or the network: what the site gave is still shown, with its mark
+      failed?.(error);
       break;
     }
     // Nothing under the ceiling. The app's rates are not the site's, so this
@@ -115,7 +129,10 @@ export interface TradeSearchPorts {
   listings: (queryId: string, ids: string[]) => Promise<PricingResult[]>;
   /** the site's own answer, before it is corrected */
   found?: (result: SearchResult) => void;
+  /** a search nobody waits for any more sends nothing further */
   stopped?: () => boolean;
+  /** a search under a ceiling could not be made; without it the site's answer is given */
+  failed?: (error: unknown) => void;
 }
 
 /**
@@ -136,15 +153,12 @@ export async function searchCheapestFirst(
 
   // the first listings give the price under which the search is sorted whole
   const first = await ports.listings(found.id, firstIds);
-  const unit = maxPriceUnit(
-    request.query.filters.trade_filters?.filters.price?.option ?? null,
-  );
+  const unit = maxPriceUnit(priceOf(request)?.option ?? null);
   const search = await cheapestFirst(
     request,
     found,
     lowestWorth(first, (amount, currency) => worthIn(unit, amount, currency)),
-    ports.search,
-    ports.stopped,
+    ports,
   );
   return search === found ? { search, listings: first } : { search };
 }

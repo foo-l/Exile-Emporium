@@ -79,6 +79,63 @@ Tried, on the number words of `owner`, `owner-1231`, `gold` and `real2-dev` (32 
 
 Left: in Chinese, Japanese and Korean the box of a number often reaches over the words after it, so its second read is not a value and does not count.
 
+### The tooltip not found, or without its head (#331)
+
+2026-12-31. Before is `master` at `d5ac1825`, after adds the two brightness levels and the header of a gem (`text-lines.ts`, `tooltip.ts`) and the names of gems (`findGems`, `ocr-text.ts`). A gem counts as an item since then, so the lines read before are scored with the new parser too: both sides count the same items. The new parser alone changes `synth` only (4 items more in dev, 7 in test).
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | | Tesseract reads | | Median CPU time | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 98 of 100 | 384 | 401 of 415 | 4 | 2 | 88 | 96 | 351 | 174 | 653 ms | 556 ms |
+| `owner-1231`, 23 failing reads | 21 | 23 of 23 | 83 | 95 of 96 | 6 | 1 | 15 | 22 | 90 | 32 | 829 ms | 656 ms |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 | 54 | 54 | 477 ms | 482 ms |
+| `real2-dev`, 18 real | 9 | 10 of 12 | 28 | 29 of 42 | 2 | 4 | 7 | 7 | 39 | 36 | 468 ms | 470 ms |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 36 of 41 | 1 | 0 | 7 | 7 | 32 | 41 | 444 ms | 497 ms |
+| `synth` dev, 200 drawn | 167 | 169 of 197 | 396 | 412 of 486 | 7 | 7 | 135 | 140 | 412 | 391 | 558 ms | 596 ms |
+| `synth` test, 200 drawn | 162 | 166 of 199 | 375 | 383 of 472 | 8 | 13 | 140 | 144 | 417 | 428 | 606 ms | 640 ms |
+
+Measured again by the lead after the merge with #330 (numbers read a second time), on the merged code; "before" is `master` at `95c49b91`:
+
+| Set | Items | | Item modifiers | | Wrong | | Perfect items | |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | before | after | before | after | before | after | before | after |
+| `owner`, 100 streamed | 92 | 98 of 100 | 388 | 403 of 415 | 0 | 0 | 92 | 98 |
+| `owner-1231`, 23 failing reads | 21 of 22 | 23 of 23 | 89 | 96 of 96 | 0 | 0 | 21 | 23 |
+| `gold`, 37 real | 37 | 37 of 37 | 175 | 175 of 175 | 1 | 1 | 36 | 36 |
+| `real2-dev`, 18 real | 9 | 10 of 12 | 28 | 30 of 42 | 2 | 3 | 7 | 8 |
+| `real2-test`, 18 real | 9 | 9 of 9 | 40 | 36 of 41 | 1 | 0 | 7 | 7 |
+| `synth` dev, 200 drawn | 163 of 188 | 169 of 197 | 401 | 415 of 486 | 3 | 5 | 136 | 143 |
+| `synth` test, 200 drawn | 155 of 189 | 166 of 199 | 383 | 389 of 472 | 4 | 8 | 136 | 146 |
+
+The second read of unsure numbers takes back most of the "%" read as "9" that this change showed alone in the owner's sets (2 and 1 wrong values there, 0 with both). Accepted losses: the four modifiers of `ee_681_2` in `real2-test`, a screenshot cut off at the screen edge, and 2 and 4 more wrong values in the drawn sets.
+
+The Mac was busy with other work during both runs, so a difference of some 40 ms says nothing.
+
+- **Cause.** A stroke counted from a brightness of 105. The orange, red and blue text of a tooltip has 95 to 150 in the grey picture, the names on the ground more. In 34 of the 200 screenshots of the owner's two logs the tooltip was not located, in 27 of them it was not even a candidate, and a ground label, chat or the whole window was read. In "Candlemaker" the title was seen and the rows below it were not: the gap kept the title out of the tooltip.
+- **Gems.** Name, tags and level stand on the left beside the icon, so they are on no centre line. They are now read as an area of their own, one more read, only when at least three such rows are found: in 1 of 452 images, the gem.
+- **Worse.** `real2-test` loses the four modifiers of `ee_681_2`, the screenshot cut off at its left edge (see #281 below): its rows have no common centre, and the numbers at their left are left out. `real2-dev`: "+34%" as 340 in an item that was not found before, and "62" as 2. `owner`: "12%" as 129 and "18" with its percent sign as 189, both at 1368x770. `synth`: 9 images of dev and 13 of test lose a modifier and 17 and 14 gain; most of the lost are a `%` read as `9` or a title in small Chinese, Japanese, Korean or Thai text. The area is another by a few pixels, and such text reads differently for less (see the noise below).
+
+Located, of the 200 screenshots of the owner, 52 other real ones and the 200 of `synth` dev (place typed or checked by hand):
+
+| Least brightness | 105 | 90 | 85 | 80 | 70 | 95 and 70 | 90 and 70 | 85 and 70 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `owner` logs | 166 | 199 | 198 | 198 | 199 | 199 | 199 | 198 |
+| other real | 52 | 52 | 52 | 51 | 51 | 52 | 52 | 52 |
+| `synth` dev | 186 | 196 | 196 | 195 | 199 | 199 | 199 | 199 |
+
+85 and 70 is used because it is the only pair with which `gold` keeps 175 of 175 (174 with 90 and 70, 173 with 95 and 70).
+
+Tried and rejected:
+
+- A darker ground for the box (20 to 35 instead of the present level, power 3 and 6): 164 to 166 of the owner's 200 with the old brightness; with the new one `synth` dev falls from 199 to 194 to 196.
+- More weight for a wide band at the top of the box: nothing gained on real screenshots.
+- Less weight for rows with uneven gaps: `synth` dev 192 to 195.
+- Reading the two best places: in 27 of the 34 lost windows the tooltip was not among them. With the new brightness only 1 of 252 real screenshots has a second place within a factor of 1.5, and it is the same tooltip.
+- For a row found and not read, another scale, a lower confidence or cutting the ornaments: of the 97 such rows left in 255 real screenshots none is a name or a modifier. "Candlemaker" alone reads with a confidence of 55 at one text height and 92 at others.
+- For the gem, reading the header over the whole width of the box: the art beside it adds marks.
+
+A harder test: nine ground labels pasted into 173 of the owner's windows. The tooltip was found in 125 before and in 166 after. The seven left are tooltips of four or five rows among eight labels on a dark floor. Open.
+
 ### Rows cut at the side (#324)
 
 2026-12-31. Before is `master` at `133a93be`, after adds `withWholeRows` (`tooltip.ts`) and four parser repairs (`ocr-text.ts`).

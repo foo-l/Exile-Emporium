@@ -64,7 +64,9 @@ export class OverlayWindow {
     // that follows a state the overlay already has: nothing then hid it again.
     // Look once more after the library's own listener has run.
     OverlayController.events.on("focus", () => {
-      queueMicrotask(() => this.syncWindowVisibility());
+      queueMicrotask(() => {
+        this.syncWindowVisibility();
+      });
     });
 
     this.window.setMenu(

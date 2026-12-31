@@ -226,7 +226,7 @@
       <div v-if="builtinBrowser" class="my-1">
         {{ t(":builtin_browser_warning") }}
       </div>
-      <div v-if="builtinBrowser" class="mt-1">
+      <div v-if="builtinBrowser || bulkApi" class="mt-1">
         <ui-checkbox v-model="bulkApi">{{ t(":use_bulk") }}</ui-checkbox>
       </div>
     </div>

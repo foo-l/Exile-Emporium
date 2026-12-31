@@ -199,7 +199,7 @@ Each stat filter corresponds to (usually) one stat filter line on the trade site
 
 ![One stat filter: 30% reduced Attribute Requirements, unchecked, with the Explicit and Tier 2 tags and the value 30](/images/singleStatFilter.png)
 
-As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used. The arrow keys change the number in a box by one step (0.01 for a stat with decimals), and by ten steps while Shift is held.
+As a baseline, all stat filters have a checkbox to enable or disable the filter, the text of the filter, and min/max boxes to edit the values used. The arrow keys change the number in a box by one step (0.01 for a stat with decimals). While Shift is held they go to the next ten, or the next tenth for a stat with decimals: from 37 up to 40, for example. For a stat with a known range the tens are counted from its lowest value.
 
 The min/max filters will usually be filled in with only 1 value to start, indicating it will match any stats with that value or better. It does have some additional functionality for making it easier to interact with.
 

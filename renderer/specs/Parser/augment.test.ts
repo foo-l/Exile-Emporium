@@ -401,6 +401,28 @@ describe("applyAugmentSockets", () => {
     expect(item.augmentSockets.augments.every((v) => v === null)).toBeTruthy();
   });
 
+  it.each([
+    [0, 0],
+    [1, 1],
+    [2, 2],
+  ])(
+    "of two possible sockets with %i opened, %i are available and both are empty",
+    (current, available) => {
+      const item = createTestItem();
+      item.category = ItemCategory.Bow;
+      item.augmentSockets = {
+        empty: 0,
+        current,
+        available: 0,
+        normal: 2,
+        augments: [null, null],
+      };
+
+      __testExports.applyAugmentSockets(item);
+      expect(item.augmentSockets).toMatchObject({ available, empty: 2 });
+    },
+  );
+
   it("should apply correct augment to item", () => {
     const item = createTestItem();
     item.category = ItemCategory.Bow;

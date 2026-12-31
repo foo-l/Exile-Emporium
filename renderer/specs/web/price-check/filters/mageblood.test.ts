@@ -47,4 +47,22 @@ describe("Mageblood duplicates", () => {
       expect(group.filters[0].value).toEqual(each);
     },
   );
+
+  it("counts no duplicates when the box is empty", () => {
+    const { item, filters, stats, duplicates } = preset(true);
+    duplicates.roll!.min = "";
+    const { query } = createTradeRequest(filters, stats, item);
+    expect(query.stats.some((s) => s.type === "count")).toBe(false);
+  });
+
+  it("three duplicates without a known legacy is not a valid Mageblood", () => {
+    const { item, filters, stats, duplicates } = preset(true);
+    duplicates.roll!.min = 3;
+    for (const s of stats) {
+      if (s.statRef.startsWith("Legacy of")) s.disabled = true;
+    }
+    expect(() => createTradeRequest(filters, stats, item)).toThrow(
+      /^not valid Mageblood/,
+    );
+  });
 });

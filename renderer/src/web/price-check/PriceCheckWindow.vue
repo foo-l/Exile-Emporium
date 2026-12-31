@@ -730,14 +730,21 @@ export default defineComponent({
       }
     };
 
+    // the key is released in the game after the overlay lost the focus
+    const handleBlur = () => {
+      isShiftPressed.value = false;
+    };
+
     onMounted(() => {
       window.addEventListener("keydown", handleKeyDown);
       window.addEventListener("keyup", handleKeyUp);
+      window.addEventListener("blur", handleBlur);
     });
 
     onUnmounted(() => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleBlur);
     });
 
     return {

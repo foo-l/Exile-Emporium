@@ -30,7 +30,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 - **Add a stat** under the stats of a price check, and **Change this stat** on each stat row, with a search like the trade site's stat filters: words in any order, every kind of modifier (pseudo, explicit, implicit, …), and a kind's name as a word. A changed row keeps its number, its MIN and MAX and its tick; a click on a stat's name still only ticks it (#315)
 - **Counter** widget, unfinished and off by default: **Settings > General > Enable experimental features > Counter widget**. It counts by hand; its hotkeys and automatic counting do nothing yet (#?)
 - A search result the trade site did not count to the end is marked in orange, and the title of the number gives the reason and the complexity of the search (#?)
-- The number boxes of a price check change by ten steps while Shift is held (#?)
+- While Shift is held, the arrow keys in a number box of a price check go to the next ten, or the next tenth for a stat with decimals (#?)
 
 ### Changed
 
@@ -47,7 +47,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 - The typical asking price no longer disappears when one listing asks for regal orbs or another currency, and such a price shows its worth in Divine, Exalted and Chaos Orbs, when the price data has the currency (#?)
 - The search for a Mageblood with one known legacy and two duplicates (#?)
-- Runes and soul cores in an item with an increased effect of socketed augments are recognized (#?)
+- Runes and soul cores in an item with an increased effect of socketed augments are recognized. The filter for augment sockets counts only opened sockets, as upstream now does: one opened socket of two is 1, and with none open there is no such filter (#?)
 - The three currency buttons of the listings, between "Matched" and the listing type, were squeezed to half their width. They are whole again, each in a button of its own size (#319)
 
 ### Security

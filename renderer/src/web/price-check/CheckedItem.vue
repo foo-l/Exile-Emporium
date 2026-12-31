@@ -41,6 +41,7 @@
     <trade-bulk
       v-if="tradeAPI === 'bulk' && doSearch"
       v-model:picked="bulkCurrency"
+      :show-notice="bulkNotice === true"
       ref="tradeService"
       :filters="itemFilters"
       :item="item"
@@ -203,6 +204,8 @@ export default defineComponent({
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     const bulkCurrency = ref<BulkCurrencyKey | null>(null);
+    // null: not decided for this item yet
+    const bulkNotice = ref<boolean | null>(null);
 
     // TradeListing.vue OR TradeBulk.vue
     const tradeService = ref<{ execSearch(): void; $el: HTMLElement } | null>(
@@ -223,7 +226,10 @@ export default defineComponent({
           prevItem &&
           item.info.namespace === prevItem.info.namespace &&
           item.info.refName === prevItem.info.refName;
-        if (!sameItem) bulkCurrency.value = null;
+        if (!sameItem) {
+          bulkCurrency.value = null;
+          bulkNotice.value = null;
+        }
 
         presets.value = createPresets(item, {
           league: leagues.selectedId.value!,
@@ -312,6 +318,15 @@ export default defineComponent({
           itemStats.value,
           itemFilters.value,
         );
+
+        if (
+          tradeAPI.value === "bulk" &&
+          !widget.value.bulkApi &&
+          bulkNotice.value === null
+        ) {
+          bulkNotice.value = widget.value.bulkApiHintShow > 0;
+          if (bulkNotice.value) widget.value.bulkApiHintShow -= 1;
+        }
 
         // NOTE: child `trade-xxx` component renders/receives props on nextTick
         nextTick(() => {
@@ -466,6 +481,7 @@ export default defineComponent({
       doSearch,
       tradeAPI,
       bulkCurrency,
+      bulkNotice,
       tradeService,
       column,
       rememberPointer,

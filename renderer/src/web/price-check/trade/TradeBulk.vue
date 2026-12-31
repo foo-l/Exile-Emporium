@@ -215,7 +215,7 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import RateLimitWaitBox from "./RateLimitWaitBox.vue";
 import { Host } from "@/web/background/IPC";
-import { useBulkApi, type BulkCurrencyKey } from "./bulk-api";
+import { bulkCurrencies, useBulkApi, type BulkCurrencyKey } from "./bulk-api";
 import PriceSummary from "./PriceSummary.vue";
 import { asFraction, medianUnitPrice } from "./bulk-unit-price";
 import { priceRange } from "./listing-summary";
@@ -268,6 +268,11 @@ export default defineComponent({
       type: Object as PropType<ParsedItem>,
       required: true,
     },
+    // how to turn the listings on; the parent counts these, once per item
+    showNotice: {
+      type: Boolean,
+      default: false,
+    },
     // the player's choice; the parent holds it, because a new search mounts this again
     picked: {
       type: String as PropType<BulkCurrencyKey | null>,
@@ -289,15 +294,6 @@ export default defineComponent({
     );
 
     const useBulk = computed(() => widget.value.bulkApi);
-    const showNotice = shallowRef(false);
-    watch(
-      () => props.item.info.refName,
-      () => {
-        showNotice.value = !useBulk.value && widget.value.bulkApiHintShow > 0;
-        if (showNotice.value) widget.value.bulkApiHintShow -= 1;
-      },
-      { immediate: true },
-    );
 
     const selectedResults = computed(() => {
       const arr = Array(8);
@@ -382,7 +378,12 @@ export default defineComponent({
     }
 
     function makeTradeLink(_have?: string[]) {
-      const have = _have ?? [currencyOf(selectedCurr.value).tag];
+      const have =
+        _have ??
+        // no currency is picked while there are no listings
+        (useBulk.value
+          ? [currencyOf(selectedCurr.value).tag]
+          : bulkCurrencies(props.item));
       const httpPostBody = createTradeRequest(props.filters, props.item, have);
       const httpGetQuery = { exchange: httpPostBody.query };
       return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
@@ -414,14 +415,17 @@ export default defineComponent({
       priceNote,
       currencyIcon,
       useBulk,
-      showNotice,
       execSearch: () => {
         search(props.item, props.filters);
       },
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink() {
-        if (widget.value.builtinBrowser && Host.isElectron) {
+        // a check of the trade site counts for the app only in its own browser
+        if (
+          siteError.value ||
+          (widget.value.builtinBrowser && Host.isElectron)
+        ) {
           showBrowser(makeTradeLink(["mirror"]));
         } else {
           window.open(makeTradeLink(["mirror"]));

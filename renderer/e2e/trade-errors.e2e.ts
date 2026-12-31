@@ -83,6 +83,9 @@ test("a bulk search answered with a web page shows the same box", async ({
     page.getByText(/^The trade site sent a web page instead of data\./),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry" })).toBeEnabled();
+  // a check counts for the app only in its own browser
+  await page.getByRole("button", { name: "Open in browser" }).click();
+  await expect(page.locator("webview")).toBeAttached();
 });
 
 test("the app does not search again by itself, and Retry sends one search", async ({

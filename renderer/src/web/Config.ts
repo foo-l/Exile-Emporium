@@ -1057,8 +1057,8 @@ export function upgradeConfig(_config: Config): Config {
     const priceCheck = config.widgets.find(
       (w) => w.wmType === "price-check",
     ) as widget.PriceCheckWidget;
-    priceCheck.bulkApi = false;
-    priceCheck.bulkApiHintShow = 10;
+    priceCheck.bulkApi ??= false;
+    priceCheck.bulkApiHintShow ??= 10;
 
     config.configVersion = 62;
   }

@@ -1977,6 +1977,9 @@ function buildFilterWithValue(
   return tradeIdToQuery(newFilter.tradeId[0], newFilter);
 }
 
+const INVALID_MAGEBLOOD =
+  "not valid Mageblood, reduce duplicates or unselect a Legacy";
+
 function buildMageBloodNotFilter(
   duplicateStat: StatFilter,
   legacyOfStats: StatFilter[],
@@ -2030,12 +2033,11 @@ function buildMageBloodNotFilter(
   // );
 
   const knownCount = legacyOfStats.filter((s) => !s.disabled).length;
-  const dupCount =
-    (duplicateStat.roll!.min as number) ?? duplicateStat.roll!.value;
+  // an emptied box holds ""
+  const { min } = duplicateStat.roll!;
+  const dupCount = typeof min === "number" ? min : 0;
   if (dupCount + knownCount > 4) {
-    throw new Error(
-      "not valid Mageblood, reduce duplicates or unselect a Legacy",
-    );
+    throw new Error(INVALID_MAGEBLOOD);
   }
   // let useMax: number | undefined;
 
@@ -2109,9 +2111,7 @@ function buildMageBloodNotFilter(
   // KNOWN 1 DUP 1, KNOWN 2 DUP 1, KNOWN 1 DUP 2
 
   if (dupCount !== 1 && dupCount !== 2) {
-    throw new Error(
-      `Unsupported dupCount: ${dupCount}, this should be unreachable`,
-    );
+    throw new Error(INVALID_MAGEBLOOD);
   }
 
   // add existing

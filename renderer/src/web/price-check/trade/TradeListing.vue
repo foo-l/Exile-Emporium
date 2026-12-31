@@ -503,7 +503,8 @@ export default defineComponent({
       showSeller: computed(() => widget.value.showSeller),
       makeTradeLink,
       openTradeLink() {
-        // a check of the trade site counts for the app only in its own browser
+        // a check of the trade site counts for the app only in its own browser;
+        // a wait or a refused search is no reason to open that one unasked
         if (
           siteError.value ||
           (widget.value.builtinBrowser && Host.isElectron)

@@ -419,6 +419,18 @@ describe("upgrading a saved config", () => {
     expect(upgraded.configVersion).toBe(LATEST);
   });
 
+  it("an upstream config that chose bulk listings keeps the choice and the used-up notices", async () => {
+    const upstreamV38 = savedAt(
+      38,
+      {},
+      { "price-check": { bulkApi: true, bulkApiHintShow: 0 } },
+    );
+    expect(widget(await upgrade(upstreamV38), "price-check")).toMatchObject({
+      bulkApi: true,
+      bulkApiHintShow: 0,
+    });
+  });
+
   it("v56 gets large controls, off", async () => {
     const saved = structuredClone(await defaults()) as unknown as Saved;
     saved.configVersion = 56;

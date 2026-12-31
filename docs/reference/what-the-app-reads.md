@@ -71,7 +71,7 @@ The app's own log stays in memory and is not written to disk.
 | `web.poecdn.com`, GGG's image server | Item and currency images shown in the overlay, when they are shown. |
 | GitHub, this fork's releases | The update check: when the app starts, every 16 hours, and when you press **Check now**. The Windows installer, the Linux AppImage and the macOS app also download a new version, unless the app was started with `--no-updates`. macOS updates are experimental; see [Download](/guide/download). The portable Windows build never downloads one. |
 
-With **Enable builtin browser** on, or after you press **Open in browser** under a message that the trade site is down, limits searches or asks for a check or a login, or **Browser** in a message box, the built-in browser loads the trade site pages you open. The app sends its trade requests with that browser's cookies, so after you sign in there they carry your trade site session (POESESSID).
+With **Enable builtin browser** on, or after you press **Open in browser** under a message that the trade site sent a web page or an error status, refused the search because of too many requests, or asks for a login, or **Browser** in a message box, the built-in browser loads the trade site pages you open. With the option off, **Open in browser** under "Query is too complex" and in the "Search limit reached" countdown opens your default browser. The app sends its trade requests with that browser's cookies, so after you sign in there they carry your trade site session (POESESSID).
 
 The app does not contact:
 

@@ -1,4 +1,9 @@
-import { test, expect, turnBulkListingsOn } from "./fake-host";
+import {
+  test,
+  expect,
+  recordOpenedPages,
+  turnBulkListingsOn,
+} from "./fake-host";
 import { ALCHEMY_STACK, RARE_BOW } from "./items";
 
 // one search allowed in 60 s, and one already used
@@ -37,9 +42,11 @@ test("a refused search shows a neutral box that counts down, and Retry waits for
   ).toBeVisible();
   const retry = page.getByRole("button", { name: "Retry" });
   await expect(retry).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Open in browser" }),
-  ).toBeEnabled();
+  // nothing to sign in to or to check: the player's own browser, unless the built-in one is on
+  const opened = await recordOpenedPages(page);
+  await page.getByRole("button", { name: "Open in browser" }).click();
+  expect(await opened()).toHaveLength(1);
+  await expect(page.locator("webview")).toBeHidden();
 
   await page.clock.pauseAt(Date.now() + 1000);
   const countdown = page.getByText(/You can search again in \d+ s/);

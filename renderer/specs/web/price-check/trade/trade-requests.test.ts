@@ -8,6 +8,7 @@ import {
   requestResults,
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { RateLimitWaitError } from "@/web/price-check/trade/RateLimitWaitError";
 import { jsonResponse, setupTradeRequests } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 
@@ -132,6 +133,96 @@ describe("requestTradeResultList", () => {
       expect(proxy()).toHaveBeenCalledTimes(2);
     },
   );
+
+  describe("a search the site finds too complex", () => {
+    const TOO_COMPLEX = {
+      error: {
+        code: 2,
+        message:
+          "Query is too complex. Please reduce the amount of filters used.\nLogging in will increase this limit.",
+      },
+    };
+    // the site's answer carries its limits: five searches in ten seconds, one used
+    const refusal = () =>
+      jsonResponse(TOO_COMPLEX, 400, {
+        "x-rate-limit-rules": "Ip",
+        "x-rate-limit-ip": "5:10:60",
+        "x-rate-limit-ip-state": "1:10:0",
+      });
+    // the app asks the site for one listing per seller
+    const grouped = {
+      query: {
+        status: { option: "available" },
+        stats: [],
+        filters: {
+          trade_filters: {
+            filters: { collapse: { option: "true" }, price: { max: 5 } },
+          },
+        },
+      },
+      sort: { price: "asc" },
+    } as Parameters<typeof requestTradeResultList>[0];
+    const sentBodies = () =>
+      proxy().mock.calls.map(([, init]) => JSON.parse(init!.body as string));
+
+    it("is sent once more without the site's grouping by seller, which the app does itself", async () => {
+      proxy()
+        .mockResolvedValueOnce(refusal())
+        .mockResolvedValueOnce(jsonResponse(found));
+
+      await expect(
+        requestTradeResultList(grouped, "Standard"),
+      ).resolves.toEqual({ ...found, ungrouped: true });
+      expect(sentBodies().map((b) => b.query.filters.trade_filters)).toEqual([
+        { filters: { collapse: { option: "true" }, price: { max: 5 } } },
+        { filters: { price: { max: 5 } } },
+      ]);
+      // the caller's request is not changed
+      expect(
+        grouped.query.filters.trade_filters?.filters.collapse,
+      ).toBeDefined();
+    });
+
+    it("is answered from the cache afterwards, without asking twice again", async () => {
+      proxy()
+        .mockResolvedValueOnce(refusal())
+        .mockResolvedValueOnce(jsonResponse(found));
+
+      await requestTradeResultList(grouped, "Standard");
+      await expect(
+        requestTradeResultList(grouped, "Standard"),
+      ).resolves.toEqual({ ...found, ungrouped: true });
+      expect(proxy()).toHaveBeenCalledTimes(2);
+    });
+
+    it("gives the site's message when it is too complex without the grouping too", async () => {
+      proxy().mockImplementation(async () => refusal());
+
+      await expect(requestTradeResultList(grouped, "Standard")).rejects.toThrow(
+        "Query is too complex",
+      );
+      expect(proxy()).toHaveBeenCalledTimes(2);
+    });
+
+    it("is not sent again when it has no grouping to leave out", async () => {
+      proxy().mockResolvedValueOnce(refusal());
+
+      await expect(requestTradeResultList(body, "Standard")).rejects.toThrow(
+        "Query is too complex",
+      );
+      expect(proxy()).toHaveBeenCalledTimes(1);
+    });
+
+    it("says how long to wait when the second search would be over the limit", async () => {
+      // no limits in the answer: the one search in five seconds of the tests is used up
+      proxy().mockResolvedValueOnce(jsonResponse(TOO_COMPLEX, 400));
+
+      await expect(
+        requestTradeResultList(grouped, "Standard"),
+      ).rejects.toBeInstanceOf(RateLimitWaitError);
+      expect(proxy()).toHaveBeenCalledTimes(1);
+    });
+  });
 
   it("takes the limits of a 429 and refuses the next search without a request", async () => {
     proxy().mockResolvedValueOnce(

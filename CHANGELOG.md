@@ -46,12 +46,15 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Fixed
 
+- "Query is too complex" on an ordinary rare item: on 2026-12-31 the trade site refused a rare bow with its six default filters to a player who is not logged in. The app now sends such a search once more without the site's "one listing per seller"; the same items match, and the app joins most listings of one seller itself (#329)
+- A very broad search, such as an item with no stat ticked, did not always show the cheapest listings: at 100,000 matches the trade site sorts only a part of the result. The app now searches again under the price of the first listings (up to three more searches), which the site sorts whole, and shows those listings first; **Check price** of a saved search does the same. Nothing changes for other searches, and nothing needs to be set (#326, #328)
+- With **Fully hide overlay when it loses focus** on, the overlay window stayed shown after a price check was closed although no widget was to be seen: the game got the focus back, and the window was shown again with nothing to hide it. It is hidden again now. On Windows the shown window could keep variable refresh rate off (upstream pull request 1155; seen there, not measured here) (#325)
 - The typical asking price no longer disappears when one listing asks for regal orbs or another currency, and such a price shows its worth in Divine, Exalted and Chaos Orbs, when the price data has the currency (#322)
 - The search for a Mageblood with one known legacy and two duplicates (#322)
 - Runes and soul cores in an item with an increased effect of socketed augments are recognized. The filter for augment sockets counts only opened sockets, as upstream now does: one opened socket of two is 1, and with none open there is no such filter (#322)
 - The three currency buttons of the listings, between "Matched" and the listing type, were squeezed to half their width. They are whole again, each in a button of its own size (#319)
 - The screen read keeps the ends of wide lines, which it often cut off at the side ("Stance has 25% less Movement Speed Pena"). It also no longer takes a magic item "of the Leviathan" for the unique "The Leviathan", or the currency of the asking price for the item, and it reads "1T0 70" as "1 to 70" and "1,20" attacks per second as 1.20 (#324)
-- The screen read no longer adds or changes a digit in many numbers, such as "94%" read as 949%, "+1" as +17 or "15%" as 19%: a number it is not sure of is read a second time, alone (#?)
+- The screen read no longer adds or changes a digit in many numbers, such as "94%" read as 949%, "+1" as +17 or "15%" as 19%: a number it is not sure of is read a second time, alone (#330)
 
 ### Security
 

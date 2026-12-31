@@ -224,6 +224,47 @@ test("the site's error shows on its row only, and the row can still be removed",
   await expect(good).toBeVisible();
 });
 
+test("checking a search the site sorted only in part searches again under a price ceiling", async ({
+  page,
+  host,
+}) => {
+  await restartWith(page, host, [entry("Adonia's Ego", 1, 12)]);
+  const all = [listing("r1", 5, "exalted"), listing("cheap", 1, "exalted")];
+  const ceilings: unknown[] = [];
+  host.onProxy(/\/api\/trade2\/search\//, (route) => {
+    const { query } = route.request().postDataJSON();
+    const ceiling = query.filters?.trade_filters?.filters?.price?.max;
+    ceilings.push(ceiling);
+    return route.fulfill({
+      headers: ROOMY_LIMITS,
+      json:
+        ceiling == null
+          ? // 100,000 matches or more: the cheapest one is not in the answer
+            { id: "all", result: ["r1"], total: 100_000, inexact: true }
+          : { id: "under", result: ["cheap"], total: 1 },
+    });
+  });
+  host.onProxy(/\/api\/trade2\/fetch\//, (route) => {
+    const ids = new URL(route.request().url()).pathname
+      .split("/")
+      .pop()!
+      .split(",");
+    return route.fulfill({
+      headers: ROOMY_LIMITS,
+      json: { result: ids.map((id) => all.find((l) => l.id === id)) },
+    });
+  });
+
+  const bow = row(page, "Adonia's Ego");
+  await bow.getByRole("button", { name: "Check price" }).click();
+
+  // the price of the cheapest listing, as the price check shows it
+  await expect(bow.getByText(/1 exalted/)).toBeVisible();
+  await expect(bow.getByText(/^100000\+ matched/)).toBeVisible();
+  // the first listing was at 5 exalted, so the second search asked for at most that
+  expect(ceilings).toEqual([undefined, 5]);
+});
+
 test("searches are put in a folder, shown per league and copied out and back in", async ({
   page,
   host,

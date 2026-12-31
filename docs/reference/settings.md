@@ -39,7 +39,7 @@ The page has five headings.
 
 ### Item reading
 
-- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item. Only advanced descriptions carry the tiers, prefixes, suffixes and roll ranges that the price check shows.
+- **Item copy mode**: "Plain (Ctrl + C)" (default) or "Advanced descriptions (Ctrl + show-mods key + C)". The keys the app presses to make the game copy an item. Only advanced descriptions carry the tiers, prefixes, suffixes and roll ranges that the price check shows; from a plain copy it can only estimate some tiers.
 - **Clipboard read delay**: 150 ms by default, 50 to 1000 ms. How long the app waits after the copy keys before it reads the clipboard once.
 - **Experimental screen OCR fallback**: off by default. After a failed copy, the next press of the price-check hotkey reads the item from the screen. It also turns on the Item search widget's Skill Gem OCR key, which the app does not register while this is off. See the [OCR guide](/features/ocr).
 - **OCR language** (only with the OCR fallback on): "Same as app language" (default) or one of the ten languages.
@@ -92,7 +92,7 @@ Moves your settings to another computer, or keeps a copy of them. The box holds 
 - **Default all filters to enabled**: on by default. A price check starts with every modifier of the item ticked; the summed rows (such as the total elemental resistance) start unticked. An item with more rows than the trade site accepts without a login starts with a few of them unticked, and a line under the stats says how many: see [Query is too complex](/troubleshooting/complex-query#what-the-app-does-by-itself). Turn it off to start with none ticked.
 - **Rules for the stats that start ticked**: shown once you have made a rule on a stat row of the price check. Lists each rule, with a button to delete it, and **Delete all**. See [Rules for Ticked Stats](/features/price-check#rules-for-ticked-stats).
 - **Default to "Base item" filter for magic items**: off by default.
-- **Always show tier**: off by default.
+- **Always show tier**: on by default. Shows the tier of every modifier in the price check; off, only tiers 1 and 2. See [Tags](/features/price-check#tags).
 - **Search by default with the following settings**: the default listing type and currency filters for searches.
 - **Enable builtin browser**: off by default. Opens trade site pages inside the overlay, where you can sign in. Turning it on shows a warning about your trade site session (POESESSID).
   - **Use bulk exchange API (requires login)**, shown with the option above on: off by default. Lists the bulk listings of a currency or another stackable item; you must be signed in to the trade site in the built-in browser. See [Bulk Listings](/features/price-check#bulk-listings).

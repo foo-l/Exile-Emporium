@@ -322,7 +322,7 @@ export default defineComponent({
         // New Settings EE2
         defaultAllSelected: true,
         itemHoverTooltip: "keybind",
-        alwaysShowTier: false,
+        alwaysShowTier: true,
         coreCurrency: "exalted",
         currencyVolume: "both",
         defaultCurrency: null,

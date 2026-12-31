@@ -10,7 +10,7 @@ import { createTestCreateOptions } from "@specs/helper";
 import { RARE_BOW } from "../../../../e2e/items";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const HEADER = RARE_BOW.slice(0, RARE_BOW.indexOf("{ Prefix"));
 const ACCURACY =
@@ -20,6 +20,8 @@ const LIGHTNING =
 
 const DATA: TierData = {
   version: "1.2.3",
+  unsure: [[]],
+  implicits: {},
   bases: { "Rider Bow": 0 },
   groups: [
     {
@@ -126,6 +128,35 @@ describe("tier ladder of a stat row", () => {
 
     const plain = row("+500 to Accuracy Rating\n", "# to Accuracy Rating");
     expect(mayHaveLadder(plain.filter, plain.item)).toBe(false);
+  });
+
+  it("rows that ask at once share one request; a failed one is tried again", async () => {
+    vi.resetModules();
+    const fresh = await import("@/web/price-check/filters/tier-ladder");
+    // setupTests() has replaced fetch with one that reads public/data
+    const request = vi.mocked(globalThis.fetch);
+    const real = request.getMockImplementation()!;
+    let requests = 0;
+    request.mockImplementation(async (url, init) => {
+      if (!String(url).endsWith("tiers.json")) return real(url, init);
+      requests += 1;
+      if (requests === 1) throw new Error("offline");
+      return real(url, init);
+    });
+    try {
+      const failed = [fresh.loadTiers(), fresh.loadTiers()];
+      expect(await Promise.allSettled(failed)).toMatchObject([
+        { status: "rejected" },
+        { status: "rejected" },
+      ]);
+      expect(requests).toBe(1);
+
+      await Promise.all([fresh.loadTiers(), fresh.loadTiers()]);
+      expect(requests).toBe(2);
+      expect(fresh.tierData.value?.version).toBeDefined();
+    } finally {
+      request.mockImplementation(real);
+    }
   });
 
   it("finds the tiers in the shipped data", async () => {

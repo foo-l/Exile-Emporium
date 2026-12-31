@@ -243,9 +243,18 @@ A rule decides whether the row of a stat starts ticked, in place of the app's ow
 
 A tag under each stat filter names the kind of modifier it comes from, such as explicit, implicit, augment, fractured, desecrated or pseudo. When several modifiers add up to one filter, the tag shows how many (for example `explicit x 2`). Property filters have no tag, and uniques show no tag for explicit and pseudo stats.
 
-With advanced descriptions, the row also says whether the modifier is a prefix or a suffix, and shows the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read show neither.
+With advanced descriptions, the row also says whether the modifier is a prefix or a suffix, and shows the range its value can roll at the modifier's tier, for example 41–60 (hover it for the tier; tier 1 is the best tier of the item class). Property rows, rows fed by several modifiers, a plain copy and a screen read do not say prefix or suffix.
 
-Click a tier tag to list every tier of that modifier for this base type: the range of its values and the item level it needs. The item's own tier is bold, and tiers its item level is too low for are grey. The list comes from the game data of version 1.0.1.2.2 and may lag behind a patch. It opens only when the item's tier and range match that data, and never for uniques, jewels or modifiers of several lines; then the tag is plain text or says that the tiers are not known. Tiers 3 and lower have a tag only with **Settings > Price check > Always show tier**.
+A plain copy and a screen read carry no tiers. For them the app works out the tier from the value, where only one tier fits, and shows it as an estimate: **≈ Tier 3** in a dashed frame, with that tier's range. A click opens the same list of tiers. The estimate is only shown; it changes nothing in the search. Many rows get none, because a wrong tier would be worse:
+
+- the stat can come from more than one modifier of the base type, for example life or increased armour on armour (a modifier with two stats gives them too), or attack speed on a weapon;
+- the value fits two tiers that the item level allows, or no tier;
+- the item is unique or sanctified, is a ring or an amulet with quality, or has a modifier that raises other modifiers;
+- the item was read from the screen and the line can also be a rune, an implicit modifier or a corruption: the read does not tell them apart. So on armour and weapons read from the screen many rows show none, and on corrupted items all.
+
+An item from before a change of the game's tiers can get the tier its value has today. For certain tiers, use advanced descriptions.
+
+Click a tier tag to list every tier of that modifier for this base type: the range of its values and the item level it needs. The item's own tier is bold, and tiers its item level is too low for are grey. The list comes from the game data of version 1.0.1.2.2 and may lag behind a patch. It opens only when the item's tier and range match that data, and never for uniques, jewels or modifiers of several lines; then the tag is plain text or says that the tiers are not known. Turn off **Settings > Price check > Always show tier** to show only tiers 1 and 2.
 
 A thin line along the bottom of a row that has such a range shows how good the roll is within its tier: empty at the tier's worst roll, full at its best. Hover it for the percentage. Where a lower number is better, the lowest number fills the line. Rows with two values, such as "Adds 5 to 82 Lightning Damage", and uniques have no line.
 

@@ -84,6 +84,25 @@ describe("the modifier tiers (tiers.json)", () => {
     expect(wrong).toEqual([]);
   });
 
+  it("what an estimate must leave out names keys and bases of the file", () => {
+    expect(tiers.unsure).toHaveLength(tiers.groups.length);
+    expect(
+      tiers.unsure.flatMap((keys, i) =>
+        keys.filter((key) => !(key in tiers.groups[i])),
+      ),
+    ).toEqual([]);
+    expect(
+      Object.entries(tiers.implicits).filter(
+        ([name, ids]) =>
+          !ids.every((id) =>
+            Object.keys(tiers.groups[tiers.bases[name]]).some((key) =>
+              key.endsWith(` ${id}`),
+            ),
+          ),
+      ),
+    ).toEqual([]);
+  });
+
   it("every base and stat id is in the item and stat data", () => {
     const items = new Set(
       read("en", "items")

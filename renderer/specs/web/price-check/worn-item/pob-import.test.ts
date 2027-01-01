@@ -227,6 +227,24 @@ Grants Skill: Level 20 Discipline
     expect(mods(lines)).toEqual([]);
   });
 
+  it("leaves out the notes an author wrote among the modifiers", () => {
+    const { text, dropped } = toItemText(
+      [
+        "Rarity: RARE",
+        "Skull Spell",
+        "Dueling Wand",
+        "Item Level: 80",
+        "Implicits: 0",
+        "33% increased Cast Speed",
+        "===Put something fun in here!===",
+        "=== A Sceptre is suggested ===",
+      ].join("\n"),
+    )._unsafeUnwrap();
+    expect(text).toContain("33% increased Cast Speed");
+    expect(text).not.toContain("===");
+    expect(dropped).toBe(0);
+  });
+
   it("drops a number that is not finite", () => {
     const specs = "Catalyst: Flesh\nCatalystQuality: x\n";
     const lines =

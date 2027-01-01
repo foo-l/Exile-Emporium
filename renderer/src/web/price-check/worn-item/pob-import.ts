@@ -36,6 +36,9 @@ const EXTRA_CATALYST_TAGS: Record<string, string[]> = {
   defences_catalyst: ["defences"],
 };
 
+// what the author of a build wrote about the item, among its modifiers
+const NOTE = /^===.*===$/;
+
 const LINK = /^(\w+:\/\/|[\w-]+(\.[\w-]+)+\/)/;
 const CODE = /^[\w-]+={0,2}$/;
 
@@ -394,6 +397,7 @@ export function toItemText(
     body.filter(
       (line) =>
         !states.includes(line) &&
+        !NOTE.test(line) &&
         !readMarks(line).text.startsWith("Requires Class "),
     ),
     Number(lines[implicitsAt].split(": ")[1]),

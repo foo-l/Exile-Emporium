@@ -393,7 +393,7 @@ Instead of keeping each item by hand, you can take the worn gear from Path of Bu
 - The code is read on your computer and is not saved. Links, such as those of pobb.in, are refused: the app opens none.
 - Path of Building writes the items in English, so the import works only with English as the game language.
 
-The import was tested with a code made by hand after Path of Building's source, not with one exported by the program.
+The import was tested with a code made by hand after Path of Building's source and, on 2027-01-01, with two codes players had published for Path of Building and Solved Exile: 18 of their 20 slots came in. The other two were a second weapon, which the import leaves out, and a unique shield on a base it no longer has.
 
 The kept items are listed in **Settings > Price check**, where you can delete them. They stay on this computer and are not part of **Settings as text**. After you change the game language, keep the items again: a text in another language cannot be read.
 

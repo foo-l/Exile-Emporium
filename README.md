@@ -45,6 +45,7 @@ Help: [SUPPORT.md](./.github/SUPPORT.md). Security reports: [SECURITY.md](./.git
 - [SnosMe/awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
 - [libuiohook](https://github.com/kwhat/libuiohook)
 - [RePoE](https://github.com/brather1ng/RePoE)
+- [poe2-timeless-jewels](https://github.com/FrZRyZe/poe2-timeless-jewels): Timeless Jewel calculations by FrZRyZe
 - poeprices.info (no link: in December 2026 its address was up for sale)
 - [poe.ninja](https://poe.ninja/)
 

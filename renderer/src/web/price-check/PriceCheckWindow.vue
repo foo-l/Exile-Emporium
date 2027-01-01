@@ -330,6 +330,8 @@ export default defineComponent({
         savedAugments: {},
         statRollChoices: {},
         tickRules: [],
+        timelessSockets: [],
+        timelessWanted: "",
         showItemCheck: true,
         bulkApi: false,
         bulkApiHintShow: 10,

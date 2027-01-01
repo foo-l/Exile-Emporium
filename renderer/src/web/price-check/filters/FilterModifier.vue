@@ -203,6 +203,10 @@
         <div class="stat-icon-col"></div>
         <filter-modifier-item-is-elemental :filter="filter" />
       </div>
+      <div v-if="isTimelessSeed" class="flex pt-1">
+        <div class="stat-icon-col"></div>
+        <filter-modifier-conqueror :filter="filter" />
+      </div>
     </div>
     <div class="flex flex-col">
       <modifier-anointment :filter="filter" v-if="filter.oils" />
@@ -248,6 +252,8 @@ import {
 import { FilterTag, StatFilter, INTERNAL_TRADE_IDS } from "./interfaces";
 import SourceInfo from "./SourceInfo.vue";
 import FilterModifierItemIsElemental from "./FilterModifierItemIsElemental.vue";
+import FilterModifierConqueror from "./FilterModifierConqueror.vue";
+import { conquerorOf } from "../timeless-jewel/timeless";
 import { CLIENT_STRINGS as _$ } from "@/assets/data";
 import { affixOf, tierPosition, tierRange, tierTags } from "./tier-detail";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
@@ -269,6 +275,7 @@ export default defineComponent({
     StatRollSlider,
     UiPopover,
     FilterModifierItemIsElemental,
+    FilterModifierConqueror,
     StatSearch,
   },
   emits: ["submit", "change-stat", "remove"],
@@ -520,6 +527,9 @@ export default defineComponent({
         AppConfig().largeControls ? "click" : undefined,
       ),
       isDisabled: computed(() => props.filter.disabled),
+      isTimelessSeed: computed(
+        () => conquerorOf(props.filter.statRef) !== undefined,
+      ),
       position: computed(() => tierPosition(props.filter, props.item)),
       affix: computed(() => affixOf(props.filter)),
       affixTitle: computed(() =>

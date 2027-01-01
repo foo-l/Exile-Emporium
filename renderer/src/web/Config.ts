@@ -22,6 +22,7 @@ import {
   type WornItems,
 } from "./price-check/worn-item/worn-items";
 import { validTickRules } from "./price-check/filters/tick-rules";
+import { validTimeless } from "./price-check/timeless-jewel/timeless";
 import { validSavedSearches } from "./saved-searches/saved-search";
 import { validBests } from "./stopwatch/splits";
 import { validGamepadButtons } from "./gamepad/buttons";
@@ -255,7 +256,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 63,
+  configVersion: 64,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -1075,6 +1076,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 63;
   }
 
+  if (config.configVersion < 64) {
+    // the pins and words of Timeless Jewels: validTimeless below fills them in
+    config.configVersion = 64;
+  }
+
   // the menu and the price check need a list of whole entries, whatever the file holds
   config.priceCheckHistory = validHistory(config.priceCheckHistory);
   config.wornItems = validWornItems(config.wornItems);
@@ -1094,6 +1100,10 @@ export function upgradeConfig(_config: Config): Config {
     if (widget.wmType === "price-check") {
       const priceCheck = widget as widget.PriceCheckWidget;
       priceCheck.tickRules = validTickRules(priceCheck.tickRules);
+      Object.assign(
+        priceCheck,
+        validTimeless(priceCheck.timelessSockets, priceCheck.timelessWanted),
+      );
     }
   }
 

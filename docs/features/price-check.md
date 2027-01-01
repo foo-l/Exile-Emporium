@@ -33,6 +33,7 @@ For a shorter description, see [Quick Start](/guide/quick-start)
   - [Pseudos](#pseudos)
   - [Property Filters](#property-filters)
   - [Uniques](#uniques)
+  - [Timeless Jewels](#timeless-jewels)
   - [Changed Values](#changed-values)
   - [Hidden Filters](#hidden-filters)
 - [Additional Filters/Info](#additional-filters-info)
@@ -282,6 +283,24 @@ The Elemental DPS row also has a button for each kind of elemental damage the it
 ![A slider under a stat of a unique, set from 10 to 15](/images/uniqueSlider.png)
 
 A stat of a unique that can roll a range has a slider under it. The slider shows the range and where this item's roll is in it; drag it to set the minimum or maximum of the filter. A stat that not every copy of the unique has is tagged `variant`.
+
+### Timeless Jewels
+
+A price check of a **Heroic Tragedy** or an **Undying Hate** shows what the jewel changes: for each of the 60 jewel sockets of the passive tree, which notable in the ring becomes which. A socket is named by the notable nearest to it, with the class whose start is nearest. Point at a line for the stats of the new notable.
+
+- **Wanted notables or stats**: type what you look for, with commas between ("firedancer, cold resistance"). Only the sockets that give one of them stay, the best first. The words are kept for the next jewel.
+- The pin keeps a socket at the top, for the sockets your build uses. To find one, type the full name of a notable of your tree in the same box.
+- A keystone in the ring becomes the keystone that belongs to the name on the jewel. The number decides everything else.
+
+The search asks for the same number under any name, because jewels with one number differ only in that keystone. **Any name** and the name of your jewel, under the stat, switch between the two. On 2026-12-31 one number had 2 listings under its own name and 5 under any.
+
+What it does not show:
+
+- what an Undying Hate does to the small passives (Tribute), and the notable that a desecrated modifier of the jewel adds;
+- notables that can only be anointed: 11 of them stand inside a ring, and it is not known to us whether the jewel changes them;
+- which jewel is best for your build. A build planner does that; the card links to one, [Solved Exile](https://app.solvedexile.com/poe2?timeless=1), which has nothing to do with this app.
+
+The names are in English in every language of the app. The data is for the passive tree of game version 1.0; after a change of the tree the results are wrong until the app's data is made again. A misread number from a screen read gives the results of another jewel, so compare the number in the corner with the item. Everything is worked out in the app, without a request. Timeless Jewel calculations by [FrZRyZe](https://github.com/FrZRyZe/poe2-timeless-jewels). Checked against the published example and against three sockets of another calculator, not in the game.
 
 ### Changed Values
 

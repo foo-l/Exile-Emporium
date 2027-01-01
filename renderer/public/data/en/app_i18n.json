@@ -257,6 +257,18 @@
     "armour_crestshield": "Crest Shield",
     "armour_targe": "Targe"
   },
+  "timeless_jewel": {
+    "title": "What this jewel changes",
+    "wanted": "Wanted notables or stats, with commas",
+    "wanted_title": "Shows only the sockets where one of these comes up, the best first. The full name of a notable on your tree finds its socket. Kept for the next jewel. English names.",
+    "by": "By {0}",
+    "pin": "Keep the socket by {0} at the top",
+    "none_wanted": "No socket gives any of these with this number.",
+    "unknown_number": "This number is not one this jewel can have. Check the item text.",
+    "failed": "The data for Timeless Jewels could not be loaded.",
+    "credit": "Timeless Jewel calculations by {0}.",
+    "rank": "Rank jewels for your own build: {0}."
+  },
   "filters": {
     "selected_some": "{0} of {1} stats",
     "selected_none": "Stats ignored",
@@ -278,6 +290,10 @@
     "stat_search_placeholder": "Type words of the stat",
     "stat_search_none": "No stat has these words",
     "stat_local": "local",
+    "conqueror": "Name on the jewel",
+    "conqueror_any": "Any name",
+    "conqueror_any_title": "The same number under another name changes the same notables; only the keystone differs",
+    "conqueror_own_title": "Only jewels with this name: a keystone in the ring becomes {0}",
     "over_limit": "Left unticked to fit the trade site's limit: {0}",
     "over_limit_title": "Without a login the trade site refuses a search with more filters than this. The stats that say the least about the price start unticked: the speed and critical hit rows of a weapon, then implicit modifiers, then the modifiers of the lowest tier. To search for one of them, tick it and untick another.",
     "stash_text_left_out": "{0} not in the text",

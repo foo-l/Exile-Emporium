@@ -35,4 +35,6 @@ The fork's changes have automated tests that use stand-ins for the game. No one 
 
 Exile Emporium is a fork of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7, which is derived from [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) by SnosMe. The fork's code and issues are at [foo-l/Exile-Emporium](https://github.com/foo-l/Exile-Emporium).
 
+Timeless Jewel calculations by [FrZRyZe](https://github.com/FrZRyZe/poe2-timeless-jewels).
+
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

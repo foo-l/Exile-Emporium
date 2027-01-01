@@ -68,6 +68,9 @@ export interface PriceCheckWidget extends Widget {
   statRollChoices: Record<string, "exact" | "tier">;
   // which stat rows start ticked, set by the player, oldest first
   tickRules: TickRule[];
+  // Timeless Jewels: the ids of the pinned sockets, and the wanted words
+  timelessSockets: number[];
+  timelessWanted: string;
   showItemCheck: boolean;
   bulkApi: boolean;
   // TODO: remove in 2 leagues (after 1.0)

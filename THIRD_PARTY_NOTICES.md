@@ -136,4 +136,46 @@ How the libraries inside the two runtimes were found:
 
 `renderer/public/data/tiers.json` was derived from `mods.json` and `base_items.json` of the RePoE fork's Path of Exile 2 export, [repoe-fork/poe2](https://github.com/repoe-fork/poe2) at commit `a81cb43314612d1f577f0ad08f413cc8a6f92f64` (game version 1.0.1.2.2). That repository is under the MIT licence; its `LICENSE.txt` leaves the year and the copyright holder as placeholders. The RePoE project states that the contents of its data files belong to Grinding Gear Games, so the paragraph below applies to them too.
 
+`renderer/public/data/timeless.json` and the calculation in `renderer/src/web/price-check/timeless-jewel` come from [FrZRyZe/poe2-timeless-jewels](https://github.com/FrZRyZe/poe2-timeless-jewels) at commit `1c0ef9d373`: Timeless Jewel calculations by FrZRyZe. The name of each socket, its nearest class and the keystones in its ring were worked out from the passive tree file of [Path of Building for Path of Exile 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT) at commit `9d981c8b27`. The names and texts of the passives belong to Grinding Gear Games, so the last paragraph of this section applies to them. The licence of poe2-timeless-jewels:
+
+```text
+Timeless Jewel Attribution License
+
+Copyright (c) 2026 FrZRyZe
+
+This license covers the original code, documentation and data in this
+repository to the extent FrZRyZe holds the rights to license them (the
+"Work"). Third-party material, including game content owned by Grinding
+Gear Games, remains subject to its owners' rights and applicable terms.
+
+Permission is granted free of charge to anyone to use, copy, modify, merge,
+publish, distribute, sublicense and sell copies of the Work, in whole or
+in part, for any purpose, including commercial use, on these conditions:
+
+1. Keep this copyright notice and the full license text in all copies
+   or substantial portions of the Work.
+
+2. If you share a product, service, publication or other project that
+   incorporates the Work or a modified version of it, or make it available
+   to others, visibly credit FrZRyZe and link to the original repository.
+   This applies even when users access the project online without receiving
+   a copy. Place the credit where users can readily find it, such as a
+   Credits or About page, a README or user-facing documentation. A notice
+   only in source code or a license file is insufficient. Use a clickable
+   link where supported and otherwise display the full URL.
+
+   Example credit
+   Timeless Jewel calculations by FrZRyZe
+   https://github.com/FrZRyZe/poe2-timeless-jewels
+
+You do not need to publish your source code or modifications.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE AUTHORS
+AND COPYRIGHT HOLDERS ARE NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE WORK OR ITS USE, WHETHER IN CONTRACT, TORT
+OR OTHERWISE.
+```
+
 The other item and modifier data in `renderer/public/data` was generated from Path of Exile game files and the trade site by `dataParser`, or taken from upstream. The images in `renderer/public/images` are game art taken from upstream. The app icon is the game's Divine Orb image, 64 by 64 pixels, taken from Grinding Gear Games' image server (the address is in `renderer/public/data/en/items.ndjson`), with its drop shadow removed and resized to the sizes in `main/build/icons`. Path of Exile content, names and art belong to Grinding Gear Games and are not covered by this project's MIT licence. They are used under Grinding Gear Games' [Terms of Use and developer policy](https://www.pathofexile.com/developer/docs), which ask third-party tools not to look official.

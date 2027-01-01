@@ -130,14 +130,19 @@ export function timelessJewelOf(item: ParsedItem): TimelessJewel | undefined {
   return conqueror && seed != null ? { seed, conqueror } : undefined;
 }
 
-/** The trade ids of the seed under every name its jewel can have, from the id under one. */
+/**
+ * The trade ids of the seed under every name its jewel can have, from the id
+ * under one. The own name is first: the first id stands for the row.
+ */
 export function anyConqueror(tradeId: string, statRef: string): string[] {
   const own = conquerorOf(statRef);
   if (!own) return [tradeId];
   const [base] = tradeId.split("|");
-  return CONQUERORS.filter(({ jewel }) => jewel === own.jewel).map(
-    ({ option }) => `${base}|${option}`,
+  const idOf = ({ option }: Conqueror) => `${base}|${option}`;
+  const others = CONQUERORS.filter(
+    (other) => other.jewel === own.jewel && other !== own,
   );
+  return [own, ...others].map(idOf);
 }
 
 export interface ConqueredNotable {
@@ -156,6 +161,9 @@ export interface ConqueredSocket {
   notables: ConqueredNotable[];
   // how many of the wanted words it answers
   hits: number;
+  // a wanted word is the whole name of a notable on the tree here: the player
+  // looks for the socket
+  located: boolean;
 }
 
 /** Undefined for a number the jewel cannot have: a misread, or a newer game. */
@@ -180,7 +188,7 @@ export function conqueredSockets(
     const met = new Set<string>();
     const notables = socket.notables.map(([id, from, oracle]) => {
       const [to, , stats] = replacement(pool, id, hidden);
-      const text = [from, to, ...stats].join("\n").toLowerCase();
+      const text = [to, ...stats].join("\n").toLowerCase();
       const found = words.filter((word) => text.includes(word));
       for (const word of found) met.add(word);
       return {
@@ -198,6 +206,9 @@ export function conqueredSockets(
       keystones: socket.keystones,
       notables,
       hits: met.size,
+      located: socket.notables.some(([, from]) =>
+        words.includes(from.toLowerCase()),
+      ),
     };
   });
 }
@@ -210,7 +221,10 @@ export function orderSockets(
 ): ConqueredSocket[] {
   const isPinned = ({ id }: ConqueredSocket) => pinned.includes(id);
   return sockets
-    .filter((socket) => !onlyWanted || socket.hits > 0 || isPinned(socket))
+    .filter(
+      (socket) =>
+        !onlyWanted || socket.hits > 0 || socket.located || isPinned(socket),
+    )
     .sort(
       (a, b) => Number(isPinned(b)) - Number(isPinned(a)) || b.hits - a.hits,
     );
@@ -228,6 +242,16 @@ function replacement(pool: TimelessPool, passiveId: number, hidden: number) {
     if (random.below(total) < notable[1]) chosen = notable;
   }
   return chosen;
+}
+
+/** What a saved or hand-edited config holds of the pins and the words. */
+export function validTimeless(sockets: unknown, wanted: unknown) {
+  return {
+    timelessSockets: Array.isArray(sockets)
+      ? sockets.filter((id): id is number => typeof id === "number")
+      : [],
+    timelessWanted: typeof wanted === "string" ? wanted : "",
+  };
 }
 
 // undefined until the first Timeless Jewel is checked

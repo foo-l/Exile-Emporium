@@ -12,6 +12,8 @@ NODES = {
     "7": {"group": 3, "orbit": 0, "orbitIndex": 0, "classesStart": ["Witch"]},
 }
 NODES["3"]["unlockConstraint"] = {"ascendancy": "Oracle"}
+# unlocked by other passives, for everyone
+NODES["2"]["unlockConstraint"] = {"nodes": [4]}
 TREE = {
     "constants": {
         "orbitAnglesByOrbit": [[0], [0, math.pi]],

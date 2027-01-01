@@ -260,7 +260,7 @@
   "timeless_jewel": {
     "title": "What this jewel changes",
     "wanted": "Wanted notables or stats, with commas",
-    "wanted_title": "Shows only the sockets where one of these comes up, the best first. Kept for the next jewel. English names, as on the tree.",
+    "wanted_title": "Shows only the sockets where one of these comes up, the best first. The full name of a notable on your tree finds its socket. Kept for the next jewel. English names.",
     "by": "By {0}",
     "pin": "Keep the socket by {0} at the top",
     "none_wanted": "No socket gives any of these with this number.",

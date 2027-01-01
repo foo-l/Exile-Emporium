@@ -9,6 +9,7 @@ import {
   conqueredSockets,
   orderSockets,
   timelessJewelOf,
+  validTimeless,
   type TimelessData,
 } from "@/web/price-check/timeless-jewel/timeless";
 import { TinyMt } from "@/web/price-check/timeless-jewel/tiny-mt";
@@ -104,8 +105,14 @@ describe("conqueredSockets", () => {
     "agrees with another calculator on Undying Hate 5000 by %s",
     (name, expected) => {
       const socket = socketsOf(UNDYING_HATE).find((s) => s.name === name)!;
-      // it leaves out the notables only the Oracle has
-      const notables = socket.notables.filter(({ oracle }) => !oracle);
+      // it leaves out the notables only the Oracle has, and those that other
+      // passives unlock
+      const notables = socket.notables.filter(
+        ({ oracle, from }) =>
+          !oracle &&
+          from !== "Teachings of the Brotherhood" &&
+          from !== "Commandments of Silence",
+      );
       expect(
         Object.fromEntries(notables.map(({ from, to }) => [from, to])),
       ).toEqual(expected);
@@ -167,6 +174,39 @@ describe("orderSockets", () => {
   });
 });
 
+describe("the wanted words", () => {
+  it("do not count the notable that is lost", () => {
+    // "Cold Nature" becomes "Unfiltered Brutality", which has nothing of cold
+    expect(socketsOf(UNDYING_HATE, "cold").every((s) => s.hits === 0)).toBe(
+      true,
+    );
+    const [socket] = orderSockets(
+      socketsOf(UNDYING_HATE, "heavy drinker"),
+      [],
+      true,
+    );
+    expect(socket).toMatchObject({
+      name: "Ichlotl's Inferno",
+      hits: 0,
+      located: true,
+    });
+    expect(socket.notables.some((n) => n.wanted)).toBe(false);
+  });
+});
+
+describe("validTimeless", () => {
+  it("keeps what is usable of a hand-edited config", () => {
+    expect(validTimeless(null, null)).toEqual({
+      timelessSockets: [],
+      timelessWanted: "",
+    });
+    expect(validTimeless([1, "x", 2], "a")).toEqual({
+      timelessSockets: [1, 2],
+      timelessWanted: "a",
+    });
+  });
+});
+
 describe("the search of a Timeless Jewel", () => {
   function queryOf(text: string) {
     const item = parse(text);
@@ -181,7 +221,7 @@ describe("the search of a Timeless Jewel", () => {
       expect.objectContaining({
         type: "count",
         value: { min: 1 },
-        filters: [24, 25, 26, 27, 28].map((option) =>
+        filters: [25, 24, 26, 27, 28].map((option) =>
           expect.objectContaining({
             id: `explicit.stat_3418580811|${option}`,
             value,

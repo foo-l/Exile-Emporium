@@ -289,7 +289,7 @@ A stat of a unique that can roll a range has a slider under it. The slider shows
 A price check of a **Heroic Tragedy** or an **Undying Hate** shows what the jewel changes: for each of the 60 jewel sockets of the passive tree, which notable in the ring becomes which. A socket is named by the notable nearest to it, with the class whose start is nearest. Point at a line for the stats of the new notable.
 
 - **Wanted notables or stats**: type what you look for, with commas between ("firedancer, cold resistance"). Only the sockets that give one of them stay, the best first. The words are kept for the next jewel.
-- The pin keeps a socket at the top, for the sockets your build uses.
+- The pin keeps a socket at the top, for the sockets your build uses. To find one, type the full name of a notable of your tree in the same box.
 - A keystone in the ring becomes the keystone that belongs to the name on the jewel. The number decides everything else.
 
 The search asks for the same number under any name, because jewels with one number differ only in that keystone. **Any name** and the name of your jewel, under the stat, switch between the two. On 2026-12-31 one number had 2 listings under its own name and 5 under any.

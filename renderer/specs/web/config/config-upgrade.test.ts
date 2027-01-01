@@ -199,7 +199,13 @@ describe("loading config.json", () => {
   it("a config from a newer version keeps its version and unknown keys and saves to config.json", async () => {
     const saved = {
       ...withoutClipboardOptions(
-        savedAt(41, FORK_V41, { "price-check": { tickRules: [] } }),
+        savedAt(41, FORK_V41, {
+          "price-check": {
+            tickRules: [],
+            timelessSockets: [],
+            timelessWanted: "",
+          },
+        }),
       ),
       configVersion: LATEST,
       consoleStream: false,

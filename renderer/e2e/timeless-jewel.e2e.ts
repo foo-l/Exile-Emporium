@@ -35,6 +35,10 @@ test("a Timeless Jewel shows what it changes at each socket, wanted notables and
   expect(await sockets.count()).toBeLessThan(60);
   await wanted.fill("no such notable");
   await expect(card.getByText("No socket gives any of these")).toBeVisible();
+  // a notable of the tree finds its socket
+  await wanted.fill("bone spike");
+  await expect(sockets).toHaveCount(1);
+  await expect(sockets).toContainText("By Touch of the Grave");
 
   // a pinned socket stays at the top, for the next jewel too
   await wanted.fill("");
@@ -80,7 +84,7 @@ test("the number of a Timeless Jewel is searched under any name, or only under i
       },
     });
   });
-  host.copyItem(HEROIC_TRAGEDY);
+  host.copyItem(HEROIC_TRAGEDY.replace("Vorana", "Medved"));
 
   await expect(page.getByText("5 exalted")).toBeVisible();
   expect(names.at(-1)).toHaveLength(3);
@@ -89,12 +93,46 @@ test("the number of a Timeless Jewel is searched under any name, or only under i
     "true",
   );
 
-  await page.getByRole("button", { name: "Vorana", exact: true }).click();
+  await page.getByRole("button", { name: "Medved", exact: true }).click();
   // the pointer coming from the filters starts the search
   await page
     .getByRole("button", { name: "Search", exact: true })
     .hover({ force: true });
   await expect
     .poll(() => names.at(-1))
-    .toEqual(["explicit.stat_3418580811|21"]);
+    .toEqual(["explicit.stat_3418580811|22"]);
+});
+
+test("the prices are in view after the first Timeless Jewel, whose data loads after the search starts", async ({
+  page,
+  host,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route("**/data/timeless.json", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+  host.copyItem(HEROIC_TRAGEDY);
+
+  await expect(
+    page.getByRole("textbox", { name: /^Wanted notables/ }),
+  ).toBeAttached();
+  await expect(page.getByText("5 exalted")).toBeInViewport();
+});
+
+test("data that did not load is asked for again with the next jewel", async ({
+  page,
+  host,
+}) => {
+  let answers = 0;
+  await page.route("**/data/timeless.json", (route) => {
+    answers += 1;
+    return answers === 1 ? route.fulfill({ status: 500 }) : route.continue();
+  });
+  const card = page.getByRole("region", { name: "What this jewel changes" });
+  host.copyItem(HEROIC_TRAGEDY);
+  await expect(card).toContainText("could not be loaded");
+
+  host.copyItem(HEROIC_TRAGEDY.replace("6790", "6791"));
+  await expect(card.getByText("By Touch of the Grave")).toBeAttached();
 });

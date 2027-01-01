@@ -42,7 +42,9 @@ def build_socket(socket: dict, radius: float, tree: dict, at: dict) -> dict:
         return math.dist(here, at[node_id])
 
     def hidden(node_id: int) -> bool:
-        return "unlockConstraint" in nodes[str(node_id)]
+        # a constraint without an ascendancy is for everyone: other passives unlock it
+        constraint = nodes[str(node_id)].get("unlockConstraint", {})
+        return constraint.get("ascendancy") == "Oracle"
 
     starts = [int(k) for k, node in nodes.items() if node.get("classesStart")]
     keystones = [

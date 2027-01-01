@@ -21,6 +21,7 @@
         :aria-label="t(':wanted')"
         :title="t(':wanted_title')"
       />
+      <div v-if="noneFound" class="font-sans">{{ t(":none_wanted") }}</div>
       <ul
         ref="list"
         class="max-h-60 space-y-1 overflow-y-auto font-sans leading-tight"
@@ -64,7 +65,6 @@
             </li>
           </ul>
         </li>
-        <li v-if="!shown.length">{{ t(":none_wanted") }}</li>
       </ul>
       <div class="mt-1 text-xs text-gray-500">
         <i18n-t keypath="timeless_jewel.credit" tag="span">
@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import { AppConfig } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
@@ -99,15 +99,29 @@ const SOURCE = "https://github.com/FrZRyZe/poe2-timeless-jewels";
 const BUILD_PLANNER = "https://app.solvedexile.com/poe2?timeless=1";
 
 const props = defineProps<{ jewel: TimelessJewel }>();
+const emit = defineEmits<{ grown: [] }>();
 const { t } = useI18nNs("timeless_jewel");
 
 const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
 
 const failed = ref(false);
-loadTimeless().catch((e) => {
-  console.error(e);
-  failed.value = true;
-});
+watch(
+  () => props.jewel,
+  async () => {
+    failed.value = false;
+    if (timelessData.value) return;
+    try {
+      await loadTimeless();
+      // the card grew: what was scrolled to is further down now
+      await nextTick();
+      emit("grown");
+    } catch (e) {
+      console.error(e);
+      failed.value = true;
+    }
+  },
+  { immediate: true },
+);
 
 const sockets = computed(
   () =>
@@ -118,11 +132,17 @@ const sockets = computed(
       widget.value.timelessWanted,
     ),
 );
+const hasWords = computed(() => /[^\s,]/.test(widget.value.timelessWanted));
+const noneFound = computed(
+  () =>
+    hasWords.value &&
+    !sockets.value?.some((socket) => socket.hits || socket.located),
+);
 const shown = computed(() =>
   orderSockets(
     sockets.value ?? [],
     widget.value.timelessSockets,
-    /[^\s,]/.test(widget.value.timelessWanted),
+    hasWords.value,
   ),
 );
 

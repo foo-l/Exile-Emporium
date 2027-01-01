@@ -20,7 +20,11 @@
       :can-keep="ownText && slot !== undefined"
       @keep="keepItem"
     />
-    <timeless-jewel v-if="timelessJewel" :jewel="timelessJewel" />
+    <timeless-jewel
+      v-if="timelessJewel"
+      :jewel="timelessJewel"
+      @grown="scrollBackToListings"
+    />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -544,6 +548,11 @@ export default defineComponent({
       showItemCheck: computed(() => widget.value.showItemCheck),
       slot,
       isWorn,
+      scrollBackToListings() {
+        if (doSearch.value && tradeService.value) {
+          scrollToListings(tradeService.value.$el);
+        }
+      },
       timelessJewel: computed(() => timelessJewelOf(props.item)),
       worn,
       wornItems: computed(() =>

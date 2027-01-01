@@ -255,7 +255,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 63,
+  configVersion: 64,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -1073,6 +1073,17 @@ export function upgradeConfig(_config: Config): Config {
     }
 
     config.configVersion = 63;
+  }
+
+  if (config.configVersion < 64) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "price-check") {
+        (widget as widget.PriceCheckWidget).timelessSockets ??= [];
+        (widget as widget.PriceCheckWidget).timelessWanted ??= "";
+      }
+    }
+
+    config.configVersion = 64;
   }
 
   // the menu and the price check need a list of whole entries, whatever the file holds

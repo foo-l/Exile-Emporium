@@ -12,6 +12,7 @@ import {
   translateStatWithRoll,
 } from "@/parser/modifiers";
 import { percentRoll, percentRollDelta, roundRoll } from "./util";
+import { anyConqueror, SEED_STAT } from "../timeless-jewel/timeless";
 import { quickOf } from "./quick-rolls";
 import {
   FilterTag,
@@ -479,6 +480,12 @@ export function calculatedStatToFilter(
     roll: undefined,
     disabled,
   };
+
+  if (stat.id === SEED_STAT) {
+    // the name decides only the keystone: the same number under another name
+    // is the same jewel for everything else
+    filter.tradeId = anyConqueror(filter.tradeId[0], stat.ref);
+  }
 
   if (type === ModifierType.Implicit) {
     if (sources.some((s) => s.modifier.info.generation === "eldritch")) {

@@ -20,7 +20,7 @@ import { Host } from "@/web/background/IPC";
 import type { Config } from "@/web/Config";
 
 // The version defaultConfig() has; a new upgrade step raises it here too.
-const LATEST = 63;
+const LATEST = 64;
 
 // vitest.setup.ts mocks Config.ts for every test file; these tests need the real one.
 vi.unmock("@/web/Config");
@@ -111,6 +111,8 @@ async function withRates(widgets: Saved[]): Promise<Saved[]> {
             ...w,
             statRollChoices: {},
             tickRules: [],
+            timelessSockets: [],
+            timelessWanted: "",
             showItemCheck: true,
             defaultAllSelected: true,
             alwaysShowTier: true,
@@ -532,6 +534,32 @@ describe("upgrading a saved config", () => {
     saved.configVersion = 63;
     expect(widget(await upgrade(saved), "price-check")).toMatchObject({
       alwaysShowTier: false,
+    });
+  });
+
+  it("v63 gets empty Timeless Jewel choices; later ones are kept", async () => {
+    const saved = structuredClone(await defaults()) as unknown as Saved;
+    saved.configVersion = 63;
+    const priceCheck = saved.widgets.find(
+      (w: Saved) => w.wmType === "price-check",
+    )!;
+    delete priceCheck.timelessSockets;
+    delete priceCheck.timelessWanted;
+    const upgraded = await upgrade(saved);
+    expect(widget(upgraded, "price-check")).toMatchObject({
+      timelessSockets: [],
+      timelessWanted: "",
+    });
+    expect(upgraded.configVersion).toBe(LATEST);
+
+    Object.assign(priceCheck, {
+      timelessSockets: [21984],
+      timelessWanted: "Firedancer",
+    });
+    saved.configVersion = 64;
+    expect(widget(await upgrade(saved), "price-check")).toMatchObject({
+      timelessSockets: [21984],
+      timelessWanted: "Firedancer",
     });
   });
 

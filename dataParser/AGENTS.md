@@ -37,6 +37,11 @@ Run everything from `dataParser/`: the scripts write `output/...` and the tests 
 - `renderer/public/data/th/` exists, but this pipeline does not build Thai.
 - `src/output.ndjson` and `src/output_i.ndjson` are leftovers that no code reads or writes.
 
+## Timeless Jewels
+
+- `src/build_timeless.py` writes `renderer/public/data/timeless.json` for the Timeless Jewel card of the price check; not part of `main.py`. Input: the `data/` files of <https://github.com/FrZRyZe/poe2-timeless-jewels> (`tree.json`, `heroic-tragedy.json`, `undying-hate.json`; shipped from commit `1c0ef9d373`; its licence asks for the visible credits in the card, `README.md`, the docs and `THIRD_PARTY_NOTICES.md`) and `src/TreeData/1_0/tree.json` of Path of Building for PoE 2 (commit `9d981c8b27`), for the positions. Download both to a folder outside the repository, then `.venv/bin/python src/build_timeless.py <folder> <tree.json>`.
+- The order of the jewels' notables and the `index` of a socket are part of the calculation: never sort them. A new passive tree needs new data and, if the game raises it, a new `revision`.
+
 ## Modifier tiers
 
 - `src/build_tiers.py` writes `renderer/public/data/tiers.json` (one file for all languages) for the tier list of the price check. It is not part of `main.py`: its input is not our own export but `mods.json` and `base_items.json` of the RePoE fork's Path of Exile 2 export, <https://github.com/repoe-fork/poe2> (MIT; the data belongs to Grinding Gear Games). The shipped file is from commit `a81cb43314612d1f577f0ad08f413cc8a6f92f64`, game version 1.0.1.2.2.

@@ -20,6 +20,7 @@
       :can-keep="ownText && slot !== undefined"
       @keep="keepItem"
     />
+    <timeless-jewel v-if="timelessJewel" :jewel="timelessJewel" />
     <filters-block
       ref="filtersComponent"
       :filters="itemFilters"
@@ -128,6 +129,8 @@ import { fitToLimit } from "./filters/fit-limit";
 import PricePrediction from "./price-prediction/PricePrediction.vue";
 import LootFilterRule from "./loot-filter/LootFilterRule.vue";
 import WornItem from "./worn-item/WornItem.vue";
+import TimelessJewel from "./timeless-jewel/TimelessJewel.vue";
+import { timelessJewelOf } from "./timeless-jewel/timeless";
 import { keepWorn, slotOf } from "./worn-item/worn-items";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
@@ -166,6 +169,7 @@ export default defineComponent({
     StackValue,
     LootFilterRule,
     WornItem,
+    TimelessJewel,
     Tip,
     ItemCheckLinks,
   },
@@ -540,6 +544,7 @@ export default defineComponent({
       showItemCheck: computed(() => widget.value.showItemCheck),
       slot,
       isWorn,
+      timelessJewel: computed(() => timelessJewelOf(props.item)),
       worn,
       wornItems: computed(() =>
         worn.value.flatMap(({ item }) => (item ? [item] : [])),

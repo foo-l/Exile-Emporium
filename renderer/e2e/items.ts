@@ -75,6 +75,40 @@ Adds 1(1-2) to 34(33-40) Lightning damage to Attacks
 Gain Deflection Rating equal to 18(18-20)% of Evasion Rating
 `;
 
+// Made up from the texts of the game: the number of the published example of
+// poe2-timeless-jewels, and one another calculator was read for.
+export const HEROIC_TRAGEDY = `Item Class: Jewels
+Rarity: Unique
+Heroic Tragedy
+Timeless Jewel
+--------
+Limited to: 1 Historic
+Radius: Very Large
+--------
+Item Level: 82
+--------
+Remembrancing 6790 songworthy deeds by the line of Vorana
+Passives in radius are Conquered by the Kalguur
+--------
+Historic
+`;
+export const UNDYING_HATE = `Item Class: Jewels
+Rarity: Unique
+Undying Hate
+Timeless Jewel
+--------
+Limited to: 1 Historic
+Radius: Very Large
+--------
+Item Level: 82
+--------
+Glorifying the defilement of 5000 souls in tribute to Kulemak
+Passives in radius are Conquered by the Abyssals
+Desecration makes this item unstable
+--------
+Historic
+`;
+
 // A waystone made up for the map check: the last modifier is the one the default config marks.
 export const WAYSTONE = `Item Class: Waystones
 Rarity: Rare

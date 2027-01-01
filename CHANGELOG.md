@@ -4,6 +4,8 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ## [Unreleased]
 
+## [0.17.0-beta.8] - 2027-01-01
+
 ### Added
 
 - A price check of a Timeless Jewel (Heroic Tragedy, Undying Hate) shows what its number turns the notables into, at each of the 60 jewel sockets. Type the notables or stats you want to see the best sockets first, and pin the sockets of your build; both are kept for the next jewel. Worked out in the app, with calculations by [FrZRyZe](https://github.com/FrZRyZe/poe2-timeless-jewels). Not tried in the game (#339)
@@ -11,7 +13,7 @@ User-visible changes of this fork. The format is based on [Keep a Changelog 1.1.
 
 ### Changed
 
-- The search of a Timeless Jewel asks for its number under any name of the jewel, because the name changes only the keystone: one number had 5 listings instead of 2. A click on the name goes back to only that name (#339)
+- The search of a Timeless Jewel asks for its number under any name of the jewel, because the name changes only the keystone: with the app's filters, one number tried on 2027-01-01 had 2 listings instead of none. A click on the name goes back to only that name (#339)
 
 ### Fixed
 
@@ -392,7 +394,8 @@ Changes on top of Exiled Exchange 2 0.16.3, and upstream's unreleased `dev` bran
 
 Earlier changes are in [upstream's releases](https://github.com/Kvan7/Exiled-Exchange-2/releases).
 
-[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.7...master
+[Unreleased]: https://github.com/foo-l/Exile-Emporium/compare/v0.17.0-beta.8...master
+[0.17.0-beta.8]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.8
 [0.17.0-beta.7]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.7
 [0.17.0-beta.6]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.6
 [0.17.0-beta.5]: https://github.com/foo-l/Exile-Emporium/releases/tag/v0.17.0-beta.5

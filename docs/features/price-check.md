@@ -292,7 +292,7 @@ A price check of a **Heroic Tragedy** or an **Undying Hate** shows what the jewe
 - The pin keeps a socket at the top, for the sockets your build uses. To find one, type the full name of a notable of your tree in the same box.
 - A keystone in the ring becomes the keystone that belongs to the name on the jewel. The number decides everything else.
 
-The search asks for the same number under any name, because jewels with one number differ only in that keystone. **Any name** and the name of your jewel, under the stat, switch between the two. On 2026-12-31 one number had 2 listings under its own name and 5 under any.
+The search asks for the same number under any name, because jewels with one number differ only in that keystone. **Any name** and the name of your jewel, under the stat, switch between the two. On 2027-01-01 one number had no uncorrupted listing under its own name and 2 under any.
 
 What it does not show:
 

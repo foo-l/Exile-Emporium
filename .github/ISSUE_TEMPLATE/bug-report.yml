@@ -49,6 +49,7 @@ body:
       label: Version
       description: What version of Exile Emporium are you running? You can see this in Settings -> About
       options:
+        - 0.17.0-beta.8
         - 0.17.0-beta.7
         - 0.17.0-beta.6
         - 0.17.0-beta.5
@@ -70,7 +71,7 @@ body:
         - 0.15.1
         - 0.15.0
         - Change me
-      default: 19
+      default: 20
     validations:
       required: true
   - type: dropdown
